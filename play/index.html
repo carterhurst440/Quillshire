@@ -47,7 +47,16 @@ body.story #inkb{display:block}
 #satp #sbar .si img{width:42px;height:42px;border:1.2px solid var(--ink);border-radius:5px;background:#f3f0e8}
 #satp #sbar .si small{display:none}
 #satp #sbar .si .qn{position:absolute;right:5px;bottom:1px;font:700 14px "Cormorant Garamond",serif;color:var(--ink);text-shadow:0 0 3px #fbf8f1,0 0 3px #fbf8f1}
-#satp #sbar .si.sel{background:#e9e1cf;border-width:2.4px;transform:translateY(-2px)}
+#satp #sbar .si{overflow:hidden}#sbar .si svg,#sbar .si img{filter:drop-shadow(0 0 2.5px var(--glow,#d4a21a));position:relative;z-index:1}
+#sbar .si::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(var(--glow,#d4a21a),transparent 70%);opacity:.18;animation:relicPulse 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+#sbar .si::after{content:"";position:absolute;top:-30%;left:-60%;width:40%;height:160%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:relicSheen 3.4s ease-in-out infinite;animation-delay:var(--d,0s);z-index:2;pointer-events:none}
+#sbar .si .spk{position:absolute;right:7px;top:6px;width:9px;height:9px;z-index:3;background:var(--glow,#d4a21a);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:relicTwinkle 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+#sdet h3{text-shadow:0 0 6px rgba(212,162,26,.35)}
+@keyframes relicPulse{50%{opacity:.34;transform:scale(1.08)}}
+@keyframes relicSheen{0%,62%{left:-60%}100%{left:130%}}
+@keyframes relicTwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.4) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){#sbar .si::before,#sbar .si::after,#sbar .si .spk{animation:none}#sbar .si::after{display:none}}
+#sbar .si.sel{background:#e9e1cf;border-width:2.4px;transform:translateY(-2px)}
 #satp #sbar .si.sel .qn{color:var(--ink)}
 body #sdet{position:fixed;left:14px;right:14px;max-width:420px;top:calc(max(12px,env(safe-area-inset-top)) + 190px);z-index:7;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
 #sdet.pop{animation:sdpop .25s cubic-bezier(.2,.8,.2,1)}
@@ -149,6 +158,7 @@ body #sdet{left:10px!important;top:calc(max(10px,env(safe-area-inset-top)) + 212
 <body class="lobby">
 <style>
 #hud,#bar,#btns,#say,#hint{z-index:2}
+#rc{position:fixed;left:0;top:0;z-index:1;width:100vw;height:100vh;height:100lvh;pointer-events:none}
 #c{position:fixed;left:0;top:0;z-index:0;width:100vw;height:100vh;height:100lvh;touch-action:none;display:block}
 #hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;display:flex;gap:10px;align-items:flex-start}
 #jar{width:48px;height:60px;border:0;background:none;padding:0;cursor:pointer;position:relative}
@@ -345,7 +355,7 @@ button:focus-visible{outline:3px solid #2846c8!important;outline-offset:3px}
 #gems span::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--c);border:1.4px solid var(--ink)}
 </style>
 <div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><canvas id="rc" aria-hidden="true"></canvas>
 
 <script>document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ddesc'){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight+3)+'px'}});/* typing in a text box must never move the hero: keep keys away from the game's controls */['keydown','keyup'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t||!(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|email|)$/.test(t.type||''))))return;e.stopPropagation();if(ev==='keydown'&&t.id==='ddesc'&&e.key==='Enter'){e.preventDefault();t.blur()}},true));</script>
 <script src="/js/config.js"></script>
@@ -354,7 +364,7 @@ button:focus-visible{outline:3px solid #2846c8!important;outline-offset:3px}
 /* links from the Quillshire homepage: ?test=1 turns on test mode, ?go=sandbox|story|vale|city:capital… jumps straight there */
 try{const q=new URLSearchParams(location.search);if(q.get('test')==='1')localStorage.setItem('inkwander-test','1');if(q.get('test')==='0')localStorage.removeItem('inkwander-test');const g=q.get('go');if(g){if(g==='sandbox')window.__goSandbox=1;else if(g==='story')window.__wantSlots=1;else sessionStorage.setItem('ink-go',g==='nibwick'?'story':g);history.replaceState(null,'',location.pathname)}}catch(_){}
 {
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),MAINCTX=ctx,RCV=document.getElementById('rc'),RCX=RCV.getContext('2d');
 const $=id=>document.getElementById(id);
 const sayEl=$('say'),hintEl=$('hint'),root=document.documentElement;
 const INK='#141414',PAPER='#ecebe7',SILVER='#9aa2aa';
@@ -1065,13 +1075,14 @@ function satMount(){if($('satp'))return;const p=document.createElement('div');p.
 let satOpen=false,satSel=null,satFresh=false;
 const ICO={map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/>',quill:'<path d="M12 22 L4.6 11.6 C2 8.3 2.6 3.5 6.9 3 C9.3 2.8 10.9 4.3 12 6 C13.1 4.3 14.7 2.8 17.1 3 C21.4 3.5 22 8.3 19.4 11.6 Z M12 21 L12 13.5"/>',jar:'<path d="M8 3h8M9 3v3C5 7 5 10 5 12v7c0 1.5 1 2 2.5 2h9c1.5 0 2.5-.5 2.5-2v-7c0-2 0-5-4-6V3"/>',paper:'<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h5"/>',pig:'<path d="M12 3 L18 10 L15 20 L8 19 L5 9 Z"/>'};
 const IL={
-  map:'<path d="M7 10 L17 6 L27 10 L37 6 V32 L27 36 L17 32 L7 36 Z" fill="#efe6cf" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 6V32M27 10V36" stroke="#141414" stroke-width="1.3"/><path d="M10 26 C14 20 19 25 22 19 S30 15 33 12" fill="none" stroke="#141414" stroke-width="1.2" stroke-dasharray="2.5 2"/><path d="M30 24l3 3m0-3l-3 3" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round"/>',
-  ink:'<path d="M18 5h8v6c6 2 10 7 10 14 0 8-6 13-14 13S8 33 8 25c0-7 4-12 10-14z" fill="#fbf8f1" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 23c4 -2 8 2 13 0s9-1 12.6 0C35 31 30 36 22 36S9 31 9.2 23z" fill="#1b1a19"/><rect x="16.5" y="2" width="11" height="5" rx="1.5" fill="#8a6a44" stroke="#141414" stroke-width="1.4"/><path d="M13 16c-2 2-3 4-3 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>',
-  inkE:'<path d="M18 5h8v6c6 2 10 7 10 14 0 8-6 13-14 13S8 33 8 25c0-7 4-12 10-14z" fill="#fbf8f1" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 31c3 3 7 5 12 5s9-2 12-5" fill="none" stroke="#141414" stroke-width="1" opacity=".4"/><rect x="16.5" y="2" width="11" height="5" rx="1.5" fill="#8a6a44" stroke="#141414" stroke-width="1.4"/><path d="M13 16c-2 2-3 4-3 6" stroke="#bbb" stroke-width="1.6" stroke-linecap="round"/>',
-  page:'<path d="M10 9h22a4 4 0 0 1 0 8H14" fill="#efe6cf" stroke="#141414" stroke-width="1.7"/><path d="M10 9a4 4 0 0 0 0 8h4v14a4 4 0 0 0 4 4h18" fill="none" stroke="#141414" stroke-width="1.7"/><path d="M14 17v14a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V17H14z" fill="#f6efdc" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M36 35a4 4 0 0 0 4-4" fill="none" stroke="#141414" stroke-width="1.7"/><path d="M19 23h15M19 28h10" stroke="#141414" stroke-width="1" opacity=".35"/>',
+  map:'<path d="M7 10 L17 6 L27 10 L37 6 V32 L27 36 L17 32 L7 36 Z" fill="#efe6cf" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 6V32M27 10V36" stroke="#141414" stroke-width="1.3"/><path d="M10 26 C14 20 19 25 22 19 S30 15 33 12" fill="none" stroke="#141414" stroke-width="1.2" stroke-dasharray="2.5 2"/><path d="M30 24l3 3m0-3l-3 3" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round"/><path d="M7 30 L17 26 L17 32 L7 36 Z" fill="#3f74c0" opacity=".75"/><circle cx="31" cy="13" r="3.2" fill="#f3e2a0" stroke="#d4a21a" stroke-width="1.2"/><path d="M31 9.2v7.6M27.2 13h7.6" stroke="#d4a21a" stroke-width="1"/>',
+  ink:'<path d="M18 5h8v6c6 2 10 7 10 14 0 8-6 13-14 13S8 33 8 25c0-7 4-12 10-14z" fill="#fbf8f1" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 23c4 -2 8 2 13 0s9-1 12.6 0C35 31 30 36 22 36S9 31 9.2 23z" fill="#1b1a19"/><rect x="16.5" y="2" width="11" height="5" rx="1.5" fill="#d4a21a" stroke="#141414" stroke-width="1.4"/><path d="M17.5 9.5h9" stroke="#d4a21a" stroke-width="2"/><circle cx="29" cy="28" r="3.6" fill="#b3261e" stroke="#7a1712" stroke-width=".8"/><path d="M13 16c-2 2-3 4-3 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>',
+  inkE:'<path d="M18 5h8v6c6 2 10 7 10 14 0 8-6 13-14 13S8 33 8 25c0-7 4-12 10-14z" fill="#fbf8f1" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 31c3 3 7 5 12 5s9-2 12-5" fill="none" stroke="#141414" stroke-width="1" opacity=".4"/><rect x="16.5" y="2" width="11" height="5" rx="1.5" fill="#d4a21a" stroke="#141414" stroke-width="1.4"/><path d="M17.5 9.5h9" stroke="#d4a21a" stroke-width="2"/><circle cx="29" cy="28" r="3.6" fill="#b3261e" stroke="#7a1712" stroke-width=".8"/><path d="M13 16c-2 2-3 4-3 6" stroke="#bbb" stroke-width="1.6" stroke-linecap="round"/>',
+  page:'<path d="M10 9h22a4 4 0 0 1 0 8H14" fill="#efe6cf" stroke="#141414" stroke-width="1.7"/><path d="M10 9a4 4 0 0 0 0 8h4v14a4 4 0 0 0 4 4h18" fill="none" stroke="#141414" stroke-width="1.7"/><path d="M14 17v14a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V17H14z" fill="#f6efdc" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M36 35a4 4 0 0 0 4-4" fill="none" stroke="#141414" stroke-width="1.7"/><path d="M19 23h15M19 28h10" stroke="#141414" stroke-width="1" opacity=".35"/><path d="M14 17h26" stroke="#d4a21a" stroke-width="2.2"/><path d="M33 17v13l2.5-2.4 2.5 2.4V17z" fill="#b3261e"/>',
+  quill:'<path d="M35 4C24 6 14 15 11 29l4 1C19 18 27 10 35 4z" fill="#3f9fb0" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/><path d="M35 4C30 13 23 22 15 30l-4-1C14 20 22 10 35 4z" fill="#3f74c0"/><path d="M33 6C29 9 26 12 24 15l3-1c3-3 5-6 6-8z" fill="#8a55c0"/><path d="M35 4C24 6 14 15 11 29l4 1C19 18 27 10 35 4z" fill="none" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/><path d="M35 4C30 13 23 22 15 30" fill="none" stroke="#141414" stroke-width="1.2"/><path d="M19 22l-4-1M23 17l-5-1M27 12l-4-1" stroke="#141414" stroke-width=".9" opacity=".6"/><path d="M11 29l4 1-5 7z" fill="#d4a21a" stroke="#141414" stroke-width="1.3" stroke-linejoin="round"/><path d="M28 9c-3 3-6 6-8 9" stroke="#fff" stroke-width="1.2" opacity=".7"/>',
   flask:'<path d="M17 4h10M18.5 4v11L8 34c-1 2 0 4 2.5 4h23c2.5 0 3.5-2 2.5-4L25.5 15V4" fill="#fbf8f1" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 25h18l5 9c1 2 0 4-2.5 4h-23C8 38 7 36 8 34z" fill="#9b84c9"/><path d="M8 34c-1 2 0 4 2.5 4h23c2.5 0 3.5-2 2.5-4L25.5 15V4h-7v11z" fill="none" stroke="#141414" stroke-width="1.8" stroke-linejoin="round"/><circle cx="19" cy="31" r="1.4" fill="#fff" opacity=".8"/><circle cx="24" cy="28" r="1" fill="#fff" opacity=".8"/>'};
 function pileI(c){return `<ellipse cx="22" cy="34" rx="16" ry="3.5" fill="#141414" opacity=".12"/><path d="M5 34 C9 28 13 18 22 13 C31 18 35 28 39 34 Z" fill="${c}" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 25c3-4 6-7 8-8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><g fill="#141414" opacity=".35"><circle cx="18" cy="29" r=".9"/><circle cx="25" cy="24" r=".9"/><circle cx="29" cy="30" r=".9"/><circle cx="21" cy="21" r=".7"/><circle cx="12" cy="32" r=".8"/></g><g fill="${c}"><circle cx="38" cy="31" r="1.2"/><circle cx="6.5" cy="30.5" r="1"/></g>`}
-IL.quill='<path d="M9 37 C12 26 18 13 35 4 C31 14 25 24 14 31 Z" fill="#fbf8f1" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 38 L30 9" stroke="#141414" stroke-width="1.5" stroke-linecap="round"/><path d="M19 22l-6-2M23 17l-5-3M27 12l-4-3" stroke="#141414" stroke-width="1" opacity=".55"/><path d="M8 38l-2 1.5" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>';
+
 const RIMG={};function relicImg(k,c){const id=k+(c||'');if(RIMG[id])return RIMG[id];const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 40" width="132" height="120">'+(k.startsWith('pig:')?pigArt(k.slice(4)):k==='pile'?pileI(c):IL[k])+'</svg>');RIMG[id]=im;return im}
 const PSTR='stroke="#141414" stroke-width="1.7" stroke-linejoin="round"';
 const BOTTLE={
@@ -1085,14 +1096,14 @@ const pigArt=k=>BOTTLE[PIGSHAPE[k]||'potion'](PIGS[k]?PIGS[k].c:'#888');
 const pigI=k=>`<svg viewBox="0 0 44 40" aria-hidden="true">${pigArt(k)}</svg>`;
 const ilI=(k,c)=>`<svg viewBox="0 0 44 40" aria-hidden="true">${k==='pile'?pileI(c):IL[k]}</svg>`;
 const svgI=(k,fill)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><g ${fill?`fill="${fill}"`:''}>${ICO[k]}</g></svg>`;
-function satItems(){const L=[{id:'map',ico:ilI('map'),lab:'Map'}];
+function satItems(){const L=[{id:'map',ico:ilI('map'),lab:'Map',g:'#d4a21a'}];
   if(INV.jars)L.push({id:'jar',ico:ilI(INV.fills?'ink':'inkE'),lab:'Ink jar',q:INV.jars});
   const blank=INV.papers.filter(p=>!p.img).length;if(blank)L.push({id:'paper:'+INV.papers.findIndex(p=>!p.img),ico:ilI('page'),lab:'Blank page',q:blank});
   INV.papers.forEach((p,i)=>{if(p.img)L.push({id:'paper:'+i,ico:`<img src="${p.img}" alt="">`,lab:p.n||'Drawing'})});
-  for(const [k,v] of Object.entries(PIGS))if(INV.pigs[k]>0)L.push({id:'pig:'+k,ico:pigI(k),lab:v.n,q:INV.pigs[k]});
+  for(const [k,v] of Object.entries(PIGS))if(INV.pigs[k]>0)L.push({id:'pig:'+k,ico:pigI(k),lab:v.n,q:INV.pigs[k],g:v.c});
   if(TEST)L.push({id:'test',ico:ilI('flask'),lab:'Test tools'});
   return L}
-function satRefresh(){if(!satOpen||!INV)return;const b=$('sbar');const sl=b.scrollLeft;b.innerHTML=satItems().map((it,i)=>`<button class="si${satSel===it.id?' sel':''}" data-si="${it.id}" aria-label="${it.lab}${it.q>1?' ×'+it.q:''}" style="transition-delay:${satFresh?Math.min(i,8)*28:0}ms">${it.ico}${it.q>1?`<span class="qn">${it.q}</span>`:''}</button>`).join('');b.scrollLeft=sl;satFresh=false;b.querySelectorAll('[data-si]').forEach(e=>e.onclick=()=>{satSel=satSel===e.dataset.si?null:e.dataset.si;satRefresh()});satDetail()}
+function satRefresh(){if(!satOpen||!INV)return;const b=$('sbar');const sl=b.scrollLeft;b.innerHTML=satItems().map((it,i)=>`<button class="si${satSel===it.id?' sel':''}" data-si="${it.id}" aria-label="${it.lab}${it.q>1?' ×'+it.q:''}" style="transition-delay:${satFresh?Math.min(i,8)*28:0}ms;--glow:${it.g||'#d4a21a'};--d:${(i*.7)%3}s"><i class="spk"></i>${it.ico}${it.q>1?`<span class="qn">${it.q}</span>`:''}</button>`).join('');b.scrollLeft=sl;satFresh=false;b.querySelectorAll('[data-si]').forEach(e=>e.onclick=()=>{satSel=satSel===e.dataset.si?null:e.dataset.si;satRefresh()});satDetail()}
 function satDetail(){const d=$('sdet');if(!satSel){d.hidden=true;return}let h='';const id=satSel;
   if(id==='map')h=`<h3>Map</h3><p>Where you are, and where the story may lead.</p><button data-a="lmap">Use · map of this place</button><button data-a="wmap">Use · map of Quillshire</button>`;
   else if(id==='quill')h=`<h3>Quills · ${P.hp} of ${INV.max}</h3><p>Your health. Each sacred quill you find adds another.</p>${INV.quill?'<p class="mute">The Yellow hero’s quill, kept by the Everwritts, lets you fight.</p>':''}${INV.ward?`<p>Royal Ward: ${INV.ward} hits left.</p>`:''}`;
@@ -1149,9 +1160,14 @@ function openWorld(){const L=INV.lands||[],seen=k=>TEST||L.includes(k),
   s+=`<g transform="translate(306 56)"><circle r="11" fill="${PA}" stroke="${I}"/><path d="M0 -16 L4 0 L0 -4 L-4 0Z" fill="${I}"/><text y="-19" text-anchor="middle" font-size="9" font-family="Georgia" fill="${I}">N</text></g>`;
   const [ux,uy]=P[here]||P.nibwick;s+=`<g><circle cx="${ux}" cy="${uy}" r="8" fill="${PA}" stroke="${I}" stroke-width="1"/><circle cx="${ux}" cy="${uy}" r="5" fill="${I}"/></g>`+lab(ux+22,uy-8,'you',10,1);
   $('wmapsvg').innerHTML=s;$('wmap').hidden=false}
-function drawPick(pk,t,X,Y){const tw=.5+.5*Math.sin(t*3+X);ctx.save();ctx.translate(X,Y-6-Math.sin(t*2+X)*2);if(pk.hidden)ctx.globalAlpha=.55+.3*tw;ctx.fillStyle=INK;ctx.strokeStyle=INK;
-  {const key=pk.k==='pigment'?'pig:'+pk.pc:pk.k==='jar'?(pk.full?'ink':'inkE'):pk.k==='paper'?'page':'quill',n=pk.k==='jar'?(pk.cap||1):1,ga=ctx.globalAlpha;ctx.globalAlpha=ga*.2;ctx.beginPath();ctx.ellipse(0,8+Math.sin(t*2+X)*2,15+n*4,4,0,0,6.283);ctx.fill();ctx.globalAlpha=ga;const im=relicImg(key,pk.k==='pigment'?PIGS[pk.pc].c:'');for(let i=0;i<n;i++){const ox=(i-(n-1)/2)*24;if(im.complete&&im.naturalWidth)ctx.drawImage(im,ox-17,-26,34,31)}}
-  ctx.globalAlpha=tw;ctx.strokeStyle=pk.k==='pigment'?PIGS[pk.pc].c:INK;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(12,-22);ctx.lineTo(12,-14);ctx.moveTo(8,-18);ctx.lineTo(16,-18);ctx.stroke();ctx.restore()}
+function drawPick(pk,t,X,Y){const tw=.5+.5*Math.sin(t*3+X);const ctx=RCX;ctx.save();ctx.setTransform(MAINCTX.getTransform());ctx.globalAlpha=MAINCTX.globalAlpha;ctx.translate(X,Y-6-Math.sin(t*2+X)*2);if(pk.hidden)ctx.globalAlpha=.55+.3*tw;ctx.fillStyle=INK;ctx.strokeStyle=INK;
+  {const key=pk.k==='pigment'?'pig:'+pk.pc:pk.k==='jar'?(pk.full?'ink':'inkE'):pk.k==='paper'?'page':'quill',n=pk.k==='jar'?(pk.cap||1):1,ga=ctx.globalAlpha;ctx.globalAlpha=ga*.2;ctx.beginPath();ctx.ellipse(0,8+Math.sin(t*2+X)*2,15+n*4,4,0,0,6.283);ctx.fill();ctx.globalAlpha=ga;const glow=pk.k==='pigment'?PIGS[pk.pc].c:pk.k==='quill'?'#3f9fb0':'#d4a21a';relicGlow(glow,t,X,n);const im=relicImg(key,pk.k==='pigment'?PIGS[pk.pc].c:'');for(let i=0;i<n;i++){const ox=(i-(n-1)/2)*24;if(im.complete&&im.naturalWidth)ctx.drawImage(im,ox-17,-26,34,31)}}
+  relicSparks(pk.k==='pigment'?PIGS[pk.pc].c:pk.k==='quill'?'#3f9fb0':'#d4a21a',t,X);ctx.restore()}
+/* relics: the only things left in the world with pigment in them, so they glow and glitter */
+function relicGlow(c,t,X,n){const ctx=RCX;const p=.5+.5*Math.sin(t*2.4+X),g=ctx.createRadialGradient(0,-10,2,0,-10,30+n*6);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.18+.14*p);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-10,30+n*6,26,0,0,6.283);ctx.fill();ctx.globalAlpha=ga}
+function relicStar(x,y,s,c){const ctx=RCX;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-s);ctx.quadraticCurveTo(x,y,x+s,y);ctx.quadraticCurveTo(x,y,x,y+s);ctx.quadraticCurveTo(x,y,x-s,y);ctx.quadraticCurveTo(x,y,x,y-s);ctx.fill()}
+function relicSparks(c,t,X){const ctx=RCX;const ga=ctx.globalAlpha;for(let i=0;i<4;i++){const q=((t*.55+i*.25+X*.001)%1),a=i*1.9+X,rr=16+i%2*6;const tw=Math.sin(q*Math.PI);if(tw<.05)continue;ctx.globalAlpha=ga*tw;relicStar(Math.cos(a)*rr,-12+Math.sin(a)*rr*.7-q*8,1.8+tw*3.2,i%2?c:'#fff8d8')}
+  const gl=(t*.35+X*.01)%1;if(gl<.18){const u=gl/.18;ctx.globalAlpha=ga*Math.sin(u*Math.PI);relicStar(8,-20,5,'#ffffff');relicStar(8,-20,2.6,c)}ctx.globalAlpha=ga}
 /* travel between Nibwick and the Vale (page reload keeps state clean) */
 function travel(to){if(INV){saveStory()}try{sessionStorage.setItem('ink-go',to)}catch(_){}fadeT=t0;setTimeout(()=>location.reload(),350)}
 function storyLandNear(){if(!storyLand||!inLevel)return;if(region==='city'&&!room){cityNear();return}const G=GEO[region],[sx,sy]=G.st;let key=null,label='';
@@ -3125,7 +3141,7 @@ window.inkwellDev=n=>{points+=n||10;renderJar()};
 
 function resize(){
   DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
-  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);RCV.width=cv.width;RCV.height=cv.height;
   const n=document.createElement('canvas');n.width=n.height=180;const nc=n.getContext('2d'),id=nc.createImageData(180,180);
   for(let k=0;k<id.data.length;k+=4){const v=Math.random()*90|0;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=Math.random()*22|0}
   nc.putImageData(id,0,0);grain=ctx.createPattern(n,'repeat');
@@ -4003,7 +4019,7 @@ function draw(now,t){
   const bo=RM?0:Math.floor(now/130)%3,sh=RM?0:shake*16;
   const vx0=camX-W/2-60,vx1=camX+W/2+60,vy0=camY-H/2-60,vy1=camY+H/2+240;
   const c0=Math.floor(vx0/CH),c1=Math.floor(vx1/CH),r0=Math.floor(vy0/CH),r1=Math.floor(vy1/CH);
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);RCX.setTransform(1,0,0,1,0,0);RCX.clearRect(0,0,RCV.width,RCV.height);
   const ox=Math.round(W/2-camX+(R()-.5)*sh),oy=Math.round(H/2-camY+(R()-.5)*sh);
   ctx.setTransform(DPR,0,0,DPR,ox*DPR,oy*DPR);
   items.length=0;ctx.strokeStyle=INK;ctx.lineCap='round';ctx.lineJoin='round';
