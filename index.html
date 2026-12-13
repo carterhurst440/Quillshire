@@ -99,7 +99,7 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
 (()=>{const cfg=window.QS_CONFIG||{},$=id=>document.getElementById(id);
   $('labLink').href=cfg.storyLabUrl||'#';
   $('sandDoor').addEventListener('click',()=>{const L=$('sandList'),open=L.hidden;L.hidden=!open;$('sandDoor').setAttribute('aria-expanded',String(open));if(open)L.scrollIntoView({behavior:'smooth',block:'nearest'})});
-  const ARENAS=[['forest','Inkwood'],['sea','Tidewater'],['vale','The Vale'],['mire','The Mire'],['ashen','The Ashen']];
+  const ARENAS=[['forest','Inkwood'],['sea','Tidewater'],['vale','The Vale'],['mire','The Mire'],['ashen','The Ashen'],['canyon','Ochre Canyon']];
   const tabs=document.querySelector('.board .tabs');let cur='forest';
   tabs.innerHTML=ARENAS.map(([k,n])=>`<button data-a="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
