@@ -115,7 +115,7 @@ async function boot() {
   $('app').hidden = false; await refresh();
 }
 $('signIn').onclick = async () => { $('authNote').textContent = 'Signing in…'; const { error } = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }); $('authNote').textContent = error ? error.message : ''; if (!error) boot(); };
-$('signUp').onclick = async () => { const email = $('em').value.trim(), password = $('pw').value; if (password.length < 8) { $('authNote').textContent = 'Use a password of at least 8 characters.'; return; } $('authNote').textContent = 'Creating…'; const { data, error } = await sb.auth.signUp({ email, password }); if (error) { $('authNote').textContent = error.message; return; } $('authNote').textContent = data.session ? '' : 'Account created. Ask Claude to confirm it and make it an admin, then sign in.'; if (data.session) boot(); };
+$('signUp').onclick = async () => { const email = $('em').value.trim(), password = $('pw').value; if (password.length < 8) { $('authNote').textContent = 'Use a password of at least 8 characters.'; return; } $('authNote').textContent = 'Creating…'; const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/admin/sounds/' } }); if (error) { $('authNote').textContent = error.message; return; } $('authNote').textContent = data.session ? '' : 'Account created. Ask Claude to confirm it and make it an admin, then sign in.'; if (data.session) boot(); };
 $('signOut').onclick = $('signOut1').onclick = async () => { await sb.auth.signOut(); boot(); };
 
 /* ---------- data ---------- */
