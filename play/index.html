@@ -186,6 +186,7 @@ body #sdet{left:10px!important;top:calc(max(10px,env(safe-area-inset-top)) + 212
 #storybtn{position:fixed;right:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:3;display:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:700 20px "Cormorant Garamond",Georgia,serif;border-radius:28px;min-height:52px;padding:2px 22px;cursor:pointer;line-height:1.05}
 #storybtn small{display:block;font:italic 500 12px "Cormorant Garamond",serif;opacity:.8}
 body.lobby #storybtn{display:block}
+#mapbtn,#drawbtn{display:none!important}
 #storybtn,#testbtn,#sandbtn,#lablink,#overlab{display:none!important}body.lobby #drawbtn:not(.near){display:none!important}
 #drawbtn{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 116px);z-index:3;display:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:700 15px "Cormorant Garamond",serif;border-radius:22px;min-height:44px;padding:0 16px}body.lobby #drawbtn{display:block}body.lobby.duel #drawbtn,body.lobby.duel #testbtn,body.lobby.duel #storybtn{display:none!important}body.lobby.duel #btns{display:flex!important}body.lobby #cast{display:none!important}#dmode,#dsrc{display:flex;gap:6px;margin:0 0 8px}#dsrc button{flex:1;min-height:34px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:600 14px "Cormorant Garamond",serif}#dsrc button.on{background:var(--ink);color:var(--bg)}#dsrc[hidden]{display:none}#draw.write #dcv,#draw.write #dclear{display:none}#draw.write #ddesc{min-height:132px;max-height:220px;font-size:18px}#dmode[hidden]{display:none}#dmode button{flex:1;min-height:40px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);font:600 15px "Cormorant Garamond",serif}#dmode button.on{background:var(--ink);color:var(--bg)}#ddesc{width:100%;box-sizing:border-box;margin:0 0 8px;min-height:40px;border:1.5px solid var(--ink);border-radius:8px;background:#f3f0e8;color:var(--ink);font:16px "Cormorant Garamond",serif;padding:6px 10px;resize:none;overflow-y:auto;max-height:120px;line-height:1.25;display:block}#ddesc[hidden]{display:none}#dhint{margin:0 0 8px;font:italic 16px "Cormorant Garamond",serif;color:var(--ink)}
 #sandbtn{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 168px);z-index:3;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:700 15px "Cormorant Garamond",serif;border-radius:22px;min-height:44px;padding:0 16px;display:none}body.lobby #sandbtn:not([hidden]){display:block}#sandp{position:fixed;left:10px;right:118px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);z-index:6;display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:8px}#sandp[hidden]{display:none}#sandp select,#sandp button{min-height:38px;border:1.5px solid var(--ink);border-radius:9px;background:transparent;color:var(--ink);font:600 14px "Cormorant Garamond",serif;padding:0 10px}#sandp button.on{background:var(--ink);color:var(--bg)}
@@ -262,7 +263,7 @@ body.lobby #mapbtn{display:inline-block}
 #maplist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #map button:focus-visible{outline:3px solid #2846c8;outline-offset:2px}
 </style>
-<button id="mapbtn" aria-label="Open the map">Map</button><canvas id="mini" hidden aria-label="Open the region map"></canvas><div id="minifr" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b class="nb">N<svg viewBox="0 0 12 14"><path d="M6 0L11 14L6 10.5L1 14Z"/></svg></b></div><button id="miniexp" aria-label="Open the full map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
+<button id="mapbtn" aria-label="Open the map">Map</button><canvas id="mini" aria-label="Open the map"></canvas><div id="minifr" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b class="nb">N<svg viewBox="0 0 12 14"><path d="M6 0L11 14L6 10.5L1 14Z"/></svg></b></div><button id="miniexp" aria-label="Open the full map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
 <div id="map" hidden role="dialog" aria-modal="true" aria-labelledby="mapT"><div class="sheet"><button id="mapx" aria-label="Close the map">×</button>
 <h2 id="mapT">The Page</h2><p id="mapSub">Tap a place to follow an arrow there.</p><canvas id="mapc" aria-label="Map of the lobby and its regions"></canvas><div id="maplist"></div></div></div>
 <button id="storybtn">Story<small>Begin in Nibwick</small></button><button id="testbtn" aria-pressed="false">Test mode: off</button><button id="sandbtn" hidden>Sandbox</button><div id="sandp" hidden><select id="ssel"></select><button id="sspawn">Spawn</button><button id="sclear">Clear</button><select id="swpn"><option value="0">Single dart</option><option value="1">Twin</option><option value="2">Triple</option><option value="3">Charged rocket</option><option value="4">Rocket barrage</option></select><button id="sgod" class="on">Invincible</button><button id="sauto">Auto-respawn</button><button id="spool">Blood well</button><button id="sfield">Blood field</button><button id="scol">Colour: off</button><select id="scity"><option value="">Go to…</option><option value="city:capital">Illumina (Capital)</option><option value="city:academy">Fontman Academy</option><option value="city:screen">Screenland</option><option value="city:hollow">The Red Hollow</option><option value="city:monastery">The Monastery</option><option value="city:isle">Glasswick Isle</option><option value="city:penman">The Penman (at sea)</option><option value="story">Nibwick</option><option value="vale">The Vale (story)</option></select><button id="sexit">Exit</button></div><button id="drawbtn">Draw a creature</button>
@@ -381,6 +382,7 @@ function dens(x,y){
   d-=(1-sm(-1150,-780,x))*1.2;
   for(const k in LM){const q=LM[k];d-=(1-sm(150,270,Math.hypot(x-q.x,(y-q.y)*1.2)))*1.1}
   d-=(1-sm(420,820,Math.hypot(x,(y-1090)*1.5)))*1.2;
+  {const ax=60,ay=-30,bx=LM.forest.x,by=LM.forest.y,vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy))),dd=Math.hypot(x-ax-vx*u,(y-ay-vy*u)*1.2);d-=(1-sm(90,190,dd))*1.5;d-=(1-sm(300,450,Math.hypot(x-bx,(y-by)*1.3)))*1.2}
   d-=(1-sm(90,260,Math.hypot(x,y)))*.5;d-=(1-sm(-40,80,x))*(1-sm(300,520,Math.hypot(x,y)))*.35;
   return d;
 }
@@ -669,6 +671,7 @@ function drawInkBear(b,t,bo,r){const v=Math.hypot(b.vx,b.vy),dir=(b.face=(Math.a
   for(let k=0;k<3;k++){const x=-r*.6+k*r*.45,l=r*(.2+.12*Math.sin(t*3+k));ctx.fillStyle=flash?PAPER:INK;ctx.beginPath();ctx.ellipse(x,-r*.25+l*.5,r*.07,l*.5,0,0,6.283);ctx.fill()}ctx.restore();
   if(b.slow>t){ctx.strokeStyle=EL.blue.c;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-r*.9,r*1.4,r*1.05,0,0,6.283);ctx.stroke()}ctx.restore()}
 function drawBlot(b,t,bo){
+  if(b.cdraw&&drawCustom(b,t))return;
   if(b.beh==='sentinel'){drawSentinel(b,t);return}
   if(b.rig&&drawRig(b,t))return;
   if(b.spec&&drawSpec(b,t))return;
@@ -1662,7 +1665,7 @@ function packBits(m){let s='';for(let i=0;i<m.length;i+=8){let v=0;for(let j=0;j
 function unpackBits(b64,n){const s=atob(b64),m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(s.charCodeAt(i>>3)>>(i&7))&1;return m}
 function maskFromBits(m,N){let x0=N,y0=N,x1=-1,y1=-1;for(let i=0;i<N*N;i++)if(m[i]){const x=i%N,y=(i/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;const S=SKSPAN/Math.max(x1-x0+1,y1-y0+1),cx=(x0+x1+1)/2;return{N,m,x0,y0,x1,y1,S,cx,gy:y1+1,toR:(x,y)=>[(x+.5-cx)*S,(y1+1-y-.5)*S],toM:(rx,ry)=>[rx/S+cx-.5,y1+1-ry/S-.5]}}
 function saveCompanion(S,rig){try{localStorage.setItem(COMPK,JSON.stringify({S:{...S,_n:0,_turn:0},rig:{loco:rig.loco,parts:rig.parts},bits:rig.skin?packBits(rig.skin.M.m):'',N:SKN}))}catch(_){}}
-function loadCompanion(){try{const o=JSON.parse(localStorage.getItem(COMPK)||'null');if(!o||!o.rig)return;const rig=cleanRig(o.rig);if(!rig)return;if(o.bits){const M=maskFromBits(unpackBits(o.bits,o.N*o.N),o.N);if(M)rig.skin=buildSkin(rig,M)}if(!rig.skin)return;const a=makeAlly(o.S,rig,P.x-40,P.y+10,1);a.born=t0-2}catch(_){}}
+function loadCompanion(){try{const o=JSON.parse(localStorage.getItem(COMPK)||'null');if(o&&o.code!==undefined&&!o.rig){const a=makeAlly(o.S,null,P.x-40,P.y+10,1);a.born=t0-2;if(o.code)try{a.cdraw=compileCreatureDraw(o.code)}catch(_){}return}if(!o||!o.rig)return;const rig=cleanRig(o.rig);if(!rig)return;if(o.bits){const M=maskFromBits(unpackBits(o.bits,o.N*o.N),o.N);if(M)rig.skin=buildSkin(rig,M)}if(!rig.skin)return;const a=makeAlly(o.S,rig,P.x-40,P.y+10,1);a.born=t0-2}catch(_){}}
 
 /* ---------- lobby dioramas: each entrance sits in a coloured patch of its land ---------- */
 const LPROPS=(()=>{const L=[],add=(k,x,y,s,extra)=>L.push(Object.assign({gk:'lprop',kind:k,x,y,s:s||1,seed:(hash(x|0,y|0)>>>0)%9999},extra||{}));
@@ -2751,28 +2754,72 @@ Passive (one): "none", "armor" (hits from the front barely hurt; strike its back
 Reply with JSON only: {"name":"1-3 word evocative name","line":"one storybook sentence the spring says as it rises","mechanic":"one plain sentence: how it fights","weakness":"one plain sentence: how to deal with a pack of them","size":1-5 (most critters 1-3),"toughness":1-5 (most 1-3),"speed":1-5,"fierce":1-5 (how fierce it looks: a smiling bunny 1, a grumpy beetle 3, a fanged horror 5; this sets how hard its trick hits, and 1 means it never attacks at all),"disposition":"foe"|"friend"|"shy" (friend: it looks kind or loyal and will fight beside the hero; shy: timid, it flees and never attacks; foe: everything with menace, teeth or claws, and most drawings),"role":"fighter"|"support" (for a friend),"ability":"heal"|"shield"|"decoy"|"slow"|"haste"|"magnet" (for a support friend: mends a quill now and then | blocks a hit every so often | draws enemies away | slows enemies near it | quickens the hero | pulls spilled ink to the hero),"abilityLine":"one sentence: how it helps","pursuit": how it hunts the hero, chosen to fit both its body and its trick: "kite" (keeps its distance and backs away, for shooters), "sentry" (rooted in place, turns and fires), "circle" (orbits the hero, slowly closing in), "stalk" (prowls at a distance, then lunges), "hitrun" (darts in to bite, then flees), "zigzag" (erratic bursts and pauses, like an insect), "hop" (moves only in hops), "ambush" (sits still until you come close, then rushes), "flank" (the pack spreads to surround you, then cuts in), "drift" (wanders lazily nearby), "chase" (straight at you; use rarely),"passive":... (usually "none"),"attacks":[exactly 1 {"kind","from","every":seconds 2.5-6,"power":1,"label":"short move name","shot":what its projectiles look like, matching what it is: "dart"|"blob"|"shard"|"star"|"bubble"|"feather"|"seed"}]}
 Speed: use the whole 1-5 range honestly: a slug or a lumbering blob is 1, a cat or a beetle 3-4, a darting insect or a hare 5.${recent}`,{modelTier:'default'}),60000),rig)}catch(_){}
   castStage='';return {rig,kit,notes,skin:rig.skin}}
-/* Write it: Claude sketches the words as an ink drawing on the page, then the usual pipeline reads that drawing */
-async function castFromWords(c,text){castWait=t0;castStage='The pool sketches your words…';castNote='';
+/* ---------- Write it: Claude designs a whole new creature from words, including the canvas code that draws it,
+   in the same hand as the game's own creatures. The code runs in a small sandbox: no page, no network, drawing calls only. ---------- */
+const CBAN=/\b(window|document|globalThis|fetch|XMLHttpRequest|WebSocket|Worker|import|eval|Function|constructor|prototype|__proto__|localStorage|sessionStorage|indexedDB|cookie|location|navigator|setTimeout|setInterval|requestAnimationFrame|postMessage|QS|claude|this|canvas|getImageData|putImageData|toDataURL|drawImage|while|async|await|Promise|Reflect|Proxy|Symbol|globalThis|alert|Image)\b|for\s*\(\s*;/;
+const CSHADOW=['window','document','globalThis','self','top','parent','frames','opener','fetch','XMLHttpRequest','WebSocket','Worker','localStorage','sessionStorage','indexedDB','navigator','location','setTimeout','setInterval','requestAnimationFrame','postMessage','QS','claude','ctx','P','blots','allies','INV','alert','open','Image'];
+let CDEPTH=0,CTX_T=null;
+const CTXF=(()=>{const f={};['beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','arc','arcTo','ellipse','rect','closePath','fill','stroke','translate','rotate','scale','fillRect','strokeRect','setLineDash'].forEach(m=>{f[m]=(...a)=>{(CTX_T||ctx)[m](...a)}});
+  f.save=()=>{if(CDEPTH<40){CDEPTH++;(CTX_T||ctx).save()}};f.restore=()=>{if(CDEPTH>0){CDEPTH--;(CTX_T||ctx).restore()}};
+  ['fillStyle','strokeStyle','lineWidth','globalAlpha','lineCap','lineJoin','miterLimit','lineDashOffset'].forEach(k=>Object.defineProperty(f,k,{get:()=>(CTX_T||ctx)[k],set:v=>{(CTX_T||ctx)[k]=v},enumerable:true}));return Object.freeze(f)})();
+const CBLOB=(cx,cy,rx,ry,seed,t,k)=>{const pp=new Path2D(),N=18,j=rng((seed|0)+7);for(let i=0;i<=N;i++){const a=i/N*6.283,q=1+(k??.08)*Math.sin(a*3+(t||0)*3+(seed||0))+(j()-.5)*.05;const x=cx+Math.cos(a)*rx*q,y=cy+Math.sin(a)*ry*q;i?pp.lineTo(x,y):pp.moveTo(x,y)}pp.closePath();return pp};
+const CLIMB=(pts,ws)=>{const L=[],Rr=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],c=pts[Math.min(pts.length-1,i+1)],dx=c[0]-a[0],dy=c[1]-a[1],m=Math.hypot(dx,dy)||1,w=ws[Math.min(i,ws.length-1)],nx=-dy/m*w,ny=dx/m*w;L.push([pts[i][0]+nx,pts[i][1]+ny]);Rr.push([pts[i][0]-nx,pts[i][1]-ny])}const pp=new Path2D();L.forEach(([x,y],i)=>i?pp.lineTo(x,y):pp.moveTo(x,y));for(let i=Rr.length-1;i>=0;i--)pp.lineTo(Rr[i][0],Rr[i][1]);pp.closePath();return pp};
+function compileCreatureDraw(code){code=String(code||'').replace(/^\s*function\s*\w*\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$/,'$1');if(!code.trim()||code.length>16000)throw new Error('empty or too long');const m=code.match(CBAN);if(m)throw new Error('uses a forbidden word: '+m[0]);
+  const fn=new Function(...CSHADOW,'c','b','t','K','"use strict";\n'+code);const none=CSHADOW.map(()=>undefined);return{code,run:(c,b,t,K)=>fn(...none,c,b,t,K)}}
+function creatureK(b,t,r){return{INK,PAPER,flash:t-(b.hit||-9)<.12,ph:b._ph||0,v:b._v||0,atk:b.fire?Math.max(0,1-(t-b.fire)/.5):0,blob:CBLOB,limb:CLIMB,r}}
+function drawCustom(b,t){const f=b.cdraw;if(!f||f.bad)return false;const s=Math.min(1,(t-b.born)/.7);if(s<.05)return true;
+  const dx=b.x-(b._cx??b.x),dy=b.y-(b._cy??b.y);b._cx=b.x;b._cy=b.y;b._sp=(b._sp||0)*.85+Math.hypot(dx,dy)*.15;if(Math.abs(dx)>.25)b.face=dx>0?1:-1;b._v=Math.min(1,b._sp/1.6);b._ph=((b._ph||0)+.004+b._v*.028)%1;
+  const r=b.r*s,view=Object.freeze({r,face:b.face||1,seed:b.seed|0,hp:b.hp,max:b.max,ally:!!b.ally,hidden:!!b.hidden});
+  ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle=INK;ctx.globalAlpha=.2;ctx.beginPath();ctx.ellipse(0,2,r*1.2,r*.3,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.scale(view.face,1);ctx.lineCap='round';ctx.lineJoin='round';CDEPTH=0;const t1=performance.now();
+  try{f.run(CTXF,view,t,creatureK(b,t,r))}catch(e){f.bad=1;console.warn('[creature] drawing failed, using a plain body',e)}
+  while(CDEPTH>0){CDEPTH--;ctx.restore()}ctx.restore();const el=performance.now()-t1;f.ms=f.ms===undefined?el:f.ms*.95+el*.05;if(f.ms>5){f.bad=1;console.warn('[creature] drawing too slow, using a plain body')}return !f.bad}
+/* draw once off-screen at a few poses to catch errors before the creature appears */
+function testCreatureDraw(f){const cv2=document.createElement('canvas');cv2.width=cv2.height=160;let err=null;const X=cv2.getContext('2d');try{CTX_T=X;X.translate(80,130);for(const [ph,v,fl,at] of[[0,0,0,0],[.3,1,0,0],[.7,1,1,1]]){CDEPTH=0;const t1=performance.now();f.run(CTXF,{r:24,face:1,seed:3,hp:3,max:3,ally:false,hidden:false},ph*3,{INK,PAPER,flash:!!fl,ph,v,atk:at,blob:CBLOB,limb:CLIMB,r:24});while(CDEPTH>0){CDEPTH--;X.restore()}if(performance.now()-t1>40)throw new Error('drawing is too slow')}
+    const d=X.getImageData(0,0,160,160).data;let ink=0;for(let i=3;i<d.length;i+=16)if(d[i]>100)ink++;if(ink<40)throw new Error('it draws almost nothing')}catch(e){err=e}finally{CTX_T=null}return err}
+async function castFromWords(c,text){castWait=t0;castStage='The pool imagines your words…';castNote='';const mode=castMode;
   let sample=null;try{sample=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(_){}
-  let svg='';if(sample)try{const r=await Promise.race([sample(`Draw this creature for a hand-drawn game, as one SVG ink drawing: "${text.slice(0,600)}"${castMode==='friend'?' (it will be the player\'s companion)':''}.
-Rules, so the game can animate it:
-- Output ONLY the SVG, starting <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">. No text, no ground, no background, no gradients, no filters.
-- Pure black (#141414) ink on nothing: the body is SOLID FILLED black shapes; details (eyes, markings, wing veins) are white (#f3f0e8) shapes on top.
-- One creature, seen from the side, facing right, centred, filling about 70% of the square.
-- Every leg, wing, tail, horn, arm and head is its own clearly separate shape with a little space around it, so each can move on its own. Keep limbs thick (at least 14px).
-- Eyes: white circles with a small black pupil. A mouth, if any, as a white shape.
-- Loose, characterful storybook ink, a little wobbly, simple enough to read at small size.
-- Keep it compact: under 40 shapes and under 5000 characters in total. Use short paths with few points.`,{modelTier:'default',maxTokens:6000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),60000))]);
-    const T=String(r&&r.text||''),m=T.match(/<svg[\s\S]*?<\/svg>/i);if(m)svg=m[0];else{const a=T.search(/<svg/i);if(a>=0){let u=T.slice(a);u=u.slice(0,u.lastIndexOf('>')+1).replace(/<\/?g\b[^>]*>/gi,'');svg=u+'</svg>'}}}catch(_){}
-  if(svg&&!/xmlns=/.test(svg))svg=svg.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
-  const g=c.getContext('2d');g.fillStyle='#f3f0e8';g.fillRect(0,0,c.width,c.height);
-  const ok=svg&&await new Promise(res=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,c.width,c.height);res(true)};im.onerror=()=>res(false);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
-  castWait=0;castStage='';
-  if(!ok||!inkSprite(c)){say('The pool couldn’t picture that. Try different words, or draw it.',3);return}
-  castCreature(c)}
+  if(!sample){castWait=0;castStage='';say('The pool can’t hear words right now. Try drawing it instead.',3);return}
+  const ref=[drawInkBear,drawWolf].map(f=>{try{return f.toString()}catch(_){return''}}).join('\n\n').slice(0,6000);
+  const prompt=`You are designing a brand-new creature for "Quillshire", a mobile action game drawn entirely in loose black ink on white paper, from the player's words:
+"${text.slice(0,600)}"
+${mode==='friend'?'It will be the player’s COMPANION and travel beside the hero (disposition "friend").':'It is a COMMON MINOR ENEMY that comes in a pack of three; each dies in 2-6 ink darts.'}
+
+Make it as good as the game's own hand-built creatures. Two parts:
+
+1) A design, as JSON in a \`\`\`json block:
+{"name":"1-3 word evocative name","line":"one storybook sentence the spring says as it rises","mechanic":"one plain sentence: how it fights","weakness":"one plain sentence","size":1-5 (most 1-3),"toughness":1-5,"speed":1-5,"fierce":1-5,"disposition":"foe"|"friend"|"shy","role":"fighter"|"support","ability":"heal"|"shield"|"decoy"|"slow"|"haste"|"magnet","abilityLine":"...","pursuit":"stalk"|"circle"|"hitrun"|"zigzag"|"hop"|"ambush"|"flank"|"drift"|"chase"|"kite"|"sentry","passive":"none"|"armor"|"regen"|"thorns"|"swarm"|"ghost","attacks":[exactly 1 {"kind":"volley"|"ring"|"spores"|"lob"|"stomp"|"trail"|"summon"|"dash"|"leap"|"blink"|"beam"|"snare"|"orbit"|"burrow"|"ward","from":"body","every":2.5-6,"power":1,"label":"short move name","shot":"dart"|"blob"|"shard"|"star"|"bubble"|"feather"|"seed"}]}
+Prefer close-in pursuits (stalk, circle, hitrun, flank, chase) unless the words clearly describe a shooter; "kite" and "sentry" keep away from the hero.
+
+2) Its drawing, as the BODY of a JavaScript function in a \`\`\`js block. The game calls it every frame as draw(c, b, t, K):
+- c: a canvas 2D context limited to: beginPath moveTo lineTo quadraticCurveTo bezierCurveTo arc arcTo ellipse rect closePath fill stroke save restore translate rotate scale fillRect strokeRect setLineDash, and fillStyle strokeStyle lineWidth globalAlpha lineCap lineJoin. fill(path) and stroke(path) take a Path2D.
+- The origin is the creature's feet on the ground; up is negative y; it always faces RIGHT (the game mirrors it). Scale everything from b.r (its radius, about 12-30 px); the whole creature should be about 2.5*b.r wide and 2*b.r tall.
+- b: {r, seed, hp, max, ally, hidden}. t: seconds. K: {INK, PAPER, flash, ph, v, atk, blob, limb}.
+  K.ph is the gait phase 0..1 (advances while it moves), K.v is 0..1 how fast it is moving, K.atk is 1 the moment it attacks then falls to 0, K.flash is true for a blink when it is hit: then draw the body PAPER with an INK outline instead of INK.
+  K.blob(cx,cy,rx,ry,seed,t,wobble) returns a wobbly ellipse Path2D; K.limb([[x,y],...],[w0,w1,...]) returns a tapered limb Path2D through the points.
+- Style: SOLID black ink bodies (K.INK) with a thin PAPER outline (lineWidth 2-3, stroke PAPER then fill INK), details in PAPER (eyes, a highlight stroke, markings). Loose and alive: legs/wings/tails animate from K.ph and K.v (a real gait, not sliding), breathing or idle wobble from t, a squash or lunge pose from K.atk. No colours, no text.
+- Rules: plain drawing code only. Use only c, b, t, K, Math and Path2D. No loops without a fixed end (for(let i=0;i<N;i++) is fine), no while, no this, no functions that touch anything else. Keep it under 120 lines and fast.
+Here are two of the game's own creatures for the style and level of craft (they use the full game, yours must use only the parameters above):
+${ref}`;
+  let spec=null,draw=null,last='';
+  for(let attempt=0;attempt<2&&!draw;attempt++){castStage=attempt?'The pool tries again…':'The pool imagines your words…';
+    let txt='';try{const r=await Promise.race([sample(attempt?prompt+`\n\nYour previous drawing code failed: ${last}. Fix it and send both blocks again.`:prompt,{modelTier:'best',maxTokens:8000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),150000))]);txt=String(r&&r.text||'')}catch(e){last=e.message;continue}
+    const js=txt.match(/```json\s*([\s\S]*?)```/i),code=txt.match(/```(?:javascript|js)\b[^\n]*\n([\s\S]*?)```/i);
+    if(js&&!spec)try{spec=JSON.parse(js[1])}catch(_){}
+    if(!code){last='no js block';continue}
+    try{const f=compileCreatureDraw(code[1]);const err=testCreatureDraw(f);if(err)throw err;draw=f}catch(e){last=e.message||String(e)}}
+  castWait=0;castStage='';castNote='';
+  if(!spec&&!draw){say('The pool couldn’t picture that. Try different words, or draw it.',3);return}
+  const K=cleanKit(spec||{name:text.slice(0,24)},{parts:[{id:'body'}]});
+  const S=Object.assign(cleanSpec({name:K.name,line:K.line,mechanic:K.mechanic,size:K.size,toughness:K.toughness,speed:K.speed,move:K.move}),{pursuit:K.pursuit,fierce:K.fierce||3,disposition:K.disposition||'foe',role:K.role||'fighter',ability:K.ability||'heal',abilityLine:K.abilityLine||'',attacks:K.attacks,rage:K.rage||[],passive:K.passive||'none',weakness:K.weakness||'',rageLine:K.rageLine||''});
+  fx.push({k:'paperfly',t:t0,x0:P.x,y0:P.y-20,x1:0,y1:6});
+  const give=o=>{if(o&&draw)o.cdraw={code:draw.code,run:draw.run}};
+  if(mode==='friend'||S.disposition==='friend'){S.disposition='friend';const a=makeAlly(S,null,0,10,mode==='friend');give(a);if(mode==='friend')saveCompanionCode(S,draw&&draw.code);banner(S.name,S.line);setTimeout(()=>say(esc(S.name)+(mode==='friend'?' will travel with you':' takes your side')+'.<br><i>'+esc(S.role==='support'?(S.abilityLine||('It '+ABIL_TXT[S.ability]+'.')):(S.mechanic||'It fights beside you.'))+'</i>',6),2400);return}
+  const b=summonSpec(S,0,10,0,null);give(b);[[-46,26],[46,26]].forEach(([dx,dy],i)=>setTimeout(()=>{const o=summonSpec(S,dx,10+dy,0,null,1);if(o){o.inkName='';give(o)}},350+i*250));
+  if(!draw)setTimeout(()=>say('Its shape didn’t take, so it wears a plain body for now.',3),3000)}
+function saveCompanionCode(S,code){try{localStorage.setItem(COMPK,JSON.stringify({S:{...S,_n:0,_turn:0},code:code||''}))}catch(_){}}
 async function castCreature(c){const f=inkSprite(c);if(!f){say('The page is blank. The pool waits for an idea.',2.6);return}const desc=($('ddesc')&&$('ddesc').value||'').trim();
   fx.push({k:'paperfly',t:t0,x0:P.x,y0:P.y-20,x1:0,y1:6});castWait=t0;castStage='The ink reads your page…';castNote='';
-  let out=null;const mode=castMode;try{out=await wellPipeline(c,desc,mode)}catch(_){}castWait=0;castStage='';castNote='';
+  let out=null;const mode=castMode;castWait=0;castStage='';castNote='';
   if(out&&out.rig){const base=specFromShape(f),K=out.kit||{...base,passive:'none',rage:[],weakness:'',attacks:base.attacks.map(a=>({...a,from:''}))};
     const S=Object.assign(cleanSpec({name:K.name,line:K.line,mechanic:K.mechanic,size:K.size,toughness:K.toughness,speed:K.speed,move:K.move}),{pursuit:K.pursuit,fierce:K.fierce||3,disposition:K.disposition||'foe',role:K.role||'fighter',ability:K.ability||'heal',abilityLine:K.abilityLine||'',attacks:K.attacks,rage:K.rage||[],passive:K.passive||'none',weakness:K.weakness||'',rageLine:K.rageLine||''});
     if(mode==='friend'||S.disposition==='friend'){if(mode==='friend'){S.disposition='friend'}const a=makeAlly(S,out.rig,0,10,mode==='friend');if(mode==='friend')saveCompanion(S,out.rig);banner(S.name,S.line);setTimeout(()=>say(esc(S.name)+(mode==='friend'?' will travel with you':' takes your side')+'.<br><i>'+esc(S.role==='support'?(S.abilityLine||('It '+ABIL_TXT[S.ability]+'.')):(S.mechanic||'It fights beside you.'))+'</i>',6),2400);return}
@@ -2995,10 +3042,10 @@ function renderMap(){const inCath=!!(room&&ROOMS[room]&&ROOMS[room].cath),capM=a
   g.font='italic 11px "Cormorant Garamond",serif';g.lineWidth=3;g.strokeStyle=MP;g.strokeText('you',px+14,py-2);g.fillStyle=MI;g.fillText('you',px+14,py-2);
   $('maplist').innerHTML=PLACES().map(pl=>`<button data-k="${pl.k}" aria-pressed="${!!(waypoint&&waypoint.k===pl.k)}"><i style="background:${pl.c}"></i>${pl.n}</button>`).join('')}
 let miniAng=-Math.PI/2;
-function renderMini(){const c=$('mini');if(c.hidden||!arena)return;const w=112,h=100,d=Math.min(2,devicePixelRatio||1);if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d;miniBase=null}const g=c.getContext('2d');if(room&&ROOMS[room]&&ROOMS[room].cath){g.setTransform(d,0,0,d,0,0);cathMapDraw(g,w,h,true);miniBase=null;return}mapExt();
+function renderMini(){const c=$('mini');if(c.hidden)return;const w=112,h=100,d=Math.min(2,devicePixelRatio||1);if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d;miniBase=null}const g=c.getContext('2d');if(room&&ROOMS[room]&&ROOMS[room].cath){g.setTransform(d,0,0,d,0,0);cathMapDraw(g,w,h,true);miniBase=null;return}mapExt();
   /* fit the region inside the square, letterboxed on paper */
   const ar=(MAPX1-MAPX0)/(MAPY1-MAPY0),fw=ar>w/h?w:h*ar,fh=fw/ar,ox=(w-fw)/2,oy=(h-fh)/2;
-  if(!miniBase)miniBase=region==='city'&&CITY==='capital'?capBook(fw,fh,d,true):region==='city'?cityPlate(fw,fh,d,true):grayCv(geoMapBase(fw,fh,d,true));
+  if(!miniBase)miniBase=!arena?buildMapBase(fw,fh,d):region==='city'&&CITY==='capital'?capBook(fw,fh,d,true):region==='city'?cityPlate(fw,fh,d,true):grayCv(geoMapBase(fw,fh,d,true));
   g.setTransform(1,0,0,1,0,0);g.fillStyle=MP;g.fillRect(0,0,c.width,c.height);g.drawImage(miniBase,Math.round(ox*d),Math.round(oy*d));g.setTransform(d,0,0,d,0,0);
   const S=(x,y)=>{const [a,b]=mapXY(x,y,fw,fh);return[a+ox,b+oy]};g.fillStyle=MI;
   if(waypoint){let pts;if(region==='city'&&CITY==='capital')pts=capRoute(P.x-OC.x,P.y-OC.y,waypoint.x-OC.x,waypoint.y-OC.y).map(([x,y])=>S(OC.x+x,OC.y+y));else pts=[S(P.x,P.y),S(waypoint.x,waypoint.y)];let acc=0;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],L=Math.hypot(x1-x0,y1-y0);while(acc<=L){if(i>1||acc>6)g.fillRect(x0+(x1-x0)*(L?acc/L:0)-.9,y0+(y1-y0)*(L?acc/L:0)-.9,1.8,1.8);acc+=4}acc-=L}const [ex,ey]=pts[pts.length-1];g.beginPath();g.arc(ex,ey,3.4,0,6.283);g.fill()}
@@ -3020,7 +3067,7 @@ function drawWaypoint(t){if(!waypoint||(inLevel&&!arena))return;const dx=waypoin
   else{const a=Math.atan2(sy-H/2,sx-W/2),cx=W/2,cy=H/2,rx=W/2-34,ry=H/2-120;const k=Math.min(rx/Math.abs(Math.cos(a)||1e-6),ry/Math.abs(Math.sin(a)||1e-6)),ax=cx+Math.cos(a)*k,ay=cy+Math.sin(a)*k;
     ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
     ctx.font='700 13px "Cormorant Garamond",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=PAPER;const lx=ax-Math.cos(a)*30,ly=ay-Math.sin(a)*24;ctx.strokeText(waypoint.n,lx,ly);ctx.fillStyle=INK;ctx.fillText(waypoint.n,lx,ly)}}
-function enterLevel(){if(inLevel||!doorAt)return;if(doorAt==='story'&&!window.__slotOK){openSlots();return}$('colbtn').hidden=doorAt!=='vale';if(doorAt==='story'){document.body.classList.add('story');$('leave').hidden=false}waypoint=null;closeMap();region=doorAt;inLevel=true;fogT=t0;best=bestOf(region);$('enter').hidden=true;document.body.classList.remove('lobby');hintEl.classList.add('off');
+function enterLevel(){if(inLevel||!doorAt)return;if(doorAt==='well'){openCreatureDraw();return}if(doorAt==='story'&&!window.__slotOK){openSlots();return}$('colbtn').hidden=doorAt!=='vale';if(doorAt==='story'){document.body.classList.add('story');$('leave').hidden=false}waypoint=null;closeMap();region=doorAt;inLevel=true;fogT=t0;best=bestOf(region);$('enter').hidden=true;document.body.classList.remove('lobby');hintEl.classList.add('off');
   P.sx=P.x;P.sy=P.y;round=0;queue=[];breakT=2.5;sailT=t0;breakT=3.6;renderHearts();renderJar();renderBar()}
 $('enter').addEventListener('click',()=>{start();enterLevel()});
 {const tb=$('testbtn'),upd=()=>{tb.textContent='Test mode: '+(TEST?'on':'off');tb.setAttribute('aria-pressed',TEST);$('sandbtn').hidden=!TEST};upd();tb.addEventListener('click',e=>{e.stopPropagation();TEST=!TEST;try{localStorage.setItem('inkwander-test',TEST?'1':'0')}catch(_){}upd()})}
@@ -3141,8 +3188,8 @@ function update(dt,t){
   if(t>sayLock){const sk=near&&nd<110?near.t:'';if(sk!==sayKey){sayKey=sk;if(sk){sayEl.textContent=SAY[sk];sayEl.classList.add('on')}else sayEl.classList.remove('on')}}
 
   /* lobby: the tall woods are the door */
-  if(!inLevel&&!P.dead){let d=null;for(const k in LM)if(Math.hypot(P.x-LM[k].x,(P.y-LM[k].y)*1.3)<100)d=k;if(!d&&P.x<PIER.x0+90&&Math.abs(P.y-PIER.y)<PIER.hw+12)d='sea';{const nw=Math.hypot(P.x-WELL.x,(P.y-WELL.y)*1.3)<120;if(nw!==window.__nearWell){window.__nearWell=nw;$('drawbtn').classList.toggle('near',nw)}}
-    if(d!==doorAt){doorAt=d;$('enter').hidden=!d;$('storybtn').style.visibility=d?'hidden':'';if(d){const b=bestOf(d);$('enter').firstChild.textContent=d==='story'?'Enter Nibwick':REGIONS[d].door;$('enterSub').textContent=d==='story'?(readSave()?'continue your story':'begin the story'):b?'best '+b.toLocaleString():'the blots are waiting'}}}
+  if(!inLevel&&!P.dead){let d=null;for(const k in LM)if(Math.hypot(P.x-LM[k].x,(P.y-LM[k].y)*1.3)<100)d=k;if(!d&&P.x<PIER.x0+90&&Math.abs(P.y-PIER.y)<PIER.hw+12)d='sea';if(!d&&Math.hypot(P.x-WELL.x,(P.y-WELL.y)*1.3)<120)d='well';
+    if(d!==doorAt){doorAt=d;$('enter').hidden=!d;$('storybtn').style.visibility=d?'hidden':'';if(d){const b=bestOf(d);$('enter').firstChild.textContent=d==='well'?'Draw a creature':d==='story'?'Enter Nibwick':REGIONS[d].door;$('enterSub').textContent=d==='well'?'cast it into the pool':d==='story'?(readSave()?'continue your story':'begin the story'):b?'best '+b.toLocaleString():'the blots are waiting'}}}
   if(!inLevel&&document.body.classList.contains('duel')&&!blots.some(b=>(b.ink||b.spec)&&!b.dead))document.body.classList.remove('duel');
   for(const b of blots)if(b.spec&&!b.dead)specAct(b,t,dt);updSfx(t);if(!window.__compL){window.__compL=1;loadCompanion()}updAllies(t,dt);if(region==='city'){capTick(dt);pitTick(dt)}
   if(storyLand)storyRoam(dt);
@@ -4038,7 +4085,7 @@ function draw(now,t){
   if(room)drawRoomFront(t);
   if(t-fadeT<.42){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=INK;ctx.globalAlpha=Math.max(0,1-Math.abs(t-fadeT-.2)/.2);ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
   if(arena&&!room&&region!=='story'&&region!=='svale'){ctx.save();ctx.translate(OC.x,OC.y);ctx.scale(1,.8);const g=ctx.createRadialGradient(0,0,AR-220,0,0,AR+200);g.addColorStop(0,'rgba(236,235,231,0)');g.addColorStop(1,'rgba(236,235,231,1)');ctx.fillStyle=g;ctx.fillRect(-AR*1.8,-AR*1.8,AR*3.6,AR*3.6);ctx.restore()}
-  if(arena&&(!room||(ROOMS[room]&&ROOMS[room].cath))&&t-(window.__mt||0)>.1){window.__mt=t;renderMini()}
+  if((!room||(ROOMS[room]&&ROOMS[room].cath))&&t-(window.__mt||0)>.1){window.__mt=t;renderMini()}
   ctx.font='700 16px "Cormorant Garamond",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=PAPER;
   for(const f of floats){const a=t-f.t;ctx.globalAlpha=1-a;ctx.strokeText(f.txt,f.x,f.y-a*26);ctx.fillStyle=INK;ctx.fillText(f.txt,f.x,f.y-a*26)}
   ctx.globalAlpha=1;

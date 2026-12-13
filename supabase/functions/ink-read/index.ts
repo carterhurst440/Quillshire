@@ -8,6 +8,7 @@ const MODELS: Record<string, string> = {
   quick: Deno.env.get("MODEL_QUICK") ?? "claude-haiku-5-5",
   default: Deno.env.get("MODEL_DEFAULT") ?? "claude-sonnet-5-5",
   complex: Deno.env.get("MODEL_COMPLEX") ?? "claude-sonnet-5-5",
+  best: Deno.env.get("MODEL_BEST") ?? "claude-opus-5-5",
 };
 const cors = {
   "Access-Control-Allow-Origin": "*",
