@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#e4e3df">
+<meta name="theme-color" content="#d9d8d4">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Ink Wander · Inkwell</title>
 <meta name="claude:search" content="A top-down action exploration game drawn like black ink pen on white paper. A tiny hooded figure fights wobbling ink-blot monsters, fills an ink jar with each kill, and spends points Quest 64 style: Black upgrades the core flick from single darts to homing rockets, while Red, Yellow and Blue each hold one special that a new level replaces with a stronger one; two primaries at level 3 fork into Purple, Orange or Green. Minimalist monochrome art with bursts of colour.">
@@ -17,7 +17,7 @@
    LAYOUT: full-bleed canvas; hearts and jar top-left; spell bar bottom-left; flick and cast bottom-right; the Inkwell tree as a paper sheet. */
 :root{color-scheme:light;--bg:#ecebe7;--ink:#141414;--cur:#141414}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 "Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#d9d8d4;color:var(--ink);overflow:hidden;font:16px/1.5 "Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* v86 story HUD: satchel + ink bottle on top, hearts beneath, lobby lives in the map */
@@ -149,7 +149,7 @@ body #sdet{left:10px!important;top:calc(max(10px,env(safe-area-inset-top)) + 212
 <body class="lobby">
 <style>
 #hud,#bar,#btns,#say,#hint{z-index:2}
-#c{position:fixed;inset:0;z-index:0;width:100%;height:100%;touch-action:none;display:block}
+#c{position:fixed;left:0;top:0;z-index:0;width:100vw;height:100vh;height:100lvh;touch-action:none;display:block}
 #hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;display:flex;gap:10px;align-items:flex-start}
 #jar{width:48px;height:60px;border:0;background:none;padding:0;cursor:pointer;position:relative}
 #jar svg{width:48px;height:60px;display:block;transform-origin:50% 100%}
@@ -3095,7 +3095,7 @@ $('cast').addEventListener('pointerdown',e=>{e.preventDefault();start();cast(t0)
 window.inkwellDev=n=>{points+=n||10;renderJar()};
 
 function resize(){
-  DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const n=document.createElement('canvas');n.width=n.height=180;const nc=n.getContext('2d'),id=nc.createImageData(180,180);
   for(let k=0;k<id.data.length;k+=4){const v=Math.random()*90|0;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=Math.random()*22|0}
@@ -3161,7 +3161,7 @@ function update(dt,t){
     geoCollide(dt);storyNear();
     if(seaMode){
     const h=wake[0];if(!h||Math.hypot(P.x-h.x,P.y-h.y)>9){wake.unshift({x:P.x,y:P.y,t});if(wake.length>40)wake.pop()}}}
-  else{const wade=shoreAt(P.y,t)-14;if(P.x<wade){if(!inLevel&&Math.abs(P.y-PIER.y)<PIER.hw+10&&P.x>PIER.x0-6){P.y=Math.max(PIER.y-PIER.hw+5,Math.min(PIER.y+PIER.hw-5,P.y));if(P.x<PIER.x0+10){P.x=PIER.x0+10;P.kx=Math.max(0,P.kx)}}else{P.x=wade;P.kx=Math.max(0,P.kx)}}
+  else{if(!inLevel)lobbyCollide();const wade=shoreAt(P.y,t)-14;if(P.x<wade){if(!inLevel&&Math.abs(P.y-PIER.y)<PIER.hw+10&&P.x>PIER.x0-6){P.y=Math.max(PIER.y-PIER.hw+5,Math.min(PIER.y+PIER.hw-5,P.y));if(P.x<PIER.x0+10){P.x=PIER.x0+10;P.kx=Math.max(0,P.kx)}}else{P.x=wade;P.kx=Math.max(0,P.kx)}}
    if(inLevel){const Rg=REGIONS[region];if(P.x<Rg.min){P.x=Rg.min;P.kx=0}if(P.x>Rg.max){P.x=Rg.max;P.kx=0}}}
   const sp=Math.hypot(P.vx,P.vy);P.ph+=sp*dt*.17;P.sp=sp;
   if(jumpQ&&P.rootT>t){P.rootT-=.45;burst(P.x,P.y-4,INK,6,80)}else if(jumpQ&&P.z===0&&!P.dead&&!seaMode)P.vz=265;jumpQ=0;
@@ -3955,6 +3955,20 @@ function drawRockfalls(t){ctx.save();for(const r of ROCKS){const p=Math.min(1,(t
     else{const a=Math.max(0,1-(t-r.land)/6);ctx.globalAlpha=a;ctx.fillStyle=INK;ctx.save();ctx.translate(r.x,r.y);canyonShape('boulder',rng((r.x|0)+(r.y|0)),t);ctx.restore();ctx.globalAlpha=a*.4;ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<6;k++){const an=k/6*6.283;ctx.moveTo(r.x+Math.cos(an)*20,r.y+Math.sin(an)*8);ctx.lineTo(r.x+Math.cos(an)*34,r.y+Math.sin(an)*13)}ctx.stroke()}}
   ctx.globalAlpha=1;ctx.restore()}
 
+
+/* ---------- lobby collision: stones, buildings, rocks, trunks and props are solid; fields, grass and springs are not ---------- */
+const LSOL_G={oak:[16,7],dead:[8,4],spire:[10,5],palm:[7,4],rocks:[62,20],stump:[16,7],shroom:[7,4],mill:[42,18],hut:[42,16],skull:[30,12],wreck:[82,26],tent:[42,16],lighthouse:[22,10]};
+const LSOL_P={windmill:22,cottage:28,hay:18,rock:12,spire:8,deadtree:7,crystal:8,hedge:18,lighthouse:18,volcano:40,boulder:15,hoodoo:8,cactus:5,mesa:84,butte:44,driftwood:0};
+function lobbySolids(){const out=[],px=P.x,py=P.y,near=(x,y,r)=>Math.abs(x-px)<r+120&&Math.abs(y-py)<r*.5+120;
+  for(const g of LBITS){let e=null;if(LSOL_G[g.gk])e=LSOL_G[g.gk];else if(g.gk==='mesa'||g.gk==='butte')e=[g.w/2*.92,g.w*.1];else if(g.gk==='hoodoog')e=[8*g.ht/70,4*g.ht/70];else if(g.gk==='cactusg')e=[5*g.ht/40,3*g.ht/40];
+    else if(g.gk==='archg'){const sc=g.sc||2.6;for(const k of[-1,1])if(near(g.x+k*49*sc,g.y,30*sc))out.push({x:g.x+k*49*sc,y:g.y-2,rx:13*sc,ry:5*sc});continue}
+    if(e&&near(g.x,g.y,e[0]))out.push({x:g.x,y:g.y,rx:e[0],ry:e[1]})}
+  const c0=Math.floor((px-200)/CH),c1=Math.floor((px+200)/CH),r0=Math.floor((py-200)/CH),r1=Math.floor((py+200)/CH);
+  for(let a=c0;a<=c1;a++)for(let b=r0;b<=r1;b++){const c=chunk(a,b);
+    for(const o of c.objs){if(o.t==='menhir'){const wide=o.v==='tri'||o.v==='brokentri'?2.6:o.v==='fallen'?2.2:1;if(near(o.x,o.y,40))out.push({x:o.x,y:o.y,rx:(o.w||18)*.6*wide,ry:7})}else if((o.t==='stone'||o.t==='door'||o.t==='pole')&&near(o.x,o.y,20))out.push({x:o.x,y:o.y,rx:o.t==='pole'?5:12,ry:o.t==='pole'?3:6})}
+    if(c.ld)for(const g of c.ld.deco){const r=LSOL_P[g.kind];if(r&&near(g.x,g.y,r*g.s))out.push({x:g.x,y:g.y,rx:r*g.s,ry:Math.max(3,r*g.s*.36)})}}
+  return out}
+function lobbyCollide(){for(const s of lobbySolids()){const nx=(P.x-s.x)/s.rx,ny=(P.y-s.y)/s.ry,d=Math.hypot(nx,ny);if(d<1){const k=d<1e-3?1:1/d;P.x=s.x+(d<1e-3?1:nx*k)*s.rx;P.y=s.y+(d<1e-3?0:ny*k)*s.ry;P.vx*=.6;P.vy*=.6;P.kx*=.3;P.ky*=.3}}}
 function jag(x0,y0,x1,y1,n,amp,j){ctx.moveTo(x0,y0);for(let i=1;i<=n;i++){const u=i/n,e=i===n?0:1;ctx.lineTo(x0+(x1-x0)*u+(j()-.5)*amp*e,y0+(y1-y0)*u+(j()-.5)*amp*e)}}
 function draw(now,t){
   const bo=RM?0:Math.floor(now/130)%3,sh=RM?0:shake*16;
