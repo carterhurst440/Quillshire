@@ -19,8 +19,8 @@ h1{margin:0;text-align:center;font-weight:500;font-size:clamp(46px,9vw,74px);lin
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--ink)}
 .rule span{font-size:16px}
 h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;text-align:center}
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.door{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 16px 18px;border:2px solid var(--ink);border-radius:12px;background:#fbf8f1;color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.door{font:inherit;cursor:pointer;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 16px 18px;border:2px solid var(--ink);border-radius:12px;background:#fbf8f1;color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
 .door:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--ink)}
 .door:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
 .door svg{width:44px;height:40px}
@@ -54,29 +54,35 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
   <div class="rule"><span>✦</span></div>
 
   <nav class="doors" aria-label="Main">
-    <a class="door main" href="/play/">
+    <a class="door main" href="/play/?test=0">
       <svg viewBox="0 0 44 40" fill="none" aria-hidden="true"><path d="M8 34h28M12 34V18h20v16M10 18h24M14 18V8h16v10M12 8h20L22 2z" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <b>Play</b><small>The lobby: an arcade arena, or step into the well to begin the story.</small></a>
-    <a class="door" href="/play/?go=sandbox&amp;test=1">
-      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M17 4h10M18.5 4v11L8 34c-1 2 0 4 2.5 4h23c2.5 0 3.5-2 2.5-4L25.5 15V4"/><path d="M12 27h20"/></svg>
-      <b>Sandbox</b><small>Spawn any creature, try every weapon, poison, colour on and off.</small></a>
+      <b>Arcade</b><small>The lobby: draw a creature at the well, or walk into an arena.</small></a>
+    <a class="door main" href="/play/?go=story&amp;test=0">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true"><path d="M22 7v29M22 7c-4-3-10-3-15 0v29c5-3 11-3 15 0 4-3 10-3 15 0V7c-5-3-11-3-15 0z" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <b>Story</b><small>Three save slots. Begin in Nibwick, or carry on where you left off.</small></a>
+    <button class="door" id="sandDoor" type="button" aria-expanded="false" aria-controls="sandList">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><circle cx="22" cy="20" r="15"/><path d="M22 5v6M22 29v6M7 20h6M31 20h6M22 20l6-6"/></svg>
+      <b>Sandbox</b><small>Go anywhere in the story and look around. Test mode on.</small></button>
     <a class="door" id="labLink" href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M22 7v29M22 7c-4-3-10-3-15 0v29c5-3 11-3 15 0 4-3 10-3 15 0V7c-5-3-11-3-15 0z"/></svg>
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M8 6h20l8 8v20H8z"/><path d="M28 6v8h8M14 20h16M14 26h12"/></svg>
       <b>Story Lab</b><small>Creatures, regions, relics, the plot and the story atlas. Opens in Claude.</small></a>
   </nav>
 
-  <h2>Jump into the story</h2>
-  <div class="jumps">
-    <a href="/play/?go=story&amp;test=1">Nibwick</a>
-    <a href="/play/?go=vale&amp;test=1">The Vale</a>
-    <a href="/play/?go=city:capital&amp;test=1">Illumina</a>
-    <a href="/play/?go=city:penman&amp;test=1">The Penman</a>
-    <a href="/play/?go=city:isle&amp;test=1">Glasswick Isle</a>
-    <a href="/play/?go=city:monastery&amp;test=1">The Monastery</a>
-    <a href="/play/?go=city:academy&amp;test=1">Fontman Academy</a>
-    <a href="/play/?go=city:screen&amp;test=1">Screenland</a>
-    <a href="/play/?go=city:hollow&amp;test=1">The Red Hollow</a>
-  </div>
+  <section id="sandList" hidden>
+    <h2>Sandbox: go anywhere</h2>
+    <div class="jumps">
+      <a href="/play/?go=nibwick&amp;test=1">Nibwick</a>
+      <a href="/play/?go=vale&amp;test=1">The Vale</a>
+      <a href="/play/?go=city:capital&amp;test=1">Illumina</a>
+      <a href="/play/?go=city:penman&amp;test=1">The Penman</a>
+      <a href="/play/?go=city:isle&amp;test=1">Glasswick Isle</a>
+      <a href="/play/?go=city:monastery&amp;test=1">The Monastery</a>
+      <a href="/play/?go=city:academy&amp;test=1">Fontman Academy</a>
+      <a href="/play/?go=city:screen&amp;test=1">Screenland</a>
+      <a href="/play/?go=city:hollow&amp;test=1">The Red Hollow</a>
+      <a href="/play/?go=sandbox&amp;test=1">Creature testing ground</a>
+    </div>
+  </section>
 
   <h2>Arcade leaders</h2>
   <section class="board" aria-live="polite">
@@ -85,13 +91,14 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
   </section>
 
   <p class="status" id="status">Checking the cloud…</p>
-  <div class="admin"><a href="https://github.com/carterhurst440/Quillshire" target="_blank" rel="noopener">GitHub</a><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase</a><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel</a><a href="/play/?test=0">Play without test mode</a></div>
+  <div class="admin"><a href="https://github.com/carterhurst440/Quillshire" target="_blank" rel="noopener">GitHub</a><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase</a><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel</a></div>
 </main>
 <script src="/js/config.js"></script>
 <script src="/js/cloud.js"></script>
 <script>
 (()=>{const cfg=window.QS_CONFIG||{},$=id=>document.getElementById(id);
   $('labLink').href=cfg.storyLabUrl||'#';
+  $('sandDoor').addEventListener('click',()=>{const L=$('sandList'),open=L.hidden;L.hidden=!open;$('sandDoor').setAttribute('aria-expanded',String(open));if(open)L.scrollIntoView({behavior:'smooth',block:'nearest'})});
   const ARENAS=[['forest','Inkwood'],['sea','Tidewater'],['vale','The Vale'],['mire','The Mire'],['ashen','The Ashen']];
   const tabs=document.querySelector('.board .tabs');let cur='forest';
   tabs.innerHTML=ARENAS.map(([k,n])=>`<button data-a="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
