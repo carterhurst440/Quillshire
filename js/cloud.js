@@ -95,4 +95,41 @@
     }
   };
   window.QS = QS;
+
+  /* ---- Claude, outside an artifact ----
+     Inside a Claude artifact the game uses the built-in claude.use('sample'). On our own site
+     that doesn't exist, so we provide the same shape and route it through the ink-read Edge
+     Function, which holds the Anthropic key. sample(prompt, opts) -> {text};
+     sample.json(prompt, opts) -> parsed object. opts: {images:[Blob], modelTier, onText}. */
+  const toB64 = (blob) => new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = fail; r.readAsDataURL(blob);
+  });
+  async function ask(prompt, opts = {}, json = false) {
+    const c = await ready();
+    const images = await Promise.all((opts.images || []).slice(0, 3).map(toB64));
+    const { data, error } = await c.functions.invoke('ink-read', { body: { prompt, images, tier: opts.modelTier || 'default', json } });
+    if (error) {
+      let msg = error.message;
+      try { const b = await error.context.json(); if (b && b.error) msg = b.error; } catch (_) {}
+      throw new Error(msg);
+    }
+    const text = (data && data.text) || '';
+    if (opts.onText) try { opts.onText({ text }); } catch (_) {}
+    return text;
+  }
+  const sample = async (prompt, opts) => ({ text: await ask(prompt, opts, false) });
+  sample.json = async (prompt, opts) => {
+    const t = (await ask(prompt, opts, true)).replace(/```(?:json)?/g, '');
+    const a = Math.min(...['{', '['].map(ch => { const i = t.indexOf(ch); return i < 0 ? Infinity : i; }));
+    const b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+    if (!isFinite(a) || b < a) throw new Error('No JSON in reply');
+    return JSON.parse(t.slice(a, b + 1));
+  };
+  QS.sample = sample;
+  if (enabled && typeof window.claude === 'undefined') {
+    window.claude = { use: async (name) => (name === 'sample' ? sample : null) };
+    ready().catch(() => {}); // sign in early so the first drawing isn't slowed down
+  }
 })();
