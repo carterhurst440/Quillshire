@@ -16,13 +16,22 @@ const cors = {
 };
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-const apiKey = () =>
-  Deno.env.get("ANTHROPIC_API_KEY") ?? Deno.env.get("ANTHROPIC_KEY") ?? Deno.env.get("CLAUDE_API_KEY") ?? "";
+// The usual name is ANTHROPIC_API_KEY; failing that, use any secret whose value is an Anthropic key.
+let keyName = "";
+const apiKey = () => {
+  for (const n of ["ANTHROPIC_API_KEY", "ANTHROPIC_KEY", "CLAUDE_API_KEY"]) {
+    const v = Deno.env.get(n); if (v) { keyName = n; return v.trim(); }
+  }
+  for (const [n, v] of Object.entries(Deno.env.toObject())) {
+    if (typeof v === "string" && v.trim().startsWith("sk-ant-")) { keyName = n; return v.trim(); }
+  }
+  return "";
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   // health check: says whether the key is set, never what it is
-  if (req.method === "GET") return reply({ ok: true, keySet: apiKey().length > 0 });
+  if (req.method === "GET") { const k = apiKey(); console.log("key from", keyName || "none"); return reply({ ok: true, keySet: k.length > 0 }); }
   if (req.method !== "POST") return reply({ error: "method" }, 405);
   try {
     const sb = createClient(
@@ -46,7 +55,7 @@ Deno.serve(async (req) => {
     if (!allowed) return reply({ error: "The ink spring is resting. Try again tomorrow." }, 429);
 
     const key = apiKey();
-    if (!key) return reply({ error: "no Anthropic key set" }, 500);
+    if (!key) { console.error("no Anthropic key among secrets:", Object.keys(Deno.env.toObject()).filter((n) => !n.startsWith("SUPABASE_")).join(", ")); return reply({ error: "no Anthropic key set" }, 500); }
     const content = [
       ...images.map((data: string) => ({ type: "image", source: { type: "base64", media_type: "image/png", data } })),
       { type: "text", text: prompt },
