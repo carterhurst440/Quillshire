@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e5dc">
+<title>Sound Studio · Quillshire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3efe6;--bg:#e9e5dc;--ink:#141414;--mute:#6b665c;--line:#c9c2b4;--gold:#b8860b;--red:#9b2318}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 'Cormorant Garamond',Georgia,serif;-webkit-text-size-adjust:100%}
+body{padding:max(14px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
+.wrap{max-width:860px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+header a{color:var(--ink);text-decoration:none;font-size:15px;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px}
+h1{font-size:30px;margin:0;font-weight:700;letter-spacing:.02em}
+h2{font-size:15px;letter-spacing:.18em;text-transform:uppercase;margin:22px 0 8px;font-weight:700}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:14px;box-shadow:3px 3px 0 var(--ink)}
+.muted{color:var(--mute);font-size:15px}
+button,.btn{font:600 16px 'Cormorant Garamond',serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:38px}
+button.primary{background:var(--ink);color:var(--paper)}
+button.danger{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=email],input[type=password],textarea{font:500 17px 'Cormorant Garamond',serif;width:100%;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;background:#fbf9f4;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin:6px 0 4px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.slot{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.slot:last-child{border-bottom:0}
+.slot b{font-size:18px}
+.slot .d{grid-column:1/-1;color:var(--mute);font-size:14px;margin-top:-4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:15px;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;background:#fbf9f4;max-width:100%}
+.chip.empty{border-style:dashed;color:var(--mute)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.play{width:38px;height:38px;padding:0;display:inline-grid;place-items:center;border-radius:50%}
+.lib{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.lib:last-child{border-bottom:0}
+.drop{border:2px dashed var(--ink);border-radius:14px;padding:18px;text-align:center;background:#fbf9f4}
+.drop.on{background:#efe7d4}
+#sheet{position:fixed;inset:0;background:rgba(20,20,20,.35);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheet[hidden]{display:none}
+#sheet .card{width:min(860px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#wave{width:100%;height:140px;display:block;touch-action:none;border:1.5px solid var(--ink);border-radius:10px;background:#fbf9f4;cursor:pointer}
+.times{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.slider{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:8px 0}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.pick{display:grid;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
+.pick button{text-align:left;border-radius:10px;display:flex;justify-content:space-between;gap:8px}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:16px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.prog{height:6px;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ink);width:0}
+@media (max-width:520px){.slider{grid-template-columns:86px 1fr 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="/">← Home</a><h1>Sound Studio</h1></header>
+
+  <section id="authBox" class="card" hidden>
+    <p style="margin-top:0">Sign in to upload and edit sounds. Anyone can listen; only admins can change them.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button class="primary" id="signIn">Sign in</button><button id="signUp">Create account</button></div>
+    <p class="muted" id="authNote"></p>
+  </section>
+
+  <section id="notAdmin" class="card" hidden>
+    <p style="margin-top:0">Signed in as <b id="whoami"></b>, but this account isn't an admin yet. Ask Claude to make it one, then reload.</p>
+    <button id="signOut1">Sign out</button>
+  </section>
+
+  <main id="app" hidden>
+    <div class="row" style="justify-content:space-between"><div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="slots">Where sounds play</button><button role="tab" aria-selected="false" data-tab="lib">Library</button></div><button id="signOut" class="muted" style="font-size:14px">Sign out</button></div>
+
+    <div id="tab-slots"></div>
+
+    <div id="tab-lib" hidden>
+      <div class="drop" id="drop"><p style="margin:0 0 8px"><b>Upload sounds</b> — music, effects, voice. MP3, WAV, M4A, OGG, up to 50 MB.</p><input type="file" id="file" accept="audio/*" multiple hidden><button class="primary" id="pickFile">Choose files</button><div class="prog" id="prog" hidden><i></i></div></div>
+      <h2>Your sounds</h2><div class="card" id="libList"></div>
+    </div>
+  </main>
+</div>
+
+<div id="sheet" hidden><div class="card" id="sheetBody" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="/js/config.js"></script>
+<script src="/js/vendor/supabase.js"></script>
+<script>
+(() => {
+const cfg = window.QS_CONFIG || {}, $ = id => document.getElementById(id);
+const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+let sounds = [], slots = [], AC = null, nowPlaying = null;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
+const url = s => cfg.supabaseUrl + '/storage/v1/object/public/sounds/' + s.path.split('/').map(encodeURIComponent).join('/');
+const ac = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; };
+const bufs = {};
+const buffer = s => bufs[s.id + s.path] || (bufs[s.id + s.path] = fetch(url(s)).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac().decodeAudioData(a, ok, no))));
+
+/* ---------- auth ---------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  const user = session && session.user;
+  $('authBox').hidden = $('notAdmin').hidden = $('app').hidden = true;
+  if (!user || user.is_anonymous) { $('authBox').hidden = false; return; }
+  const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
+  if (!prof || !prof.is_admin) { $('whoami').textContent = user.email || user.id; $('notAdmin').hidden = false; return; }
+  $('app').hidden = false; await refresh();
+}
+$('signIn').onclick = async () => { $('authNote').textContent = 'Signing in…'; const { error } = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }); $('authNote').textContent = error ? error.message : ''; if (!error) boot(); };
+$('signUp').onclick = async () => { const email = $('em').value.trim(), password = $('pw').value; if (password.length < 8) { $('authNote').textContent = 'Use a password of at least 8 characters.'; return; } $('authNote').textContent = 'Creating…'; const { data, error } = await sb.auth.signUp({ email, password }); if (error) { $('authNote').textContent = error.message; return; } $('authNote').textContent = data.session ? '' : 'Account created. Ask Claude to confirm it and make it an admin, then sign in.'; if (data.session) boot(); };
+$('signOut').onclick = $('signOut1').onclick = async () => { await sb.auth.signOut(); boot(); };
+
+/* ---------- data ---------- */
+async function refresh() {
+  const [a, b] = await Promise.all([sb.from('sounds').select('*').order('created_at', { ascending: false }), sb.from('sound_slots').select('*').order('ord')]);
+  sounds = a.data || []; slots = b.data || []; renderSlots(); renderLib();
+}
+const soundById = id => sounds.find(s => s.id === id);
+
+/* ---------- playback (trim, volume, fades, loop) ---------- */
+function stop() { if (nowPlaying) { try { nowPlaying.src.stop(); } catch (_) {} nowPlaying.onend && nowPlaying.onend(); nowPlaying = null; } }
+async function play(s, opts = {}) {
+  stop(); const A = ac();
+  let b; try { b = await buffer(s); } catch (e) { toast('Could not load that sound.'); return; }
+  const a = Math.min(s.trim_start || 0, b.duration), e = Math.min(b.duration, s.trim_end || b.duration), d = Math.max(.01, e - a), t = A.currentTime;
+  const src = A.createBufferSource(), g = A.createGain(); src.buffer = b; const v = s.volume ?? 1, fi = Math.min(s.fade_in || 0, d / 2), fo = Math.min(s.fade_out || 0, d / 2);
+  g.gain.setValueAtTime(fi ? 0 : v, t); if (fi) g.gain.linearRampToValueAtTime(v, t + fi);
+  if (s.loop) { src.loop = true; src.loopStart = a; src.loopEnd = e; src.start(t, a); }
+  else { if (fo) { g.gain.setValueAtTime(v, t + d - fo); g.gain.linearRampToValueAtTime(0, t + d); } src.start(t, a, d); }
+  src.connect(g); g.connect(A.destination);
+  nowPlaying = { src, s, t0: t, a, e, loop: !!s.loop, onend: opts.onend };
+  src.onended = () => { if (nowPlaying && nowPlaying.src === src) { nowPlaying.onend && nowPlaying.onend(); nowPlaying = null; } };
+}
+const playBtn = s => `<button class="play" data-play="${s.id}" aria-label="Play ${esc(s.name)}">▶</button>`;
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-play]'); if (!p) return;
+  const s = soundById(p.dataset.play); if (!s) return;
+  if (nowPlaying && nowPlaying.s.id === s.id) { stop(); return; }
+  document.querySelectorAll('[data-play]').forEach(x => x.textContent = '▶');
+  p.textContent = '■'; play(s, { onend: () => { p.textContent = '▶'; } });
+});
+
+/* ---------- slots ---------- */
+function renderSlots() {
+  const groups = {}; for (const sl of slots) (groups[sl.grp] = groups[sl.grp] || []).push(sl);
+  $('tab-slots').innerHTML = Object.entries(groups).map(([g, L]) => `<h2>${esc(g)}</h2><div class="card">${L.map(sl => { const s = soundById(sl.sound_id); return `<div class="slot"><b>${esc(sl.label)}</b><div class="row">${s ? playBtn(s) : ''}<button data-assign="${esc(sl.key)}">${s ? 'Change' : 'Choose'}</button></div><div class="d">${s ? `<span class="chip">♪ <span>${esc(s.name)}</span></span> ` : '<span class="chip empty">nothing yet</span> '}${esc(sl.description)}</div></div>`; }).join('')}</div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-assign]'); if (b) openPicker(b.dataset.assign); });
+function openPicker(key) {
+  const sl = slots.find(x => x.key === key);
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0">${esc(sl.label)}</h2><button data-close>Done</button></div><p class="muted" style="margin:0">${esc(sl.description)}</p>
+  <div class="row" style="margin-top:10px"><button class="primary" id="upHere">Upload a new sound for this</button>${sl.sound_id ? '<button id="clearSlot" class="danger">Clear</button>' : ''}</div>
+  <div class="pick">${sounds.length ? sounds.map(s => `<button data-choose="${s.id}" ${s.id === sl.sound_id ? 'style="background:#efe7d4"' : ''}><span>${s.id === sl.sound_id ? '✓ ' : ''}${esc(s.name)}</span><span class="muted">${fmt((s.trim_end || s.duration) - (s.trim_start || 0))}</span></button>`).join('') : '<p class="muted">No sounds uploaded yet.</p>'}</div>`);
+  $('upHere').onclick = () => { closeSheet(); pickFiles(key); };
+  if ($('clearSlot')) $('clearSlot').onclick = async () => { await setSlot(key, null); closeSheet(); };
+  document.querySelectorAll('[data-choose]').forEach(b => b.onclick = async () => { await setSlot(key, b.dataset.choose); closeSheet(); });
+}
+async function setSlot(key, id) {
+  const { error } = await sb.from('sound_slots').update({ sound_id: id, updated_at: new Date().toISOString() }).eq('key', key);
+  if (error) { toast(error.message); return; } toast(id ? 'Assigned.' : 'Cleared.'); await refresh();
+}
+
+/* ---------- library + upload ---------- */
+function renderLib() {
+  $('libList').innerHTML = sounds.length ? sounds.map(s => { const used = slots.filter(x => x.sound_id === s.id).map(x => x.label); return `<div class="lib">${playBtn(s)}<div><b>${esc(s.name)}</b><div class="muted">${fmt((s.trim_end || s.duration) - (s.trim_start || 0))}${s.loop ? ' · loops' : ''}${used.length ? ' · ' + esc(used.join(', ')) : ''}</div></div><button data-edit="${s.id}">Edit</button></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing yet. Upload your first sound above.</p>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openEditor(soundById(b.dataset.edit)); });
+let assignAfter = null;
+function pickFiles(key) { assignAfter = key || null; $('file').value = ''; $('file').click(); }
+$('pickFile').onclick = () => pickFiles(null);
+$('file').onchange = () => upload([...$('file').files]);
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => upload([...e.dataTransfer.files].filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac|webm)$/i.test(f.name))));
+async function upload(files) {
+  if (!files.length) return; const pr = $('prog'), bar = pr.querySelector('i'); pr.hidden = false; let last = null;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i]; bar.style.width = (i / files.length * 100) + '%';
+    if (f.size > 52428800) { toast(f.name + ' is over 50 MB.'); continue; }
+    let duration = 0; try { const ab = await f.arrayBuffer(); const b = await new Promise((ok, no) => ac().decodeAudioData(ab.slice(0), ok, no)); duration = b.duration; } catch (_) { toast("Couldn't read " + f.name + ' as audio.'); continue; }
+    const base = f.name.replace(/\.[^.]+$/, ''), safe = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'sound';
+    const ext = (f.name.match(/\.([a-z0-9]+)$/i) || [, 'mp3'])[1].toLowerCase(), path = `${Date.now().toString(36)}-${safe}.${ext}`;
+    const type = f.type || ({ mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', aac: 'audio/aac', flac: 'audio/flac', webm: 'audio/webm' }[ext] || 'audio/mpeg');
+    const up = await sb.storage.from('sounds').upload(path, f, { contentType: type, upsert: false });
+    if (up.error) { toast(up.error.message); continue; }
+    const { data, error } = await sb.from('sounds').insert({ name: base.slice(0, 80), path, mime: type, bytes: f.size, duration }).select().single();
+    if (error) { toast(error.message); await sb.storage.from('sounds').remove([path]); continue; }
+    last = data;
+  }
+  bar.style.width = '100%'; setTimeout(() => { pr.hidden = true; bar.style.width = 0; }, 600);
+  await refresh();
+  if (last && assignAfter) { await setSlot(assignAfter, last.id); assignAfter = null; }
+  if (last) openEditor(soundById(last.id));
+}
+
+/* ---------- editor: waveform with trim handles, volume, fades, loop ---------- */
+let ed = null;
+async function openEditor(s) {
+  if (!s) return; stop();
+  ed = { s, draft: { name: s.name, trim_start: s.trim_start || 0, trim_end: s.trim_end || s.duration, volume: s.volume ?? 1, fade_in: s.fade_in || 0, fade_out: s.fade_out || 0, loop: !!s.loop, notes: s.notes || '' }, peaks: null, dur: s.duration };
+  const used = slots.filter(x => x.sound_id === s.id).map(x => x.label);
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0">Edit sound</h2><button data-close>Close</button></div>
+  <label for="nm">Name</label><input id="nm" type="text" maxlength="80" value="${esc(s.name)}">
+  <label>Trim <span class="muted" style="font-weight:500">— drag the two handles (a tap moves the nearer one)</span></label>
+  <canvas id="wave" aria-label="Waveform with trim handles"></canvas>
+  <div class="times"><span id="tS"></span><span id="tL"></span><span id="tE"></span></div>
+  <div class="row" style="margin-top:8px"><button class="primary" id="edPlay">▶ Play trimmed</button><button id="edReset">Reset trim</button></div>
+  <div class="slider"><span>Volume</span><input type="range" id="vol" min="0" max="2" step="0.01"><output id="volO"></output></div>
+  <div class="slider"><span>Fade in</span><input type="range" id="fi" min="0" max="10" step="0.05"><output id="fiO"></output></div>
+  <div class="slider"><span>Fade out</span><input type="range" id="fo" min="0" max="10" step="0.05"><output id="foO"></output></div>
+  <label class="row" style="font-weight:600"><input type="checkbox" id="lp" style="width:20px;height:20px"> Loop (land themes always loop)</label>
+  <label for="nt">Notes</label><textarea id="nt">${esc(s.notes || '')}</textarea>
+  <p class="muted">${used.length ? 'Plays as: ' + esc(used.join(', ')) : 'Not assigned anywhere yet — choose it from “Where sounds play”.'}</p>
+  <div class="row" style="justify-content:space-between"><button class="danger" id="edDel">Delete</button><button class="primary" id="edSave">Save</button></div>`);
+  const D = ed.draft;
+  $('vol').value = D.volume; $('fi').value = D.fade_in; $('fo').value = D.fade_out; $('lp').checked = D.loop;
+  const syncOut = () => { $('volO').textContent = Math.round(D.volume * 100) + '%'; $('fiO').textContent = D.fade_in.toFixed(1) + 's'; $('foO').textContent = D.fade_out.toFixed(1) + 's'; $('tS').textContent = 'Start ' + fmt(D.trim_start); $('tE').textContent = 'End ' + fmt(D.trim_end); $('tL').textContent = 'Length ' + fmt(D.trim_end - D.trim_start); };
+  $('vol').oninput = e => { D.volume = +e.target.value; syncOut(); }; $('fi').oninput = e => { D.fade_in = +e.target.value; syncOut(); }; $('fo').oninput = e => { D.fade_out = +e.target.value; syncOut(); };
+  $('lp').onchange = e => { D.loop = e.target.checked; }; $('nm').oninput = e => { D.name = e.target.value; }; $('nt').oninput = e => { D.notes = e.target.value; };
+  $('edReset').onclick = () => { D.trim_start = 0; D.trim_end = ed.dur; syncOut(); drawWave(); };
+  $('edPlay').onclick = () => { if (nowPlaying) { stop(); $('edPlay').textContent = '▶ Play trimmed'; return; } $('edPlay').textContent = '■ Stop'; play({ ...s, ...D }, { onend: () => { const b = $('edPlay'); if (b) b.textContent = '▶ Play trimmed'; } }); anim(); };
+  $('edSave').onclick = save; $('edDel').onclick = del;
+  syncOut();
+  try { const b = await buffer(s); ed.dur = b.duration; if (!s.trim_end) D.trim_end = b.duration; ed.peaks = peaks(b, 900); syncOut(); } catch (_) { toast('Could not load the waveform.'); }
+  setupWave(syncOut); drawWave();
+}
+function peaks(b, n) { const ch = b.getChannelData(0), ch2 = b.numberOfChannels > 1 ? b.getChannelData(1) : null, step = Math.max(1, Math.floor(ch.length / n)), out = new Float32Array(n); for (let i = 0; i < n; i++) { let m = 0; const o = i * step; for (let j = 0; j < step; j += 4) { const v = Math.abs(ch[o + j] || 0) + (ch2 ? Math.abs(ch2[o + j] || 0) : 0); if (v > m) m = v; } out[i] = ch2 ? m / 2 : m; } return out; }
+function drawWave() {
+  const c = $('wave'); if (!c || !ed) return; const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const D = ed.draft, x = t => t / ed.dur * W, a = x(D.trim_start), e = x(D.trim_end);
+  g.fillStyle = 'rgba(20,20,20,.08)'; g.fillRect(0, 0, a, H); g.fillRect(e, 0, W - e, H);
+  if (ed.peaks) { const P = ed.peaks, n = P.length, mx = Math.max(.001, ...P); for (let i = 0; i < n; i++) { const px = i / n * W, h = (P[i] / mx) * (H * .42), inside = px >= a && px <= e; g.fillStyle = inside ? '#141414' : '#b8b1a3'; g.fillRect(px, H / 2 - h, Math.max(1, W / n), h * 2); } }
+  else { g.fillStyle = '#6b665c'; g.font = '15px Cormorant Garamond'; g.fillText('Loading…', 10, 24); }
+  /* fades drawn as slopes */
+  const v = Math.min(1, ed.draft.volume / 2 + .5); g.strokeStyle = '#b8860b'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, H - 4); g.lineTo(x(D.trim_start + Math.min(D.fade_in, (D.trim_end - D.trim_start) / 2)), 6 + (1 - v) * 20); g.lineTo(x(D.trim_end - Math.min(D.fade_out, (D.trim_end - D.trim_start) / 2)), 6 + (1 - v) * 20); g.lineTo(e, H - 4); g.stroke();
+  for (const hx of [a, e]) { g.fillStyle = '#141414'; g.fillRect(hx - 1.5, 0, 3, H); g.beginPath(); g.roundRect(hx - 9, H / 2 - 18, 18, 36, 6); g.fill(); g.fillStyle = '#f3efe6'; g.fillRect(hx - 3, H / 2 - 8, 1.5, 16); g.fillRect(hx + 1.5, H / 2 - 8, 1.5, 16); }
+  if (nowPlaying && ed && nowPlaying.s.id === ed.s.id) { const el = ac().currentTime - nowPlaying.t0, len = nowPlaying.e - nowPlaying.a, pos = nowPlaying.a + (nowPlaying.loop ? el % len : Math.min(el, len)); g.fillStyle = '#9b2318'; g.fillRect(x(pos) - 1, 0, 2, H); }
+}
+function anim() { drawWave(); if (nowPlaying && ed) requestAnimationFrame(anim); else drawWave(); }
+function setupWave(syncOut) {
+  const c = $('wave'); let drag = null;
+  const tAt = ev => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(ed.dur, (ev.clientX - r.left) / r.width * ed.dur)); };
+  c.onpointerdown = ev => { const t = tAt(ev), D = ed.draft, px = ed.dur / c.clientWidth * 22; drag = Math.abs(t - D.trim_start) < px ? 's' : Math.abs(t - D.trim_end) < px ? 'e' : null; if (!drag) { drag = Math.abs(t - D.trim_start) < Math.abs(t - D.trim_end) ? 's' : 'e'; } c.setPointerCapture(ev.pointerId); move(ev); };
+  const move = ev => { if (!drag) return; const t = tAt(ev), D = ed.draft, minLen = .03; if (drag === 's') D.trim_start = Math.min(t, D.trim_end - minLen); else D.trim_end = Math.max(t, D.trim_start + minLen); syncOut(); drawWave(); };
+  c.onpointermove = move; c.onpointerup = c.onpointercancel = () => { drag = null; };
+  window.addEventListener('resize', drawWave);
+}
+async function save() {
+  const D = ed.draft, row = { name: (D.name || 'Untitled').slice(0, 80), trim_start: +D.trim_start.toFixed(3), trim_end: D.trim_end >= ed.dur - .005 ? null : +D.trim_end.toFixed(3), volume: +D.volume.toFixed(3), fade_in: +D.fade_in.toFixed(2), fade_out: +D.fade_out.toFixed(2), loop: D.loop, notes: D.notes, duration: ed.dur, updated_at: new Date().toISOString() };
+  const { error } = await sb.from('sounds').update(row).eq('id', ed.s.id); if (error) { toast(error.message); return; }
+  toast('Saved.'); stop(); closeSheet(); await refresh();
+}
+async function del() {
+  const used = slots.filter(x => x.sound_id === ed.s.id).length;
+  if (!confirm(`Delete “${ed.s.name}”?${used ? ` It's used in ${used} place${used > 1 ? 's' : ''}; those will go quiet.` : ''}`)) return;
+  stop(); const id = ed.s.id, path = ed.s.path;
+  const { error } = await sb.from('sounds').delete().eq('id', id); if (error) { toast(error.message); return; }
+  await sb.storage.from('sounds').remove([path]); toast('Deleted.'); closeSheet(); await refresh();
+}
+
+/* ---------- sheet + tabs ---------- */
+function openSheet(html) { $('sheetBody').innerHTML = html; $('sheet').hidden = false; }
+function closeSheet() { $('sheet').hidden = true; $('sheetBody').innerHTML = ''; ed = null; stop(); }
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('tab-slots').hidden = b.dataset.tab !== 'slots'; $('tab-lib').hidden = b.dataset.tab !== 'lib'; });
+
+boot();
+})();
+</script>
+</body>
+</html>

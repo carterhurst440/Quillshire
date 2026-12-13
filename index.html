@@ -67,6 +67,9 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
     <a class="door" id="labLink" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M8 6h20l8 8v20H8z"/><path d="M28 6v8h8M14 20h16M14 26h12"/></svg>
       <b>Story Lab</b><small>Creatures, regions, relics, the plot and the story atlas. Opens in Claude.</small></a>
+    <a class="door" href="/admin/sounds/">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M17 30V9l18-4v21"/><circle cx="13" cy="30" r="4.5" fill="#141414"/><circle cx="31" cy="26" r="4.5" fill="#141414"/><path d="M17 15l18-4"/></svg>
+      <b>Sound Studio</b><small>Upload, trim and set the volume of land themes and effects, then pick where each one plays.</small></a>
   </nav>
 
   <section id="sandList" hidden>
@@ -96,6 +99,8 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
 </main>
 <script src="/js/config.js"></script>
 <script src="/js/cloud.js"></script>
+<script src="/js/audio.js"></script>
+<script>window.QSA&&QSA.theme("theme:home")</script>
 <script>
 (()=>{const cfg=window.QS_CONFIG||{},$=id=>document.getElementById(id);
   $('labLink').href=cfg.storyLabUrl||'#';

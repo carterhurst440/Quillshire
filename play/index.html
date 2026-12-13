@@ -61,6 +61,7 @@ body.story #inkb{display:block}
 body #sdet{position:fixed;left:14px;right:14px;max-width:420px;top:calc(max(12px,env(safe-area-inset-top)) + 190px);z-index:7;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
 #sdet.pop{animation:sdpop .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes sdpop{from{opacity:0;transform:translateY(-8px)}}
+#sndrow{display:flex;gap:8px;justify-content:center;margin:10px 0 0}#sndrow button{font:600 15px 'Cormorant Garamond',serif;padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink)}#sndrow button[aria-pressed=false]{opacity:.55}
 #maplobby{display:none;margin:10px auto 0;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);font:700 15px "Cormorant Garamond",serif}
 body.story #maplobby{display:block}
 
@@ -360,6 +361,7 @@ button:focus-visible{outline:3px solid #2846c8!important;outline-offset:3px}
 <script>document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ddesc'){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight+3)+'px'}});/* typing in a text box must never move the hero: keep keys away from the game's controls */['keydown','keyup'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t||!(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|email|)$/.test(t.type||''))))return;e.stopPropagation();if(ev==='keydown'&&t.id==='ddesc'&&e.key==='Enter'){e.preventDefault();t.blur()}},true));</script>
 <script src="/js/config.js"></script>
 <script src="/js/cloud.js"></script>
+<script src="/js/audio.js"></script>
 <script>
 /* links from the Quillshire homepage: ?test=1 turns on test mode, ?go=sandbox|story|vale|city:capital… jumps straight there */
 try{const q=new URLSearchParams(location.search);if(q.get('test')==='1')localStorage.setItem('inkwander-test','1');if(q.get('test')==='0')localStorage.removeItem('inkwander-test');const g=q.get('go');if(g){if(g==='sandbox')window.__goSandbox=1;else if(g==='story')window.__wantSlots=1;else sessionStorage.setItem('ink-go',g==='nibwick'?'story':g);history.replaceState(null,'',location.pathname)}}catch(_){}
@@ -3134,7 +3136,8 @@ setTimeout(()=>{let go=null;try{go=sessionStorage.getItem('ink-go');sessionStora
   else if(go==='vale'){const sv=readSave();storyLand=true;if(!TEST)valeColour=false;start();doorAt='svale';enterLevel();document.body.classList.add('story');$('leave').hidden=false;$('colbtn').hidden=true;INV=invLoad(sv&&sv.inv);if(sv){talked=new Set(sv.talked||[]);gateOpen=!!sv.gateOpen}testBoost();if(!INV.lands.includes('vale'))INV.lands.push('vale');P.max=INV.max;P.hp=P.max;renderHearts();storyHud();document.body.classList.toggle('armed',!!INV.quill);if(TEST){$('colbtn').hidden=false;setValeColour(valeColour)}}},60);
 $('ssel').innerHTML=SAND_TYPES.map(k=>`<option value="${k}">${k==='sentinel'?'Sentinel (eye)':k[0].toUpperCase()+k.slice(1)}</option>`).join('');$('sandbtn').addEventListener('click',e=>{e.stopPropagation();enterSandbox()});$('sexit').addEventListener('click',()=>{location.href='/'});$('scol').addEventListener('click',e=>{e.stopPropagation();setValeColour(!valeColour)});$('scity').addEventListener('change',e=>{const v=e.target.value;if(v)travel(v)});$('spool').addEventListener('click',e=>{e.stopPropagation();addBlood('pool',P.x,P.y-150)});$('sfield').addEventListener('click',e=>{e.stopPropagation();addBlood('field',P.x+(R()<.5?-1:1)*160,P.y-60)});$('sspawn').addEventListener('click',e=>{e.stopPropagation();sandSpawn($('ssel').value)});$('sclear').addEventListener('click',e=>{e.stopPropagation();blots.length=0;globs.length=0;sfx.length=0;sandLast='';BLOODZ.length=0;P.pois=0;P.decay=0});$('swpn').addEventListener('change',e=>{LV.black=+e.target.value});$('sgod').addEventListener('click',e=>{e.stopPropagation();window.__god=!window.__god;e.target.classList.toggle('on',window.__god)});$('sauto').addEventListener('click',e=>{e.stopPropagation();sandAuto=!sandAuto;e.target.classList.toggle('on',sandAuto)});
 $('talk').addEventListener('click',()=>openTalk());$('dlgB').addEventListener('click',()=>stepDlg());const goHome=()=>{location.href='/'},inStoryPlace=()=>/^(story|svale|city|sandbox)$/.test(region||'');$('leave').addEventListener('click',()=>inStoryPlace()?goHome():location.reload());$('satbtn').addEventListener('click',e=>{e.stopPropagation();toggleSat()});$('inkb').addEventListener('click',e=>{e.stopPropagation();if(!INV)return;toggleSat(true);satSel=INV.jars?'jar':null;satRefresh();if(!INV.jars)say('You have nothing to hold ink in yet. Find a jar.',2.6)});{const z=document.createElement('div');z.id='capz';z.innerHTML='<button data-z="-" aria-label="Zoom out">−</button><span>drag to look around</span><button data-z="+" aria-label="Zoom in">+</button>';$('mapc').after(z);z.querySelectorAll('button').forEach(b=>b.onclick=()=>capMapZoom(b.dataset.z==='+'?1:-1));const mc=$('mapc');mc.addEventListener('pointerdown',e=>{if(!BOOKPAN)return;capMoved=0;capDrag={x:e.clientX,y:e.clientY};mc.setPointerCapture(e.pointerId)});mc.addEventListener('pointermove',e=>{if(!capDrag||!CAPPAN)return;capMoved+=Math.abs(e.clientX-capDrag.x)+Math.abs(e.clientY-capDrag.y);CAPPAN.x-=e.clientX-capDrag.x;CAPPAN.y-=e.clientY-capDrag.y;capDrag={x:e.clientX,y:e.clientY};renderMap()});const end=()=>{capDrag=null};mc.addEventListener('pointerup',end);mc.addEventListener('pointercancel',end);mc.addEventListener('wheel',e=>{if(!BOOKPAN)return;e.preventDefault();capMapZoom(e.deltaY<0?1:-1)},{passive:false})}
-{const ml=document.createElement('button');ml.id='maplobby';ml.textContent='↩ Leave';ml.onclick=()=>{if(/^(story|svale|city|sandbox)$/.test(region||''))location.href='/';else location.reload()};$('maplist').after(ml)}$('wclose').addEventListener('click',()=>$('wmap').hidden=true);$('drawbtn').addEventListener('click',e=>{e.stopPropagation();start();P.x=0;P.y=120;openCreatureDraw()});cv.addEventListener('contextlost',e=>e.preventDefault());cv.addEventListener('contextrestored',()=>{mapBase=null;miniBase=null});$('colbtn').addEventListener('click',e=>{e.stopPropagation();setValeColour(!valeColour)});setValeColour(valeColour);
+{const ml=document.createElement('button');ml.id='maplobby';ml.textContent='↩ Leave';ml.onclick=()=>{if(/^(story|svale|city|sandbox)$/.test(region||''))location.href='/';else location.reload()};$('maplist').after(ml)}{const row=document.createElement('div');row.id='sndrow';const mk=(lab,get,tog)=>{const b=document.createElement('button');const paint=()=>{b.textContent=lab+(get()?': on':': off');b.setAttribute('aria-pressed',String(get()))};b.onclick=()=>{if(window.QSA){tog();paint()}};paint();return b};
+  row.append(mk('♪ Music',()=>window.QSA?!QSA.prefs.muteMusic:false,()=>QSA.toggleMusic()),mk('Sounds',()=>window.QSA?!QSA.prefs.muteSfx:false,()=>QSA.toggleSfx()));$('maplist').after(row)}$('wclose').addEventListener('click',()=>$('wmap').hidden=true);$('drawbtn').addEventListener('click',e=>{e.stopPropagation();start();P.x=0;P.y=120;openCreatureDraw()});cv.addEventListener('contextlost',e=>e.preventDefault());cv.addEventListener('contextrestored',()=>{mapBase=null;miniBase=null});$('colbtn').addEventListener('click',e=>{e.stopPropagation();setValeColour(!valeColour)});setValeColour(valeColour);
 addEventListener('keydown',e=>{if(region!=='story')return;if(e.key==='e'||e.key==='Enter'){if(dlg)stepDlg();else openTalk()}});
 function banner(a,b){$('bTitle').textContent=a;$('bSub').textContent=b||'';$('banner').classList.add('on');clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').classList.remove('on'),2600)}
 function gameOver(){if(storyLand){say('Your quills are spent… you wake back home.',2.6);try{sessionStorage.setItem('ink-go','story')}catch(_){}setTimeout(()=>location.reload(),1400);return}over=true;webOpen=false;renderWeb();paused=true;const nb=pts>best;if(nb){best=pts;try{localStorage.setItem(REGIONS[region||'forest'].key,pts)}catch(_){}}try{if(window.QS&&QS.enabled&&!SANDBOX&&['forest','sea','vale','mire','ashen','canyon'].includes(region||'forest'))QS.submitRun(region||'forest',pts,round,score)}catch(_){}
@@ -3148,6 +3151,33 @@ function fireRockets(t,ch){const n=LV.black>=4?3:1,a=aim(420);for(let k=0;k<n;k+
 $('flick').addEventListener('pointerdown',e=>{e.preventDefault();flickHeld=1;start()});
 for(const ev of['pointerup','pointercancel','pointerleave'])$('flick').addEventListener(ev,()=>flickHeld=0);
 $('cast').addEventListener('pointerdown',e=>{e.preventDefault();start();cast(t0)});
+/* ---------- sound: land themes and effects, played from what the Sound Studio assigns ---------- */
+if(window.QSA){const S=k=>{try{QSA.sfx(k)}catch(_){}};
+  {const f0=flick;flick=function(t){const cd=P.flickCd;const r=f0.apply(this,arguments);if(P.flickCd!==cd)S('sfx:flick');return r}}
+  {const f0=hitBlot;hitBlot=function(b){const hp=b.hp,dead=b.dead;const r=f0.apply(this,arguments);if(!dead&&b.dead)S('sfx:kill');else if(b.hp<hp)S('sfx:hit');return r}}
+  {const f0=hurt;hurt=function(){const hp=P.hp;const r=f0.apply(this,arguments);if(P.hp<hp)S(P.hp<=0?'sfx:die':'sfx:hurt');return r}}
+  {const f0=summonSpec;summonSpec=function(S1,x,y,gen,rig,quiet){const r=f0.apply(this,arguments);if(r&&!quiet)S('sfx:cast');return r}}
+  {const f0=collect;collect=function(){S('sfx:pickup');return f0.apply(this,arguments)}}
+  {const f0=usePig;usePig=function(c){const n=INV&&INV.pigs&&INV.pigs[c];const r=f0.apply(this,arguments);if(n>0)S('sfx:spell');return r}}
+  {const f0=showDlg;showDlg=function(name,lines){S(/story is saved/i.test((lines||[]).join(' '))?'ui:save':'ui:talk_open');return f0.apply(this,arguments)}}
+  {const f0=stepDlg;stepDlg=function(){const d=dlg;const r=f0.apply(this,arguments);if(d&&!dlg)S('ui:talk_close');else if(d)S('ui:talk_next');return r}}
+  {const f0=toggleSat;toggleSat=function(){const r=f0.apply(this,arguments);if(satOpen)S('ui:satchel');return r}}
+  {const f0=openMap;openMap=function(){const r=f0.apply(this,arguments);if(!$('map').hidden)S('ui:map');return r}}
+  {const f0=enterLevel;enterLevel=function(){const was=inLevel;const r=f0.apply(this,arguments);if(!was&&inLevel)S('ui:door');return r}}
+  {const f0=enterRoom;enterRoom=function(){S('ui:door');return f0.apply(this,arguments)}}
+  {const f0=travel;travel=function(){S('ui:door');return f0.apply(this,arguments)}}
+  {const f0=banner;banner=function(a){S(/^round|^wave/i.test(a||'')?'sfx:wave':'sfx:boss');return f0.apply(this,arguments)}}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!['satbtn','enter','miniexp'].includes(b.id))S('ui:tap')},true);
+  /* each half second: which theme should play here, plus soaking, fills, the gate and footsteps */
+  let ink0=-1,fill0=-1,gate0=false,step0=0;
+  setInterval(()=>{let k;const boss=inLevel&&blots.some(b=>!b.dead&&BOSSNAME[b.t]);
+    if(room)k='theme:interior';else if(!inLevel)k='theme:lobby';else if(region==='story')k=boss?'theme:guardian':'theme:nibwick';else if(region==='svale')k=boss?'theme:guardian':'theme:svale';
+    else if(region==='city')k='theme:'+({capital:'capital',penman:'penman',isle:'isle',monastery:'monastery',academy:'academy',screen:'screen',hollow:'hollow'}[CITY]||'capital');else if(region==='sandbox')k='theme:lobby';else k=boss?'theme:boss':'theme:'+region;
+    QSA.theme(k);
+    const ink=INV?INV.ink:jarN,fl=INV?INV.fills:fills;if(ink0>=0&&ink>ink0+.001&&fl===fill0)S('sfx:soak');if(fill0>=0&&fl>fill0)S('sfx:fill');ink0=ink;fill0=fl;
+    if(gateOpen&&!gate0)S('ui:gate');gate0=gateOpen},500);
+  setInterval(()=>{if(!P||P.dead)return;const sp=Math.hypot(P.vx||0,P.vy||0);if(sp>40&&QSA.has('ui:step'))QSA.sfx('ui:step',{vol:.5,gap:250})},330);
+}
 window.inkwellDev=n=>{points+=n||10;renderJar()};
 
 function resize(){

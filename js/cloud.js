@@ -10,7 +10,7 @@
     if (window.supabase && window.supabase.createClient) return Promise.resolve();
     return new Promise((ok, fail) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+      s.src = '/js/vendor/supabase.js';
       s.onload = ok; s.onerror = () => fail(new Error('Could not load Supabase'));
       document.head.appendChild(s);
     });
