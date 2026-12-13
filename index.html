@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quillshire</title>
+<meta name="description" content="Quillshire: The Lost Pigment. A world drawn in black ink, waiting for its colour to come back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f4ee;--ink:#141414;--soft:#e9e5dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:18px/1.5 "Cormorant Garamond",Georgia,serif;min-height:100vh;display:grid;place-items:start center;padding:clamp(14px,4vw,48px) 14px}
+.plate{width:min(760px,100%);background:var(--paper);border:1.6px solid var(--ink);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--ink);padding:clamp(26px,5vw,56px) clamp(20px,5vw,56px) 40px;position:relative}
+.crest{display:block;width:64px;height:58px;margin:0 auto 6px}
+h1{margin:0;text-align:center;font-weight:500;font-size:clamp(46px,9vw,74px);line-height:1;letter-spacing:.01em}
+.tag{margin:8px 0 0;text-align:center;font-style:italic;font-size:19px}
+.rule{display:flex;align-items:center;gap:12px;margin:26px auto 22px;max-width:360px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--ink)}
+.rule span{font-size:16px}
+h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;text-align:center}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.door{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 16px 18px;border:2px solid var(--ink);border-radius:12px;background:#fbf8f1;color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.door:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--ink)}
+.door:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+.door svg{width:44px;height:40px}
+.door b{font-size:23px;font-weight:600;line-height:1.1}
+.door small{font-size:15.5px;font-style:italic;opacity:.8}
+.door.main{background:var(--ink);color:var(--paper)}
+.door.main svg *{stroke:var(--paper)}
+.jumps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.jumps a{border:1.6px solid var(--ink);border-radius:20px;padding:4px 14px;color:var(--ink);text-decoration:none;font-size:16px;background:#fbf8f1}
+.jumps a:hover{background:var(--ink);color:var(--paper)}
+.board{border:1.6px solid var(--ink);box-shadow:inset 0 0 0 3px #fbf8f1,inset 0 0 0 4px var(--ink);background:#fbf8f1;padding:14px 16px}
+.board table{width:100%;border-collapse:collapse;font-size:16.5px}
+.board th{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;text-align:left;padding:4px 6px;border-bottom:1px solid var(--ink)}
+.board td{padding:5px 6px;border-bottom:1px dotted rgba(20,20,20,.35)}
+.board td.n{text-align:right;font-variant-numeric:tabular-nums}
+.board .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.board .tabs button{border:1.4px solid var(--ink);border-radius:16px;background:none;color:var(--ink);font:600 15px "Cormorant Garamond",serif;padding:3px 12px;cursor:pointer;min-height:34px}
+.board .tabs button[aria-pressed=true]{background:var(--ink);color:#fbf8f1}
+.empty{font-style:italic;text-align:center;margin:10px 0;opacity:.75}
+.status{margin-top:28px;font-size:15px;font-style:italic;text-align:center;opacity:.8}
+.status code{font-style:normal;font-size:13px;background:#ece8de;padding:1px 5px;border-radius:3px}
+.admin{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.admin a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="plate">
+  <svg class="crest" viewBox="0 0 64 58" fill="none" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 54h52M9 54V27C9 15 19 7 32 7s23 8 23 20v27"/><path d="M17 54V32a6 6 0 0 1 12 0v22M35 54V32a6 6 0 0 1 12 0v22M24 17a8 8 0 0 1 16 0"/><path d="M32 2v5"/></svg>
+  <h1>Welcome to Quillshire</h1>
+  <p class="tag">A world drawn in black ink, waiting for its colour to come back.</p>
+  <div class="rule"><span>✦</span></div>
+
+  <nav class="doors" aria-label="Main">
+    <a class="door main" href="/play/">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true"><path d="M8 34h28M12 34V18h20v16M10 18h24M14 18V8h16v10M12 8h20L22 2z" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <b>Play</b><small>The lobby: an arcade arena, or step into the well to begin the story.</small></a>
+    <a class="door" href="/play/?go=sandbox&amp;test=1">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M17 4h10M18.5 4v11L8 34c-1 2 0 4 2.5 4h23c2.5 0 3.5-2 2.5-4L25.5 15V4"/><path d="M12 27h20"/></svg>
+      <b>Sandbox</b><small>Spawn any creature, try every weapon, poison, colour on and off.</small></a>
+    <a class="door" id="labLink" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 44 40" fill="none" aria-hidden="true" stroke="#141414" stroke-width="1.8"><path d="M22 7v29M22 7c-4-3-10-3-15 0v29c5-3 11-3 15 0 4-3 10-3 15 0V7c-5-3-11-3-15 0z"/></svg>
+      <b>Story Lab</b><small>Creatures, regions, relics, the plot and the story atlas. Opens in Claude.</small></a>
+  </nav>
+
+  <h2>Jump into the story</h2>
+  <div class="jumps">
+    <a href="/play/?go=story&amp;test=1">Nibwick</a>
+    <a href="/play/?go=vale&amp;test=1">The Vale</a>
+    <a href="/play/?go=city:capital&amp;test=1">Illumina</a>
+    <a href="/play/?go=city:penman&amp;test=1">The Penman</a>
+    <a href="/play/?go=city:isle&amp;test=1">Glasswick Isle</a>
+    <a href="/play/?go=city:monastery&amp;test=1">The Monastery</a>
+    <a href="/play/?go=city:academy&amp;test=1">Fontman Academy</a>
+    <a href="/play/?go=city:screen&amp;test=1">Screenland</a>
+    <a href="/play/?go=city:hollow&amp;test=1">The Red Hollow</a>
+  </div>
+
+  <h2>Arcade leaders</h2>
+  <section class="board" aria-live="polite">
+    <div class="tabs" role="group" aria-label="Arena"></div>
+    <div id="board"><p class="empty">Loading…</p></div>
+  </section>
+
+  <p class="status" id="status">Checking the cloud…</p>
+  <div class="admin"><a href="https://github.com/carterhurst440/Quillshire" target="_blank" rel="noopener">GitHub</a><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase</a><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel</a><a href="/play/?test=0">Play without test mode</a></div>
+</main>
+<script src="/js/config.js"></script>
+<script src="/js/cloud.js"></script>
+<script>
+(()=>{const cfg=window.QS_CONFIG||{},$=id=>document.getElementById(id);
+  $('labLink').href=cfg.storyLabUrl||'#';
+  const ARENAS=[['forest','Inkwood'],['sea','Tidewater'],['vale','The Vale'],['mire','The Mire'],['ashen','The Ashen']];
+  const tabs=document.querySelector('.board .tabs');let cur='forest';
+  tabs.innerHTML=ARENAS.map(([k,n])=>`<button data-a="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function show(){for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.a===cur));
+    if(!QS.enabled){$('board').innerHTML='<p class="empty">Scores appear here once the cloud is connected.</p>';return}
+    try{const rows=await QS.leaderboard(cur,10);$('board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="n">Best</th><th class="n">Round</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.place}</td><td>${esc(r.display_name)}</td><td class="n">${(r.best||0).toLocaleString()}</td><td class="n">${r.round??''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No runs yet in this arena. Be the first.</p>'}
+    catch(e){$('board').innerHTML='<p class="empty">Could not load scores.</p>'}}
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.a;show()});
+  show();
+  if(!QS.enabled){$('status').innerHTML='Cloud not connected yet: add the Supabase URL and publishable key to <code>js/config.js</code>. Until then, saves stay on this device.';return}
+  QS.ready().then(async()=>{const p=await QS.profile().catch(()=>null);$('status').textContent=`Connected. You are ${p&&p.display_name?p.display_name:'an unnamed wanderer'}${p&&p.is_admin?' (admin)':''} · player ${QS.user.id.slice(0,8)}.`})
+    .catch(e=>{$('status').textContent='Could not reach the cloud: '+(e.message||e)+'. Saves stay on this device.'});
+})();
+</script>
+</body>
+</html>
