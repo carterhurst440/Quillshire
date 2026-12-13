@@ -3618,8 +3618,8 @@ function drawGeo(g,t){ctx.save();ctx.translate(g.x,g.y);ctx.fillStyle=INK;ctx.st
   case'steps':{for(let k=0;k<4;k++){const y=-k*11;ctx.fillStyle=INK;ctx.fillRect(-44,y-11,88,3);ctx.globalAlpha=.25;ctx.fillRect(-44,y-8,88,8);ctx.globalAlpha=1}ctx.fillRect(-48,-44,4,44);ctx.fillRect(44,-44,4,44);break}
   case'cliff':{if(g.onlyCave){ctx.translate(-6,0)}const j=rng(g.s+900),hh=230+j()*60,w0=-6-j()*14;if(!g.onlyCave){ctx.beginPath();ctx.moveTo(w0,0);ctx.lineTo(w0-6+j()*12,-hh*.35);ctx.lineTo(w0+4,-hh*.7);ctx.lineTo(w0+14,-hh);ctx.lineTo(420,-hh-20);ctx.lineTo(420,0);ctx.closePath();ctx.fill();ctx.strokeStyle=PAPER;ctx.lineWidth=1;ctx.globalAlpha=.32;ctx.beginPath();for(let i=0;i<7;i++){const y=-20-j()*(hh-40),x=w0+10+j()*60;ctx.moveTo(x,y);ctx.lineTo(x+14+j()*30,y-6+j()*12)}ctx.stroke();ctx.globalAlpha=1}
     if(g.cave){ctx.fillStyle=PAPER;ctx.beginPath();ctx.moveTo(-44,4);ctx.lineTo(-40,-56);ctx.quadraticCurveTo(-6,-118,30,-56);ctx.lineTo(34,4);ctx.closePath();ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(-34,2);ctx.lineTo(-32,-52);ctx.quadraticCurveTo(-6,-104,22,-52);ctx.lineTo(24,2);ctx.closePath();ctx.fill();ctx.strokeStyle=PAPER;ctx.lineWidth=1.2;ctx.globalAlpha=.6+.3*Math.sin(t*1.3);ctx.beginPath();for(let i=0;i<9;i++){const a=3.5+i/8*2.5,x=-6+Math.cos(a)*44,y=-38+Math.sin(a)*46;ctx.moveTo(x-3,y);ctx.lineTo(x+3,y);if(i%2)ctx.moveTo(x,y-3),ctx.lineTo(x,y+3)}ctx.stroke();ctx.globalAlpha=1}break}
-  case'vwall':{ctx.fillRect(-13,-88,26,88);ctx.strokeStyle=PAPER;ctx.lineWidth=.8;ctx.globalAlpha=.55;ctx.beginPath();for(let y=-80;y<0;y+=13){ctx.moveTo(-13,y);ctx.lineTo(13,y);const o=((y/13|0)%2)?-4:5;ctx.moveTo(o,y);ctx.lineTo(o,y+13)}ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.fillRect(-19,-96,9,10);ctx.fillRect(10,-96,9,10);ctx.fillRect(-19,-88,38,4);break}
-  case'wall':{ctx.fillRect(-38,-46,76,46);for(let k=0;k<4;k++)ctx.fillRect(-38+k*21,-56,12,12);ctx.strokeStyle=PAPER;ctx.lineWidth=.8;ctx.globalAlpha=.55;ctx.beginPath();for(let y=-40;y<0;y+=13){ctx.moveTo(-38,y);ctx.lineTo(38,y);for(let x=-30+((y/13|0)%2?10:0);x<38;x+=20){ctx.moveTo(x,y);ctx.lineTo(x,y+13)}}ctx.stroke();ctx.globalAlpha=1;break}
+  case'vwall':{ctx.fillRect(-13,-88,26,88);stoneCourses(-13,-88,26,88,(g.y|0)*7+3,12);ctx.fillStyle=INK;ctx.fillRect(-19,-96,9,10);ctx.fillRect(10,-96,9,10);ctx.fillRect(-19,-88,38,4);break}
+  case'wall':{ctx.fillRect(-38,-46,76,46);for(let k=0;k<4;k++)ctx.fillRect(-38+k*21,-56,12,12);stoneCourses(-38,-46,76,46,(g.x|0)*13+5,12);ctx.strokeStyle=PAPER;ctx.globalAlpha=.6;ctx.lineWidth=1;for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(-37+k*21,-54);ctx.lineTo(-27+k*21,-54);ctx.stroke()}ctx.globalAlpha=1;break}
   case'gate':{for(const sx of[-1,1]){ctx.fillRect(sx*100-30,-150,60,150);for(let k=0;k<3;k++)ctx.fillRect(sx*100-30+k*22,-164,14,16)}ctx.fillRect(-72,-126,144,26);ctx.beginPath();ctx.moveTo(-72,-100);ctx.lineTo(-72,-60);ctx.quadraticCurveTo(0,-128,72,-60);ctx.lineTo(72,-100);ctx.closePath();ctx.fill();
     const op=gateOpen?Math.min(1,(t-gateT)/1.4):0;ctx.fillStyle=INK;for(const sx of[-1,1]){ctx.save();ctx.translate(sx*70,0);ctx.scale(1-op*.85,1);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-62);ctx.quadraticCurveTo(-sx*36,-92,-sx*70,-96);ctx.lineTo(-sx*70,0);ctx.closePath();ctx.fill();ctx.strokeStyle=PAPER;ctx.lineWidth=1;ctx.beginPath();for(let k=1;k<5;k++){ctx.moveTo(-sx*k*14,0);ctx.lineTo(-sx*k*14,-60-k*6)}ctx.moveTo(0,-30);ctx.lineTo(-sx*70,-30);ctx.stroke();ctx.restore()}
     if(!gateOpen){ctx.fillStyle=INK;ctx.fillRect(-78,-42,156,9);ctx.strokeStyle=PAPER;ctx.lineWidth=1;ctx.strokeRect(-78,-42,156,9)}ctx.fillStyle=PAPER;for(const sx of[-1,1])for(const y of[-120,-80])ctx.fillRect(sx*100-2,y,4,14);break}
@@ -4014,6 +4014,25 @@ function lobbySolids(){const out=[],px=P.x,py=P.y,near=(x,y,r)=>Math.abs(x-px)<r
     if(c.ld)for(const g of c.ld.deco){const r=LSOL_P[g.kind];if(r&&near(g.x,g.y,r*g.s))out.push({x:g.x,y:g.y,rx:r*g.s,ry:Math.max(3,r*g.s*.36)})}}
   return out}
 function lobbyCollide(){for(const s of lobbySolids()){const nx=(P.x-s.x)/s.rx,ny=(P.y-s.y)/s.ry,d=Math.hypot(nx,ny);if(d<1){const k=d<1e-3?1:1/d;P.x=s.x+(d<1e-3?1:nx*k)*s.rx;P.y=s.y+(d<1e-3?0:ny*k)*s.ry;P.vx*=.6;P.vy*=.6;P.kx*=.3;P.ky*=.3}}}
+/* ---------- woodcut relief: broken hatching and specks that only show on dark ink (via 'lighten'), so solid black
+   reads like a carved block print while the paper stays clean. Tileable (sine-sum density), anchored to the world ---------- */
+let WOODPAT=null;
+function woodTile(){const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),T=6.283185/S,j=rng(5150);
+  const dens=(x,y)=>.5+.22*Math.sin(x*T*2+1.3)*Math.cos(y*T*3+.4)+.16*Math.sin((x+y)*T*3+2.1)+.12*Math.cos((x-y)*T*5+.7)+.08*Math.sin(x*T*7)*Math.sin(y*T*6);
+  g.lineCap='round';
+  for(let k=-S;k<S*2;k+=4){let u=0;while(u<S){const x=k-u,y=u,d=dens(((x%S)+S)%S,y);const L=8+j()*18;if(d>.56&&j()<.94){const a=Math.min(.7,(d-.56)*2.4);g.strokeStyle=`rgba(222,217,207,${a})`;g.lineWidth=.8+j()*.4;g.beginPath();for(const ox of[0,S,-S]){g.moveTo(x+ox,y);g.lineTo(x+ox-L*.707,y+L*.707)}g.stroke()}u+=L*.707+1.5+j()*3}}
+  for(let k=-S;k<S*2;k+=6){let u=0;while(u<S){const x=k+u,y=u,d=dens(((x%S)+S)%S,y);const L=4+j()*9;if(d>.8){g.strokeStyle=`rgba(222,217,207,${Math.min(.45,(d-.8)*3)})`;g.lineWidth=.6;g.beginPath();for(const ox of[0,S,-S]){g.moveTo(x+ox,y);g.lineTo(x+ox+L*.707,y+L*.707)}g.stroke()}u+=L*.707+2+j()*4}}
+  for(let i=0;i<260;i++){const x=j()*S,y=j()*S,d=dens(x,y);if(j()>d*.8)continue;g.fillStyle=`rgba(226,221,211,${.25+j()*.35})`;const r=.4+j()*.8;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
+  
+  return c}
+function woodcutPass(vx0,vx1,vy0,vy1){if(!WOODPAT)WOODPAT=ctx.createPattern(woodTile(),'repeat');ctx.save();ctx.globalCompositeOperation='lighten';ctx.fillStyle=WOODPAT;ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);ctx.restore()}
+/* rough-cut stones for walls: irregular courses, chipped edges, a lit top edge on each stone */
+function stoneCourses(x0,y0,w,h,seed,rowH){const j=rng(seed);ctx.save();ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();ctx.strokeStyle=PAPER;ctx.fillStyle=PAPER;ctx.lineCap='round';
+  for(let y=y0+rowH*(.6+j()*.3),r=0;y<y0+h+rowH;y+=rowH*(.8+j()*.4),r++){ctx.globalAlpha=.75;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x0,y);for(let x=x0;x<=x0+w;x+=6)ctx.lineTo(x,y+(j()-.5)*1.6);ctx.stroke();
+    let x=x0+(r%2?j()*8:8+j()*10);while(x<x0+w){const sw=rowH*(1.2+j()*1.3);ctx.globalAlpha=.75;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(j()-.5)*2,y-rowH*(.8+j()*.3));ctx.stroke();
+      ctx.globalAlpha=.4;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+2,y-rowH+3);ctx.lineTo(x+sw*(.4+j()*.4),y-rowH+2.5+(j()-.5));ctx.stroke();
+      if(j()<.35){ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x+sw*j(),y-rowH*j(),.8+j(),0,6.283);ctx.fill()}x+=sw}}
+  ctx.restore();ctx.globalAlpha=1}
 function jag(x0,y0,x1,y1,n,amp,j){ctx.moveTo(x0,y0);for(let i=1;i<=n;i++){const u=i/n,e=i===n?0:1;ctx.lineTo(x0+(x1-x0)*u+(j()-.5)*amp*e,y0+(y1-y0)*u+(j()-.5)*amp*e)}}
 function draw(now,t){
   const bo=RM?0:Math.floor(now/130)%3,sh=RM?0:shake*16;
@@ -4142,6 +4161,7 @@ function draw(now,t){
   if(region==='svale'&&arena&&valeColour&&!room){ctx.save();try{svWash(t,vx0,vx1,vy0,vy1)}catch(e){console.warn(e)}ctx.restore();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
   if(region==='vale'&&arena&&valeColour&&!storyLand){ctx.save();try{drawWash(t,vx0,vx1,vy0,vy1)}catch(e){console.warn(e)}ctx.restore();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
   if(room)drawRoomFront(t);
+  if(region==='story'&&arena)woodcutPass(vx0,vx1,vy0,vy1);
   if(t-fadeT<.42){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=INK;ctx.globalAlpha=Math.max(0,1-Math.abs(t-fadeT-.2)/.2);ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
   if(arena&&!room&&region!=='story'&&region!=='svale'){ctx.save();ctx.translate(OC.x,OC.y);ctx.scale(1,.8);const g=ctx.createRadialGradient(0,0,AR-220,0,0,AR+200);g.addColorStop(0,'rgba(236,235,231,0)');g.addColorStop(1,'rgba(236,235,231,1)');ctx.fillStyle=g;ctx.fillRect(-AR*1.8,-AR*1.8,AR*3.6,AR*3.6);ctx.restore()}
   if((!room||(ROOMS[room]&&ROOMS[room].cath))&&t-(window.__mt||0)>.1){window.__mt=t;renderMini()}
