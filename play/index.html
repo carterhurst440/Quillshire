@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e4e3df">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Ink Wander · Inkwell</title>
 <meta name="claude:search" content="A top-down action exploration game drawn like black ink pen on white paper. A tiny hooded figure fights wobbling ink-blot monsters, fills an ink jar with each kill, and spends points Quest 64 style: Black upgrades the core flick from single darts to homing rockets, while Red, Yellow and Blue each hold one special that a new level replaces with a stronger one; two primaries at level 3 fork into Purple, Orange or Green. Minimalist monochrome art with bursts of colour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2014,7 +2016,7 @@ const LBITS=(()=>{const L=[],T=(gk,x,y,o)=>L.push(Object.assign({gk,x,y,w:120,h:
   {const M=LM.mire;ring(M,9,280,460,94,(x,y,j)=>T('dead',x,y,{w:90,h:170,s:(j()*1e6)|0,ht:80+j()*70}));T('hut',M.x-380,M.y+220,{w:110,h:140})}
   {const A=LM.ashen;ring(A,10,260,460,95,(x,y,j)=>T('spire',x,y,{w:40,h:240,s:(j()*1e6)|0,ht:60+j()*140}));T('skull',A.x+330,A.y-150,{w:70,h:70})}
   {const S=LM.sea;T('palm',S.x-230,S.y+120,{w:90,h:150,s:3});T('palm',S.x-260,S.y-300,{w:90,h:150,s:4});T('wreck',-1160,560,{w:200,h:170})}
-  {const F=LM.forest,j=rng(96);T('log',F.x-280,F.y+170,{w:270,h:90});T('tent',F.x+300,F.y+170,{w:110,h:120});for(let i=0;i<8;i++){const a=i/8*6.283;T('shroom',F.x+Math.cos(a)*300,F.y+40+Math.sin(a)*120,{w:30,h:50,s:(j()*1e6)|0,sz:.6+j()*.6})}}
+  {const F=LM.forest,j=rng(96);T('tent',F.x+300,F.y+170,{w:110,h:120});for(let i=0;i<8;i++){const a=i/8*6.283;T('shroom',F.x+Math.cos(a)*300,F.y+40+Math.sin(a)*120,{w:30,h:50,s:(j()*1e6)|0,sz:.6+j()*.6})}}
   /* the canyon lands, around the orange spring */
   {const C=LM.canyon;T('mesa',C.x+340,C.y+90,{w:300,h:200,mh:120,s:21});T('mesa',C.x-380,C.y+130,{w:240,h:170,mh:100,s:22});T('butte',C.x-500,C.y-10,{w:120,h:200,mh:160,s:23});T('archg',C.x+60,C.y+330,{w:260,h:200,sc:1.7});T('skullc',C.x+190,C.y+170,{w:60,h:40});
     const j=rng(97);for(let i=0;i<7;i++)T('hoodoog',C.x-300+j()*130,C.y-130+j()*70,{w:40,h:200,s:(j()*1e6)|0,ht:50+j()*60});
