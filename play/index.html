@@ -2744,8 +2744,9 @@ Rules, so the game can animate it:
 - One creature, seen from the side, facing right, centred, filling about 70% of the square.
 - Every leg, wing, tail, horn, arm and head is its own clearly separate shape with a little space around it, so each can move on its own. Keep limbs thick (at least 14px).
 - Eyes: white circles with a small black pupil. A mouth, if any, as a white shape.
-- Loose, characterful storybook ink, a little wobbly, simple enough to read at small size.`,{modelTier:'default'}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),60000))]);
-    const m=String(r&&r.text||'').match(/<svg[\s\S]*?<\/svg>/i);if(m)svg=m[0]}catch(_){}
+- Loose, characterful storybook ink, a little wobbly, simple enough to read at small size.
+- Keep it compact: under 40 shapes and under 5000 characters in total. Use short paths with few points.`,{modelTier:'default',maxTokens:6000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),60000))]);
+    const T=String(r&&r.text||''),m=T.match(/<svg[\s\S]*?<\/svg>/i);if(m)svg=m[0];else{const a=T.search(/<svg/i);if(a>=0){let u=T.slice(a);u=u.slice(0,u.lastIndexOf('>')+1).replace(/<\/?g\b[^>]*>/gi,'');svg=u+'</svg>'}}}catch(_){}
   if(svg&&!/xmlns=/.test(svg))svg=svg.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
   const g=c.getContext('2d');g.fillStyle='#f3f0e8';g.fillRect(0,0,c.width,c.height);
   const ok=svg&&await new Promise(res=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,c.width,c.height);res(true)};im.onerror=()=>res(false);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});

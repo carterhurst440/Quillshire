@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: MODELS[tier] ?? MODELS.default,
-        max_tokens: body?.json ? 6000 : 1500,
+        max_tokens: Math.min(8000, Math.max(256, Number(body?.max) || (body?.json ? 6000 : 1500))),
         messages: [{ role: "user", content }],
       }),
     });

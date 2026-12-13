@@ -109,7 +109,7 @@
   async function ask(prompt, opts = {}, json = false) {
     const c = await ready();
     const images = await Promise.all((opts.images || []).slice(0, 3).map(toB64));
-    const { data, error } = await c.functions.invoke('ink-read', { body: { prompt, images, tier: opts.modelTier || 'default', json } });
+    const { data, error } = await c.functions.invoke('ink-read', { body: { prompt, images, tier: opts.modelTier || 'default', json, max: opts.maxTokens } });
     if (error) {
       let msg = error.message;
       try { const b = await error.context.json(); if (b && b.error) msg = b.error; } catch (_) {}
