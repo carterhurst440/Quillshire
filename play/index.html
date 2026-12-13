@@ -3478,7 +3478,7 @@ function geoBuild(r){const G=GEO[r];AR=G.R;geoTall=[];geoSol=G.solids.map(s=>({x
     for(let y=-WALLRY+30;y<=446;y+=30){T('vwall',-760,y,{w:30,h:100});S(-760,y,28,22)}
     for(let y=-760;y<=720;y+=46)T('cliff',700,y,{w:400,h:300,s:y});
     T('cliff',694,-30,{w:400,h:300,s:-30,cave:1,onlyCave:1,k:OC.y+30});
-    for(let x=-740;x<=660;x+=34){if(x>-30&&x<90)continue;S(x,452,20,20)}T('ledge',-20,470,{w:1500,h:44});T('steps',30,470,{w:90,h:44});
+    for(let x=-740;x<=660;x+=34){if(x>-30&&x<90)continue;S(x,452,20,20)}S(-30,436,16,8);S(90,436,16,8);T('lpost',-30,433,{w:30,h:80});T('lpost',90,433,{w:30,h:80});
     for(const [x0,y0,x1,y1] of[[-300,205,-215,300],[-450,195,-365,290],[365,190,450,280]]){T('fence',x0,y0,{w:90,h:30,x2:x1,y2:y0});T('fence',x0,y1,{w:90,h:30,x2:x0+30,y2:y1});T('fence',x1-30,y1,{w:90,h:30,x2:x1,y2:y1});T('fence',x0,y1,{w:30,h:30,x2:x0,y2:y0,v:1});T('fence',x1,y1,{w:30,h:30,x2:x1,y2:y0,v:1});
       for(let x=x0;x<=x1;x+=15){S(x,y0,8,5);if(x<x0+32||x>x1-32)S(x,y1,8,5)}for(let y=y0;y<=y1;y+=15){S(x0,y,6,8);S(x1,y,6,8)}}
     geoSol.push({x:OC.x-110,y:OC.y-WALLRY,rx:42,ry:20},{x:OC.x+110,y:OC.y-WALLRY,rx:42,ry:20});gateBar={x:OC.x,y:OC.y-WALLRY,rx:70,ry:18};}
@@ -3503,7 +3503,7 @@ function geoCollide(dt){for(const s of(gateBar&&!gateOpen?[...geoSol,gateBar]:ge
 function geoInPoolEx(x,y){return region==='mire'&&x-OC.x>-130&&x-OC.x<-50&&y-OC.y>-1300&&y-OC.y<-480}
 /* ground layer */
 function drawShore(t,see){if(!see(0,620,900))return;const sh=shoreY(t),j=rng(77);
-  ctx.fillStyle=INK;ctx.globalAlpha=.05;ctx.fillRect(-760,470,1420,sh-470);ctx.globalAlpha=.35;for(let i=0;i<260;i++){const x=-750+j()*1400,y=478+j()*(640-478),rr=.7+j()*.6;if(y<sh-4&&see(x,y,4)){ctx.beginPath();ctx.arc(x,y,rr,0,6.283);ctx.fill()}}
+  ctx.fillStyle=INK;ctx.globalAlpha=.09;ctx.fillRect(-760,470,1420,sh-470);ctx.globalAlpha=.35;for(let i=0;i<260;i++){const x=-750+j()*1400,y=478+j()*(640-478),rr=.7+j()*.6;if(y<sh-4&&see(x,y,4)){ctx.beginPath();ctx.arc(x,y,rr,0,6.283);ctx.fill()}}
   ctx.globalAlpha=.12;ctx.fillRect(-760,sh-26,1420,26);
   for(const [x,y,k] of[[-520,540,0],[-260,575,1],[90,530,2],[-640,600,1],[520,560,0]])if(y<sh-6){ctx.globalAlpha=.7;ctx.lineWidth=1;ctx.strokeStyle=INK;ctx.beginPath();if(k==0){ctx.arc(x,y,5,3.14,6.28);ctx.lineTo(x-5,y);for(let q=-3;q<=3;q+=2){ctx.moveTo(x,y);ctx.lineTo(x+q,y-4)}}else if(k==1){ctx.ellipse(x,y,4,2.5,.4,0,6.283);ctx.moveTo(x+4,y);ctx.lineTo(x+8,y+2)}else{for(let q=0;q<5;q++){const a=q/5*6.283;ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*6,y+Math.sin(a)*4)}}ctx.stroke()}
   ctx.globalAlpha=1;ctx.fillStyle='#d9d7d1';ctx.beginPath();ctx.moveTo(-1200,sh);for(let x=-1200;x<=700;x+=20)ctx.lineTo(x,sh+Math.sin(x*.04+t*1.4)*4);ctx.lineTo(700,1400);ctx.lineTo(-1200,1400);ctx.closePath();ctx.fill();
@@ -3534,7 +3534,7 @@ function geoGround(t,vx0,vx1,vy0,vy1){ctx.save();ctx.translate(OC.x,OC.y);const 
     if(!window.__rocks){const R2=[],j=rng(2121);for(let i=0;i<60&&R2.length<26;i++){const x=-700+j()*1330,y=-470+j()*900;if(Math.hypot(x,(y+50)/.42)<240)continue;if((window.__cob||[]).some(c=>Math.hypot(c[0]-x,c[1]-y)<40))continue;if(geoSol.some(q=>Math.hypot((OC.x+x-q.x)/(q.rx+30),(OC.y+y-q.y)/(q.ry+20))<1))continue;R2.push([x,y,.7+j()*.8,(j()*1e6)|0])}window.__rocks=R2}
     for(const [x,y,sc,sd] of window.__rocks)if(see(x,y,30))inkRock(x,y,sc,sd);
     ctx.fillStyle=INK;ctx.globalAlpha=.07;ctx.fillRect(-1600,-1400,2300,1400-WALLRY-18);ctx.fillRect(-1600,-WALLRY-18,1600-780,WALLRY+18+440);ctx.globalAlpha=1;
-    drawShore(t,see)}
+    drawShore(t,see);terraceWall(see)}
   if(region==='forest'){
     if(see(900,-500,260)){ctx.strokeStyle=INK;ctx.globalAlpha=.25;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.ellipse(900,-500,150,64,0,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
       for(let i=0;i<9;i++){const a=t*.4+i*.7,x=900+Math.cos(a+i)*(40+i*10),y=-500+Math.sin(a*1.3+i)*24,z=24+Math.sin(t*2+i)*10;ctx.globalAlpha=.6;ctx.fillStyle=PAPER;ctx.beginPath();ctx.arc(x,y-z,3.4,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.stroke()}}
@@ -3619,6 +3619,7 @@ function drawGeo(g,t){ctx.save();ctx.translate(g.x,g.y);ctx.fillStyle=INK;ctx.st
   case'vtree':{const j=rng(g.s);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-50);ctx.stroke();ctx.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283+j(),rr=16+j()*8;ctx.moveTo(Math.cos(a)*18+rr,-72+Math.sin(a)*14);ctx.arc(Math.cos(a)*18,-72+Math.sin(a)*14,rr,0,6.283)}ctx.fill();break}
   case'menhir':{const j=rng(g.s*7+3),hh=56+j()*22;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-14+j()*4,-hh*.7);ctx.quadraticCurveTo(-6,-hh-6,4,-hh);ctx.lineTo(12,-hh*.6);ctx.lineTo(12,0);ctx.closePath();ctx.fill();ctx.strokeStyle=PAPER;ctx.lineWidth=1.2;ctx.globalAlpha=.6;ctx.beginPath();const k=g.s%3;if(k==0){ctx.arc(0,-hh*.55,5,0,6.283)}else if(k==1){ctx.moveTo(-5,-hh*.45);ctx.lineTo(0,-hh*.65);ctx.lineTo(5,-hh*.45)}else{ctx.moveTo(0,-hh*.7);ctx.lineTo(0,-hh*.4);ctx.moveTo(-5,-hh*.55);ctx.lineTo(5,-hh*.55)}ctx.stroke();ctx.globalAlpha=1;break}
   case'fence':{const dx=g.x2-g.x+(OC.x),dy=g.y2-g.y+(OC.y);ctx.lineWidth=2;ctx.beginPath();if(g.v){ctx.moveTo(0,-14);ctx.lineTo(dx,dy-14);ctx.moveTo(0,-6);ctx.lineTo(dx,dy-6)}else{ctx.moveTo(0,-14);ctx.lineTo(dx,-14);ctx.moveTo(0,-6);ctx.lineTo(dx,-6)}ctx.stroke();const n=Math.max(1,Math.round(Math.hypot(dx,dy)/15));for(let i=0;i<=n;i++){const x=dx*i/n,y=dy*i/n;ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x-2,y-18);ctx.lineTo(x,y-21);ctx.lineTo(x+2,y-18);ctx.lineTo(x+2,y);ctx.fill()}break}
+  case'lpost':{const x=-14;ctx.fillStyle=INK;ctx.beginPath();ctx.roundRect(x,-66,28,66,4);ctx.fill();ctx.fillRect(x-3,-70,34,7);ctx.strokeStyle=PAPER;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+14,-50);ctx.lineTo(x+21,-41);ctx.lineTo(x+14,-32);ctx.lineTo(x+7,-41);ctx.closePath();ctx.stroke();ctx.globalAlpha=.5;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+5,-14);ctx.lineTo(x+22,-12);ctx.moveTo(x+6,-8);ctx.lineTo(x+18,-7);ctx.stroke();ctx.globalAlpha=1;break}
   case'ledge':{for(const [a,b] of[[-720,-10],[110,680]]){engravedStones(a,-40,b-a,40,a*3+11,2);engravedStones(a-4,-50,b-a+8,11,a+7,1)}
     for(const px of[-10,110]){const x=px===-10?-24:96;ctx.fillStyle=INK;ctx.beginPath();ctx.roundRect(x,-66,28,66,4);ctx.fill();ctx.fillStyle=INK;ctx.fillRect(x-3,-70,34,7);ctx.strokeStyle=PAPER;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+14,-50);ctx.lineTo(x+21,-41);ctx.lineTo(x+14,-32);ctx.lineTo(x+7,-41);ctx.closePath();ctx.stroke();ctx.globalAlpha=.5;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+5,-14);ctx.lineTo(x+22,-12);ctx.moveTo(x+6,-8);ctx.lineTo(x+18,-7);ctx.stroke();ctx.globalAlpha=1}break}
   case'steps':{for(let k=3;k>=0;k--){const y=-k*11,w=46-k*2;ctx.fillStyle=INK;ctx.globalAlpha=.25;ctx.fillRect(-w+2,y-1,w*2,3);ctx.globalAlpha=1;ctx.fillStyle='#f4f1ea';ctx.fillRect(-w,y-11,w*2,10);ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.strokeRect(-w,y-11,w*2,10);ctx.lineWidth=.8;ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(-w+6,y-4);ctx.lineTo(-w+22,y-4);ctx.moveTo(w-30,y-7);ctx.lineTo(w-12,y-7);ctx.stroke();ctx.globalAlpha=1}break}
@@ -4070,6 +4071,18 @@ function inkRock(x,y,s,seed){const j=rng(seed),w=14*s,h=10*s,n=7,pts=[];for(let 
   const path=()=>{ctx.beginPath();ctx.moveTo(x-w,y);pts.forEach(([px,py])=>ctx.lineTo(px,py));ctx.lineTo(x+w,y);ctx.closePath()};path();ctx.fillStyle='#f4f1ea';ctx.fill();
   ctx.save();path();ctx.clip();ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.globalAlpha=.6;ctx.beginPath();for(let k=0;k<7;k++){const xx=x+w*.05+k*w*.14;ctx.moveTo(xx,y);ctx.lineTo(xx+h*.5,y-h*1.4)}ctx.stroke();ctx.restore();
   ctx.globalAlpha=1;ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.lineJoin='round';path();ctx.stroke();ctx.lineWidth=.9;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(x-w*.4,y-h*.55);ctx.lineTo(x-w*.1,y-h*.85);ctx.stroke();ctx.globalAlpha=1}
+/* Nibwick's sea terrace: the village ground ends in a stone retaining wall that drops to the beach below.
+   Drawn on the ground layer so nothing walks "through" it; stairs descend toward the sand. */
+function terraceWall(see){if(!see(0,455,800))return;const top=432,bot=478,gx0=-16,gx1=76;
+  /* shadow the wall throws onto the lower beach */
+  const sg=ctx.createLinearGradient(0,bot,0,bot+34);sg.addColorStop(0,'rgba(20,20,20,.28)');sg.addColorStop(1,'rgba(20,20,20,0)');ctx.fillStyle=sg;ctx.fillRect(-740,bot,gx0+740,34);ctx.fillRect(gx1,bot,680-gx1,34);
+  for(const [a,b] of[[-740,gx0],[gx1,680]]){engravedStones(a,top,b-a,bot-top,a*3+11,3);ctx.fillStyle=PAPER;ctx.globalAlpha=.85;ctx.fillRect(a,top-3,b-a,3);ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.fillRect(a,top-1,b-a,1.6)}
+  /* the stairs: each tread a pale slab with its riser in shadow below, stepping down to the sand */
+  const n=5,sh=(bot-top)/n;for(let k=0;k<n;k++){const y=top+k*sh,w2=(gx1-gx0)/2-1,cx=(gx0+gx1)/2;ctx.fillStyle='#f4f1ea';ctx.fillRect(cx-w2,y,w2*2,sh*.62);ctx.fillStyle=INK;ctx.globalAlpha=.75;ctx.fillRect(cx-w2,y+sh*.62,w2*2,sh*.38);ctx.globalAlpha=1;ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(cx-w2,y);ctx.lineTo(cx+w2,y);ctx.stroke();
+    ctx.lineWidth=.7;ctx.globalAlpha=.4;ctx.beginPath();ctx.moveTo(cx-w2+6+k*3,y+sh*.32);ctx.lineTo(cx-w2+22+k*3,y+sh*.32);ctx.moveTo(cx+w2-26,y+sh*.25);ctx.lineTo(cx+w2-10,y+sh*.25);ctx.stroke();ctx.globalAlpha=1}
+  ctx.fillStyle=INK;ctx.fillRect(gx0-2,top-2,4,bot-top+4);ctx.fillRect(gx1-2,top-2,4,bot-top+4);
+  /* the last step meets the sand with a soft shadow */
+  ctx.globalAlpha=.25;ctx.fillRect(gx0,bot,gx1-gx0,5);ctx.globalAlpha=1}
 function jag(x0,y0,x1,y1,n,amp,j){ctx.moveTo(x0,y0);for(let i=1;i<=n;i++){const u=i/n,e=i===n?0:1;ctx.lineTo(x0+(x1-x0)*u+(j()-.5)*amp*e,y0+(y1-y0)*u+(j()-.5)*amp*e)}}
 function draw(now,t){
   const bo=RM?0:Math.floor(now/130)%3,sh=RM?0:shake*16;
