@@ -844,6 +844,7 @@ function build(k){const g=new THREE.Group(),b=add(new THREE.Group(),0,0,0,g),par
     for(const x of[-.25,.12]){const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,1.7,.55),new THREE.Vector3(x-.06,1.0,.68),new THREE.Vector3(x+.02,.15,.75));extra.pb.push(add(new THREE.Mesh(new THREE.TubeGeometry(c,12,.015,4),paperMat),0,0,0,hov))}
     // arm and scythe
     const arm=add(new THREE.Group(),.42,1.95,.15,hov);extra.arm=arm;const ag=new THREE.CylinderGeometry(.07,.14,.95,8);ag.rotateX(Math.PI/2);ag.translate(0,0,.47);ink(add(new THREE.Mesh(ag,inkMat),0,0,0,arm));
+    const arm2=add(new THREE.Group(),-.42,1.95,.15,hov);extra.arm2=arm2;ink(add(new THREE.Mesh(ag,inkMat),0,0,0,arm2));for(let c2=0;c2<3;c2++){const cl=ink(add(new THREE.Mesh(new THREE.ConeGeometry(.035,.3,5),inkMat),(c2-1)*.06,0,1.05,arm2));cl.rotation.x=Math.PI/2+.3;cl.rotation.z=(c2-1)*.35}
     const sc=add(new THREE.Group(),0,0,.95,arm);extra.scy=sc;ink(add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.4,6),inkMat),0,.45,0,sc));
     const bs=new THREE.Shape();bs.moveTo(0,0);bs.quadraticCurveTo(.75,.2,1.15,-.55);bs.quadraticCurveTo(.7,-.12,0,-.2);bs.closePath();const bl=new THREE.ExtrudeGeometry(bs,{depth:.04,bevelEnabled:false});bl.translate(0,0,-.02);
     const blade=ink(add(new THREE.Mesh(bl,inkDS),0,1.62,0,sc));blade.rotation.y=-Math.PI/2;const edge=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,-.16,0),new THREE.Vector3(.68,-.1,0),new THREE.Vector3(1.08,-.5,0)),16,.018,4),paperMat),0,0,0,blade);
@@ -1202,9 +1203,9 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
           if(T>(e.blinkAt||(e.blinkAt=T+R(3,5)))&&d<18){e.st='fade';e.stT=T+.75;e.hidden=true;splat(e.x,1.5,e.z,10,.8)}}
         else if(e.st==='fade'){if(T>e.stT){const fa=Math.atan2(P.fx||0,P.fz||1)+Math.PI+R(-.8,.8),o={x:P.x+Math.sin(fa)*2.6,z:P.z+Math.cos(fa)*2.6};collide(o,e.r);if(inVale(o.x,o.z,-1)&&!onStair(o.x,o.z)){e.x=o.x;e.z=o.z}
           e.hidden=false;e.born=Math.min(e.born,T-.6);e.st='wind';e.stT=T+.5;e.dir=Math.atan2(P.x-e.x,P.z-e.z);e.arc=arcMark(e.x,e.z,e.dir,3.3);splat(e.x,1.2,e.z,12,.9)}}
-        else if(e.st==='wind'){if(e.arc){e.arc.position.set(e.x,gY(e.x,e.z)+.12,e.z);e.arc.material.opacity=.15+.3*(.5+.5*Math.sin(T*28))}if(T>e.stT){e.st='slash';e.stT=T+.25;if(e.arc){scene.remove(e.arc);e.arc=null}
-          const pd=Math.hypot(P.x-e.x,P.z-e.z),pa=Math.atan2(P.x-e.x,P.z-e.z),da=Math.atan2(Math.sin(pa-e.dir),Math.cos(pa-e.dir));if(pd<3.4&&Math.abs(da)<1.35&&P.h<.9)hurt();for(let k=0;k<10;k++){const a=e.dir-1.2+k*.24;splat(e.x+Math.sin(a)*2.6,1,e.z+Math.cos(a)*2.6,1,.7)}}}
-        else if(e.st==='slash'){if(T>e.stT){e.st='rest';e.stT=T+.7}}
+        else if(e.st==='wind'){if(e.arc){e.arc.position.set(e.x,gY(e.x,e.z)+.12,e.z);e.arc.material.opacity=.15+.3*(.5+.5*Math.sin(T*28))}if(T>e.stT){e.st='slash';e.stT=T+.34;e.hitDone=0;if(e.arc){scene.remove(e.arc);e.arc=null}}}
+        else if(e.st==='slash'){if(!e.hitDone&&T>e.stT-.2){e.hitDone=1;const pd=Math.hypot(P.x-e.x,P.z-e.z),pa=Math.atan2(P.x-e.x,P.z-e.z),da=Math.atan2(Math.sin(pa-e.dir),Math.cos(pa-e.dir));if(pd<3.4&&Math.abs(da)<1.35&&P.h<.9)hurt();for(let k=0;k<10;k++){const a=e.dir+1.2-k*.24;splat(e.x+Math.sin(a)*2.6,1,e.z+Math.cos(a)*2.6,1,.7)}}
+          if(T>e.stT){e.st='rest';e.stT=T+.7}}
         else if(e.st==='rest'){if(T>e.stT){e.st='drift';e.blinkAt=T+R(3.5,5.5)}}}
       if(mvx||mvz){const o={x:e.x+mvx*sp*dt,z:e.z+mvz*sp*dt};for(const f of enemies){if(f===e)continue;const ex=o.x-f.x,ez=o.z-f.z,ed=Math.hypot(ex,ez),m=e.r+f.r;if(ed<m&&ed>1e-4){o.x+=ex/ed*(m-ed)*.5;o.z+=ez/ed*(m-ed)*.5}}collide(o,e.r*.8);if(!onStair(o.x,o.z)){e.x=o.x;e.z=o.z}}
       if(!e.hidden&&d<e.r+.45&&P.h<.5)hurt()}
@@ -1236,8 +1237,14 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
       // the hem: tattered points that flutter
       {const p=e.cloth.attributes.position,b0=e.clothBase;for(let i=0;i<p.count;i++){const y=b0[i*3+1];if(y>.7)continue;const x=b0[i*3],z=b0[i*3+2],a=Math.atan2(x,z),low=1-y/.7,tat=(Math.sin(a*9)>0?-.3:.06)*low,fl=Math.sin(T*3+a*4)*.08*low;p.setXYZ(i,x*(1+fl*.6),y+tat+fl,z*(1+fl*.6)-low*.1)}p.needsUpdate=true}
       if(!e.hidden&&Math.random()<dt*5)splat(e.x+R(-.6,.6),hov+.1,e.z+R(-.6,.6),1,.5);
-      const raise=e.st==='wind'?Math.min(1,(T-(e.stT-.5))/.4):e.st==='slash'?1:0,sw=e.st==='slash'?Math.min(1,1-(e.stT-T)/.25):0;
-      e.arm.rotation.set(-.3-raise*1.3+sw*2.2,sw*-1.4,0);e.scy.rotation.set(.2+raise*.4,0,-.2);
+      const cl=v=>Math.max(0,Math.min(1,v)),io=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,wind=e.st==='wind',slash=e.st==='slash',rest=e.st==='rest';
+      const w=wind?io(cl((T-(e.stT-.5))/.45)):0,s=slash?1-Math.pow(1-cl(1-(e.stT-T)/.34),3):0,r=rest?io(cl((T-(e.stT-.7))/.7)):0;
+      let ax,ay,az,sx,sz,tw,lx,ly;
+      if(wind){ax=-.3-1.5*w;ay=.1+1.15*w;az=.35*w;sx=.2-.6*w;sz=.25*w;tw=.65*w+Math.sin(T*30)*.02*w;lx=1.1-1.3*w;ly=-.2-.5*w}       // draws back, scythe high
+      else if(slash){ax=-1.8+1.75*s;ay=1.25-2.75*s;az=.35-1*s;sx=-.4+1*s;sz=.25-1.35*s;tw=.65-1.45*s;lx=-.2+.8*s;ly=-.7-1.1*s}   // the sweep, body twisting through
+      else if(rest){ax=-.05-.25*r;ay=-1.5+1.6*r;az=-.65+.65*r;sx=.6-.4*r;sz=-1.1+.9*r;tw=-.8+.8*r;lx=.6+.5*r;ly=-1.8+1.6*r}      // follow-through, then back to guard
+      else{const c=T-(e.cast||-9)<.45?1-cl((T-e.cast)/.45):0;ax=-.3+Math.sin(T*1.5+e.ph)*.1;ay=.1+Math.sin(T*1.1+e.ph)*.08;az=0;sx=.2;sz=-.2+Math.sin(T*1.3)*.05;tw=Math.sin(T*1.3+e.ph)*.06;lx=1.15-1.3*c+Math.sin(T*1.7)*.08;ly=-.2+.2*c}
+      e.arm.rotation.set(ax,ay,az);e.scy.rotation.set(sx,0,sz);e.arm2.rotation.set(lx,ly,0);e.hov.rotation.y=tw;
       const gl=.75+.25*Math.sin(T*6);e.wEyes.forEach(m=>{m.visible=!e.hidden||Math.random()<.25;m.scale.y=.085*gl});
       e.lab.visible=e.st==='wind';e.pb.forEach(m=>m.visible=(e.fd||0)<.4);
       const fd=e.fd=(e.fd||0)+((e.hidden?1:0)-(e.fd||0))*Math.min(1,dt*8);e.scrib.material.opacity=fd*.55;e.scrib.position.x=Math.sin(T*20)*.03;
@@ -1474,7 +1481,7 @@ function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],p
 $('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started}};
+if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started},get T(){return T}};
 }
 </script>
 </body>
