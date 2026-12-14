@@ -842,13 +842,19 @@ function build(k){const g=new THREE.Group(),b=add(new THREE.Group(),0,0,0,g),par
     const hol=add(new THREE.Mesh(new THREE.CircleGeometry(1,24),inkMat),0,2.28,.44,hov);hol.scale.set(.27,.33,1);extra.pb.push(hol);
     extra.wEyes=[];for(const s of[-1,1]){const m=add(new THREE.Mesh(new THREE.SphereGeometry(1,10,8),paperMat),s*.1,2.32,.47,hov);m.scale.set(.035,.085,.02);m.rotation.z=s*-.12;extra.wEyes.push(m)}
     for(const x of[-.25,.12]){const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,1.7,.55),new THREE.Vector3(x-.06,1.0,.68),new THREE.Vector3(x+.02,.15,.75));extra.pb.push(add(new THREE.Mesh(new THREE.TubeGeometry(c,12,.015,4),paperMat),0,0,0,hov))}
-    // arm and scythe
-    const arm=add(new THREE.Group(),.42,1.95,.15,hov);extra.arm=arm;const ag=new THREE.CylinderGeometry(.07,.14,.95,8);ag.rotateX(Math.PI/2);ag.translate(0,0,.47);ink(add(new THREE.Mesh(ag,inkMat),0,0,0,arm));
-    const arm2=add(new THREE.Group(),-.42,1.95,.15,hov);extra.arm2=arm2;ink(add(new THREE.Mesh(ag,inkMat),0,0,0,arm2));for(let c2=0;c2<3;c2++){const cl=ink(add(new THREE.Mesh(new THREE.ConeGeometry(.035,.3,5),inkMat),(c2-1)*.06,0,1.05,arm2));cl.rotation.x=Math.PI/2+.3;cl.rotation.z=(c2-1)*.35}
-    const sc=add(new THREE.Group(),0,0,.95,arm);extra.scy=sc;ink(add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.4,6),inkMat),0,.45,0,sc));
+    // arms with elbows and wide ragged sleeves; the scythe in the right hand, claws on the left
+    const slv=new THREE.CylinderGeometry(.22,.09,.55,10,1,true);slv.rotateX(Math.PI/2);slv.translate(0,0,.27);const fore=new THREE.CylinderGeometry(.045,.07,.55,7);fore.rotateX(Math.PI/2);fore.translate(0,0,.27);
+    const mkArm=(x)=>{const sh=add(new THREE.Group(),x,1.95,.12,hov);ink(add(new THREE.Mesh(slv,inkDS),0,0,0,sh));for(let t2=0;t2<4;t2++){const d=ink(add(new THREE.Mesh(new THREE.ConeGeometry(.05,.22,4),inkMat),Math.cos(t2*1.6)*.17,Math.sin(t2*1.6)*.17-.05,.55,sh));d.rotation.x=Math.PI*.62}
+      const el=add(new THREE.Group(),0,0,.5,sh);ink(add(new THREE.Mesh(fore,inkMat),0,0,0,el));const hand=add(new THREE.Group(),0,0,.55,el);ink(add(new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),inkMat),0,0,0,hand));return{sh,el,hand}};
+    const A=mkArm(.42),B=mkArm(-.42);extra.arm=A.sh;extra.elR=A.el;extra.arm2=B.sh;extra.elL=B.el;
+    for(let c2=0;c2<3;c2++){const cl=ink(add(new THREE.Mesh(new THREE.ConeGeometry(.03,.28,5),inkMat),(c2-1)*.05,0,.14,B.hand));cl.rotation.x=Math.PI/2+.35;cl.rotation.z=(c2-1)*.4}
+    const sc=add(new THREE.Group(),0,0,0,A.hand);extra.scy=sc;ink(add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.4,6),inkMat),0,.45,0,sc));
     const bs=new THREE.Shape();bs.moveTo(0,0);bs.quadraticCurveTo(.75,.2,1.15,-.55);bs.quadraticCurveTo(.7,-.12,0,-.2);bs.closePath();const bl=new THREE.ExtrudeGeometry(bs,{depth:.04,bevelEnabled:false});bl.translate(0,0,-.02);
     const blade=ink(add(new THREE.Mesh(bl,inkDS),0,1.62,0,sc));blade.rotation.y=-Math.PI/2;const edge=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,-.16,0),new THREE.Vector3(.68,-.1,0),new THREE.Vector3(1.08,-.5,0)),16,.018,4),paperMat),0,0,0,blade);
     const rimB=add(new THREE.Mesh(bl,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide})),0,1.62,0,sc);rimB.rotation.y=-Math.PI/2;rimB.scale.set(1.08,1.12,2.5);extra.pb.push(rimB,edge);
+    // everything above the waist bends together when it hunches: the hood, its face, both arms
+    const up=add(new THREE.Group(),0,1,0,hov);extra.upper=up;up.updateMatrixWorld();const cv=new THREE.Vector3();for(const o of[...hov.children])if(o!==up&&new THREE.Box3().setFromObject(o).getCenter(cv).y>1.8)up.attach(o);
+    extra.pose={v:{}};
     // the scribble it leaves when it fades
     const scr=[];for(let i=0;i<16;i++){const y=.3+i*.16,w=.45+Math.sin(i*1.7)*.15;scr.push(new THREE.Vector3(-w,y,.3),new THREE.Vector3(w,y+.08,.3))}extra.scrib=add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(scr),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:0})),0,0,0,hov);
     extra.lab=makeLabel('Scything Sweep',2.4);add(extra.lab,0,4,0,b);extra.lab.visible=false}
@@ -1233,24 +1239,37 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
       e.feet.forEach((f,j)=>{f.visible=!roll;f.position.y=.12+(e.st==='walk'?Math.max(0,Math.sin(T*10+j*1.6))*.14:0)});
       e.qeyes.forEach(q=>{q.p.visible=!daze;q.sp.visible=daze;if(daze)q.sp.rotation.z=T*10;q.br.rotation.z=q.s*(wind||roll?.55:.3);q.br.position.y=wind||roll?.2:.25});e.mouth.scale.y=wind||roll?1.4:1;
       e.stars.visible=e.x2.visible=daze;if(daze){e.stars.children.forEach(s=>{const a=s.userData.a+T*4;s.position.set(Math.cos(a)*.8,Math.sin(a*2)*.08,Math.sin(a)*.8);s.quaternion.copy(camera.quaternion);s.rotation.z=T*5})}}
-    if(e.k==='wraith'){const hov=.55+Math.sin(T*1.8+e.ph)*.18;e.hov.position.y=hov;if(e.st==='wind'||e.st==='slash')e.g.rotation.y=e.dir;
-      // the hem: tattered points that flutter
-      {const p=e.cloth.attributes.position,b0=e.clothBase;for(let i=0;i<p.count;i++){const y=b0[i*3+1];if(y>.7)continue;const x=b0[i*3],z=b0[i*3+2],a=Math.atan2(x,z),low=1-y/.7,tat=(Math.sin(a*9)>0?-.3:.06)*low,fl=Math.sin(T*3+a*4)*.08*low;p.setXYZ(i,x*(1+fl*.6),y+tat+fl,z*(1+fl*.6)-low*.1)}p.needsUpdate=true}
-      if(!e.hidden&&Math.random()<dt*5)splat(e.x+R(-.6,.6),hov+.1,e.z+R(-.6,.6),1,.5);
-      const cl=v=>Math.max(0,Math.min(1,v)),io=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,wind=e.st==='wind',slash=e.st==='slash',rest=e.st==='rest';
-      const w=wind?io(cl((T-(e.stT-.5))/.45)):0,s=slash?1-Math.pow(1-cl(1-(e.stT-T)/.34),3):0,r=rest?io(cl((T-(e.stT-.7))/.7)):0;
-      let ax,ay,az,sx,sz,tw,lx,ly;
-      if(wind){ax=-.3-1.5*w;ay=.1+1.15*w;az=.35*w;sx=.2-.6*w;sz=.25*w;tw=.65*w+Math.sin(T*30)*.02*w;lx=1.1-1.3*w;ly=-.2-.5*w}       // draws back, scythe high
-      else if(slash){ax=-1.8+1.75*s;ay=1.25-2.75*s;az=.35-1*s;sx=-.4+1*s;sz=.25-1.35*s;tw=.65-1.45*s;lx=-.2+.8*s;ly=-.7-1.1*s}   // the sweep, body twisting through
-      else if(rest){ax=-.05-.25*r;ay=-1.5+1.6*r;az=-.65+.65*r;sx=.6-.4*r;sz=-1.1+.9*r;tw=-.8+.8*r;lx=.6+.5*r;ly=-1.8+1.6*r}      // follow-through, then back to guard
-      else{const c=T-(e.cast||-9)<.45?1-cl((T-e.cast)/.45):0;ax=-.3+Math.sin(T*1.5+e.ph)*.1;ay=.1+Math.sin(T*1.1+e.ph)*.08;az=0;sx=.2;sz=-.2+Math.sin(T*1.3)*.05;tw=Math.sin(T*1.3+e.ph)*.06;lx=1.15-1.3*c+Math.sin(T*1.7)*.08;ly=-.2+.2*c}
-      e.arm.rotation.set(ax,ay,az);e.scy.rotation.set(sx,0,sz);e.arm2.rotation.set(lx,ly,0);e.hov.rotation.y=tw;
-      const gl=.75+.25*Math.sin(T*6);e.wEyes.forEach(m=>{m.visible=!e.hidden||Math.random()<.25;m.scale.y=.085*gl});
-      e.lab.visible=e.st==='wind';e.pb.forEach(m=>m.visible=(e.fd||0)<.4);
+    if(e.k==='wraith'){const P2=e.pose,cl=v=>Math.max(0,Math.min(1,v)),io=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,wind=e.st==='wind',slash=e.st==='slash',rest=e.st==='rest',fade=e.st==='fade';
+      // springs give it weight and follow-through: every joint chases its pose a little late, and overshoots a little
+      const spr=(k,tg,K,D)=>{if(P2[k]===undefined)P2[k]=tg;P2.v[k]=((P2.v[k]||0)+(tg-P2[k])*K*dt)*Math.exp(-D*dt);P2[k]+=P2.v[k]*dt;return P2[k]};
+      const w=wind?io(cl((T-(e.stT-.5))/.5)):0,s=slash?1-Math.pow(1-cl(1-(e.stT-T)/.34),3):0,c=T-(e.cast||-9)<.6?Math.sin(cl((T-e.cast)/.6)*Math.PI):0;
+      const drift=Math.sin(T*1.6+e.ph)*.16+Math.sin(T*.73+e.ph*2)*.1,sway=Math.sin(T*1.1+e.ph)*.07;
+      // targets for the body (hunch forward, sink, twist, roll) and both arms (shoulder pitch/yaw/roll, elbow), and the scythe's tilt
+      let hu,dr,tw,ro,ax,ay,az,ex,sx,sz,lx,ly,lex;
+      if(wind){hu=.2+.55*w;dr=-.45*w;tw=.75*w;ro=-.1*w;ax=-.4-1.25*w;ay=.2+1.0*w;az=.4*w;ex=-.7-.6*w;sx=.1-.7*w;sz=.3*w;lx=.6-.6*w;ly=-.3-.4*w;lex=-.4-.3*w}   // hunches low, coils, draws the scythe up and back
+      else if(slash){hu=.75-.75*s;dr=-.45+.6*s;tw=.75-1.65*s;ro=-.1+.25*s;ax=-1.65+1.55*s;ay=1.2-2.85*s;az=.4-1.1*s;ex=-1.3+1.2*s;sx=-.6+1.2*s;sz=.3-1.4*s;lx=0+.9*s;ly=-.7-1.2*s;lex=-.7+.3*s} // uncoils upward through the sweep
+      else if(rest){hu=.15;dr=.1;tw=-.75;ro=.12;ax=-.15;ay=-1.5;az=-.7;ex=-.15;sx=.55;sz=-1.1;lx=.9;ly=-1.8;lex=-.4}           // follow-through, held; the springs bring it home
+      else if(fade){hu=.45;dr=-.25;tw=0;ro=0;ax=-.2;ay=.1;az=0;ex=-1.2;sx=.2;sz=-.2;lx=.5;ly=.2;lex=-1.3}
+      else{hu=.18+sway*.6+c*.25;dr=0;tw=sway*1.5-c*.25;ro=Math.sin(T*.9+e.ph)*.06;ax=-.45+Math.sin(T*1.4+e.ph)*.12;ay=.2+Math.sin(T*1.05+e.ph)*.1;az=.05;ex=-.75+Math.sin(T*1.7+e.ph)*.15;sx=.15+Math.sin(T*1.2)*.06;sz=-.2+Math.sin(T*1.3)*.08;
+        lx=.95-1.05*c+Math.sin(T*1.5+e.ph+1)*.18;ly=-.25+.2*c+Math.sin(T*1.2)*.1;lex=-.5+.5*c+Math.sin(T*2.1+e.ph)*.2}            // floats and sways; the free arm drifts, thrusting out when it casts
+      const fast=slash||wind;const Kb=fast?55:18,Db=fast?10:6,Ka=slash?320:fast?90:30,Da=slash?26:fast?13:7,Ks=slash?220:45,Ds=slash?16:5;
+      const H=spr('hu',hu,Kb,Db),Dr=spr('dr',dr,Kb,Db),Tw=spr('tw',tw,Kb*.8,Db),Ro=spr('ro',ro,12,5);
+      e.hov.position.y=.6+drift+Dr;e.hov.rotation.set(H*.25,Tw,Ro);e.upper.rotation.x=H*.75;
+      e.arm.rotation.set(spr('ax',ax,Ka,Da),spr('ay',ay,Ka,Da),spr('az',az,Ka,Da));e.elR.rotation.x=spr('ex',ex,Ka*.8,Da);e.scy.rotation.set(spr('sx',sx,Ks,Ds),0,spr('sz',sz,Ks,Ds));
+      e.arm2.rotation.set(spr('lx',lx,Ka*.6,Da*.8),spr('ly',ly,Ka*.6,Da*.8),0);e.elL.rotation.x=spr('lex',lex,Ka*.5,Da*.7);
+      if(wind||slash)e.g.rotation.y=e.dir;
+      // the cloth: the upper body bends with the hunch, the tattered hem trails and flutters
+      {const p=e.cloth.attributes.position,b0=e.clothBase,a2=H*.75,ca=Math.cos(a2),sa=Math.sin(a2);for(let i=0;i<p.count;i++){let x=b0[i*3],y=b0[i*3+1],z=b0[i*3+2];const a=Math.atan2(x,z);
+        if(y<.7){const low=1-y/.7,tat=(Math.sin(a*9)>0?-.32:.06)*low,fl=(Math.sin(T*3.2+a*4)*.09+Math.sin(T*5.1+a*7)*.04)*low;x*=1+fl*.6;z=z*(1+fl*.6)-low*(.12+.15*Math.abs(Tw));y+=tat+fl+low*Dr*-.3}
+        else if(y>1){const wgt=Math.min(1,(y-1)/.8),k=wgt*wgt*(3-2*wgt),cA=Math.cos(a2*k),sA=Math.sin(a2*k),yy=y-1;y=1+yy*cA-z*sA;z=yy*sA+z*cA}
+        p.setXYZ(i,x,y,z)}p.needsUpdate=true}
+      const hv=e.hov.position.y;if(!e.hidden&&Math.random()<dt*5)splat(e.x+R(-.6,.6),hv+.1,e.z+R(-.6,.6),1,.5);
+      const gl=.75+.25*Math.sin(T*6)+(wind?.25:0);e.wEyes.forEach(m=>{m.visible=!e.hidden||Math.random()<.25;m.scale.y=.085*gl});
+      e.lab.visible=wind;e.pb.forEach(m=>m.visible=(e.fd||0)<.4);
       const fd=e.fd=(e.fd||0)+((e.hidden?1:0)-(e.fd||0))*Math.min(1,dt*8);e.scrib.material.opacity=fd*.55;e.scrib.position.x=Math.sin(T*20)*.03;
       if(fd>.05){for(const p of e.parts)p.material=wraithFade;wraithFade.opacity=.12+.6*(1-fd)}
-      if(e.st==='slash'&&!e.smear){e.smear=1;const m=add(new THREE.Mesh(new THREE.RingGeometry(1.6,3.1,40,1,0,2.7),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide})),e.x,gY(e.x,e.z)+.9,e.z);m.rotation.x=-Math.PI/2;m.rotation.z=e.dir-Math.PI/2-1.35;fx(.35,f=>{m.material.opacity=.5*(1-f);m.scale.setScalar(1+f*.15)},()=>scene.remove(m))}
-      if(e.st!=='slash')e.smear=0}
+      if(slash&&s>.15&&!e.smear){e.smear=1;const m=add(new THREE.Mesh(new THREE.RingGeometry(1.6,3.1,40,1,0,2.7),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide})),e.x,gY(e.x,e.z)+.9,e.z);m.rotation.x=-Math.PI/2;m.rotation.z=e.dir-Math.PI/2-1.35;fx(.4,f=>{m.material.opacity=.5*(1-f);m.scale.setScalar(1+f*.15)},()=>scene.remove(m))}
+      if(!slash)e.smear=0}
     placeShadow(e.sh,e.x,e.z,e.r*1.7*grow,e.r*2.2*grow);e.sh.visible=!e.hidden}
   // darts
   for(let i=darts.length-1;i>=0;i--){const b=darts[i];b.m.position.x+=b.vx*dt;b.m.position.z+=b.vz*dt;b.life-=dt;let hit=false;
