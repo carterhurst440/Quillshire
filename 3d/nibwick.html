@@ -97,13 +97,14 @@ float hh=step(abs(fract((p.x-p.y)/4.)-.5),.2);if(d>.55&&hh<.5)discard;gl_FragCol
 const seaMat=new THREE.ShaderMaterial({uniforms:U,
 vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
 fragmentShader:`uniform float uT;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;
-void main(){float z=vW.z-30.;float shore=.7*sin(uT*.9);
-float wv=vW.z+sin(vW.x*.32+uT*1.3)*.5+sin(vW.x*.11-uT*.6)*.8;
-float ln=step(abs(fract(wv/1.9)-.5),.045+clamp(z*.004,0.,.04));
-float dash=step(.3,fract(vW.x/7.+floor(wv/1.9)*.37));
-float foam=step(abs(z-shore),.14)+step(abs(z-shore-.55),.06);
-float k=max(ln*dash,foam);if(z<shore-.15)discard;
-gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+void main(){float z=vW.z-41.;float shore=.9*sin(uT*.55+vW.x*.035)+.45*sin(uT*.21);if(z<shore-.08)discard;float fz=z-shore;
+float wv=vW.z+sin(vW.x*.3+uT*1.1)*.45+sin(vW.x*.09-uT*.5)*.7;
+float ln=step(abs(fract(wv/2.6)-.5),.009+clamp(fz*.0006,0.,.008))*step(.55,fract(vW.x/5.5+floor(wv/2.6)*.37+uT*.03))*step(1.4,fz);
+float edge=step(abs(fz),.035);
+float swash=step(abs(fz-.55-.3*sin(uT*.9+vW.x*.25)),.022)*step(.35,fract(vW.x*.55+sin(vW.x*.13)*1.7));
+float foam2=step(abs(fz-1.15-.2*sin(uT*.7-vW.x*.18)),.016)*step(.6,fract(vW.x*.33+uT*.05));
+float bub=step(.985,fract(sin(dot(floor(vW.xz*4.),vec2(12.9,78.2)))*43758.5))*step(fz,.9);
+float k=max(max(ln,edge),max(max(swash,foam2),bub));gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
 const plankMat=new THREE.ShaderMaterial({uniforms:U,
 vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
 fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;varying vec3 vW;
@@ -149,7 +150,7 @@ const groundT=tex(512,512,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);
 // ---------- world helpers ----------
 const solids=[],circles=[],stat=[];
 const D=new THREE.Object3D();
-const shM=[],bladeM=[],merlonM=[],fenceM=[];
+const shM=[],bladeM=[],merlonM=[],fenceM=[],postM=[];
 function push(arr){D.updateMatrix();arr.push(D.matrix.clone())}
 function shadowAt(x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);D.position.set(x+SD.x*len*.36,.02,z+SD.y*len*.36);D.rotation.set(-Math.PI/2,0,a,'XYZ');D.scale.set(w,len,1);push(shM)}
 function hull(pts){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
@@ -249,8 +250,8 @@ flat(-31,-14.4,24,-12,cobT,.011);            // upper lane
 flat(-11.6,3.6,-8.6,13.8,cobT,.011);         // to home
 flat(9,3.6,11.8,16,cobT,.011);               // to inn
 {const g=new THREE.CircleGeometry(6.2,40),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*4);const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:cobT})),0,.013,-5);m.rotation.x=-Math.PI/2}
-flat(-60,22,60,31.5,sandT,.008,4);           // beach below the terrace
-const sea=add(new THREE.Mesh(new THREE.PlaneGeometry(200,90),seaMat),0,.015,74);sea.rotation.x=-Math.PI/2;
+flat(-110,22,110,44,sandT,.008,4);{const g=new THREE.PlaneGeometry(220,1.4);const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xe3dac6})),0,.009,40.8);m.rotation.x=-Math.PI/2}           // beach below the terrace
+const sea=add(new THREE.Mesh(new THREE.PlaneGeometry(260,100),seaMat),0,.015,88);sea.rotation.x=-Math.PI/2;
 
 // ---------- walls, towers, gate ----------
 const WX=36,WN=-25,WS=21.5;
@@ -310,25 +311,27 @@ add(box(5.2,.3,1.8,inkMat),-29.5,3.3,-12.8);
  polyShadow(circ(0,-5,1.6),3.6);circles.push({x:0,z:-5,r:1.7});spots.push({x:0,z:-5,r:2.6,kind:'door',name:'The village well',lines:['The water is black as fresh ink. It always has been.','Old pens are carried to the Great Well to rest. This one is just for drinking. Mostly.']})}
 
 // ---------- dock and the Penman ship ----------
-{const dx=-14;for(let z=22.6;z<39;z+=.75){D.position.set(dx,.28,z);D.rotation.set(0,R(-.03,.03),0);D.scale.set(2.4,.16,.6);push(fenceM)}
- for(let z=24;z<39;z+=3)for(const s of[-1,1])add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,1.6,6),inkMat),dx+1.25*s,.5,z);
- solid(dx-1.3,22,dx+1.3,39)}
-const ship=add(new THREE.Group(),-18.2,0,35.5);
+const plankM=[];{const dx=-14;for(let z=22.6;z<57;z+=.75){D.position.set(dx,.28,z);D.rotation.set(0,R(-.03,.03),0);D.scale.set(2.4,.16,.6);push(plankM)}
+ for(let z=24;z<57;z+=3)for(const s of[-1,1])add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,1.6,6),inkMat),dx+1.25*s,.5,z);
+ for(const s of[-1,1]){add(box(.08,.08,34.4,inkMat),dx+1.25*s,1.05,39.8)}}
+const ship=add(new THREE.Group(),-18.2,0,53.5);
 {const s=new THREE.Shape();s.moveTo(-4.2,1.6);s.quadraticCurveTo(-3.6,0,-2,-.2);s.lineTo(2.4,-.2);s.quadraticCurveTo(4,0,4.8,2);s.lineTo(-4.2,1.6);
  const hg=new THREE.ExtrudeGeometry(s,{depth:2.4,bevelEnabled:false});hg.translate(0,0,-1.2);const hull=add(new THREE.Mesh(hg,inkMat),0,-.2,0,ship);hull.rotation.y=Math.PI/2;
  add(new THREE.Mesh(new THREE.BoxGeometry(2.2,.15,7.6),paperMat),0,1.45,.2,ship);
  for(const [z,hh] of[[-1.2,6.2],[1.8,5]]){add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,hh,6),inkMat),0,1.4+hh/2,z,ship);
    const sail=hatchOut(new THREE.BoxGeometry(.05,hh*.55,2.4),1.05);add(sail,0,1.4+hh*.55,z,ship);sail.rotation.y=.25}
- add(box(.05,.5,.9,inkMat),0,7.4,-1.2+.5,ship);ship.rotation.y=.12;circles.push({x:-18.2,z:35.5,r:3})}
-spots.push({x:-14,z:37.5,r:2.2,kind:'door',name:'The Penman ship',lines:['Captain Wren\'s crew is not aboard yet. The voyage to the isle comes later in the story.']});
+ add(box(.05,.5,.9,inkMat),0,7.4,-1.2+.5,ship);ship.rotation.y=.12;circles.push({x:-18.2,z:53.5,r:3})}
+spots.push({x:-14,z:55.5,r:2.2,kind:'door',name:'The Penman ship',lines:['Captain Wren\'s crew is not aboard yet. The voyage to the isle comes later in the story.']});
 
 // ---------- greenery, lamps, props ----------
-function puff(x,z,s=1){const h=2.4*s;add(new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,h+.6,6),inkMat),x,(h+.6)/2,z);
-  for(let i=0;i<3;i++){const r=R(.8,1.25)*s,a=R(0,6.28),o=i?R(.5,.9)*s:0;add(hatchOut(new THREE.SphereGeometry(r,14,10),1.07),x+Math.cos(a)*o,h+R(.3,1)*s,z+Math.sin(a)*o)}
-  shadowAt(x,z,2.4*s,2.9*s);circles.push({x,z,r:.4})}
-function lineTree(x,z){const h=R(6,11);add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.18,h,6),inkMat),x,h/2,z);
-  for(let i=0,n=3+(Math.random()*4|0);i<n;i++){const len=R(1,2.6),m=new THREE.Mesh(new THREE.CylinderGeometry(.025,.06,len,5),inkMat);m.geometry.translate(0,len/2,0);m.position.set(x,R(.4,.9)*h,z);m.rotation.set(0,R(0,6.28),R(.45,1)*(Math.random()<.5?-1:1),'YXZ');scene.add(m)}
-  shadowAt(x,z,.28,h*.6);circles.push({x,z,r:.35})}
+const wobblers=[];function wobbler(g,k=1){const w={g,ax:0,az:0,vx:0,vz:0,k};wobblers.push(w);return w}
+function bump(w,dx,dz,sp){if(!w)return;const s=Math.min(1,sp/6)*1.6*w.k;if(Math.hypot(w.vx,w.vz)>1.2)return;w.vx+=dx*s;w.vz+=dz*s}
+function puff(x,z,s=1){const g=add(new THREE.Group(),x,0,z);const h=2.4*s;add(new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,h+.6,6),inkMat),0,(h+.6)/2,0,g);
+  for(let i=0;i<3;i++){const r=R(.8,1.25)*s,a=R(0,6.28),o=i?R(.5,.9)*s:0;add(hatchOut(new THREE.SphereGeometry(r,14,10),1.07),Math.cos(a)*o,h+R(.3,1)*s,Math.sin(a)*o,g)}
+  shadowAt(x,z,2.4*s,2.9*s);circles.push({x,z,r:.4,w:wobbler(g,1/s)})}
+function lineTree(x,z){const g=add(new THREE.Group(),x,0,z);const h=R(6,11);add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.18,h,6),inkMat),0,h/2,0,g);
+  for(let i=0,n=3+(Math.random()*4|0);i<n;i++){const len=R(1,2.6),m=new THREE.Mesh(new THREE.CylinderGeometry(.025,.06,len,5),inkMat);m.geometry.translate(0,len/2,0);m.position.set(0,R(.4,.9)*h,0);m.rotation.set(0,R(0,6.28),R(.45,1)*(Math.random()<.5?-1:1),'YXZ');g.add(m)}
+  shadowAt(x,z,.28,h*.6);circles.push({x,z,r:.35,w:wobbler(g,.55)})}
 for(const [x,z,s] of[[-14,9,1],[-3,16.5,.85],[16,8,1.1],[-31,6,1],[31,5,.9],[6,-11,1],[-9,-10,.8],[28,-6,1],[-30,-4,1.1],[14,-20,.9],[-24,-21,.8],[30,-20,.9]])puff(x,z,s);
 for(let i=0,made=0;i<900&&made<120;i++){const x=R(-62,62),z=R(-72,21);const inside=x>-WX-3&&x<WX+3&&z>WN-3;if(inside||Math.abs(x)<4||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>1.6))continue;
   Math.random()<.75?lineTree(x,z):puff(x,z,R(.9,1.3));made++}
@@ -338,7 +341,7 @@ for(const [x,z] of[[2.6,-20],[-2.6,-13],[2.6,4.4],[-2.6,10],[2.6,17],[-14,4.2],[
 function barrel(x,z){add(hatchOut(new THREE.CylinderGeometry(.38,.38,.9,12),1.1),x,.45,z);add(new THREE.Mesh(new THREE.TorusGeometry(.39,.03,4,16),inkMat),x,.68,z).rotation.x=Math.PI/2;circles.push({x,z,r:.42})}
 for(const [x,z] of[[-25.2,1.6],[-25.4,.6],[-24.5,1.9],[25.4,1.6],[14.8,17],[5.6,17.2],[-14.6,-.4]])barrel(x,z);
 for(const [x,z] of[[-17.2,1.8],[18,2],[-12.6,-.6]])hbox(.8,.7,.8,scene,x,.35,z),circles.push({x,z,r:.5});
-for(let x=-13.5;x<-4.4;x+=.6){if(x>-10.3&&x<-8.8)continue;D.position.set(x,.45,16.4);D.rotation.set(0,0,0);D.scale.set(.1,.9,.1);push(fenceM)}
+for(let x=-13.5;x<-4.4;x+=.6){if(x>-10.3&&x<-8.8)continue;D.position.set(x,.45,16.4);D.rotation.set(0,0,0);D.scale.set(.1,.9,.1);push(postM)}
 D.position.set(-9,.75,16.4);D.scale.set(9.2,.08,.08);D.position.x=-9;
 {const rail=box(9.2,.08,.08,inkMat);add(rail,-9,.7,16.4);rail.scale.set(1,1,1)}
 solid(-13.6,16.3,-10.3,16.5);solid(-8.8,16.3,-4.4,16.5);
@@ -346,7 +349,14 @@ for(let i=0;i<620;i++){const x=R(-60,60),z=R(-72,21);if(Math.abs(x)<2.2)continue
   for(let j=0;j<5;j++){D.position.set(x+R(-.25,.25),0,z+R(-.25,.25));D.rotation.set(0,ry+j,R(-.5,.5),'YXZ');D.scale.set(1,R(.5,1.1),1);push(bladeM)}}
 function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;scene.add(m)}
 const bladeG=new THREE.BoxGeometry(.045,.6,.045);bladeG.translate(0,.3,0);
-inst(bladeG,inkMat,bladeM);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst(new THREE.BoxGeometry(1,1,1),hatchMat,fenceM);
+const uHero={value:new THREE.Vector2(0,6)};
+const bladeMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:uHero},
+ vertexShader:`uniform float uT;uniform vec2 uP;void main(){float top=clamp(position.y/.6,0.,1.);top*=top;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vec4 b=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+  vec2 d=b.xz-uP;float dist=length(d);float push=smoothstep(1.7,.25,dist);vec2 dir=dist>.001?d/dist:vec2(0.);
+  w.xz+=dir*push*.42*top;w.y-=push*.18*top;w.x+=sin(uT*1.6+b.x*.7+b.z*.45)*.07*top;w.z+=cos(uT*1.3+b.x*.4)*.04*top;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uInk;void main(){gl_FragColor=vec4(uInk,1.);}`});
+inst(bladeG,bladeMat,bladeM);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst(new THREE.BoxGeometry(1,1,1),hatchMat,fenceM);inst(new THREE.BoxGeometry(1,1,1),inkMat,postM);
+inst(new THREE.BoxGeometry(1,1,1),hatchMat,plankM);inst(new THREE.BoxGeometry(1.03,1.3,1.12),outMat,plankM);
 
 // ---------- interiors (room layouts from the game's ROOMS table) ----------
 const S=1/28;
@@ -496,16 +506,17 @@ addEventListener('resize',resize);resize();
 (document.fonts&&document.fonts.load?document.fonts.load('52px "IM Fell English SC"').catch(()=>{}):Promise.resolve()).then(drawSigns);
 
 // ---------- loop ----------
-function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
+function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m;if(c.w)bump(c.w,-dx/d,-dz/d,o.sp||0)}}
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
     if(d<rad){if(d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}else{const l=o.x-s.x0,r=s.x1-o.x,t=o.z-s.z0,b=s.z1-o.z,m=Math.min(l,r,t,b);if(m===l)o.x=s.x0-rad;else if(m===r)o.x=s.x1+rad;else if(m===t)o.z=s.z0-rad;else o.z=s.z1+rad}}}
-  if(room)return;o.x=Math.max(-62,Math.min(62,o.x));o.z=Math.max(-74,o.z);if(o.z>29.6&&!(Math.abs(o.x+14)<1.1&&o.z<38.6))o.z=Math.min(o.z,29.6);}
-const P={x:0,z:6,fx:0,fz:-1};let last=performance.now(),t=0;const cam=new THREE.Vector3(0,16,19);
+  if(room)return;o.x=Math.max(-90,Math.min(90,o.x));o.z=Math.max(-74,o.z);const onPier=Math.abs(o.x+14)<1.1&&o.z>39;if(o.z>39.6&&!(Math.abs(o.x+14)<1.1&&o.z<56.6))o.z=Math.min(o.z,39.6);if(onPier)o.x=Math.max(-15.05,Math.min(-12.95,o.x));}
+const P={x:0,z:6,fx:0,fz:-1};let stepT=0,printI=0;
+const prints=Array.from({length:40},()=>{const m=add(new THREE.Mesh(new THREE.CircleGeometry(.09,8).scale(.8,1.4,1),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:0,depthWrite:false})));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;return m});let last=performance.now(),t=0;const cam=new THREE.Vector3(0,16,19);
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mx=joy.dx;mz=joy.dy}const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   const moving=started&&!dlg&&!busy&&ml>.08;
-  if(moving){const o={x:P.x+mx*6*dt,z:P.z+mz*6*dt};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mx;P.fz=mz}
+  if(moving){const o={x:P.x+mx*6*dt,z:P.z+mz*6*dt,sp:6*Math.hypot(mx,mz)};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mx;P.fz=mz}
   if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=15.4}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
   hero.position.set(P.x,JP.y,P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
@@ -517,6 +528,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;
     let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);
     n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06;if(n.led)n.led.visible=Math.sin(t*23+n.ph)>-.85}
+  uHero.value.set(P.x,P.z);
+  for(const w of wobblers){if(!w.vx&&!w.vz&&!w.ax&&!w.az)continue;w.vx+=(-w.ax*38-w.vx*3.2)*dt;w.vz+=(-w.az*38-w.vz*3.2)*dt;w.ax+=w.vx*dt;w.az+=w.vz*dt;
+    if(Math.abs(w.ax)+Math.abs(w.az)+Math.abs(w.vx)+Math.abs(w.vz)<.002){w.ax=w.az=w.vx=w.vz=0}w.g.rotation.z=-w.ax*.14;w.g.rotation.x=w.az*.14}
+  if(moving&&!room&&P.z>WS+.6&&!(Math.abs(P.x+14)<1.1&&P.z>39)){stepT-=dt;if(stepT<=0){stepT=.16;const f=prints[printI++%prints.length],side=(printI%2?1:-1)*.14;f.position.set(P.x+P.fz*side,.012,P.z-P.fx*side);f.rotation.z=Math.atan2(P.fx,P.fz);f.userData.t=t;f.visible=true}}
+  for(const f of prints)if(f.visible){const a=t-f.userData.t;f.material.opacity=Math.max(0,.7-a*.12);if(a>6)f.visible=false}
   ship.position.y=Math.sin(t*1.1)*.12;ship.rotation.z=Math.sin(t*.8)*.03;
   // nearest spot
   let best=null,bd=1e9;for(const s of spots){const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
