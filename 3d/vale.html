@@ -781,7 +781,7 @@ const CR={
  thistle:{n:'Thistle',r:.7,hp:4,sp:0,line:'Rooted. Puffs a ring of ink.'},
  mole:{n:'Mole',r:.6,hp:3,sp:6,line:'Burrows close, then pops up to bite.'},
  inkmite:{n:'Inkmites',r:.55,hp:1,sp:8.5,line:'Easy. Tiny ink beetles that skitter in packs of three.'},
- quillback:{n:'Quillback',r:1,hp:6,sp:2.8,line:'Curls up and rolls at you. Hits a wall, and it is dizzy and soft.'},
+ quillback:{n:'Rollbale',r:1.15,hp:7,sp:2.8,line:'A hay bale come alive. Leans back, then rolls at you down a marked lane. Hits a wall, and it is dazed and soft.'},
  wraith:{n:'Smudge Wraith',r:.9,hp:12,sp:3.2,line:'Hard. Sends seeking wisps, fades out, and reappears behind you with a scythe.'},
  sentinel:{n:'Sentinel',r:1,hp:14,sp:1.3,line:'A floating eye that guards its ground. Too high for darts; its beam follows you and overheats.'}};
 const KEYS=Object.keys(CR);
@@ -815,20 +815,23 @@ function build(k){const g=new THREE.Group(),b=add(new THREE.Group(),0,0,0,g),par
     extra.legs=[];const cg=(r0,r1,L)=>{const g2=new THREE.CylinderGeometry(r1,r0,L,5);g2.translate(0,L/2,0);return g2};
     for(const s of[-1,1])for(let i=0;i<3;i++){const hip=add(new THREE.Group(),s*.3,.38,.22-i*.24,b);hip.rotation.z=s*-1.05;ink(add(new THREE.Mesh(cg(.035,.025,.34),inkMat),0,0,0,hip));const kn=add(new THREE.Group(),0,.34,0,hip);kn.rotation.z=s*2.2;ink(add(new THREE.Mesh(cg(.025,.012,.42),inkMat),0,0,0,kn));extra.legs.push({hip,s,i})}
     extra.eyes=[]}
-  if(k==='quillback'){// a round ink hedgehog: a fan of paper-edged quills that turns into a spiked ball
-    const ball=add(new THREE.Group(),0,.95,0,b);extra.ball=ball;extra.body=ink(add(new THREE.Mesh(new THREE.SphereGeometry(.85,22,16),inkMat),0,0,0,ball));extra.body.scale.set(1,.82,1.18);
-    const qg=new THREE.ConeGeometry(.075,1,6);qg.translate(0,.5,0);extra.quills=[];
-    for(let i=0;i<44;i++){const u=(i+.5)/44,th=Math.acos(1-u*1.15),ph=i*2.399;let fan=new THREE.Vector3(Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph));fan.z=fan.z*.7-.45;fan.y=Math.abs(fan.y)+.15;fan.normalize();
-      const rad=new THREE.Vector3(Math.sin(th*2.2)*Math.cos(ph),Math.cos(th*2.2),Math.sin(th*2.2)*Math.sin(ph)).normalize();
-      const q=add(new THREE.Group(),0,0,0,ball);const L=R(.75,1.05);const m=ink(add(new THREE.Mesh(qg,inkMat),0,0,0,q));m.scale.set(1,L,1);const rm=add(new THREE.Mesh(qg,quillRim),0,-.03,0,q);rm.scale.set(1.7,L*1.06,1.7);
-      q.position.copy(fan).multiplyScalar(.55);extra.quills.push({q,fan,rad,L})}
-    const sn=ink(add(new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),inkMat),0,-.18,.92,ball));sn.scale.set(.9,.75,1.2);add(new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),paperMat),0,-.12,1.31,ball);
-    extra.qeyes=[];for(const s of[-1,1]){const e=add(new THREE.Group(),s*.42,.18,.78,ball);add(new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),paperMat),0,0,0,e).scale.set(1,1.15,.7);const p=add(new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),inkMat),s*.02,-.01,.1,e);
-      const sp=add(new THREE.Mesh(new THREE.TorusGeometry(.07,.014,4,20,9),inkMat),0,0,.11,e);sp.visible=false;extra.qeyes.push({e,p,sp})}
-    for(let k2=0;k2<4;k2++)for(const s of[-1,1]){const d=add(box(.012,.11,.015,paperMat),s*(.25+k2*.1),-.36-k2*.02,.55-k2*.25,ball);d.rotation.x=.4}
-    extra.feet=[];for(const [x,z] of[[-.45,.42],[.45,.42],[-.45,-.42],[.45,-.42]])extra.feet.push(ink(add(new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),inkMat),x,.14,z,b)));
-    extra.stars=add(new THREE.Group(),0,2.4,0,b);const stS=new THREE.Shape();for(let i=0;i<10;i++){const r2=i%2?.07:.2,a=i/10*6.283-Math.PI/2;i?stS.lineTo(Math.cos(a)*r2,Math.sin(a)*r2):stS.moveTo(Math.cos(a)*r2,Math.sin(a)*r2)}
-    const stG=new THREE.ShapeGeometry(stS);for(let i=0;i<3;i++){const st=add(new THREE.Mesh(stG,inkDS),0,0,0,extra.stars);st.userData.a=i*2.09}extra.stars.visible=false;extra.x2=makeLabel('× 2',1.3);add(extra.x2,0,3.05,0,b);extra.x2.visible=false}
+  if(k==='quillback'){// a round hay bale come alive: tufts of straw, twine bands, a spiral on each end, angry eyes, stubby feet; it rolls at you
+    const ball=add(new THREE.Group(),0,1.02,0,b);extra.ball=ball;const cyl=new THREE.CylinderGeometry(1,1,1.55,30,1);cyl.rotateZ(Math.PI/2);extra.body=ink(add(new THREE.Mesh(cyl,inkMat),0,0,0,ball));
+    add(new THREE.Mesh(cyl,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide})),0,0,0,ball).scale.set(1.03,1.05,1.05);
+    for(const s of[-1,1]){const pts=[];for(let i=0;i<=90;i++){const a=i/90*6.283*3.2,r2=.06+i/90*.8;pts.push(new THREE.Vector3(s*.785,Math.sin(a)*r2,Math.cos(a)*r2))}add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,.022,4),paperMat),0,0,0,ball)}
+    for(const x of[-.38,.38]){const tw=add(new THREE.Mesh(new THREE.TorusGeometry(1.012,.03,4,48),paperMat),x,0,0,ball);tw.rotation.y=Math.PI/2}
+    // straw: short paper strokes over the bale, and tufts poking out
+    for(let i=0;i<46;i++){const a=R(0,6.283),x=R(-.7,.7);if(Math.abs(Math.abs(x)-.38)<.06)continue;const m=add(box(.012,.012,R(.12,.26),paperMat),x,Math.sin(a)*1.005,Math.cos(a)*1.005,ball);m.rotation.x=-a+R(-.5,.5)}
+    extra.tufts=[];const tg=new THREE.ConeGeometry(.045,1,4);tg.translate(0,.5,0);for(let i=0;i<34;i++){const a=R(0,6.283),x=R(-.82,.82),end=Math.abs(x)>.7;const t2=add(new THREE.Group(),end?Math.sign(x)*.78:x,end?Math.sin(a)*R(.2,.85):Math.sin(a)*.98,end?Math.cos(a)*R(.2,.85):Math.cos(a)*.98,ball);
+      const dir=end?new THREE.Vector3(Math.sign(x),R(-.4,.4),R(-.4,.4)).normalize():new THREE.Vector3(R(-.3,.3),Math.sin(a),Math.cos(a)).normalize();t2.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);const L=R(.18,.42);ink(add(new THREE.Mesh(tg,inkMat),0,0,0,t2)).scale.set(1,L,1);extra.tufts.push({t2,L})}
+    // the face on its front, with heavy brows
+    const face=add(new THREE.Group(),0,.3,.96,ball);face.scale.setScalar(1.35);face.rotation.x=-.3;extra.face=face;extra.qeyes=[];
+    for(const s of[-1,1]){const e=add(new THREE.Group(),s*.32,0,0,face);add(new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),paperMat),0,0,0,e).scale.set(1,1.1,.55);const p=add(new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),inkMat),s*-.02,-.02,.09,e);add(new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),paperMat),s*-.02+.03,.02,.15,e);
+      const sp=add(new THREE.Mesh(new THREE.TorusGeometry(.09,.018,4,20,9),inkMat),0,0,.12,e);sp.visible=false;const br=ink(add(new THREE.Mesh(new THREE.BoxGeometry(.34,.07,.08),inkMat),s*.04,.25,.08,e));br.rotation.z=s*.38;extra.qeyes.push({e,p,sp,br,s})}
+    extra.mouth=add(new THREE.Mesh(new THREE.TorusGeometry(.14,.025,4,16,Math.PI),paperMat),0,-.32,.06,face);extra.mouth.rotation.z=Math.PI;
+    extra.feet=[];for(const [x,z] of[[-.55,.45],[.55,.45],[-.55,-.45],[.55,-.45]]){const f=ink(add(new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),inkMat),x,.12,z,b));f.scale.set(1,.7,1.25);extra.feet.push(f)}
+    extra.stars=add(new THREE.Group(),0,2.5,0,b);const stS=new THREE.Shape();for(let i=0;i<10;i++){const r2=i%2?.07:.2,a=i/10*6.283-Math.PI/2;i?stS.lineTo(Math.cos(a)*r2,Math.sin(a)*r2):stS.moveTo(Math.cos(a)*r2,Math.sin(a)*r2)}
+    const stG=new THREE.ShapeGeometry(stS);for(let i=0;i<3;i++){const st=add(new THREE.Mesh(stG,inkDS),0,0,0,extra.stars);st.userData.a=i*2.09}extra.stars.visible=false;extra.x2=makeLabel('× 2',1.3);add(extra.x2,0,3.15,0,b);extra.x2.visible=false}
   if(k==='wraith'){// a tall hooded smear with a tattered, dripping hem, slit eyes in the hood and a scythe
     const hov=add(new THREE.Group(),0,.55,0,b);extra.hov=hov;
     const prof=[[.001,2.95],[.18,2.86],[.34,2.62],[.42,2.3],[.44,2.0],[.5,1.6],[.62,1.0],[.72,.45],[.78,0]].reverse().map(([r2,y])=>new THREE.Vector2(r2,y));const bg=new THREE.LatheGeometry(prof,30);
@@ -859,13 +862,14 @@ const wraithFade=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity
 function laneMark(x,z,dir,len,w){const g=new THREE.PlaneGeometry(w,len);g.translate(0,len/2,0);const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide})),x,gY(x,z)+.12,z);m.rotation.x=-Math.PI/2;m.rotation.z=dir+Math.PI;return m}
 function arcMark(x,z,dir,r){const m=add(new THREE.Mesh(new THREE.RingGeometry(.6,r,32,1,0,2.7),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide})),x,gY(x,z)+.12,z);m.rotation.x=-Math.PI/2;m.rotation.z=dir-Math.PI/2-1.35;return m}
 // ---------- the Sentinel: a floating eye that guards a spot. Too high for darts. It follows within its leash, sweeps a tracking beam that overheats, and goes home to heal ----------
-const SENT3={sky:3.7,watch:19,leash:14,home:25,strike:15,beam:27,chase:5.4};
-const IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),m=128;g.fillStyle='#f3eee2';g.fillRect(0,0,256,256);g.fillStyle='#141210';g.beginPath();g.arc(m,m,112,0,6.283);g.fill();
-  g.strokeStyle='#f3eee2';g.lineWidth=5;g.beginPath();for(let i=0;i<14;i++){const a=i/14*6.283;g.moveTo(m+Math.cos(a)*52,m+Math.sin(a)*52);g.lineTo(m+Math.cos(a)*100,m+Math.sin(a)*100)}g.stroke();
-  g.fillStyle='#f3eee2';g.beginPath();g.ellipse(m,m,20,44,0,0,6.283);g.fill();g.fillStyle='#141210';g.beginPath();g.ellipse(m,m,11,36,0,0,6.283);g.fill();g.fillStyle='#f3eee2';g.beginPath();g.arc(m+34,m-36,15,0,6.283);g.fill();return new THREE.CanvasTexture(c)})();
-function buildSentinel(b,ex){const eye=add(new THREE.Group(),0,SENT3.sky,0,b);ex.eye=eye;eye.scale.setScalar(1.25);const look=add(new THREE.Group(),0,0,0,eye);ex.look=look;
-  add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),paperMat),0,0,0,look);add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),outMat),0,0,0,look).scale.setScalar(1.05);
-  const ig=new THREE.SphereGeometry(1.006,30,10,0,6.283,0,.56);ig.rotateX(Math.PI/2);const uv=ig.attributes.uv,ps=ig.attributes.position,sm=Math.sin(.56);for(let i=0;i<ps.count;i++)uv.setXY(i,ps.getX(i)/(2*sm)+.5,ps.getY(i)/(2*sm)+.5);
+const SENT3={sky:3.1,watch:19,leash:14,home:25,strike:15,beam:27,chase:5.4};
+const IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),m=128;g.fillStyle='#f3eee2';g.fillRect(0,0,256,256);g.fillStyle='#141210';g.beginPath();g.arc(m,m,92,0,6.283);g.fill();
+  g.strokeStyle='#f3eee2';g.lineWidth=9;g.lineCap='round';g.beginPath();for(let i=0;i<12;i++){const a=i/12*6.283;g.moveTo(m+Math.cos(a)*50,m+Math.sin(a)*50);g.lineTo(m+Math.cos(a)*80,m+Math.sin(a)*80)}g.stroke();
+  g.fillStyle='#f3eee2';g.beginPath();g.ellipse(m,m,24,46,0,0,6.283);g.fill();g.fillStyle='#141210';g.beginPath();g.ellipse(m,m,14,38,0,0,6.283);g.fill();g.fillStyle='#f3eee2';g.beginPath();g.arc(m+40,m-40,16,0,6.283);g.fill();
+  g.strokeStyle='#141210';g.lineWidth=8;g.beginPath();g.arc(m,m,124,0,6.283);g.stroke();return new THREE.CanvasTexture(c)})();
+function buildSentinel(b,ex){const eye=add(new THREE.Group(),0,SENT3.sky,0,b);ex.eye=eye;eye.scale.setScalar(.72);const look=add(new THREE.Group(),0,0,0,eye);ex.look=look;
+  add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),paperMat),0,0,0,look);add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),outMat),0,0,0,look).scale.setScalar(1.09);
+  const ig=new THREE.SphereGeometry(1.006,30,12,0,6.283,0,.8);ig.rotateX(Math.PI/2);const uv=ig.attributes.uv,ps=ig.attributes.position,sm=Math.sin(.8);for(let i=0;i<ps.count;i++)uv.setXY(i,ps.getX(i)/(2*sm)+.5,ps.getY(i)/(2*sm)+.5);
   ex.iris=add(new THREE.Mesh(ig,new THREE.MeshBasicMaterial({map:IRIS})),0,0,0,look);
   const lidT=add(new THREE.Group(),0,0,0,look),lidB=add(new THREE.Group(),0,0,0,look);ex.lidT=lidT;ex.lidB=lidB;const parts=[];
   parts.push(add(new THREE.Mesh(new THREE.SphereGeometry(1.08,26,12,0,6.283,0,Math.PI/2),inkDS),0,0,0,lidT),add(new THREE.Mesh(new THREE.SphereGeometry(1.08,26,12,0,6.283,Math.PI/2,Math.PI/2),inkDS),0,0,0,lidB));
@@ -877,7 +881,7 @@ function buildSentinel(b,ex){const eye=add(new THREE.Group(),0,SENT3.sky,0,b);ex
   ex.gd=add(new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.3,depthWrite:false})),0,0,0,fx);ex.gd.rotation.x=-Math.PI/2;ex.gc=add(new THREE.Mesh(new THREE.CircleGeometry(.36,20),inkMat),0,0,0,fx);ex.gc.rotation.x=-Math.PI/2;
   const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,1,0)]);ex.cl=add(new THREE.Line(lg,new THREE.LineDashedMaterial({color:INK,dashSize:.35,gapSize:.5,transparent:true,opacity:.6})),0,0,0,fx);
   ex.cr=add(new THREE.Mesh(new THREE.RingGeometry(.62,.72,32),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.6,side:THREE.DoubleSide})),0,0,0,fx);ex.cr.rotation.x=-Math.PI/2;
-  ex.heat=add(new THREE.Mesh(new THREE.TorusGeometry(1.7,.06,4,48,6.283),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.7})),0,SENT3.sky,0,b);
+  ex.heat=add(new THREE.Mesh(new THREE.TorusGeometry(1.15,.05,4,48,6.283),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.7})),0,SENT3.sky,0,b);
   const lp=[];for(let i=0;i<=96;i++){const a=i/96*6.283;lp.push(new THREE.Vector3(Math.cos(a)*(SENT3.leash+2),0,Math.sin(a)*(SENT3.leash+2)))}ex.leash=add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineDashedMaterial({color:INK,dashSize:.9,gapSize:1.2,transparent:true,opacity:.14})),0,.15,0,fx);ex.leash.computeLineDistances();
   for(const m of[ex.bw,ex.bc,ex.bp,ex.gd,ex.gc,ex.cl,ex.cr,ex.heat])m.visible=false;ex.trail=[];for(const p of parts)p.userData.base=p.material;return parts}
 function sentTick(e,dt){const SN=SENT3;if(e.ox===undefined){e.ox=e.x;e.oz=e.z}const dO=Math.hypot(P.x-e.ox,P.z-e.oz),dP=Math.hypot(P.x-e.x,P.z-e.z),grow=Math.min(1,(T-e.born)/.8);
@@ -904,17 +908,17 @@ function sentTick(e,dt){const SN=SENT3;if(e.ox===undefined){e.ox=e.x;e.oz=e.z}co
   if(L){const G=on?new THREE.Vector3(L.gx,gY(L.gx,L.gz)+.12,L.gz):new THREE.Vector3(P.x,gY(P.x,P.z)+.12,P.z),a=loc(E.x,E.y,E.z),b=loc(G.x,G.y,G.z),dir=b.clone().sub(a),len=dir.length();dir.normalize();const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
     if(on){const fl=.85+.15*Math.sin(T*40);for(const [m,r] of[[e.bw,.28],[e.bc,.075*fl],[e.bp,.026]]){m.position.copy(a);m.quaternion.copy(q);m.scale.set(r,len,r)}
       e.gd.position.copy(b);e.gd.scale.setScalar(.95+Math.sin(T*25)*.1);e.gc.position.copy(b).y+=.01;e.gc.scale.setScalar(1+Math.sin(T*30)*.2);
-      e.heat.quaternion.copy(camera.quaternion);e.heat.position.y=SN.sky+bob;const heat=Math.min(1,(T-L.t0)/10);e.heat.geometry.dispose();e.heat.geometry=new THREE.TorusGeometry(1.7,.06,4,48,Math.max(.01,6.283*(1-heat)));e.heat.rotation.z=0}
+      e.heat.quaternion.copy(camera.quaternion);e.heat.position.y=SN.sky+bob;const heat=Math.min(1,(T-L.t0)/10);e.heat.geometry.dispose();e.heat.geometry=new THREE.TorusGeometry(1.15,.05,4,48,Math.max(.01,6.283*(1-heat)));e.heat.rotation.z=0}
     else{const p=e.cl.geometry.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true;e.cl.computeLineDistances();e.cl.material.opacity=.3+ch*.5;e.cr.position.copy(b);e.cr.scale.setScalar(1.6-ch*.6)}}
   // overheated: smoke curls off the lid
   if(e.cool&&T<e.cd&&Math.random()<dt*7){const s=add(new THREE.Mesh(dotG,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.3,depthWrite:false})),E.x+R(-.5,.5),E.y+1,E.z+R(-.3,.3));const t0=T;fx(1.4,f=>{s.position.y+=.03;s.scale.setScalar(.15+f*.5);s.material.opacity=.3*(1-f)},()=>scene.remove(s))}
   // the eye: watches the hero; lids by mood; blinks
   e.look.lookAt(P.x,gY(P.x,P.z)+5.5+P.h,P.z+4);const blink=((T*.45+e.ph)%4)<.12,open=blink?.06:(e.cool&&T<e.cd)?.12:e.state==='home'?.4:e.state==='wary'?.7:1;e.open=(e.open??1)+(open-(e.open??1))*Math.min(1,dt*14);
-  e.lidT.rotation.x=-.95+(1-e.open)*2.35;e.lidB.rotation.x=.95-(1-e.open)*2.1;e.iris.scale.setScalar(1-ch*.15);
+  e.lidT.rotation.x=-1.3+(1-e.open)*2.7;e.lidB.rotation.x=1.3-(1-e.open)*2.45;e.iris.scale.setScalar(1-ch*.15);
   e.ten.forEach((t,i)=>{t.segs.forEach((s,k)=>{s.rotation.z=Math.sin(T*2+t.ph+k*.8)*(.18+k*.12);s.rotation.x=Math.cos(T*1.7+t.ph*1.3+k)*(.15+k*.1)})});
   e.leash.visible=e.state!=='home';e.leash.position.set(e.ox-e.x,.15+gY(e.ox,e.oz)-gy,e.oz-e.z);
   const fl=T-e.hit<.1;for(const p of e.parts)p.material=fl?flashMat:p.userData.base;
-  placeShadow(e.sh,e.x,e.z,1.4*grow,1.7*grow)}
+  placeShadow(e.sh,e.x,e.z,1*grow,1.2*grow)}
 const enemies=[],darts=[],globs=[],bits=[],puddles=[];
 function spawn(k,x,z){const c=CR[k],m=build(k);m.g.position.set(x,0,z);scene.add(m.g);const sh=new THREE.Mesh(shG(),shadowMat);sh.renderOrder=1;scene.add(sh);
   const e={k,...m,sh,x,z,r:c.r,hp:c.hp,max:c.hp,sp:c.sp*R(.9,1.15),ph:R(0,6),born:T,hit:-9,cd:T+1.5+R(0,1.5),hidden:k==='mole',up:0,fire:-9,puff:-9};if(k==='sentinel'){e.ox=x;e.oz=z;e.cd=T+1.2}enemies.push(e);return e}
@@ -944,10 +948,10 @@ const ICON={drip:'<path d="M15 3C11 11 7 15 7 20a8 8 0 0 0 16 0c0-5-4-9-8-17z"/>
  spitter:'<rect x="12" y="3" width="7" height="9" rx="1"/><ellipse cx="15.5" cy="19" rx="10" ry="8"/>',thistle:'<path d="M15 12v15"/><circle cx="15" cy="10" r="6"/><path d="M15 1v4M6 4l3 3M24 4l-3 3M4 11h4M22 11h4" stroke="#141210" stroke-width="2"/>',
  mole:'<path d="M3 27c2-9 7-13 12-13s10 4 12 13z"/><path d="M15 6c-5 0-8 4-8 8h16c0-4-3-8-8-8z"/>',
  inkmite:'<ellipse cx="15" cy="18" rx="7" ry="5"/><path d="M8 14l-4-3M8 22l-4 3M22 14l4-3M22 22l4 3M8 18H2M22 18h6" stroke="#141210" stroke-width="1.6"/>',
- quillback:'<path d="M4 25c0-8 5-13 11-13s11 5 11 13z"/><path d="M6 16l-3-4M10 13l-2-6M15 12V5M20 13l2-6M24 16l3-4" stroke="#141210" stroke-width="2"/>',
+ quillback:'<circle cx="15" cy="15" r="11"/><path d="M15 15m-1.5 0a1.5 1.5 0 1 1 3 0a4 4 0 1 1-7 0a6.5 6.5 0 1 1 11 0" fill="none" stroke="#f3eee2" stroke-width="1.3"/><path d="M4 9l-2-2M26 9l2-2M6 4l-1-3M24 4l1-3" stroke="#141210" stroke-width="1.6"/>',
  wraith:'<path d="M15 3c-5 0-7 4-7 8L5 27l3-2 3 2 4-2 4 2 3-2 3 2-3-16c0-4-2-8-7-8z"/>',
  sentinel:'<path d="M3 12Q15 1 27 12Q15 22 3 12z"/><ellipse cx="15" cy="12" rx="7" ry="4.5" fill="#f3eee2" stroke="none"/><circle cx="15" cy="12" r="2.6"/><path d="M9 17l-1 10M13 18v10M17 18v10M21 17l1 10" stroke="#141210" stroke-width="1.8"/>'};
-const EYEY={spitter:18,thistle:9,drip:19,mole:11,inkmite:18,quillback:19,wraith:10,splotch:17};
+const EYEY={spitter:18,thistle:9,drip:19,mole:11,inkmite:18,quillback:0,wraith:10,splotch:17};
 $('chips').innerHTML=KEYS.map(k=>`<button class="chip" data-k="${k}" title="${CR[k].line}"><svg viewBox="0 0 30 30" fill="#141210" stroke="#141210" stroke-width="1.6">${ICON[k]}${EYEY[k]?`<circle cx="12" cy="${EYEY[k]}" r="1.6" fill="#f3eee2" stroke="none"/><circle cx="18" cy="${EYEY[k]}" r="1.6" fill="#f3eee2" stroke="none"/>`:''}</svg>${CR[k].n}</button>`).join('')+'<button id="bRoam">Roam</button><button id="bGod">God</button><button id="bClear">Clear</button>';
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&started){const en=spawnNear(b.dataset.k);if(en)toast(CR[b.dataset.k].n,CR[b.dataset.k].line)}});
 let toastT=0;function toast(a,b=''){$('toast').innerHTML=a+(b?`<small>${b}</small>`:'');$('toast').classList.add('on');toastT=1.8}
@@ -1187,7 +1191,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
         else if(T>e.up){e.hidden=true;e.cd=T+1.2;splat(e.x,.3,e.z,8,.8);moleHole(e.x,e.z)}}
       if(e.k==='inkmite'){if(T>(e.dashT||0)){e.run=!e.run;e.dashT=T+(e.run?R(.28,.45):R(.15,.35));e.jit=R(-.9,.9)}if(e.run){const a=Math.atan2(dx,dz)+e.jit;mvx=Math.sin(a);mvz=Math.cos(a)}}
       if(e.k==='quillback'){e.st=e.st||'walk';
-        if(e.st==='walk'){mvx=dx;mvz=dz;if(d<13&&T>e.cd){e.st='curl';e.stT=T+.75;e.dir=Math.atan2(dx,dz);e.lane=laneMark(e.x,e.z,e.dir,16,e.r*1.6)}}
+        if(e.st==='walk'){mvx=dx;mvz=dz;if(d<13&&T>e.cd){e.st='curl';e.stT=T+.75;e.dir=Math.atan2(dx,dz);e.lane=laneMark(e.x,e.z,e.dir,16,2)}}
         else if(e.st==='curl'){e.dir=Math.atan2(dx,dz);if(e.lane){e.lane.position.set(e.x,gY(e.x,e.z)+.12,e.z);e.lane.rotation.z=e.dir+Math.PI;e.lane.material.opacity=.12+.25*(.5+.5*Math.sin(T*25))}if(T>e.stT){e.st='roll';e.stT=T+1.15;if(e.lane){scene.remove(e.lane);e.lane=null}splat(e.x,.4,e.z,8,.8)}}
         else if(e.st==='roll'){const want=16*dt,o={x:e.x+Math.sin(e.dir)*want,z:e.z+Math.cos(e.dir)*want};collide(o,e.r*.8);const got=Math.hypot(o.x-e.x,o.z-e.z);if(!onStair(o.x,o.z)){e.x=o.x;e.z=o.z}
           if(Math.random()<dt*30)splat(e.x,.2,e.z,1,.6);if(d<e.r+.6&&P.h<.6)hurt();if(got<want*.5||T>e.stT){e.st='dizzy';e.stT=T+(got<want*.5?1.8:1.1);e.vuln=e.stT;e.cd=T+e.stT-T+2.2;if(got<want*.5){S.shake=Math.max(S.shake||0,.3);splat(e.x,.8,e.z,14,1)}}}
@@ -1219,13 +1223,15 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
         if(T>(e.furT||0)){e.furT=T+.06;const m=add(new THREE.Mesh(furG,inkMat),e.x,gY(e.x,e.z),e.z);m.rotation.y=e.g.rotation.y;const s0=R(.32,.42);fx(.9,f=>m.scale.set(s0*(1-f*.4),s0*.45*(1-f),s0*1.3*(1-f*.3)),()=>scene.remove(m))}}}
     if(e.k==='inkmite'){const run=e.run;e.legs.forEach(L=>{const ph=Math.sin(T*34+L.i*2.1+(L.s>0?0:Math.PI)+e.ph);L.hip.rotation.x=run?ph*.55:0;L.hip.rotation.z=L.s*-1.05+(run?Math.abs(ph)*.25*L.s:0)});
       e.shell.position.y=.42+(run?Math.abs(Math.sin(T*34+e.ph))*.05:0);e.ant.forEach((a,j)=>{a.rotation.x=Math.sin(T*(run?20:6)+j*1.7+e.ph)*.25;a.rotation.z=Math.sin(T*(run?17:5)+j)*.15});e.head.rotation.x=run?.1:Math.sin(T*2+e.ph)*.06}
-    if(e.k==='quillback'){const cur=e.st==='curl'||e.st==='roll',daze=e.st==='dizzy';e.curl=(e.curl||0)+((cur?1:0)-(e.curl||0))*Math.min(1,dt*(cur?7:4));const c=e.curl;
-      e.body.scale.set(1+(-.05)*c,.82+.15*c,1.18-.22*c);e.ball.position.y=.95-(daze?.12:0);const v=new THREE.Vector3();
-      for(const Q of e.quills){v.copy(Q.fan).lerp(Q.rad,c);if(daze){v.y-=.55;v.z-=.15}v.normalize();Q.q.position.copy(v).multiplyScalar(.6);Q.q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);Q.q.scale.setScalar(daze?.8:1+c*.1)}
-      e.feet.forEach((f,j)=>{f.visible=c<.5;f.position.y=.14+(e.st==='walk'?Math.max(0,Math.sin(T*10+j*1.6))*.12:0)});e.qeyes.forEach(q=>{q.e.visible=c<.5;q.p.visible=!daze;q.sp.visible=daze;if(daze)q.sp.rotation.z=T*10});
-      if(e.st==='roll'){e.rollA=(e.rollA||0)+dt*16;e.g.rotation.y=e.dir}else e.rollA=(e.rollA||0)*.85;e.ball.rotation.x=e.rollA+(e.st==='curl'?Math.sin(T*40)*.05:0);
-      e.stars.visible=e.x2.visible=daze;if(daze){e.stars.children.forEach(s=>{const a=s.userData.a+T*4;s.position.set(Math.cos(a)*.7,Math.sin(a*2)*.08,Math.sin(a)*.7);s.quaternion.copy(camera.quaternion);s.rotation.z=T*5})}
-      if(e.st==='walk')e.ball.position.y=.95+Math.abs(Math.sin(T*6+e.ph))*.05}
+    if(e.k==='quillback'){const wind=e.st==='curl',roll=e.st==='roll',daze=e.st==='dizzy';
+      // walking it trundles and rocks; winding up it leans back and bristles; rolling it spins; dazed it slumps sideways
+      if(roll){e.rollA=(e.rollA||0)+dt*15;e.g.rotation.y=e.dir;if(Math.random()<dt*25){const a=R(0,6.28),m=add(new THREE.Mesh(box(.02,.02,R(.15,.3),Math.random()<.5?inkMat:paperMat).geometry,Math.random()<.5?inkMat:paperMat),e.x+R(-.6,.6),R(.3,1.4),e.z+R(-.6,.6));const vx=R(-2,2),vz=R(-2,2);let vy=R(1,4);fx(.6,(f,d)=>{vy-=12*d;m.position.x+=vx*d;m.position.z+=vz*d;m.position.y=Math.max(.03,m.position.y+vy*d);m.rotation.x+=d*9},()=>scene.remove(m))}}
+      else{let a=(e.rollA||0)%6.283;if(a>Math.PI)a-=6.283;e.rollA=a*Math.max(0,1-dt*6)}
+      const lean=wind?-.32-Math.sin(T*40)*.04:daze?0:e.st==='walk'?Math.sin(T*7+e.ph)*.08:0;e.ball.rotation.set(e.rollA+lean,0,daze?.28:0);e.ball.position.y=1.02-(daze?.06:0)+(e.st==='walk'?Math.abs(Math.sin(T*7+e.ph))*.05:0);
+      e.tufts.forEach((q,j)=>q.t2.scale.setScalar(wind?1.35+Math.sin(T*30+j)*.1:1+Math.sin(T*5+j)*.05));
+      e.feet.forEach((f,j)=>{f.visible=!roll;f.position.y=.12+(e.st==='walk'?Math.max(0,Math.sin(T*10+j*1.6))*.14:0)});
+      e.qeyes.forEach(q=>{q.p.visible=!daze;q.sp.visible=daze;if(daze)q.sp.rotation.z=T*10;q.br.rotation.z=q.s*(wind||roll?.55:.3);q.br.position.y=wind||roll?.2:.25});e.mouth.scale.y=wind||roll?1.4:1;
+      e.stars.visible=e.x2.visible=daze;if(daze){e.stars.children.forEach(s=>{const a=s.userData.a+T*4;s.position.set(Math.cos(a)*.8,Math.sin(a*2)*.08,Math.sin(a)*.8);s.quaternion.copy(camera.quaternion);s.rotation.z=T*5})}}
     if(e.k==='wraith'){const hov=.55+Math.sin(T*1.8+e.ph)*.18;e.hov.position.y=hov;if(e.st==='wind'||e.st==='slash')e.g.rotation.y=e.dir;
       // the hem: tattered points that flutter
       {const p=e.cloth.attributes.position,b0=e.clothBase;for(let i=0;i<p.count;i++){const y=b0[i*3+1];if(y>.7)continue;const x=b0[i*3],z=b0[i*3+2],a=Math.atan2(x,z),low=1-y/.7,tat=(Math.sin(a*9)>0?-.3:.06)*low,fl=Math.sin(T*3+a*4)*.08*low;p.setXYZ(i,x*(1+fl*.6),y+tat+fl,z*(1+fl*.6)-low*.1)}p.needsUpdate=true}
