@@ -22,7 +22,7 @@ button.on{background:var(--ink);color:var(--paper)}
 #banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30}#banner.on{opacity:1;transform:translate(-50%,0)}
 #banner b{display:block;font:400 clamp(32px,8.5vw,56px)/1 'IM Fell English SC',serif;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}#banner i{display:block;margin-top:6px;font:italic 18px 'IM Fell English',serif;text-shadow:0 0 10px #f3eee2;max-width:86vw}
 #banner:before,#banner:after{content:'';display:block;height:2px;margin:8px auto;width:70%;background:var(--ink)}
-#stage{position:fixed;left:50%;top:30%;transform:translateX(-50%);font:italic 20px 'IM Fell English',serif;text-align:center;text-shadow:0 0 8px var(--paper);pointer-events:none;opacity:0;transition:opacity .4s}#stage.on{opacity:1}
+#stage{position:fixed;left:50%;top:30%;width:min(90vw,460px);transform:translateX(-50%);font:italic 20px 'IM Fell English',serif;text-align:center;text-shadow:0 0 8px var(--paper);pointer-events:none;opacity:0;transition:opacity .4s}#stage.on{opacity:1}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
 #draw{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,238,226,.55);z-index:12;padding:10px}#draw[hidden]{display:none}
 #draw>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:12px 14px 14px;display:grid;gap:9px;width:min(380px,96vw)}
@@ -32,6 +32,21 @@ button.on{background:var(--ink);color:var(--paper)}
 #dtxt{width:100%;min-height:130px;font:17px 'IM Fell English',serif;padding:10px;border:1.6px solid var(--ink);border-radius:6px;background:#f8f4ea;resize:none;-webkit-user-select:text;user-select:text}
 .row{display:flex;gap:8px;justify-content:space-between}.row button{flex:1}
 #ddone{background:var(--ink);color:var(--paper)}
+#draw{place-items:start center;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) 10px max(20px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}#draw{z-index:40}#draw>div{margin:auto 0}#dcv{max-width:min(100%,50vh);justify-self:center}#dtxt{min-height:110px;max-height:34vh}
+#draw .row.go{position:sticky;bottom:-14px;background:var(--paper);padding:8px 0 6px;margin:0 -2px -6px;box-shadow:0 -6px 8px -6px rgba(20,18,16,.25)}
+#dsrc button{font-size:17px}#dsrc button.on{box-shadow:inset 0 -3px 0 var(--glow)}
+#hearts{display:flex;gap:5px;margin-top:8px}#hearts svg{width:26px;height:24px}
+#pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);z-index:4}
+#bFlick{width:92px;height:92px;border-radius:50%;padding:0;font-size:20px;touch-action:none;display:grid;place-items:center;line-height:1}
+#bFlick kbd{display:block;font:italic 12px 'IM Fell English',serif;opacity:.65}#bFlick.on{transform:scale(.94);background:var(--ink);color:var(--paper)}
+@media(pointer:coarse){#bFlick kbd{display:none}}
+#specs{position:fixed;right:30px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 124px);display:flex;flex-direction:column-reverse;gap:12px;align-items:center;z-index:4}
+#specs button{width:60px;height:60px;padding:0;border:0;background:none;border-radius:50%;position:relative;touch-action:none;min-height:0}
+#specs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#specs b{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--paper);border:1.6px solid var(--ink);font:700 12px/16px 'IM Fell English',serif;color:var(--ink);text-align:center}
+#specs button.cd svg .blob{filter:saturate(.35) brightness(1.12)}
+#act{z-index:5}
 #start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,238,226,.72);z-index:20;padding:20px;text-align:center}#start[hidden]{display:none}
 #start h1{font:400 44px/1 'IM Fell English SC',serif;margin:0 0 6px}#start h2{font:italic 400 19px 'IM Fell English',serif;margin:0 0 16px}#start p{max-width:420px;margin:0 auto 18px}
 #start button{background:var(--ink);color:var(--paper);font-size:21px;padding:10px 26px}
@@ -39,7 +54,8 @@ button.on{background:var(--ink);color:var(--paper)}
 </head>
 <body>
 <div id="vig"></div>
-<div id="hud"><b>The Origin Well</b><i>where every creature begins</i></div>
+<div id="hud"><b>The Origin Well</b><i>where every creature begins</i><div id="hearts"></div></div>
+<div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <button id="act" hidden></button>
 <div id="banner"><b></b><i></i></div><div id="stage"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -49,10 +65,10 @@ button.on{background:var(--ink);color:var(--paper)}
   <div class="seg" id="dmode"><button data-m="foe" class="on">A wild creature</button><button data-m="friend">A companion</button></div>
   <p id="dhint">Draw any creature you can imagine. The well will bring it to life.</p>
   <canvas id="dcv" width="360" height="360"></canvas>
-  <textarea id="dtxt" hidden placeholder="A spiky moth that spits ink, with long hooked legs…" maxlength="600"></textarea>
-  <div class="row"><button id="dclear">Clear</button><button id="dcancel">Close</button><button id="ddone">Cast it</button></div>
+  <textarea id="dtxt" hidden placeholder="A horned ink boar with bone tusks that charges…" maxlength="600"></textarea>
+  <div class="row go"><button id="dclear">Clear</button><button id="dcancel">Close</button><button id="ddone">Cast it</button></div>
 </div></div>
-<div id="start"><div><h1>The Origin Well</h1><h2>a stone circle, an ink well, a crystal pen</h2><p>Drag (or WASD) to walk. Tap (or Space) to jump. Walk up to the well to draw a creature, or write one in words, and cast it in.</p><button id="go">Step into the circle</button></div></div>
+<div id="start"><div><h1>The Origin Well</h1><h2>a stone circle, an ink well, a crystal pen</h2><p>Drag (or WASD) to walk. Tap (or Space) to jump. Hold Flick (or J) to flick ink; the coloured blots (or 1, 2, 3) are your powers. Walk up to the well to draw a creature or write one in words. Wild ones will fight you.</p><button id="go">Step into the circle</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/js/config.js"></script><script src="/js/cloud.js"></script>
 <script>
@@ -133,7 +149,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 let src='draw',mode='foe';
 $('dsrc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;src=b.dataset.s;for(const x of $('dsrc').children)x.classList.toggle('on',x===b);$('dcv').hidden=src!=='draw';$('dtxt').hidden=src!=='write';hint();if(src==='write')setTimeout(()=>$('dtxt').focus(),50)};
 $('dmode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;for(const x of $('dmode').children)x.classList.toggle('on',x===b);hint()};
-function hint(){$('dhint').textContent=src==='draw'?(mode==='friend'?'Draw a companion to travel with you.':'Draw any creature you can imagine. The well will bring it to life.'):(mode==='friend'?'Write a companion in words. The well will sketch it, then bring it to life.':'Write any creature you can imagine. The well will sketch it, then bring it to life.')}
+function hint(){$('dhint').textContent=src==='draw'?(mode==='friend'?'Draw a companion to travel with you.':'Draw any creature you can imagine. The well will bring it to life.'):(mode==='friend'?'Write a companion in words. The well will build it and bring it to life.':'Write any creature you can imagine. The well will build it and bring it to life.')}
 const dc=$('dcv'),dg=dc.getContext('2d');function clearPage(){dg.fillStyle='#f3f0e8';dg.fillRect(0,0,dc.width,dc.height)}clearPage();
 {let dn=null;const pt=e=>{const r=dc.getBoundingClientRect();return[(e.clientX-r.left)*dc.width/r.width,(e.clientY-r.top)*dc.height/r.height]};
  dc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dc.setPointerCapture(e.pointerId);dn=pt(e);dg.fillStyle='#141210';dg.beginPath();dg.arc(dn[0],dn[1],4,0,7);dg.fill()});
@@ -163,70 +179,282 @@ function castFlyIn(then){const pg=add(new THREE.Mesh(new THREE.PlaneGeometry(.9,
   FX.push({u:dt=>{const f=Math.min(1,(T-t0)/.9);pg.position.set(x0*(1-f),1.6+Math.sin(f*Math.PI)*3.2-f*.6,z0*(1-f));pg.rotation.set(f*6,f*4,f*3);if(f>=1){scene.remove(pg);ripple(3);inkBurst(0,1.2,0,22);then();return true}}})}
 const FX=[];function ripple(n){for(let k=0;k<n;k++){const m=add(new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:PAPER,transparent:true,depthWrite:false,side:THREE.DoubleSide})),0,1.17,0);m.rotation.x=-Math.PI/2;const t0=T+k*.18;FX.push({u:()=>{const f=(T-t0)/1.1;if(f<0)return;m.scale.setScalar(.3+f*2.6);m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}}
 function inkBurst(x,y,z,n){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(R(.06,.16),6,4),Math.random()<.7?inkMat:paperMat),x,y,z);const a=R(0,6.28),v=R(1.5,4),vy=R(3,7);let vv=vy;FX.push({u:dt=>{vv-=18*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vv*dt;if(m.position.y<.05){scene.remove(m);return true}}})}}
-// ---------- creatures in 3D: paper cut-outs of their drawing, standing in the world ----------
-const CRE=[];
+// =================== creatures: drawn ones stand as ink cut-outs, written ones are rigged 3D bodies ===================
+const CRE=[],DARTS=[],GLOBS=[];const deg=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d,a,b)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d};
+const vec3=(a,d,lo,hi)=>Array.isArray(a)?[0,1,2].map(i=>num(a[i],d[i],lo,hi)):d.slice();
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const rigHatch=hatchM(),paperBack=new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide}),inkDS=new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}),paperDS=new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide});
+const COL={red:new THREE.MeshBasicMaterial({color:0xd93a2b}),yellow:new THREE.MeshBasicMaterial({color:0xe0ac12}),blue:new THREE.MeshBasicMaterial({color:0x2846c8}),blood:new THREE.MeshBasicMaterial({color:0xb3261e})};
 function makeCut(tex,aspect,height){const g=new THREE.Group(),w=height*aspect;const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide});
   const body=add(new THREE.Group(),0,0,0,g);for(let k=0;k<4;k++){const m=add(new THREE.Mesh(new THREE.PlaneGeometry(w,height),k?new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,color:0x141210}):mat),0,height/2,-k*.035,body);m.renderOrder=2}
-  const sh=shadow(0,0,w*.7,.9);return{g,body,sh,w,h:height}}
-function riseCreature(o,m){const H=o.h||R(2,2.8),c=makeCut(o.tex,o.aspect,H);scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6));
-  const cr={...c,x:c.g.position.x,z:c.g.position.z,y:-H,mode:m,born:T,ph:R(0,6),face:1,tx:0,tz:0,wait:0,sp:R(2.2,3.6),draw:o.draw||null,cv:o.cv||null,ctex:o.tex,hop:R(.25,.5),name:o.name};
-  CRE.push(cr);if(CRE.length>10){const old=CRE.shift();scene.remove(old.g,old.sh)}showBanner(o.name,o.line);ripple(4);inkBurst(0,1.3,0,30)}
-function creatureTick(dt){for(const c of CRE){const age=T-c.born;let moving=false;
-    if(age<1.6){const f=age/1.6;c.y=-c.h+(c.h+1.25)*Math.min(1,f*1.4);if(f>.75){const u=(f-.75)/.25,a=c.ph;c.x=Math.cos(a)*u*4.6;c.z=Math.sin(a)*u*4.6+(c.mode==='friend'?u*1:0);c.y=1.25*(1-u)+Math.sin(u*Math.PI)*1.6}}
-    else{c.y=0;if(c.mode==='friend'){const dx=P.x-c.x,dz=P.z-c.z,d=Math.hypot(dx,dz);if(d>2.4){const s=Math.min(d-2.2,c.sp*1.4*dt);c.x+=dx/d*s;c.z+=dz/d*s;moving=true;if(Math.abs(dx)>.1)c.face=dx>0?1:-1}}
-      else{c.wait-=dt;const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(c.wait<=0&&d<.3){const near=Math.hypot(P.x-c.x,P.z-c.z)<6&&Math.random()<.5;if(near){const a=Math.atan2(c.z-P.z,c.x-P.x)+R(-1.2,1.2);c.tx=P.x+Math.cos(a)*3.2;c.tz=P.z+Math.sin(a)*3.2}else{const a=R(0,6.283),r=R(5,10);c.tx=Math.cos(a)*r;c.tz=Math.sin(a)*r}c.wait=R(.4,2)}
-        if(d>.3&&c.wait<=0){const s=Math.min(d,c.sp*dt);c.x+=dx/d*s;c.z+=dz/d*s;moving=true;if(Math.abs(dx)>.05)c.face=dx>0?1:-1}}
-      // keep inside the circle and off the well and the stones
-      const r=Math.hypot(c.x,c.z);if(r<4.3){c.x*=4.3/(r||1);c.z*=4.3/(r||1)}if(r>10.4){c.x*=10.4/r;c.z*=10.4/r}}
-    c.ph+=dt*(moving?9:2);const hop=moving?Math.abs(Math.sin(c.ph))*c.hop:0,sq=moving?1-Math.abs(Math.cos(c.ph))*.08:1+Math.sin(T*2.4+c.born)*.03;
-    c.g.position.set(c.x,c.y+hop,c.z);c.body.scale.set(c.face*(age<1.6?1:1),sq,1);c.body.rotation.z=moving?Math.sin(c.ph)*.12:Math.sin(T*1.5+c.born)*.03;
-    const camA=Math.atan2(cam.x-c.x,cam.z-c.z);c.g.rotation.y=camA;c.sh.position.set(c.x+SD.x*.3,.03,c.z+SD.y*.3);c.sh.visible=c.y>-.5;
-    if(c.draw&&(T-(c.lastDraw||0))>.08){c.lastDraw=T;drawWritten(c,moving)}}}
-// ---------- written creatures: Claude draws them, the same way the 2D game does, onto a canvas that becomes their body ----------
-const CBAN=/\b(window|document|globalThis|fetch|XMLHttpRequest|WebSocket|Worker|import|eval|Function|constructor|prototype|__proto__|localStorage|sessionStorage|indexedDB|cookie|location|navigator|setTimeout|setInterval|requestAnimationFrame|postMessage|QS|claude|this|canvas|getImageData|putImageData|toDataURL|drawImage|while|async|await|Promise|Reflect|Proxy|Symbol|alert|Image)\b|for\s*\(\s*;/;
-const CSHADOW=['window','document','globalThis','self','top','parent','frames','opener','fetch','XMLHttpRequest','WebSocket','Worker','localStorage','sessionStorage','indexedDB','navigator','location','setTimeout','setInterval','requestAnimationFrame','postMessage','QS','claude','ctx','P','alert','open','Image'];
-let CDEPTH=0,CTX_T=null;const CTXF=(()=>{const f={};['beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','arc','arcTo','ellipse','rect','closePath','fill','stroke','translate','rotate','scale','fillRect','strokeRect','setLineDash'].forEach(m=>{f[m]=(...a)=>{CTX_T[m](...a)}});
-  f.save=()=>{if(CDEPTH<40){CDEPTH++;CTX_T.save()}};f.restore=()=>{if(CDEPTH>0){CDEPTH--;CTX_T.restore()}};['fillStyle','strokeStyle','lineWidth','globalAlpha','lineCap','lineJoin','miterLimit','lineDashOffset'].forEach(k=>Object.defineProperty(f,k,{get:()=>CTX_T[k],set:v=>{CTX_T[k]=v},enumerable:true}));return Object.freeze(f)})();
-const rng=seed=>{let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}};
-const CBLOB=(cx,cy,rx,ry,seed,t,k)=>{const pp=new Path2D(),N=18,j=rng((seed|0)+7);for(let i=0;i<=N;i++){const a=i/N*6.283,q=1+(k??.08)*Math.sin(a*3+(t||0)*3+(seed||0))+(j()-.5)*.05;const x=cx+Math.cos(a)*rx*q,y=cy+Math.sin(a)*ry*q;i?pp.lineTo(x,y):pp.moveTo(x,y)}pp.closePath();return pp};
-const CLIMB=(pts,ws)=>{const Lf=[],Rr=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],c=pts[Math.min(pts.length-1,i+1)],dx=c[0]-a[0],dy=c[1]-a[1],m=Math.hypot(dx,dy)||1,w=ws[Math.min(i,ws.length-1)],nx=-dy/m*w,ny=dx/m*w;Lf.push([pts[i][0]+nx,pts[i][1]+ny]);Rr.push([pts[i][0]-nx,pts[i][1]-ny])}const pp=new Path2D();Lf.forEach(([x,y],i)=>i?pp.lineTo(x,y):pp.moveTo(x,y));for(let i=Rr.length-1;i>=0;i--)pp.lineTo(Rr[i][0],Rr[i][1]);pp.closePath();return pp};
-function compileDraw(code){code=String(code||'').replace(/^\s*function\s*\w*\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$/,'$1');if(!code.trim()||code.length>16000)throw new Error('empty or too long');const m=code.match(CBAN);if(m)throw new Error('uses a forbidden word: '+m[0]);
-  const fn=new Function(...CSHADOW,'c','b','t','K','"use strict";\n'+code);const none=CSHADOW.map(()=>undefined);return{code,run:(c,b,t,K)=>fn(...none,c,b,t,K)}}
-const CW=192;function renderDraw(f,X,ph,v,t){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,CW,CW);X.translate(CW/2,CW*.86);CTX_T=X;CDEPTH=0;X.lineCap=X.lineJoin='round';f.run(CTXF,{r:30,face:1,seed:3,hp:3,max:3,ally:false,hidden:false},t,{INK:'#141210',PAPER:'#f3eee2',flash:false,ph,v,atk:0,blob:CBLOB,limb:CLIMB,r:30});while(CDEPTH>0){CDEPTH--;X.restore()}CTX_T=null}
-function testDraw(f){const cv=document.createElement('canvas');cv.width=cv.height=CW;const X=cv.getContext('2d');try{for(const [ph,v] of[[0,0],[.3,1],[.7,1]]){const t1=performance.now();renderDraw(f,X,ph,v,ph*3);if(performance.now()-t1>40)throw new Error('drawing is too slow')}
-    const d=X.getImageData(0,0,CW,CW).data;let ink=0;for(let i=3;i<d.length;i+=16)if(d[i]>100)ink++;if(ink<40)throw new Error('it draws almost nothing')}catch(e){return e}return null}
-function drawWritten(c,moving){try{const X=c.cv.getContext('2d');c.wph=((c.wph||0)+(moving?.09:.015))%1;renderDraw(c.draw,X,c.wph,moving?1:0,T);c.ctex.needsUpdate=true}catch(e){c.draw=null}}
+  return{g,body,w,h:height}}
+// ---- the rig builder: parts are joints in a tree; each grows from its joint in one direction ----
+const EXTS=['none','up','down','forward','back','left','right'],ANIMS=['none','breath','leg','wing','tail','wave','head','jaw','antenna'];
+function unitGeo(s){switch(s){
+  case'box':return new THREE.BoxGeometry(1,1,1,1,1,1);case'cylinder':return new THREE.CylinderGeometry(.5,.5,1,14);case'cone':return new THREE.ConeGeometry(.5,1,14);case'spike':return new THREE.ConeGeometry(.5,1,6);
+  case'torus':{const g=new THREE.TorusGeometry(.38,.12,8,26);g.rotateX(Math.PI/2);g.scale(1/1,1/.24,1);return g}
+  case'capsule':{const p=[];for(let i=0;i<=7;i++){const a=-Math.PI/2+i/7*Math.PI/2;p.push(new THREE.Vector2(Math.max(.001,Math.cos(a)*.5),-.25+Math.sin(a)*.25))}for(let i=0;i<=7;i++){const a=i/7*Math.PI/2;p.push(new THREE.Vector2(Math.max(.001,Math.cos(a)*.5),.25+Math.sin(a)*.25))}return new THREE.LatheGeometry(p,14)}
+  case'horn':{const g=new THREE.ConeGeometry(.5,1,10,8),q=g.attributes.position;for(let i=0;i<q.count;i++){const f=q.getY(i)+.5;q.setZ(i,q.getZ(i)-.55*f*f)}g.computeVertexNormals();return g}
+  default:return new THREE.SphereGeometry(.5,18,14)}}
+function orient(g,ext){if(ext==='down')g.rotateX(Math.PI);else if(ext==='forward')g.rotateX(Math.PI/2);else if(ext==='back')g.rotateX(-Math.PI/2);else if(ext==='left')g.rotateZ(-Math.PI/2);else if(ext==='right')g.rotateZ(Math.PI/2)}
+function shift(g,ext,sz){const d={up:[0,1,0],down:[0,-1,0],forward:[0,0,1],back:[0,0,-1],left:[1,0,0],right:[-1,0,0]}[ext];if(!d)return;const L=d[0]?sz[0]:d[1]?sz[1]:sz[2];g.translate(d[0]*L/2,d[1]*L/2,d[2]*L/2)}
+function partMesh(geo,look,outs){const mat=look==='paper'?paperMat:look==='hatch'?rigHatch:inkMat,g=new THREE.Group();g.add(new THREE.Mesh(geo,mat));
+  const o=new THREE.Mesh(geo,look==='ink'?paperBack:outMat);g.add(o);geo.computeBoundingBox();outs.push({o,c:geo.boundingBox.getCenter(new THREE.Vector3()),s:geo.boundingBox.getSize(new THREE.Vector3()),ink:look==='ink'});return g}
+function wingGeo(){const s=new THREE.Shape();s.moveTo(0,0);s.quadraticCurveTo(.5,-.14,1,-.04);const n=5;let px=1,py=-.04;for(let i=1;i<=n;i++){const x=1-i/n,y=.35+.6*Math.sin(i/n*Math.PI*.9);s.quadraticCurveTo((px+x)/2,(py+y)/2-.18,x,y);px=x;py=y}s.lineTo(0,.25);s.closePath();const g=new THREE.ShapeGeometry(s,6);g.rotateX(-Math.PI/2);return g}
+function buildRig(spec){const parts=(Array.isArray(spec.parts)?spec.parts:[]).slice(0,48).filter(p=>p&&typeof p==='object');if(parts.length<3)throw new Error('it needs at least 3 parts');
+  const ids=new Set(['root']),kids={root:[]};for(const p of parts){let id=String(p.id||'p').slice(0,40);while(ids.has(id))id+='_';p._id=id;const par=ids.has(String(p.parent))?String(p.parent):'root';ids.add(id);kids[id]=[];kids[par].push(p)}
+  const root=new THREE.Group(),joints=[],outs=[];let meshes=0;
+  function build(p,parent,flip,inM){if(meshes>90)return;const pos=vec3(p.pos,[0,0,0],-8,8),size=vec3(p.size,[.3,.3,.3],.015,8),rot=vec3(p.rot,[0,0,0],-360,360).map(v=>v*deg);let ext=EXTS.includes(p.extend)?p.extend:'none';
+    if(flip){pos[0]=-pos[0];rot[1]=-rot[1];rot[2]=-rot[2];ext=ext==='left'?'right':ext==='right'?'left':ext}
+    const j=new THREE.Group();j.position.set(...pos);j.rotation.set(...rot);parent.add(j);const look=['ink','hatch','paper'].includes(p.look)?p.look:'ink',shape=String(p.shape||'ellipsoid').toLowerCase(),anim=ANIMS.includes(p.anim)?p.anim:'none';
+    const J={j,base:j.rotation.clone(),anim,phase:num(p.phase,0,0,1)+(flip&&anim==='leg'?.5:0),amp:num(p.amp,.7,0,1),side:pos[0]<0?-1:1};
+    if(shape==='limb'){const L=size[1],t=Math.max(size[0],size[2]);const up=unitGeo('capsule');up.scale(t,L*.52,t);up.translate(0,-L*.26,0);j.add(partMesh(up,look,outs));
+      const knee=add(new THREE.Group(),0,-L*.5,0,j);const lo=unitGeo('capsule');lo.scale(t*.8,L*.52,t*.8);lo.translate(0,-L*.26,0);knee.add(partMesh(lo,look,outs));
+      const ft=unitGeo('ellipsoid');ft.scale(t*1.3,t*.55,t*1.9);ft.translate(0,-L*.5+t*.2,t*.35);knee.add(partMesh(ft,look,outs));J.knee=knee;meshes+=3}
+    else if(shape==='eye'){const r=Math.max(size[0],size[1],size[2]);const e=unitGeo('ellipsoid');e.scale(r,r,r);j.add(partMesh(e,'paper',outs));const pu=add(new THREE.Mesh(new THREE.SphereGeometry(r*.27,12,10),inkMat),0,0,r*.3,j);pu.scale.z=.6;add(new THREE.Mesh(new THREE.SphereGeometry(r*.08,8,6),paperMat),r*.08,r*.1,r*.45,j);meshes+=2}
+    else if(shape==='wing'){const g=wingGeo();g.scale(size[0],1,size[2]);const m=add(new THREE.Mesh(g,look==='paper'?paperDS:inkDS),0,0,0,j);if(ext==='right')m.scale.x=-1;
+      for(let k=0;k<4;k++){const rg=new THREE.BoxGeometry(1,.012,.03);rg.translate(.5,0,0);const rib=add(new THREE.Mesh(rg,look==='paper'?inkMat:paperMat),0,.012,0,m);rib.scale.x=size[0]*(.97-k*.14);rib.rotation.y=(.04+k*.3)*Math.min(1.4,size[2]/size[0]*1.2)}meshes+=1}
+    else{const g=unitGeo(shape);orient(g,ext);g.scale(size[0],size[1],size[2]);shift(g,ext,size);j.add(partMesh(g,look,outs));meshes++}
+    if(anim!=='none')joints.push(J);
+    for(const c of kids[p._id]){if(c.mirror&&!inM){build(c,j,false,true);build(c,j,true,true)}else build(c,j,flip,inM)}}
+  for(const c of kids.root){if(c.mirror){build(c,root,false,true);build(c,root,true,true)}else build(c,root,false,false)}
+  if(meshes<3)throw new Error('it built almost nothing');return{root,joints,outs}}
+function setOutlines(outs,t){for(const q of outs){const tt=q.ink?t*.8:t;const k=v=>1+2*tt/Math.max(v,.03);q.o.scale.set(k(q.s.x),k(q.s.y),k(q.s.z));q.o.position.set(q.c.x*(1-q.o.scale.x),q.c.y*(1-q.o.scale.y),q.c.z*(1-q.o.scale.z))}}
+const TEMPERS=['hunter','brute','spitter','leaper','skittish'],GAITS=['walk','hop','slither','fly'];
+function makeRigCreature(spec){const r=buildRig(spec);const holder=new THREE.Group();holder.add(r.root);
+  const b=new THREE.Box3().setFromObject(holder),sz=b.getSize(new THREE.Vector3());if(!(sz.y>.01)||!Number.isFinite(sz.y))throw new Error('it has no size');
+  const H=num(spec.height,1.8,1,3.4),k=H/sz.y;r.root.scale.setScalar(k);r.root.position.y=-b.min.y*k;setOutlines(r.outs,.032/k);
+  const g=new THREE.Group();const lift=add(new THREE.Group(),0,0,0,g);lift.add(holder);
+  return{g,body:lift,rig:r,h:H,w:Math.max(sz.x,sz.z)*k,rad:clamp(Math.min(sz.x,sz.z)*k*.5+.2,.45,2.2)}}
+// ---- spawning ----
+function spawnCre(c,o,m){scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6));const temper=TEMPERS.includes(o.temper)?o.temper:(m==='friend'?'hunter':'hunter');
+  const cr={...c,kind:o.kind,x:c.g.position.x,z:c.g.position.z,y:-c.h,mode:m,born:T,ang:R(0,6),face:1,yaw:R(0,6),tx:0,tz:0,wait:0,
+    spd:1.6+num(o.speed,2,1,3)*.9,temper,gaitK:GAITS.includes(o.gait)?o.gait:'walk',gait:0,v:0,hop:R(.25,.5),name:o.name,
+    hp:num(o.hp,5,3,14),max:num(o.hp,5,3,14),cd:0,st:'move',stT:0,atkP:0,kx:0,kz:0,hitT:-9,lean:0,dead:false,ready:false};
+  cr.rad=c.rad||clamp(c.w*.35,.45,1.6);cr.sh=shadow(0,0,Math.max(.8,cr.rad*1.6),Math.max(1,cr.rad*1.9));
+  // a small ink bar over a wild creature's head, shown once it's been hit
+  if(m==='foe'){const bar=new THREE.Group();add(new THREE.Mesh(new THREE.PlaneGeometry(1.08,.17),inkMat),0,0,0,bar);add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),paperMat),0,0,.002,bar);const f=add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),inkMat),0,0,.004,bar);f.geometry.translate(.5,0,0);f.position.x=-.5;cr.bar=bar;cr.barF=f;bar.visible=false;scene.add(bar)}
+  CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
+  showBanner(o.name,o.line);ripple(4);inkBurst(0,1.3,0,30);return cr}
+function removeCre(c){const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);scene.remove(c.g,c.sh);if(c.bar)scene.remove(c.bar)}
+function riseCreature(o,m){const H=o.h||R(2,2.8),c=makeCut(o.tex,o.aspect,H);c.rad=clamp(H*o.aspect*.32,.45,1.4);return spawnCre(c,{...o,kind:'cut',temper:m==='foe'?'hunter':'hunter',hp:5,speed:2},m)}
+function riseRig(spec,m){const c=makeRigCreature(spec);return spawnCre(c,{...spec,kind:'rig'},m)}
+// ---- the hero's health ----
+let PW={black:0,red:0,yellow:0,blue:0};const S={hp:3,max:3,inv:0,dead:false,shake:0,cd:0,charge:0,hold0:0};
+try{const o=JSON.parse(localStorage.getItem('qs3d-vale-inv')||'null');if(o){if(o.PW)Object.assign(PW,o.PW);if(o.max)S.max=clamp(o.max|0,3,12)}}catch(_){}S.hp=S.max;
+const HEART='M12 21C6 16.5 2 13 2 8.5C2 5.4 4.4 3 7.3 3C9.2 3 10.9 4 12 5.6C13.1 4 14.8 3 16.7 3C19.6 3 22 5.4 22 8.5C22 13 18 16.5 12 21Z';
+function renderHearts(){$('hearts').innerHTML=Array.from({length:S.max},(_,i)=>`<svg viewBox="0 0 24 24"><path d="${HEART}" fill="${i<S.hp?'#b3261e':'#f3eee2'}" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`).join('')}renderHearts();
+const kb={x:0,z:0};
+function hurt(from){if(S.inv>0||S.dead||!started)return;S.hp--;S.inv=1.1;S.shake=.5;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*11;kb.z=dz/d*11;
+  for(let i=0;i<10;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(R(.04,.09),6,4),COL.blood),P.x,1.1+P.h,P.z);const a=R(0,6.28),v=R(1,3);let vv=R(2,5);FX.push({u:dt=>{vv-=16*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vv*dt;if(m.position.y<.04){scene.remove(m);return true}}})}
+  if(S.hp<=0){S.dead=true;hero.visible=false;heroSh.visible=false;inkBurst(P.x,1,P.z,40);stage('');setTimeout(()=>{P.x=0;P.z=15;P.h=0;S.hp=S.max;S.dead=false;S.inv=2;hero.visible=heroSh.visible=true;renderHearts();snap=true;showBanner('The well draws you back','the ink remembers your shape')},1700)}}
+function hurtCre(c,d,from){if(!c||c.dead||!c.ready||c.mode!=='foe')return;c.hp-=d;c.hitT=T;c.aggro=T+8;const dx=c.x-from.x,dz=c.z-from.z,l=Math.hypot(dx,dz)||1;const kk=c.temper==='brute'?3:6;c.kx+=dx/l*kk;c.kz+=dz/l*kk;
+  inkBurst(c.x,c.h*.5,c.z,6);if(c.hp<=0)killCre(c)}
+function killCre(c){c.dead=true;if(c.bar)scene.remove(c.bar);scene.remove(c.sh);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);inkBurst(c.x,c.h*.5,c.z,34);
+  // it comes apart: every piece of the rig flies off and sinks into a puddle
+  const bits=[];c.g.updateMatrixWorld(true);c.g.traverse(o=>{if(o.isMesh)bits.push(o)});const cx=c.x,cz=c.z;
+  for(const o of bits){scene.attach(o);const p=o.position,a=Math.atan2(p.z-cz,p.x-cx)+R(-.6,.6),v=R(2,6);let vy=R(3,8);const sp=new THREE.Vector3(R(-6,6),R(-6,6),R(-6,6)),s0=o.scale.clone(),t0=T;
+    FX.push({u:dt=>{vy-=20*dt;p.x+=Math.cos(a)*v*dt;p.z+=Math.sin(a)*v*dt;p.y=Math.max(.05,p.y+vy*dt);if(p.y<=.05){vy=0}o.rotation.x+=sp.x*dt*(vy?1:.1);o.rotation.y+=sp.y*dt*(vy?1:.1);const f=(T-t0-.9)/.8;if(f>0)o.scale.copy(s0).multiplyScalar(Math.max(0,1-f));if(f>=1){scene.remove(o);return true}}})}
+  scene.remove(c.g);const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,24),inkMat),cx,.03,cz);pd.rotation.x=-Math.PI/2;const t1=T;FX.push({u:()=>{const f=(T-t1)/2.6;pd.scale.setScalar(Math.min(1,f*5)*clamp(c.rad*1.3,.6,2)*(f>.7?(1-f)/.3:1));if(f>=1){scene.remove(pd);return true}}});
+  stage(c.name+' returns to the ink');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),1800)}
+// ---- creature behaviour ----
+const PT={isP:true,get x(){return P.x},get z(){return P.z}};
+const TMP={hunter:{reach:1,wind:.45,cd:1.1},brute:{reach:7.5,wind:.8,cd:2.3},spitter:{reach:9,wind:.5,cd:1.7},leaper:{reach:7.5,wind:.55,cd:2},skittish:{reach:0,wind:0,cd:9}};
+function nearestFoe(x,z,r){let best=null,bd=r;for(const o of CRE)if(o.mode==='foe'&&o.ready&&!o.dead){const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;best=o}}return best}
+function targetOf(c){if(c.mode==='foe'){if(!started||S.dead)return null;const d=Math.hypot(P.x-c.x,P.z-c.z);return d<13||T<(c.aggro||0)?PT:null}return nearestFoe(P.x,P.z,11)}
+function strikeHit(c,t,dmg){if(t.isP)hurt(c);else hurtCre(t,dmg,c)}
+function spit(c,t,n){const a0=Math.atan2(t.x-c.x,t.z-c.z);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.28,m=add(new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),inkMat),c.x+Math.sin(a)*c.rad,c.h*.55,c.z+Math.cos(a)*c.rad);add(new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),paperBack),0,0,0,m).scale.setScalar(1.25);
+  GLOBS.push({m,vx:Math.sin(a)*10,vz:Math.cos(a)*10,life:1.3,foe:c.mode==='foe',from:c})}}
+function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if(!c||c.dead)continue;const age=T-c.born;let moving=false,want=null;
+    if(age<1.6){const f=age/1.6;c.y=-c.h+(c.h+1.25)*Math.min(1,f*1.4);if(f>.75){const u=(f-.75)/.25,a=c.ang;c.x=Math.cos(a)*u*4.8;c.z=Math.sin(a)*u*4.8+(c.mode==='friend'?u:0);c.y=1.25*(1-u)+Math.sin(u*Math.PI)*1.6}}
+    else{c.ready=true;c.y=0;const t=targetOf(c),tp=TMP[c.temper];
+      const go=(tx,tz,sp)=>{const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz);if(d<.05)return;const s=Math.min(d,sp*dt);c.x+=dx/d*s;c.z+=dz/d*s;moving=true;want=Math.atan2(dx,dz)};
+      if(c.st==='wind'){c.stT-=dt;c.atkP=Math.min(1,c.atkP+dt/tp.wind);if(c.tg)want=Math.atan2(c.tg.x-c.x,c.tg.z-c.z);if(c.stT<=0){c.st='strike';c.hit=false;c.stT={hunter:.24,brute:.7,spitter:.15,leaper:.7}[c.temper]||.2;
+          const tg=c.tg||PT;c.dir=Math.atan2(tg.x-c.x,tg.z-c.z);if(c.temper==='spitter')spit(c,tg,c.hp<c.max*.5?3:c.mode==='friend'?1:2);if(c.temper==='leaper'){c.lx0=c.x;c.lz0=c.z;const d=Math.min(8,Math.hypot(tg.x-c.x,tg.z-c.z));c.lx1=c.x+Math.sin(c.dir)*d;c.lz1=c.z+Math.cos(c.dir)*d;c.lT=c.stT}}}
+      else if(c.st==='strike'){c.stT-=dt;const tg=c.tg;c.atkP=Math.max(0,c.atkP-dt*3);
+        if(c.temper==='hunter'||c.temper==='brute'){const sp=c.temper==='hunter'?11:14;c.x+=Math.sin(c.dir)*sp*dt;c.z+=Math.cos(c.dir)*sp*dt;moving=true;want=c.dir;if(c.temper==='brute'&&Math.random()<dt*30)inkBurst(c.x-Math.sin(c.dir)*c.rad,.2,c.z-Math.cos(c.dir)*c.rad,1);
+          if(tg&&!c.hit&&Math.hypot(tg.x-c.x,tg.z-c.z)<c.rad+.75&&(!tg.isP||P.h<1.3)){c.hit=true;strikeHit(c,tg,c.temper==='brute'?3:2);if(c.temper==='hunter')c.stT=Math.min(c.stT,.05)}}
+        else if(c.temper==='leaper'){const f=1-Math.max(0,c.stT)/c.lT;c.x=c.lx0+(c.lx1-c.lx0)*f;c.z=c.lz0+(c.lz1-c.lz0)*f;c.y=Math.sin(f*Math.PI)*Math.max(2,c.h*1.1);want=c.dir;
+          if(c.stT<=0){c.y=0;ripple1(c.x,c.z,2.2);inkBurst(c.x,.3,c.z,14);S.shake=Math.max(S.shake,.3);if(tg&&Math.hypot(tg.x-c.x,tg.z-c.z)<2.2+c.rad*.5&&(!tg.isP||P.h<.5))strikeHit(c,tg,2)}}
+        if(c.stT<=0){c.st='recover';c.stT=c.temper==='brute'?.7:.35;c.cd=T+tp.cd*(c.mode==='friend'?.8:1)}}
+      else if(c.st==='recover'){c.stT-=dt;c.atkP=Math.max(0,c.atkP-dt*3);if(c.stT<=0)c.st='move'}
+      else if(t&&c.temper!=='skittish'){const d=Math.hypot(t.x-c.x,t.z-c.z);want=Math.atan2(t.x-c.x,t.z-c.z);const close=c.rad+(t.isP?.6:t.rad);
+        const ready=T>c.cd;
+        if(c.temper==='spitter'){if(d<5.5)go(c.x-(t.x-c.x),c.z-(t.z-c.z),c.spd*.8);else if(d>8)go(t.x,t.z,c.spd);if(ready&&d<tp.reach){c.st='wind';c.stT=tp.wind;c.tg=t}}
+        else if(c.temper==='hunter'){if(d>close+.9||!ready)go(t.x,t.z,ready?c.spd:c.spd*.55);if(ready&&d<close+1.6){c.st='wind';c.stT=tp.wind;c.tg=t}}
+        else{if(d>tp.reach*.85||!ready)go(t.x,t.z,c.spd*(ready?1:.5));if(ready&&d<tp.reach){c.st='wind';c.stT=tp.wind;c.tg=t}}
+        if(c.st!=='wind'&&want!=null&&!moving)want=Math.atan2(t.x-c.x,t.z-c.z)}
+      else if(c.mode==='friend'){const dx=P.x-c.x,dz=P.z-c.z,d=Math.hypot(dx,dz);if(d>2.6)go(P.x-dx/d*2.2,P.z-dz/d*2.2,c.spd*1.4)}
+      else{const pd=Math.hypot(P.x-c.x,P.z-c.z);if(c.temper==='skittish'&&started&&pd<5){go(c.x+(c.x-P.x),c.z+(c.z-P.z),c.spd*1.3)}
+        else{c.wait-=dt;const d=Math.hypot(c.tx-c.x,c.tz-c.z);if(c.wait<=0&&d<.3){const a=R(0,6.283),r=R(5,10);c.tx=Math.cos(a)*r;c.tz=Math.sin(a)*r;c.wait=R(.4,2)}if(d>.3&&c.wait<=0)go(c.tx,c.tz,c.spd*.6)}}
+      // knockback, the stones, the well, each other
+      c.x+=c.kx*dt;c.z+=c.kz*dt;const kd=Math.pow(.02,dt);c.kx*=kd;c.kz*=kd;
+      for(const s of circles){if(s.r>3)continue;const dx=c.x-s.x,dz=c.z-s.z,d=Math.hypot(dx,dz),m=s.r+c.rad*.6;if(d<m&&d>1e-4){c.x=s.x+dx/d*m;c.z=s.z+dz/d*m;if(c.st==='strike'&&c.temper==='brute')c.stT=0}}
+      if(c.temper!=='leaper'||c.st!=='strike'){const r=Math.hypot(c.x,c.z),rm=3.8+c.rad*.5;if(r<rm){c.x*=rm/(r||1);c.z*=rm/(r||1)}if(r>26){c.x*=26/r;c.z*=26/r}}
+      for(const o of CRE)if(o!==c&&o.ready){const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=(c.rad+o.rad)*.7;if(d<m&&d>1e-4){const p=(m-d)*.5;c.x+=dx/d*p;c.z+=dz/d*p}}}
+    // pose and animation
+    c.v+=((moving?1:0)-c.v)*Math.min(1,dt*8);c.gait+=dt*(moving?c.spd*2.4/Math.max(.7,c.h*.42):0);
+    if(want!=null)c.yaw+=wrapA(want-c.yaw)*Math.min(1,dt*(c.st==='strike'?20:9));
+    const wind=c.st==='wind'?c.atkP:0;c.lean+=((c.st==='wind'?-.32*wind:c.st==='strike'&&c.temper!=='spitter'?.25:0)-c.lean)*Math.min(1,dt*12);
+    let lift=0;if(c.kind==='rig'){if(c.gaitK==='fly')lift=.7+Math.sin(T*2.2+c.born)*.15;else if(c.gaitK==='hop')lift=c.v*Math.abs(Math.sin(c.gait))*c.h*.25;else if(c.gaitK==='walk')lift=c.v*Math.abs(Math.sin(c.gait))*c.h*.03}
+    else lift=moving?Math.abs(Math.sin(c.gait*1.6))*c.hop:0;
+    c.g.position.set(c.x,c.y+lift,c.z);
+    if(c.kind==='rig'){c.g.rotation.y=c.yaw;c.body.rotation.x=c.lean;c.body.scale.y=1-wind*.12;animRig(c)}
+    else{if(want!=null&&Math.abs(Math.sin(want))>.15)c.face=Math.sin(want)>0?1:-1;const sq=moving?1-Math.abs(Math.cos(c.gait*1.6))*.08:1+Math.sin(T*2.4+c.born)*.03;c.body.scale.set(c.face,sq*(1-wind*.15),1);c.body.rotation.z=moving?Math.sin(c.gait*1.6)*.12:Math.sin(T*1.5+c.born)*.03-c.lean*c.face*.6;c.g.rotation.y=Math.atan2(cam.x-c.x,cam.z-c.z)}
+    // hit flash: it blinks
+    c.g.visible=!(T-c.hitT<.18&&((T*30)|0)%2);
+    c.sh.position.set(c.x+SD.x*.3,.03,c.z+SD.y*.3);c.sh.visible=c.y>-.5;const shs=1/(1+(c.y+lift)*.25);c.sh.scale.set(Math.max(.8,c.rad*1.6)*shs,Math.max(1,c.rad*1.9)*shs,1);
+    if(c.bar){c.bar.visible=c.ready&&(T-c.hitT<4);if(c.bar.visible){c.bar.position.set(c.x,c.h+lift+c.y+.5,c.z);c.bar.quaternion.copy(camera.quaternion);c.barF.scale.x=Math.max(.001,c.hp/c.max)}}}}
+function animRig(c){const ph=c.gait,v=c.v,look=c.tg||targetOf(c);let ly=0;if(look)ly=clamp(wrapA(Math.atan2(look.x-c.x,look.z-c.z)-c.yaw),-.8,.8);const atk=c.st==='wind'?c.atkP:c.st==='strike'?1:0,fly=c.gaitK==='fly';
+  for(const J of c.rig.joints){const P2=J.phase*6.283,a=J.amp;let rx=0,ry=0,rz=0;
+    switch(J.anim){
+      case'leg':rx=Math.sin(ph+P2)*.6*a*v;if(J.knee)J.knee.rotation.x=(.12+Math.max(0,Math.sin(ph+P2+1.57))*.9*v)*a;if(c.st==='wind')rx-=.15*c.atkP;break;
+      case'wing':rz=J.side*Math.sin(T*(fly?10:2.5)*(c.st==='strike'?1.6:1)+P2)*(fly?.75:.12+.5*atk)*a;break;
+      case'tail':ry=Math.sin(T*2.3+P2)*.35*a+Math.sin(ph+P2)*.25*v;rx=atk*-.25*a;break;
+      case'wave':ry=Math.sin(ph*1.2+T*(v?0:1.2)-P2)*.5*a;break;
+      case'head':ry=ly*.8;rx=Math.sin(T*1.7)*.05*a+(c.st==='wind'?-.35*c.atkP:c.st==='strike'?.35:0)*a;break;
+      case'jaw':rx=(.06+atk*.75)*a;break;
+      case'antenna':rz=Math.sin(T*3.1+P2)*.22*a;rx=Math.sin(T*2.3+P2)*.12*a+v*.2*a;break;
+      case'breath':{const s=1+Math.sin(T*2.4+P2)*.045*a+atk*.06;J.j.scale.set(s,s,s)}break}
+    J.j.rotation.set(J.base.x+rx,J.base.y+ry,J.base.z+rz)}}
+function ripple1(x,z,r,col){const m=add(new THREE.Mesh(new THREE.RingGeometry(.86,1,48),col||new THREE.MeshBasicMaterial({color:INK,transparent:true,side:THREE.DoubleSide})),x,.08,z);m.rotation.x=-Math.PI/2;const t0=T,own=!col;FX.push({u:()=>{const f=(T-t0)/.45;m.scale.setScalar(.2+f*r);if(own)m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}
+// ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
+const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);const FLICKN=['Single Shot','Twin Shot','Triple Shot','Charged Rocket','Rocket Barrage'];
+function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a);P.faceT=T+.35}return{a,tg}}
+function flickNow(){S.cd=.26;const {a:a0}=aimDir(15),n=Math.min(2,PW.black|0)+1;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.h,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.6,d:1})}}
+function rocket(a,tg,d,col){const m=add(new THREE.Group(),P.x,1.1+P.h,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),col||inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:col?0:1.8,trail:col?'red':'ink'})}
+const SPN={red:['Ink Spike','Meteor','Comet'],yellow:['Spark','Chain Lightning','Tempest'],blue:['Mend','Mending Ring','Deluge']},SPCD={red:[3,5,6],yellow:[2.5,2.2,8],blue:[8,9,10]},cds={red:0,yellow:0,blue:0},ELC={red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'};
+const lv=c=>clamp(PW[c]|0,1,3);let storm=null;
+function bolt(a,b){const pts=[];for(let i=0;i<=8;i++){const f=i/8,j=i&&i<8?1:0;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*f+R(-.45,.45)*j,a.y+(b.y-a.y)*f+R(-.3,.3)*j,a.z+(b.z-a.z)*f+R(-.45,.45)*j))}
+  const m=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.07,5),COL.yellow));const w=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.025,4),paperMat));const t0=T;FX.push({u:()=>{if(T-t0>.22){scene.remove(m,w);return true}}})}
+function colRing(x,z,r,col,dur){const m=add(new THREE.Mesh(new THREE.RingGeometry(.82,1,56),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,depthWrite:false})),x,.12,z);m.rotation.x=-Math.PI/2;const t0=T;FX.push({u:()=>{const f=(T-t0)/dur;m.scale.setScalar(.2+f*r);m.material.opacity=1-f*f;if(f>=1){scene.remove(m);return true}}})}
+function sparks(x,y,z,mat,n,s=1){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(new THREE.OctahedronGeometry(R(.05,.12)*s),mat),x,y,z);const a=R(0,6.28),v=R(1,4)*s;let vy=R(1,5);FX.push({u:dt=>{vy-=10*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vy*dt;m.rotation.y+=dt*8;if(m.position.y<.05){scene.remove(m);return true}}})}}
+function push(r,cone,dmg){for(const c of[...CRE]){if(c.mode!=='foe'||!c.ready||c.dead)continue;const dx=c.x-P.x,dz=c.z-P.z,d=Math.hypot(dx,dz);if(d>r)continue;if(cone&&Math.abs(wrapA(Math.atan2(dx,dz)-Math.atan2(P.fx,P.fz)))>.9)continue;const k=(c.temper==='brute'?9:16)*(1-d/r*.5);c.kx+=dx/(d||1)*k;c.kz+=dz/(d||1)*k;if(c.st==='wind'){c.st='recover';c.stT=.6;c.atkP=0}hurtCre(c,dmg,P)}}
+function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts();sparks(P.x,1.2,P.z,COL.blue,14);for(let i=0;i<n;i++)setTimeout(()=>colRing(P.x,P.z,1.4,0x2846c8,.5),i*150)}
+function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);
+  if(c==='red'){const tg=nearestFoe(P.x,P.z,18);if(!tg){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);return}
+    if(L===1){rocket(Math.atan2(tg.x-P.x,tg.z-P.z),tg,5,COL.red)}
+    else{const big=L===3,ret=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),COL.red),tg.x,.1,tg.z);ret.rotation.x=-Math.PI/2;const ball=add(new THREE.Group(),0,0,0);add(new THREE.Mesh(new THREE.SphereGeometry(big?.75:.5,14,10),COL.red),0,0,0,ball);add(new THREE.Mesh(new THREE.SphereGeometry(big?.75:.5,14,10),outMat),0,0,0,ball).scale.setScalar(1.12);
+      const t0=T,dur=.65;let x=tg.x,z=tg.z;FX.push({u:dt=>{if(!tg.dead){x+=(tg.x-x)*Math.min(1,dt*6);z+=(tg.z-z)*Math.min(1,dt*6)}const q=Math.min(1,(T-t0)/dur);ball.position.set(x+(1-q)*7,.6+(1-q*q)*15,z-(1-q)*4);ret.position.set(x,.1,z);ret.scale.setScalar(1.8-q*.8);ret.rotation.z=q*3;
+        if(Math.random()<.7)sparks(ball.position.x,ball.position.y,ball.position.z,Math.random()<.5?COL.red:inkMat,1,.6);
+        if(q>=1){scene.remove(ball,ret);const r=big?3.4:2.2;if(!tg.dead)hurtCre(tg,big?12:7,{x:x+1,z:z+1});for(const o of[...CRE])if(o!==tg&&o.mode==='foe'&&Math.hypot(o.x-x,o.z-z)<r+o.rad*.5)hurtCre(o,big?5:3,{x,z});
+          S.shake=Math.max(S.shake,big?.9:.5);colRing(x,z,r*1.5,0xd93a2b,.5);ripple1(x,z,r);sparks(x,.5,z,COL.red,big?40:22,1.4);inkBurst(x,.5,z,big?24:12);
+          if(big){const pool=add(new THREE.Mesh(new THREE.CircleGeometry(2.4,30),new THREE.MeshBasicMaterial({color:0x7a1a12,transparent:true,opacity:.85,depthWrite:false})),x,.05,z);pool.rotation.x=-Math.PI/2;const p0=T;let tk=0;
+            FX.push({u:dt=>{const f=(T-p0)/3.2;tk-=dt;if(tk<=0){tk=.5;for(const o of[...CRE])if(o.mode==='foe'&&Math.hypot(o.x-x,o.z-z)<2.4)hurtCre(o,1,{x:o.x,z:o.z-.1});sparks(x+R(-2,2),.2,z+R(-2,2),COL.red,2,.6)}pool.material.opacity=.85*(1-Math.max(0,f-.7)/.3);if(f>=1){scene.remove(pool);return true}}})}
+          return true}}})}}
+  else if(c==='yellow'){if(L<3){const tg=nearestFoe(P.x,P.z,16);if(!tg){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);return}
+      let from={x:P.x,y:1.3+P.h,z:P.z},cur=tg;const hit=new Set();for(let k=0;k<(L===2?5:1)&&cur;k++){hit.add(cur);bolt(from,{x:cur.x,y:cur.h*.5,z:cur.z});sparks(cur.x,cur.h*.5,cur.z,COL.yellow,6);hurtCre(cur,3,from);from={x:cur.x,y:cur.h*.5,z:cur.z};let nx=null,nd=7;for(const o of CRE)if(o.mode==='foe'&&o.ready&&!o.dead&&!hit.has(o)){const d=Math.hypot(o.x-from.x,o.z-from.z);if(d<nd){nd=d;nx=o}}cur=nx}}
+    else{if(storm){scene.remove(storm.g)}const g=add(new THREE.Group(),P.x,6.5,P.z);for(let i=0;i<9;i++){const r=R(.8,1.5);const m=add(hatchOut(new THREE.SphereGeometry(r,12,8),1.06,rigHatch),R(-2,2),R(-.4,.4),R(-1.2,1.2),g);m.scale.y=.6}storm={g,t:T,tk:0};}}
+  else if(c==='blue'){heal(L);if(L===1){push(7,true,1);const m=add(new THREE.Mesh(new THREE.RingGeometry(.85,1,40,1,-.9,1.8),new THREE.MeshBasicMaterial({color:0x2846c8,transparent:true,side:THREE.DoubleSide})),P.x,.15,P.z);m.rotation.set(-Math.PI/2,0,Math.atan2(P.fz,P.fx)*-1+0);const t0=T;FX.push({u:()=>{const f=(T-t0)/.45;m.scale.setScalar(.5+f*7);m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}
+    else{const n=L===3?3:1;for(let k=0;k<n;k++)setTimeout(()=>{push(L===3?8:7,false,1);colRing(P.x,P.z,8,0x2846c8,.55);ripple1(P.x,P.z,6)},k*350)}}
+  cds[c]=T+SPCD[c][L-1]}
+function quillTick(dt){
+  S.cd-=dt;const held=started&&!busy&&!S.dead&&(flickHeld||keys.j);
+  if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
+  else{if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,2+S.charge*3);S.cd=.4}S.charge=0;S.hold0=0}
+  chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
+  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,sp=d.splash?16:19,k=Math.min(1,dt*5);d.vx+=(dx/l*sp-d.vx)*k;d.vz+=(dz/l*sp-d.vz)*k}if(Math.random()<dt*40)sparks(d.x,1.1,d.z,d.trail==='red'?COL.red:inkMat,1,.4)}
+    d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.rotation.y=Math.atan2(d.vx,d.vz);
+    let hit=null;for(const c of CRE)if(c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-d.x,c.z-d.z)<c.rad+.25){hit=c;break}
+    let stone=false;for(const s of circles)if(s.r<3&&Math.hypot(s.x-d.x,s.z-d.z)<s.r){stone=true;break}
+    if(hit||stone||d.life<=0){if(hit)hurtCre(hit,d.d,{x:d.x-d.vx,z:d.z-d.vz});if(d.splash){for(const o of[...CRE])if(o!==hit&&o.mode==='foe'&&Math.hypot(o.x-d.x,o.z-d.z)<d.splash+o.rad*.5)hurtCre(o,d.d*.6,{x:d.x,z:d.z});ripple1(d.x,d.z,d.splash*1.3);inkBurst(d.x,1,d.z,12)}else inkBurst(d.x,1,d.z,4);scene.remove(d.m);DARTS.splice(i,1)}}
+  for(let i=GLOBS.length-1;i>=0;i--){const g=GLOBS[i];g.life-=dt;g.m.position.x+=g.vx*dt;g.m.position.z+=g.vz*dt;g.m.scale.setScalar(1+Math.sin(T*20)*.08);let done=g.life<=0;const p=g.m.position;
+    if(g.foe){if(!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&P.h<1.2){hurt(g.from);done=true}}else for(const c of CRE)if(c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-p.x,c.z-p.z)<c.rad+.3){hurtCre(c,2,g.from);done=true;break}
+    for(const s of circles)if(s.r<3&&Math.hypot(s.x-p.x,s.z-p.z)<s.r){done=true;break}
+    if(done){inkBurst(p.x,p.y,p.z,8);scene.remove(g.m);GLOBS.splice(i,1)}}
+  if(storm){const f=(T-storm.t)/5;storm.g.position.x+=(P.x-storm.g.position.x)*Math.min(1,dt*3);storm.g.position.z+=(P.z-storm.g.position.z)*Math.min(1,dt*3);storm.g.rotation.y+=dt*.6;storm.tk-=dt;
+    if(storm.tk<=0){storm.tk=.42;const fs=CRE.filter(c=>c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-P.x,c.z-P.z)<9);if(fs.length){const c=fs[(Math.random()*fs.length)|0];bolt({x:storm.g.position.x+R(-1,1),y:6,z:storm.g.position.z},{x:c.x,y:c.h*.4,z:c.z});sparks(c.x,c.h*.4,c.z,COL.yellow,5);hurtCre(c,2,{x:c.x,z:c.z-.1})}}
+    storm.g.scale.setScalar(f<.1?f*10:f>.9?(1-f)*10:1);if(f>=1){scene.remove(storm.g);storm=null}}
+  for(const c of['red','yellow','blue']){const b=document.querySelector(`#specs [data-c=${c}]`);if(!b)continue;const w=b.querySelector('.cdw'),p=Math.max(0,(cds[c]-T)/SPCD[c][lv(c)-1]);b.classList.toggle('cd',p>0);
+    if(p<=0)w.setAttribute('d','');else{const a=-1.5708+p*6.283,x=Math.cos(a)*40,y=Math.sin(a)*40;w.setAttribute('d',`M0 0L0 -40A40 40 0 ${p>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}Z`)}}}
+const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
+// power buttons: ink blobs in their colour, with the power's mark
+const SICON={spike:'M-8.5 8.5L-3 1.2L8 -8L1.2 3ZM-3 1.2L1.2 3',meteor:'M7.5 4A3.5 3.5 0 1 1 0.5 4A3.5 3.5 0 1 1 7.5 4M1.5 1.5L-8.5-8.5M5.5 .6L-2-7M.6 5.5L-7-2',meteor2:'M8.3 3.5A4.8 4.8 0 1 1 -1.3 3.5A4.8 4.8 0 1 1 8.3 3.5M.3-.1Q-4.5-5.5-10-6.2M7-.5Q3-6.5-3-9.6M-.5 7Q-6.5 3-9.6-3',
+  bolt:'M2.5-10L-6 1.5H-.5L-2.5 10L6-1.5H.5Z',chain:'M-5.7 -7A1.8 1.8 0 1 1 -9.3 -7A1.8 1.8 0 1 1 -5.7 -7M9.3 -2A1.8 1.8 0 1 1 5.7 -2A1.8 1.8 0 1 1 9.3 -2M-1.2 7.5A1.8 1.8 0 1 1 -4.8 7.5A1.8 1.8 0 1 1 -1.2 7.5M-6-5.8L-1.5-3L-3.5-2L5.8-2.4M6.2-.6L1.5 2L3.5 3.5L-1.4 6.6',
+  storm:'M-6.5 1.5A4 4 0 0 1-5.5-6.3A5.5 5.5 0 0 1 5.2-5.5A3.6 3.6 0 0 1 6.5 1.5ZM-2.5 3.5L-4.5 7H-1.5L-3.2 10.2M3.5 3.5L1.5 7H4.5L2.8 10.2',
+  heal:'M0 8.5C-4.5 5.5-9 2.5-9-2.2C-9-5.6-6.6-7.8-3.8-7.8C-2.2-7.8-.8-6.9 0-5.6C.8-6.9 2.2-7.8 3.8-7.8C6.6-7.8 9-5.6 9-2.2C9 2.5 4.5 5.5 0 8.5ZM0-2V3.5M-2.75.75H2.75',
+  wave:'M-10-2Q-7.5-6.5-5-2T0-2T5-2T10-2M-10 4.5Q-7.5 0-5 4.5T0 4.5T5 4.5T10 4.5',drop:'M0 -10.5C-3.15 -5.25 -6.83 -1.58 -6.83 2.62A6.83 6.83 0 0 0 6.83 2.62C6.83 -1.58 3.15 -5.25 0 -10.5ZM-3.6 3.2A3.6 3.6 0 0 0 0 6.8'};
+const SPI={red:['spike','meteor','meteor2'],yellow:['bolt','chain','storm'],blue:['heal','wave','drop']};
+function blobPath(k){let sd=k.length*7*31+k.charCodeAt(0)*13;const j=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const n=9,pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+j()*.2,r=24.5*(1+(j()-.5)*.16);pts.push([Math.cos(a)*r,Math.sin(a)*r])}
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],f=v=>v.toFixed(1);let s0=m(pts[n-1],pts[0]),d=`M${f(s0[0])} ${f(s0[1])}`;for(let i=0;i<n;i++){const q=m(pts[i],pts[(i+1)%n]);d+=`Q${f(pts[i][0])} ${f(pts[i][1])} ${f(q[0])} ${f(q[1])}`}return d+'Z'}
+$('specs').innerHTML=['red','yellow','blue'].map(c=>{const bp=blobPath(c),L=lv(c),ic=SICON[SPI[c][L-1]];return `<button data-c="${c}" aria-label="${SPN[c][L-1]}"><svg viewBox="-30 -30 60 60"><defs><clipPath id="bc-${c}"><path d="${bp}"/></clipPath></defs><path class="blob" d="${bp}" fill="${ELC[c]}" stroke="#141210" stroke-width="2.4" stroke-linejoin="round"/><g transform="scale(1.15)"><path d="${ic}" fill="none" stroke="#f3eee2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g><path class="cdw" clip-path="url(#bc-${c})" fill="#f3eee2" opacity=".7" d=""/></svg><b>${L}</b></button>`}).join('');
+$('specs').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-c]');if(b){e.preventDefault();e.stopPropagation();cast(b.dataset.c)}});
+let flickHeld=false;{const b=$('bFlick');const dn=e=>{e.preventDefault();e.stopPropagation();flickHeld=true;b.classList.add('on')},up=()=>{flickHeld=false;b.classList.remove('on')};b.addEventListener('pointerdown',dn);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,up)}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k={'1':'red','2':'yellow','3':'blue'}[e.key];if(k)cast(k)});
+// ---------- written creatures: Claude designs a rigged body and how it fights ----------
+const RIG_EX=`{"name":"Ash Fox","line":"It shakes the ink from its tail and grins.","height":1.3,"temper":"hunter","hp":5,"speed":3,"gait":"walk","parts":[
+{"id":"body","parent":"root","shape":"ellipsoid","pos":[0,0.75,0],"size":[0.5,0.5,1.1],"extend":"none","look":"ink","anim":"breath","amp":0.6},
+{"id":"legF","parent":"body","shape":"limb","pos":[0.17,-0.05,0.35],"size":[0.12,0.72,0.12],"extend":"down","look":"ink","anim":"leg","phase":0,"amp":1,"mirror":true},
+{"id":"legB","parent":"body","shape":"limb","pos":[0.17,-0.05,-0.35],"size":[0.13,0.72,0.13],"extend":"down","look":"ink","anim":"leg","phase":0.5,"amp":1,"mirror":true},
+{"id":"neck","parent":"body","shape":"cylinder","pos":[0,0.15,0.45],"size":[0.22,0.4,0.22],"extend":"up","rot":[35,0,0],"look":"ink"},
+{"id":"head","parent":"neck","shape":"ellipsoid","pos":[0,0.38,0],"size":[0.38,0.34,0.42],"rot":[-35,0,0],"look":"ink","anim":"head","amp":1},
+{"id":"snout","parent":"head","shape":"cone","pos":[0,-0.04,0.16],"size":[0.18,0.16,0.3],"extend":"forward","look":"ink"},
+{"id":"jaw","parent":"head","shape":"box","pos":[0,-0.1,0.1],"size":[0.12,0.05,0.26],"extend":"forward","look":"paper","anim":"jaw","amp":1},
+{"id":"ear","parent":"head","shape":"cone","pos":[0.11,0.14,-0.04],"size":[0.12,0.24,0.07],"extend":"up","rot":[0,0,-12],"look":"ink","anim":"antenna","amp":0.3,"mirror":true},
+{"id":"eye","parent":"head","shape":"eye","pos":[0.13,0.05,0.13],"size":[0.11,0.11,0.11],"look":"paper","mirror":true},
+{"id":"tail1","parent":"body","shape":"ellipsoid","pos":[0,0.1,-0.5],"size":[0.22,0.22,0.5],"extend":"back","rot":[-20,0,0],"look":"ink","anim":"tail","amp":0.8},
+{"id":"tail2","parent":"tail1","shape":"cone","pos":[0,0,-0.45],"size":[0.2,0.2,0.35],"extend":"back","look":"paper","anim":"tail","phase":0.25,"amp":0.8}]}`;
 async function castWords(text,m){stage('The well imagines your words…');let sample=null;try{sample=window.QS&&QS.sample?QS.sample:null;if(!sample&&window.claude)sample=await claude.use('sample')}catch(_){}
   if(!sample){stage('');showBanner('The well is quiet','it can’t hear words right now. Try drawing it.');return}
-  const prompt=`You are designing a brand-new creature for "Quillshire", a game drawn entirely in loose black ink on white paper, from the player's words:\n"${text.slice(0,600)}"\n${m==='friend'?'It will be the player’s COMPANION and travel beside the hero.':'It is a small wild creature that will wander the stone circle around the origin ink well.'}\n\nTwo parts:\n1) A \`\`\`json block: {"name":"1-3 word evocative name","line":"one storybook sentence the well says as it rises","height":1-3 (how tall it stands: a beetle 1, a fox 2, a bear 3)}\n2) Its drawing, as the BODY of a JavaScript function in a \`\`\`js block. The game calls it many times a second as draw(c, b, t, K):\n- c: a canvas 2D context limited to: beginPath moveTo lineTo quadraticCurveTo bezierCurveTo arc arcTo ellipse rect closePath fill stroke save restore translate rotate scale fillRect strokeRect setLineDash, and fillStyle strokeStyle lineWidth globalAlpha lineCap lineJoin. fill(path) and stroke(path) take a Path2D.\n- The origin is the creature's feet on the ground; up is negative y; it faces RIGHT (the game mirrors it). Scale everything from b.r (30); the whole creature should be about 2.5*b.r wide and at most 2.6*b.r tall.\n- t: seconds. K: {INK, PAPER, ph, v, blob, limb}. K.ph is the gait phase 0..1 (advances while it moves), K.v is 0..1 how fast it moves. K.blob(cx,cy,rx,ry,seed,t,wobble) returns a wobbly ellipse Path2D; K.limb([[x,y],...],[w0,w1,...]) returns a tapered limb Path2D.\n- Style: SOLID black ink bodies (K.INK) with a PAPER outline (stroke PAPER lineWidth 4 first, then fill INK), details in PAPER (eyes, highlights, markings). Loose and alive: legs, wings and tails animate from K.ph and K.v (a real gait), an idle breath from t. No colours, no text.\n- Rules: plain drawing code only. Use only c, b, t, K, Math and Path2D. Loops only with a fixed end. No while, no this. Under 120 lines.`;
-  let spec=null,draw=null,last='';for(let attempt=0;attempt<2&&!draw;attempt++){stage(attempt?'The well tries again…':'The well imagines your words…');let txt='';
-    try{const r=await Promise.race([sample(attempt?prompt+`\n\nYour previous drawing code failed: ${last}. Fix it and send both blocks again.`:prompt,{modelTier:'best',maxTokens:8000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),150000))]);txt=String(r&&r.text||'')}catch(e){last=e.message;continue}
-    const js=txt.match(/```json\s*([\s\S]*?)```/i),code=txt.match(/```(?:javascript|js)\b[^\n]*\n([\s\S]*?)```/i);if(js&&!spec)try{spec=JSON.parse(js[1])}catch(_){}
-    if(!code){last='no js block';continue}try{const f=compileDraw(code[1]);const err=testDraw(f);if(err)throw err;draw=f}catch(e){last=e.message||String(e)}}
-  stage('');if(!draw){showBanner('The well couldn’t picture it','try different words, or draw it');return}
-  const cv=document.createElement('canvas');cv.width=cv.height=CW;const t=new THREE.CanvasTexture(cv);renderDraw(draw,cv.getContext('2d'),0,0,0);t.needsUpdate=true;
-  const hh=Math.max(1,Math.min(3,+(spec&&spec.height)||2));riseCreature({tex:t,aspect:1,h:1.6+hh*.8,draw,cv,name:(spec&&spec.name)||'A new creature',line:(spec&&spec.line)||'It rises, still wet with ink.'},m)}
+  const prompt=`You are the creature designer and technical rigger for "Quillshire", a 3D game drawn as black ink on white paper (Three.js). The game renders your parts as solid ink, light-shaded hatching or bare paper, each with an outline, and animates your rig.
+
+From the player's words, design ONE creature as a rigged 3D model built from primitive parts, and decide how it fights.
+The player's words: "${text.slice(0,600)}"
+${m==='friend'?'Role: the player’s COMPANION. It follows the hero and fights the wild creatures beside them.':'Role: a WILD creature. It roams the stone circle and fights the hero.'}
+
+Reply with ONE \`\`\`json block and nothing else:
+{"name":"1-3 word evocative name","line":"one storybook sentence the well says as it rises","height":1.2 to 3.2,"temper":"hunter"|"brute"|"spitter"|"leaper"|"skittish","hp":3 to 14,"speed":1 to 3,"gait":"walk"|"hop"|"slither"|"fly","parts":[...]}
+
+SPACE: metres in the creature's own frame. Origin on the ground under its middle. +y is up, +z is the way it faces (its nose), +x is its LEFT side. The hero is 1.8 tall; build it at its real "height".
+PART: {"id":"unique","parent":"an EARLIER part's id, or root","shape":…,"pos":[x,y,z],"size":[x,y,z],"extend":…,"rot":[x,y,z],"look":"ink"|"hatch"|"paper","anim":…,"phase":0-1,"amp":0-1,"mirror":true|false}
+- pos is the part's JOINT, relative to its parent's joint (not to the parent's centre unless the parent extends "none").
+- size is the part's extent along x, y and z.
+- extend: which way the part grows out of its joint: "none" (centred on it), "up", "down", "forward", "back", "left", "right". Long parts (neck, legs, tail, horn, wing) grow from their joint so they swing from it.
+- rot: degrees, turns the part and all its children about its joint. Positive x tips an "up" part forwards.
+- shape: ellipsoid, box, cylinder, cone (tip at the far end), capsule, torus, spike (thin cone), horn (a cone that curls back), eye (paper eyeball with a pupil looking along +z), wing (a flat scalloped membrane; extend "left"; size x = span, size z = depth), limb (a leg with a hip, a knee and a foot; extend "down"; size y = its full length, size x = thickness).
+- anim: none, breath (swells), leg (swings when walking; a limb's knee bends too; give diagonal legs phase 0 and 0.5), wing (flaps), tail (sways), wave (a serpent segment; chain segments with rising phase 0, 0.15, 0.3…), head (turns to watch its target and dips to strike), jaw (opens as it attacks), antenna (loose sway).
+- mirror:true adds a copy on the other side (x flipped), with its children and with leg phase shifted half a step. Model only the LEFT (+x) part of every pair.
+
+RIGGING RULES
+- 14 to 40 parts. Build a real hierarchy so it moves well: body → legs; body → neck → head → jaw, eyes, horns, ears; body → tail1 → tail2 → tail3; body → wings.
+- Walkers and hoppers: every limb must reach the ground (y = 0) from its joint. Fliers ("gait":"fly") hover; their legs can dangle short. Serpents ("slither") are a chain of segments lying on the ground with anim "wave".
+- Mostly "ink". Use "hatch" for big shaded masses (shell, belly, mane), "paper" for teeth, claws, bone, horns, markings and plates. Give it eyes with presence.
+- Silhouette first, then 2 or 3 signature features straight from the player's words (many eyes, a frill, plates, spines, huge claws…). It should look fierce and alive, not like a toy.
+FIGHTING
+- temper: hunter (stalks, then lunges to bite), brute (winds up and charges in a straight line), spitter (keeps its distance and spits ink), leaper (crouches and pounces with a splash), skittish (flees, never fights). Choose what the words suggest.
+- hp: small 3-5, medium 6-9, huge 10-14. speed: 1 slow, 2 steady, 3 quick.
+
+A trimmed example of the format (a small fox; yours should be richer):
+${RIG_EX}`;
+  let spec=null,last='';for(let attempt=0;attempt<3&&!spec;attempt++){stage(attempt?'The well tries again…':'The well imagines your words…');let txt='';
+    try{const r=await Promise.race([sample(attempt?prompt+`\n\nYour previous design failed: ${last}. Fix it and send the whole json block again.`:prompt,{modelTier:'best',maxTokens:12000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),170000))]);txt=String(r&&r.text||'')}catch(e){last=e.message;continue}
+    const js=txt.match(/```json\s*([\s\S]*?)```/i);let o=null;try{o=JSON.parse(js?js[1]:txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}catch(e){last='the json did not parse: '+e.message;continue}
+    try{makeRigCreature(o);spec=o}catch(e){last=e.message}}
+  stage('');if(!spec){showBanner('The well couldn’t picture it','try different words, or draw it');return}
+  riseRig(spec,m)}
 // ---------- the loop ----------
-const act=$('act');act.onclick=()=>{if(!near||busy)return;busy=true;$('draw').hidden=false;joy=null;stick.style.display='none';act.hidden=true};
+const act=$('act');act.onclick=()=>{if(!near||busy||S.dead)return;busy=true;$('draw').hidden=false;joy=null;stick.style.display='none';act.hidden=true;flickHeld=false};
 let near=null,last=performance.now(),T=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.uT.value=T;
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(joy){ix=joy.dx;iz=joy.dy}const ml=Math.hypot(ix,iz);if(ml>1){ix/=ml;iz/=ml}
-  const moving=started&&!busy&&ml>.08;if(moving){let x=P.x+ix*6.4*dt,z=P.z+iz*6.4*dt;for(const c of circles){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),m=.42+c.r;if(d<m&&d>1e-4){x=c.x+dx/d*m;z=c.z+dz/d*m}}const r=Math.hypot(x,z);if(r>60){x*=60/r;z*=60/r}P.x=x;P.z=z;P.fx=ix;P.fz=iz}
-  if(jumpQ&&P.h===0&&started&&!busy)P.vh=17.2;jumpQ=false;P.vh-=52*dt;P.h=Math.max(0,P.h+P.vh*dt);if(P.h===0)P.vh=0;
+  const moving=started&&!busy&&!S.dead&&ml>.08;let x=P.x+kb.x*dt,z=P.z+kb.z*dt;const kd=Math.pow(.01,dt);kb.x*=kd;kb.z*=kd;if(moving){x+=ix*6.4*dt;z+=iz*6.4*dt;if(T>(P.faceT||0)){P.fx=ix;P.fz=iz}}
+  for(const c of circles){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),m=.42+c.r;if(d<m&&d>1e-4){x=c.x+dx/d*m;z=c.z+dz/d*m}}const r=Math.hypot(x,z);if(r>60){x*=60/r;z*=60/r}P.x=x;P.z=z;
+  if(jumpQ&&P.h===0&&started&&!busy&&!S.dead)P.vh=17.2;jumpQ=false;P.vh-=52*dt;P.h=Math.max(0,P.h+P.vh*dt);if(P.h===0)P.vh=0;
   hero.position.set(P.x,P.h,P.z);let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving&&!P.h?.04+Math.abs(Math.sin(T*11))*.09:0;heroBody.rotation.x=moving?.1:0;feet.forEach((f,i)=>{f.visible=moving||P.h>0;f.position.z=Math.sin(T*11+i*Math.PI)*.22});
+  S.inv=Math.max(0,S.inv-dt);if(!S.dead)hero.visible=!(S.inv>0&&((T*16)|0)%2);
   heroSh.position.set(P.x+SD.x*.45,.03,P.z+SD.y*.45);heroSh.scale.set(.8/(1+P.h*.25),1.25/(1+P.h*.25),1);
-  // the pen: it turns slowly, bobs, and its sparks drift; now and then a drop of ink falls from the nib
   PEN.position.y=4.6+Math.sin(T*1.2)*.25;PEN.rotation.y+=dt*.5;PEN.rotation.z=.3+Math.sin(T*.7)*.08;
   for(const s of PEN.sparks){const f=(T*.2*s.s+s.ph)%1;s.m.position.set(Math.cos(s.a+T*s.s)*s.r,PEN.position.y-2+f*5,Math.sin(s.a+T*s.s)*s.r);s.m.scale.setScalar(Math.sin(f*Math.PI));s.m.rotation.y=T*3}
   if(Math.random()<dt*.6){const d=add(new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),inkMat),0,PEN.position.y-2.9,0);let vy=0;FX.push({u:dt=>{vy-=14*dt;d.position.y+=vy*dt;if(d.position.y<1.2){scene.remove(d);ripple(1);return true}}})}
   for(let i=FX.length-1;i>=0;i--)if(FX[i].u(dt))FX.splice(i,1);
-  creatureTick(dt);
-  near=Math.hypot(P.x,P.z)<5.8?'well':null;const lab=near&&started&&!busy?'Draw a creature':'';if(act.textContent!==lab){act.textContent=lab;act.hidden=!lab}
-  const look=new THREE.Vector3(P.x,0,P.z-1.5),tgt=look.clone().addScaledVector(CAMDIR,camD);if(!started){tgt.x+=Math.sin(T*.2)*3}if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));camera.position.copy(cam);camera.lookAt(cam.x-CAMDIR.x*camD,0,cam.z-CAMDIR.z*camD);
+  creatureTick(dt);quillTick(dt);
+  near=Math.hypot(P.x,P.z)<5.8&&!S.dead?'well':null;const lab=near&&started&&!busy?'Draw a creature':'';if(act.textContent!==lab){act.textContent=lab;act.hidden=!lab}
+  const look=new THREE.Vector3(P.x,0,P.z-1.5),tgt=look.clone().addScaledVector(CAMDIR,camD);if(!started){tgt.x+=Math.sin(T*.2)*3}if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));
+  S.shake=Math.max(0,S.shake-dt*1.6);camera.position.copy(cam).add(new THREE.Vector3(R(-1,1),R(-1,1),0).multiplyScalar(S.shake*.35));camera.lookAt(cam.x-CAMDIR.x*camD,0,cam.z-CAMDIR.z*camD);
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,CRE,riseCreature,silhouette,castFlyIn,openDraw:()=>{$('draw').hidden=false;busy=true}};
+if(location.hash==='#test')window.__t={P,S,PW,CRE,riseCreature,riseRig,makeRigCreature,silhouette,castFlyIn,cast,flickNow,hurtCre,RIG_EX,openDraw:()=>{$('draw').hidden=false;busy=true},get T(){return T},set flick(v){flickHeld=v},set camD(v){camD=v}};
 }
 </script>
 </body>
