@@ -51,7 +51,9 @@ canvas{display:block}
 #dlg.f-led p{font:26px/1.05 VT323,monospace;text-shadow:0 0 6px #6ff,0 0 14px rgba(102,255,255,.6)}#dlg.f-led p::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
 #dlg.f-led b{font:20px VT323,monospace;color:#bff;letter-spacing:.12em;text-shadow:0 0 6px #6ff}#dlg.f-led small{font:16px VT323,monospace;font-style:normal;color:#6ff;opacity:.7}
 @keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){#dlg.f-led p::after{animation:none}}
-#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
+#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}#fade.slow{transition:opacity .7s}#fade.on{opacity:1}
+#banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30;color:#141210}#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font:400 clamp(34px,9vw,58px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.04em;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}#banner i{display:block;margin-top:6px;font:italic 400 18px/1.2 'IM Fell English',Georgia,serif;text-shadow:0 0 10px #f3eee2}#banner:before,#banner:after{content:'';display:block;height:2px;margin:8px auto;width:70%;background:#141210}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
 #places{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(243,238,226,.7)}
@@ -75,7 +77,7 @@ canvas{display:block}
 <button id="act" hidden></button>
 <button id="colbtn" hidden aria-pressed="false">Colour</button>
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
-<div id="fade"></div>
+<div id="fade"></div><div id="banner"><b></b><i></i></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="places" hidden><div><h3>Places in Illumina</h3><span id="plist" style="display:grid;gap:6px"></span><button id="pclose">Close</button></div></div>
 <div class="card" id="start"><div>
@@ -86,7 +88,7 @@ canvas{display:block}
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/hero3d.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script>
 <script>
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
@@ -421,7 +423,7 @@ function lodgeFront(cx,front,d){for(const sx of[-1,1]){const x=cx+sx*2.6;add(box
   add(new THREE.Mesh(new THREE.PlaneGeometry(4.4,1),new THREE.MeshBasicMaterial({map:t})),cx,5.75,front+.1)}
 
 // ---------- city walls, towers and the South Gate ----------
-const southG=add(new THREE.Group());southG.userData.dyn=1;
+const CGATE=[];let cGateOpen=0;const doorG=add(new THREE.Group());doorG.userData.dyn=1;const southG=add(new THREE.Group());southG.userData.dyn=1;
 {const X0=q(CAPW.x0),X1=q(CAPW.x1),Z0=q(CAPW.y0),Z1=q(CAPW.y1),WH=4.4,TH=1.6,G=southG;
  wall(X0,Z1,-3.4,Z1,WH,TH,G);wall(3.4,Z1,X1,Z1,WH,TH,G);wall(X0,Z0,X1,Z0,WH,TH);wall(X0,Z0,X0,Z1-.8,WH,TH);wall(X1,Z0,X1,Z1-.8,WH,TH);
  for(const [x,y] of[[CAPW.x0,CAPW.y0],[CAPW.x1,CAPW.y0],[CAPW.x0,-300],[CAPW.x1,-300],[CAPW.x0,300],[CAPW.x1,300],[-560,CAPW.y0],[560,CAPW.y0]])tower(q(x),q(y),2.1,7);
@@ -432,9 +434,30 @@ const southG=add(new THREE.Group());southG.userData.dyn=1;
  for(let i=-3;i<=3;i++)add(box(.09,1.2,.1,inkMat),i*.75,6,Z1+.3,G);for(let i=-3;i<=3;i++){const sp=add(new THREE.Mesh(new THREE.ConeGeometry(.08,.3,4),inkMat),i*.75,5.25,Z1+.3,G);sp.rotation.x=Math.PI}
  add(box(5.6,.12,.14,inkMat),0,5.95,Z1+.3,G);
  for(const sx of[-1,1]){add(new THREE.Mesh(new THREE.PlaneGeometry(1.3,2),EMB.order),sx*4.8,5.2,Z1+2.48,G);add(box(1.4,2.1,.03,inkMat),sx*4.8,5.2,Z1+2.45,G)}
- spots.push({x:0,z:Z1-1.6,r:2.6,kind:'door',name:'The South Gate',lines:['The South Gate stands open behind you. The Vale road runs south through the wheat, all the way home to Nibwick.','A guard leans on his spear: “No ink drawn in anger inside these walls.”','(Walking between the 3D lands comes next.)']})}
+ for(const sd of[-1,1]){const pv=add(new THREE.Group(),sd*2.5,0,Z1,doorG),lf=add(new THREE.Group(),-sd*1.25,0,0,pv);add(box(2.5,5,.32,inkMat),0,2.5,0,lf);
+   for(let k=1;k<5;k++)add(box(.03,4.9,.34,paperMat),-1.25+k*.5,2.5,0,lf);for(const y of[.9,2.5,4.1])add(box(2.4,.12,.36,paperMat),0,y,0,lf);
+   for(const y of[.9,2.5,4.1])for(let k=0;k<4;k++)add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),inkMat),-.9+k*.6,y,.19,lf);
+   const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.22,.04,4,16),inkMat),sd*-.95,2.4,.25,lf);CGATE.push({pv,sd})}
+ CGATE.solid={x0:-2.6,x1:2.6,z0:Z1-.5,z1:Z1+.5};solids.push(CGATE.solid);
+ spots.push({x:0,z:Z1-1.8,r:3,kind:'exit',name:'The South Gate',href:'/3d/vale?from=capital',lines:[]})}
+// --- the Hollow Gate: a sealed, guarded door in the north wall, top left, on the road to the Red Hollow ---
+{const Z0=q(CAPW.y0),xD=q(-820),zi=Z0+.82,g=add(new THREE.Group(),xD,0,zi);
+ add(texBoxM(5.4,6.6,.7,1.6,1.9),0,3.3,-.05,g);add(box(5.6,.3,.9,inkMat),0,6.65,-.05,g);
+ {const s=new THREE.Shape();s.moveTo(-1.7,0);s.lineTo(1.7,0);s.lineTo(1.7,3.4);s.absarc(0,3.4,1.7,0,Math.PI,false);s.lineTo(-1.7,0);const dg=new THREE.ShapeGeometry(s);add(new THREE.Mesh(dg,inkMat),0,0,.32,g);
+  const o=add(new THREE.Mesh(dg,paperMat),0,0,.31,g);o.scale.set(1.12,1.06,1);for(let k=-2;k<=2;k++)add(box(.04,k?4.6:5,.02,paperMat),k*.62,2.4,.34,g);for(const y of[1.1,2.6,3.9])add(box(3.2,.08,.02,paperMat),0,y,.34,g)}
+ // chains crossed over it and a great seal of red wax where they meet
+ for(const sd of[-1,1]){const a=Math.atan2(4.2,3.2*sd);for(let k=0;k<15;k++){const f=k/14,l=add(new THREE.Mesh(new THREE.TorusGeometry(.13,.035,4,10),inkMat),-1.6*sd+3.2*sd*f,.4+4.2*f,.42+(k%2)*.02,g);l.rotation.z=a;if(k%2)l.rotation.y=Math.PI/2}}
+ add(new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,.1,20),EMB.red?new THREE.MeshBasicMaterial({color:0x9b1d2a}):inkMat),0,2.5,.48,g).rotation.x=Math.PI/2;
+ const sl=add(new THREE.Mesh(new THREE.TorusGeometry(.26,.035,4,20),paperMat),0,2.5,.55,g);add(box(.05,.36,.02,paperMat),0,2.5,.56,g);add(box(.36,.05,.02,paperMat),0,2.5,.56,g);
+ for(const sx of[-1,1]){add(new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.8),EMB.order),sx*2.15,4.6,.42,g);add(box(1.2,1.9,.03,inkMat),sx*2.15,4.6,.4,g)}
+ const plq=document.createElement('canvas');plq.width=256;plq.height=64;{const x2=plq.getContext('2d');x2.fillStyle='#f3eee2';x2.fillRect(0,0,256,64);x2.strokeStyle='#141210';x2.lineWidth=5;x2.strokeRect(3,3,250,58);x2.fillStyle='#141210';x2.font='30px "IM Fell English SC",Georgia,serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('SEALED',128,34)}
+ add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,.38),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(plq)})),0,5.55,.42,g);
+ solid(xD-2.8,Z0,xD+2.8,zi+.6);
+ spots.push({x:xD,z:zi+2.2,r:3.2,kind:'door',f:'zealot',name:'The Hollow Gate',lines:['A tall door in the west wall, chained and stamped with the Order’s red seal.','Beyond it the old road runs north and west, up through the hills to the Red Hollow, a quiet village, at a glance.','A guard steps in front of it: “Sealed by the Seven. No one walks the Hollow road.”']})}
 // the south wall fades when you are near it, so it never hides you
 const fadeMats=[];southG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.depthWrite=false;fadeMats.push(o.material)}});
+// the gate leaves only half-fade, so you can always see they are shut
+const doorMats=[];doorG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;doorMats.push(o.material)}});
 // outside the walls: trees along the Vale road
 {let s=31;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
  for(let i=0;i<70;i++){const x=(r()-.5)*150*K,z=(45+r()*30)*K;if(Math.abs(x)<5)continue;r()<.6?lineTree(x,z):puff(x,z,.9+r()*.4)}
@@ -782,6 +805,7 @@ for(const [n,hat,sash,x,y,lines] of[['Lord Rubric','hood','red',690,-585,['A red
 for(const p of roomPeople)person(p.n,p.wx,p.wz,p.look||'cap',p.lines,p.sash||'');
 for(const s of sitters){const p=person('A '+s.kind,s.x,s.z,HATLOOK[CIT_KINDS[s.kind][0]],[s.line],'');p.sit=1;p.b.scale.y*=.82}
 for(const x of[-3,3])person('A gate guard',x,q(CAPW.y1)-2.4,'helm',[CIT_KINDS.guard[2][0],CIT_KINDS.guard[2][1]],'');
+for(const x of[q(-820)-2.6,q(-820)+2.6])person('A Hollow Gate guard',x,q(CAPW.y0)+2.4,'helm',['Sealed by order of the Seven. Turn back.','The Hollow road is closed. Nobody goes that way.'],'');
 for(const x of[-q(90),q(90)])person('A Codex guard',x,q(-804),'helm',['The Codex is open to all who come in peace.','Mind the steps. The pilgrims wear them slippery.'],'');
 
 // citizens walking the streets and avenues
@@ -798,17 +822,17 @@ inst(shG,shadowMat,shM,1);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst
 const hero=add(new THREE.Group(),0,0,q(790));hero.userData.dyn=1;const heroBody=add(new THREE.Group(),0,0,0,hero);
 const drapeG=(()=>{const H=1.8,pts=[[.001,1.86],[.07,1.74],[.15,1.6],[.21,1.46],[.26,1.3],[.3,1.14],[.33,.98],[.37,.78],[.42,.55],[.47,.3],[.51,.1],[.52,.03],[.001,0]].reverse().map(([r,y])=>new THREE.Vector2(r,y));
   const g=new THREE.LatheGeometry(pts,28),p=g.attributes.position;
-  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=y/H;z+=Math.pow(f,3)*.2;if(z<0)z*=1+Math.pow(1-f,1.6)*1.05;if(z>0)z*=1-(1-f)*.15;p.setXYZ(i,x,y,z)}g.computeVertexNormals();return g})();
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=y/H;z+=Math.pow(f,3)*.05;if(z<0)z*=1+Math.pow(1-f,1.6)*.1;p.setXYZ(i,x,y,z)}g.computeVertexNormals();return g})();
 const drape=add(new THREE.Mesh(drapeG,inkMat),0,0,0,heroBody);
 const rim=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide})),0,-.03,0,heroBody);rim.scale.set(1.09,1.03,1.09);
 // the face: one white hole in the hood, as in the 2D game
-{const fh=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.33,heroBody);fh.scale.set(.095,.14,.07)}
+{const fh=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.27,heroBody);fh.scale.set(.095,.14,.06)}
 // the robe: its hem flaps out behind while the hero moves, and stirs a little when still
-const DECK=QSHeroDeck({scene,heroBody,drapeG,inkMat,paperMat});
+const inkSteps=QSInkSteps({scene,heroBody,inkMat});
 const ROBE={v:0,list:[],add(g){this.list.push({g,b:Float32Array.from(g.attributes.position.array)})}};ROBE.add(drapeG);
 function robeTick(dt,moving,tm){ROBE.v+=((moving?1:0)-ROBE.v)*Math.min(1,dt*5);const v=ROBE.v;for(const R0 of ROBE.list){const p=R0.g.attributes.position,b=R0.b;
   for(let i=0;i<p.count;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2],f=y/1.8,low=Math.pow(Math.max(0,1-f/.85),1.3),a=Math.atan2(x,z),back=z<0?1:.35,fl=(Math.sin(tm*16+a*3-y*6)*.06*v+Math.sin(tm*2.2+a*2)*.012)*low;
-    p.setXYZ(i,x*(1+low*.1*v)+fl*Math.sin(a)*.5,y+low*back*.12*v*(1+Math.sin(tm*16+a*2)*.4),z-low*back*.22*v+fl)}p.needsUpdate=true}}
+    p.setXYZ(i,x*(1+low*.1*v)+fl*Math.sin(a)*.5,y+low*.05*v*(1+Math.sin(tm*16+a*2)*.4),z-low*back*.1*v+fl)}p.needsUpdate=true}}
 const feet=[-1,1].map(s=>add(box(.13,.06,.2,inkMat),.13*s,.03,0,hero));
 const ghost=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.4,depthFunc:THREE.GreaterDepth,depthWrite:false})),0,0,0,heroBody);ghost.renderOrder=20;
 const heroSh=new THREE.Mesh(shG,shadowMat);heroSh.renderOrder=1;heroSh.userData.dyn=1;scene.add(heroSh);
@@ -831,7 +855,8 @@ let joy=null,started=false;const stick=$('stick'),knob=$('knob');
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;snap=true};
+function showBanner(t,s){const b=$('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;snap=true;showBanner('Illumina','the capital of the calligraphic order')};
 let colWant=0,colNow=0,chaseT=0;$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
 const stoneMats=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image===stoneT.image&&!stoneMats.includes(o.material))stoneMats.push(o.material)});
 const TW=new THREE.Color(1,1,1),tmpC=new THREE.Color(),PAPC=new THREE.Color(PAPER),WARMC=new THREE.Color('#f7e9c8');
@@ -844,6 +869,7 @@ function fadeTo(fn){$('fade').classList.add('on');$('act').hidden=true;lastLabel
 function say(name,lines){dlg={s:{name,lines,x:P.x,z:P.z,r:99},i:0};$('dlg').className='';$('dlg').querySelector('b').textContent=name;$('dlg').querySelector('p').textContent=lines[0];$('dlg').hidden=false;$('act').hidden=true}
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;const sp=near;
+  if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';cGateOpen=1;const i=solids.indexOf(CGATE.solid);if(i>=0)solids.splice(i,1);setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   if(sp.kind==='enter')return fadeTo(()=>{const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1});
   if(sp.kind==='leave')return fadeTo(()=>{room=null;const d=spots.find(q2=>q2.kind==='enter'&&q2.room===sp.room);P.x=d.x;P.z=d.z+.6;P.fx=0;P.fz=1});
   if(sp.kind==='link'){if(sp.locked)return say('A sealed door',[sp.locked]);const L=RM[sp.room].links[sp.li];return fadeTo(()=>{const a=linkArrive(L.to,sp.room);room=L.to;P.x=a[0];P.z=a[1];P.fx=a[2];P.fz=a[3]})}
@@ -895,9 +921,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
   const hy=room?0:heightAt(P.x,P.z);hero.position.set(P.x,hy+JP.y,P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
-  heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.1:0;
+  heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
-  robeTick(dt,moving,t);DECK.tick(dt,moving,t,null);feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
+  robeTick(dt,moving,t);inkSteps(dt,moving,null);feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
   placeShadow(heroSh,P.x,P.z,.8*(1-Math.min(.5,JP.y*.15)),1.25*(1-Math.min(.5,JP.y*.15)));heroSh.position.y=.021+hy;
   // citizens walk their street, pause, and turn to whoever talks to them
   for(const w of walkers){const n=w.n,dp=Math.hypot(P.x-n.x,P.z-n.z),talking=dlg&&dlg.s.npc===n;let mv=false;
@@ -909,12 +935,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.05}
   if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow);bulbColours(t)}
   if(colNow>.5){chaseT-=dt;if(chaseT<=0){chaseT=.35;bulbColours(t)}}
+  for(const q2 of CGATE){const want=cGateOpen*-1.3*q2.sd;q2.pv.rotation.y+=(want-q2.pv.rotation.y)*Math.min(1,dt*3.2)}
   for(const b of bells){if(b.flag)b.flag.rotation.y=Math.sin(t*2.3)*.35;else b.g.rotation.z=Math.sin(t*1.1+b.ph)*.18}
   for(const p of pigeons){p.p.rotation.x=Math.max(0,Math.sin(t*3+p.ph))*.5;p.p.position.y=0}
   for(const p of pages){p.rotation.z=-((t*.08)%1)*Math.PI}
   // nearest thing to talk to or enter
   let best=null,bd=1e9;for(const s of spots){const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
-  near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name:near.kind==='enter'?'Enter · '+near.name:near.kind==='leave'?'Leave':near.kind==='link'?(near.locked?'A sealed door':'Go · '+near.name):near.name):'';
+  near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name:near.kind==='enter'?'Enter · '+near.name:near.kind==='leave'?'Leave':near.kind==='exit'?'Open · '+near.name:near.kind==='link'?(near.locked?'A sealed door':'Go · '+near.name):near.name):'';
   if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
   if(dlg&&dlg.s.r<99&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
   const where=whereAmI();if($('place').firstChild.textContent!==where[0]){$('place').firstChild.textContent=where[0];$('place').lastChild.textContent=where[1]}
@@ -923,11 +950,15 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(!started){tx=Math.sin(t*.12)*14;tz=22;dd=camD*1.4}
   const look=new THREE.Vector3(tx,0,tz),tgt=look.clone().addScaledVector(CAMDIR,dd);
   if(snap){cam.copy(tgt);camLook.copy(look);snap=false}else{cam.lerp(tgt,Math.min(1,dt*4.5));camLook.lerp(look,Math.min(1,dt*4.5))}camera.position.copy(cam);camera.lookAt(camLook);
-  const fo=!room&&P.z>q(CAPW.y1)-11&&P.z<q(CAPW.y1)+.5?.22:1;for(const m of fadeMats){m.opacity+=(fo-m.opacity)*Math.min(1,dt*6)}
+  const fo=!room&&P.z>q(CAPW.y1)-11&&P.z<q(CAPW.y1)+.5?.22:1;for(const m of fadeMats){m.opacity+=(fo-m.opacity)*Math.min(1,dt*6)}for(const m of doorMats){const w=Math.max(fo,.6);m.opacity+=(w-m.opacity)*Math.min(1,dt*6)}
   for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.18;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
+// arriving through the South Gate from the Vale: the doors close behind you
+const FROM=new URLSearchParams(location.search).get('from');
+if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=0;P.z=q(CAPW.y1)-3.4;P.fx=0;P.fz=-1;snap=true;
+  setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','the capital of the calligraphic order')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer};
 }
 </script>
