@@ -180,7 +180,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
   <small>Three.js look test using the Vale layout and creatures from Quillshire. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/powers3d.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/hero3d.js"></script><script src="/js/powers3d.js"></script>
 <script>
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
@@ -219,7 +219,7 @@ float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
 void main(){vec3 n=normalize(vN);float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=step(fract(vW.y/.45),.07);
 if(l<.66)k=max(k,h(p.x+p.y,6.,.13));if(l<.46)k=max(k,h(p.x-p.y,6.,.13));if(l<.28)k=max(k,h(p.x,3.5,.2));gl_FragColor=vec4(mix(mix(uPaper,uPaper*uWash,uCol),uInk,k),1.);}`});
 const plankMat=plankM();
-const shadowMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+const shadowMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:6,polygonOffsetUnits:6,
 vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 p=vec4(position,1.);vec3 n=normal;${instV}
 gl_Position=projectionMatrix*modelViewMatrix*p;}`,
 fragmentShader:`uniform float uPR;uniform vec3 uInk;varying vec2 vUv;
@@ -766,6 +766,7 @@ const rim=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:PAPER,sid
 // the face: one white hole in the hood, as in the 2D game
 {const fh=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.33,heroBody);fh.scale.set(.095,.14,.07)}
 // the robe: its hem flaps out behind while the hero moves, and stirs a little when still
+const DECK=QSHeroDeck({scene,heroBody,drapeG,inkMat,paperMat});
 const ROBE={v:0,list:[],add(g){this.list.push({g,b:Float32Array.from(g.attributes.position.array)})}};ROBE.add(drapeG);
 function robeTick(dt,moving,tm){ROBE.v+=((moving?1:0)-ROBE.v)*Math.min(1,dt*5);const v=ROBE.v;for(const R0 of ROBE.list){const p=R0.g.attributes.position,b=R0.b;
   for(let i=0;i<p.count;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2],f=y/1.8,low=Math.pow(Math.max(0,1-f/.85),1.3),a=Math.atan2(x,z),back=z<0?1:.35,fl=(Math.sin(tm*16+a*3-y*6)*.06*v+Math.sin(tm*2.2+a*2)*.012)*low;
@@ -879,14 +880,14 @@ function laneMark(x,z,dir,len,w){const g=new THREE.PlaneGeometry(w,len);g.transl
 function arcMark(x,z,dir,r){const m=add(new THREE.Mesh(new THREE.RingGeometry(.6,r,32,1,0,2.7),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide})),x,gY(x,z)+.12,z);m.rotation.x=-Math.PI/2;m.rotation.z=dir-Math.PI/2-1.35;return m}
 // ---------- the Sentinel: a floating eye that guards a spot. Too high for darts. It follows within its leash, sweeps a tracking beam that overheats, and goes home to heal ----------
 const SENT3={sky:3.1,watch:19,leash:14,home:25,strike:15,beam:27,chase:5.4};
-const IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),m=128;g.fillStyle='#f3eee2';g.fillRect(0,0,256,256);g.fillStyle='#141210';g.beginPath();g.arc(m,m,92,0,6.283);g.fill();
-  g.strokeStyle='#f3eee2';g.lineWidth=9;g.lineCap='round';g.beginPath();for(let i=0;i<12;i++){const a=i/12*6.283;g.moveTo(m+Math.cos(a)*50,m+Math.sin(a)*50);g.lineTo(m+Math.cos(a)*80,m+Math.sin(a)*80)}g.stroke();
+const IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),m=128;g.fillStyle='#f3eee2';g.fillRect(0,0,256,256);g.fillStyle='#141210';g.beginPath();g.arc(m,m,104,0,6.283);g.fill();
+  g.strokeStyle='#f3eee2';g.lineWidth=10;g.lineCap='round';g.beginPath();for(let i=0;i<12;i++){const a=i/12*6.283;g.moveTo(m+Math.cos(a)*54,m+Math.sin(a)*54);g.lineTo(m+Math.cos(a)*90,m+Math.sin(a)*90)}g.stroke();
   g.fillStyle='#f3eee2';g.beginPath();g.ellipse(m,m,24,46,0,0,6.283);g.fill();g.fillStyle='#141210';g.beginPath();g.ellipse(m,m,14,38,0,0,6.283);g.fill();g.fillStyle='#f3eee2';g.beginPath();g.arc(m+40,m-40,16,0,6.283);g.fill();
   g.strokeStyle='#141210';g.lineWidth=8;g.beginPath();g.arc(m,m,124,0,6.283);g.stroke();return new THREE.CanvasTexture(c)})();
 function buildSentinel(b,ex){const eye=add(new THREE.Group(),0,SENT3.sky,0,b);ex.eye=eye;eye.scale.setScalar(.72);const look=add(new THREE.Group(),0,0,0,eye);ex.look=look;
   add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),paperMat),0,0,0,look);add(new THREE.Mesh(new THREE.SphereGeometry(1,26,18),outMat),0,0,0,look).scale.setScalar(1.09);
-  const ig=new THREE.SphereGeometry(1.006,30,12,0,6.283,0,.8);ig.rotateX(Math.PI/2);const uv=ig.attributes.uv,ps=ig.attributes.position,sm=Math.sin(.8);for(let i=0;i<ps.count;i++)uv.setXY(i,ps.getX(i)/(2*sm)+.5,ps.getY(i)/(2*sm)+.5);
-  ex.iris=add(new THREE.Mesh(ig,new THREE.MeshBasicMaterial({map:IRIS})),0,0,0,look);
+  const ig=new THREE.SphereGeometry(1.035,30,12,0,6.283,0,.95);ig.rotateX(Math.PI/2);const uv=ig.attributes.uv,ps=ig.attributes.position,sm=Math.sin(.95);for(let i=0;i<ps.count;i++)uv.setXY(i,ps.getX(i)/(2*sm)+.5,ps.getY(i)/(2*sm)+.5);
+  ex.iris=add(new THREE.Mesh(ig,new THREE.MeshBasicMaterial({map:IRIS,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})),0,0,0,look);ex.iris.renderOrder=2;
   const lidT=add(new THREE.Group(),0,0,0,look),lidB=add(new THREE.Group(),0,0,0,look);ex.lidT=lidT;ex.lidB=lidB;const parts=[];
   parts.push(add(new THREE.Mesh(new THREE.SphereGeometry(1.08,26,12,0,6.283,0,Math.PI/2),inkDS),0,0,0,lidT),add(new THREE.Mesh(new THREE.SphereGeometry(1.08,26,12,0,6.283,Math.PI/2,Math.PI/2),inkDS),0,0,0,lidB));
   for(let i=0;i<9;i++){const f=i/8*2.4-1.2,dir=new THREE.Vector3(Math.sin(f),.55,Math.cos(f)).normalize(),c=add(new THREE.Mesh(new THREE.ConeGeometry(.09,.5+(i%2)*.22,5),inkMat),Math.sin(f)*1.07,0,Math.cos(f)*1.07,lidT);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);c.position.addScaledVector(dir,.2);parts.push(c)}
@@ -929,7 +930,7 @@ function sentTick(e,dt){const SN=SENT3;if(e.ox===undefined){e.ox=e.x;e.oz=e.z}co
   // overheated: smoke curls off the lid
   if(e.cool&&T<e.cd&&Math.random()<dt*7){const s=add(new THREE.Mesh(dotG,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.3,depthWrite:false})),E.x+R(-.5,.5),E.y+1,E.z+R(-.3,.3));const t0=T;fx(1.4,f=>{s.position.y+=.03;s.scale.setScalar(.15+f*.5);s.material.opacity=.3*(1-f)},()=>scene.remove(s))}
   // the eye: watches the hero; lids by mood; blinks
-  e.look.lookAt(P.x,gY(P.x,P.z)+5.5+P.h,P.z+4);const blink=((T*.45+e.ph)%4)<.12,open=blink?.06:(e.cool&&T<e.cd)?.12:e.state==='home'?.4:e.state==='wary'?.7:1;e.open=(e.open??1)+(open-(e.open??1))*Math.min(1,dt*14);
+  LV1.set(P.x,gY(P.x,P.z)+1.2+P.h,P.z).lerp(camera.position,.7);e.look.lookAt(LV1);const blink=((T*.45+e.ph)%4)<.12,open=blink?.06:(e.cool&&T<e.cd)?.12:e.state==='home'?.4:e.state==='wary'?.7:1;e.open=(e.open??1)+(open-(e.open??1))*Math.min(1,dt*14);
   e.lidT.rotation.x=-1.3+(1-e.open)*2.7;e.lidB.rotation.x=1.3-(1-e.open)*2.45;e.iris.scale.setScalar(1-ch*.15);
   e.ten.forEach((t,i)=>{t.segs.forEach((s,k)=>{s.rotation.z=Math.sin(T*2+t.ph+k*.8)*(.18+k*.12);s.rotation.x=Math.cos(T*1.7+t.ph*1.3+k)*(.15+k*.1)})});
   e.leash.visible=e.state!=='home';e.leash.position.set(e.ox-e.x,.15+gY(e.ox,e.oz)-gy,e.oz-e.z);
@@ -1183,7 +1184,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(wd>.05&&moving&&!P.h){P.splT=(P.splT||0)-dt;if(P.splT<=0){P.splT=.24;ring(P.x,P.z,.7+wd*.7,INK,.6,.1);splat(P.x,.3,P.z,2+Math.round(wd*3),.5)}}
   hero.position.set(P.x,P.h+P.gy,P.z);let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving&&!P.h?.04+Math.abs(Math.sin(T*11))*.09:0;heroBody.rotation.x=moving?.1:0;heroBody.scale.set(1+S.gulp*.12-(P.h?.06:0),1-S.gulp*.06+(P.h?.08:0),1+S.gulp*.12-(P.h?.06:0));drape.rotation.y=moving?Math.sin(T*11)*.06:0;
-  robeTick(dt,moving,T);feet.forEach((f,i)=>{f.visible=moving||P.h>0;f.position.z=Math.sin(T*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(T*11+i*Math.PI))*.06});
+  robeTick(dt,moving,T);DECK.tick(dt,moving,T,gY);feet.forEach((f,i)=>{f.visible=moving||P.h>0;f.position.z=Math.sin(T*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(T*11+i*Math.PI))*.06});
   placeShadow(heroSh,P.x,P.z,.8/(1+P.h*.25),1.25/(1+P.h*.25));if(S.inv>0){S.inv-=dt;hero.visible=Math.floor(S.inv*14)%2===0||S.inv<=0}
   // quill: hold Flick; aims at the nearest creature in range, otherwise straight ahead (like the game's aim())
   S.cd-=dt;{const fh=started&&(flickHeld||keys.j);if(fh){if(!S.hold0)S.hold0=T;const held=T-S.hold0;if(PW.black>=3&&held>.28)S.charge=Math.min(1,(held-.28)/1.3);else if(S.cd<=0)flickNow()}
