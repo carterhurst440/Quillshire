@@ -421,6 +421,8 @@ function tower(x,z,r=1.9,h=5.4){const y=H(x,z)-1;const t=stoneT.clone();t.needsU
  for(const sd of[-1,1]){const pv=add(new THREE.Group(),sd*2.55,gy,gz+.4);const lf=add(new THREE.Group(),-sd*1.27,0,0,pv);add(box(2.54,4.5,.24,hatchMat),0,2.25,0,lf);add(box(2.62,4.56,.3,outMat),0,2.25,0,lf);
    for(let k=-2;k<=2;k++)add(box(.05,4.4,.04,inkMat),k*.5,2.25,.14,lf);for(const yy of[.8,2.3,3.8])add(box(2.5,.16,.05,inkMat),0,yy,.15,lf);add(new THREE.Mesh(new THREE.TorusGeometry(.18,.04,6,14),inkMat),sd*-1.0,2.1,.18,lf);
    lf.userData.wash=new THREE.Color('#9a6a42');GATE.push({pv,sd})}
+ // the shut gate blocks the way until you open it
+ GATE.bar={ax:-2.7,az:gz+.3,bx:2.7,bz:gz+.3,r:.75};segs.push(GATE.bar);
  spots.push({x:0,z:gz+2.8,r:2.6,kind:'exit',name:'The Vale',href:'/3d/vale?from=nibwick'});for(let i=-3;i<=3;i++)add(box(.09,1.1,.1,inkMat),i*.75,gy+5.4,gz+.3);
  const WW=[];for(let z=northWallZ(-58);z<=beachZ(-58)-1;z+=6)WW.push([westWallX(z),z]);WW.push([westWallX(beachZ(-58)-1),beachZ(-58)-1]);wallRun(WW,3.8,1.4);for(let i=1;i<WW.length;i+=2)tower(WW[i][0],WW[i][1],1.7,5.4);tower(WW[WW.length-1][0],WW[WW.length-1][1],1.8,5)}
 // the brook passes under the west wall through a grate
@@ -667,7 +669,7 @@ function lamp(x,z){const y=H(x,z);add(new THREE.Mesh(new THREE.CylinderGeometry(
 function barrel(x,z){const y=H(x,z);add(hatchOut(new THREE.CylinderGeometry(.38,.38,.9,12),1.1),x,y+.45,z);add(new THREE.Mesh(new THREE.TorusGeometry(.39,.03,4,16),inkMat),x,y+.68,z).rotation.x=Math.PI/2;circles.push({x,z,r:.42})}
 const blocked=(x,z,r)=>PAST.some(p=>x>p[0]-r&&x<p[2]+r&&z>p[1]-r&&z<p[3]+r)||cliffSD(x,z)>-r-1.2&&cliffSD(x,z)<4||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+r)||segs.some(s=>{const vx=s.bx-s.ax,vz=s.bz-s.az,u=Math.max(0,Math.min(1,((x-s.ax)*vx+(z-s.az)*vz)/(vx*vx+vz*vz)));return Math.hypot(x-s.ax-vx*u,z-s.az-vz*u)<s.r+r})||BLD.some(b=>Math.hypot(x-b.x,z-b.z)<b.r+r);
 // lamps beside the cobbled ways
-for(const [pts,w,k] of PATHS){if(k!=='cob')continue;let acc=0;for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L,nz=(bx-ax)/L;for(let s=0;s<L;s+=.5){acc+=.5;if(acc<9)continue;const f=s/L,sd=(Math.floor(acc)%2?1:-1),x=ax+(bx-ax)*f+nx*(w/2+.9)*sd,z=az+(bz-az)*f+nz*(w/2+.9)*sd;if(blocked(x,z,.9)||pathDist(x,z)<.4||z>beachZ(x)-2)continue;lamp(x,z);acc=0}}}
+for(const [pts,w,k] of PATHS){if(k!=='cob')continue;let acc=0;for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L,nz=(bx-ax)/L;for(let s=0;s<L;s+=.5){acc+=.5;if(acc<9)continue;const f=s/L,sd=(Math.floor(acc)%2?1:-1),x=ax+(bx-ax)*f+nx*(w/2+.9)*sd,z=az+(bz-az)*f+nz*(w/2+.9)*sd;if(blocked(x,z,.9)||pathDist(x,z)<.4||z>beachZ(x)-2||(Math.abs(x)<5.5&&Math.abs(z-northWallZ(0))<5))continue;lamp(x,z);acc=0}}}
 for(const a of[.3,1.9,3.5,5.1]){const x=PLAZA.x+Math.cos(a)*(PLAZA.r+1),z=PLAZA.z+Math.sin(a)*(PLAZA.r+1);if(!blocked(x,z,.5))lamp(x,z)}
 for(const [x,z] of[[-15.6,-9.2],[-15.8,-10.2],[13.4,-15.6],[21.6,-18.4],[22.2,-19.4],[-13,11.6],[-12.4,12.6],[-7.2,11.8],[18.4,16.6],[-16.4,19.6]])if(!blocked(x,z,.45))barrel(x,z);
 // a few trees in the village, woods on the hills and beyond the walls
@@ -861,7 +863,7 @@ $('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pres
 let near=null,dlg=null,room=null,snap=false,busy=false;
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;
-  if(near.kind==='exit'){const sp=near;busy=true;$('act').hidden=true;joy=null;stick.style.display='none';gateOpen=1;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
+  if(near.kind==='exit'){const sp=near;busy=true;$('act').hidden=true;joy=null;stick.style.display='none';gateOpen=1;keys.w=keys.a=keys.s=keys.d=0;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   if(near.kind==='enter'||near.kind==='leave'){const sp=near;$('fade').classList.add('on');$('act').hidden=true;joy=null;stick.style.display='none';busy=true;
     setTimeout(()=>{if(sp.kind==='enter'){const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1}else{room=null;const d=spots.find(q=>q.kind==='enter'&&q.room===sp.room);P.x=d.outX!=null?d.outX:d.x;P.z=d.outZ!=null?d.outZ:d.z+.6;P.fx=Math.sin(d.outA||0);P.fz=Math.cos(d.outA||0)}
       snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260);return}

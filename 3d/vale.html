@@ -959,6 +959,21 @@ function puddle(x,z,r,val){const N=26,g=new THREE.CircleGeometry(1,N),base=[];fo
 function shapePud(p,soak){const pos=p.m.geometry.attributes.position,N=p.base.length,grow=Math.min(1,(T-p.born)/.25),rad=p.r*Math.sqrt(Math.max(p.a,0))*(.4+.6*grow);
   for(let i=1;i<=N;i++){const a=(i-1)/N*6.283,w=1+Math.sin(a*3+T*(soak?7:1.2)+p.ph)*(soak?.08:.025)+Math.sin(a*5-T*(soak?9:.8))*(soak?.05:.015);const k=p.base[i-1]*w*rad;pos.setXY(i,Math.cos(a)*k,Math.sin(a)*k)}
   pos.setXY(N+1,pos.getX(1),pos.getY(1));pos.needsUpdate=true}
+// the 2D soak, in 3D: a tongue of ink drawn from the puddle to the hero's feet, swirling arcs round the hem, a dark pool pulsing underfoot
+const SOAK={t:-9,arcs:[],pool:null,tongues:new Map()};
+{const am=new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide});for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.RingGeometry(1.15,1.24,24,1,0,1.1),am);m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);SOAK.arcs.push(m)}
+ SOAK.pool=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.25,depthWrite:false}));SOAK.pool.rotation.x=-Math.PI/2;SOAK.pool.visible=false;scene.add(SOAK.pool)}
+function tongueMesh(){const N=14,g=new THREE.BufferGeometry(),pos=new Float32Array((N+1)*2*3),idx=[];for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=2;scene.add(m);m.N=N;return m}
+function soakFx(dt){const on=T-SOAK.t<.15&&S.hp>0,gy=(P.gy||0)+.06;
+  SOAK.arcs.forEach((m,k)=>{m.visible=on;if(on){m.position.set(P.x,gy+.02,P.z);m.rotation.z=T*9+k*2.094;const s=1+Math.sin(T*6+k)*.08;m.scale.set(s*1.25,s*.95,1)}});
+  SOAK.pool.visible=on;if(on){SOAK.pool.position.set(P.x,gy,P.z);SOAK.pool.scale.set(.6+Math.sin(T*20)*.08,.6+Math.sin(T*20)*.08,1)}
+  for(const p of puddles){let m=SOAK.tongues.get(p);const act=T-(p.suck||-9)<.1&&p.a>0;if(!act){if(m){m.visible=false}continue}
+    if(!m){m=tongueMesh();SOAK.tongues.set(p,m)}m.visible=true;const dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz)||1,rr=p.sr||1;if(d<rr*.4){m.visible=false;continue}
+    const nx=dx/d,nz=dz/d,sc=.3+.7*Math.sqrt(Math.max(0,p.a)),w=rr*sc*.5,wb=Math.sin(T*14+(p.ph||0))*.25,pos=m.geometry.attributes.position.array,N=m.N;
+    for(let i=0;i<=N;i++){const f=i/N,u=1-f,mx=p.x+dx*.5,mz=p.z+dz*.5,cx=u*u*p.x+2*u*f*mx+f*f*P.x,cz=u*u*p.z+2*u*f*mz+f*f*P.z,ww=w*(1-f)*(1-f*.2)+.04+Math.sin(f*Math.PI)*wb*.5,y=gY(cx,cz)+.05;
+      pos[i*6]=cx-nz*ww;pos[i*6+1]=y;pos[i*6+2]=cz+nx*ww;pos[i*6+3]=cx+nz*ww;pos[i*6+4]=y;pos[i*6+5]=cz-nx*ww}m.geometry.attributes.position.needsUpdate=true}
+  for(const [p,m] of SOAK.tongues)if(!puddles.includes(p)){scene.remove(m);m.geometry.dispose();SOAK.tongues.delete(p)}}
 const sips=[],streakG=new THREE.CylinderGeometry(1,1,1,5),UPV=new THREE.Vector3(0,1,0),STV=new THREE.Vector3();
 
 // ---------- UI ----------
@@ -1313,16 +1328,17 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
       }
     // the Magnet doesn't move puddles: it lets the hero soak them from farther away
     if(magU)rad+=magU*.7;
-    if(p.val&&P.h<.3&&S.jars<S.cap&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;
+    if(p.val&&P.h<.3&&S.jars<S.cap&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;p.suck=T;p.sr=rad;SOAK.t=T;
       // ink lifts off the rim and streams up into the drape
       // ink strings up off the puddle and spirals into the hero, as in the 2D game
       if(sips.length<140)for(let k=0;k<4;k++)if(Math.random()<dt*30){const a=R(0,6.28),rr=rad*R(.75,1.4),x=p.x+Math.cos(a)*rr,z=p.z+Math.sin(a)*rr,y=gY(x,z)+.12;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}}
     shapePud(p,sk);p.drops.forEach(dm=>{dm.scale.setScalar(Math.max(0,p.a))});
     if(p.a<=.02){scene.remove(p.m);p.m.geometry.dispose();p.drops.forEach(dm=>scene.remove(dm));puddles.splice(i,1)}}
+  soakFx(dt);
   for(let i=sips.length-1;i>=0;i--){const q=sips[i],cx=P.x,cy=P.gy+1.05+P.h,cz=P.z,dx=cx-q.x,dy=cy-q.y,dz=cz-q.z,d=Math.hypot(dx,dy,dz)||1,age=T-q.t0;
     if(d<.22||age>1.2){scene.remove(q.m);sips.splice(i,1);S.gulp=Math.min(1,S.gulp+.08);continue}
     const sp=1.6+age*24,mv=Math.min(d,sp*dt)/d,hz=Math.hypot(dx,dz)||1,sw=q.sw*Math.min(1,d/2.5)*dt;const ox=q.x,oy=q.y,oz=q.z;q.x+=dx*mv-dz/hz*sw;q.y+=dy*mv+Math.min(.6,d*.2)*dt*2;q.z+=dz*mv+dx/hz*sw;
-    const vx=q.x-ox,vy=q.y-oy,vz=q.z-oz,vl=Math.hypot(vx,vy,vz)||1e-4,L=Math.max(.06,vl*2.6),k=Math.min(1,age*4),w=.016+.026*k;
+    const vx=q.x-ox,vy=q.y-oy,vz=q.z-oz,vl=Math.hypot(vx,vy,vz)||1e-4,L=Math.max(.08,vl*2.8),k=Math.min(1,age*4),w=.022+.032*k;
     q.m.position.set(q.x-vx/vl*L/2,q.y-vy/vl*L/2,q.z-vz/vl*L/2);q.m.quaternion.setFromUnitVectors(UPV,STV.set(vx/vl,vy/vl,vz/vl));q.m.scale.set(w,L,w)}
   powersUpdate(dt);updStuck(dt);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)killE(enemies[i],i);
   {const c=U.uCol.value,tc=colT;if(Math.abs(c-tc)>.001){applyColour(c+(tc-c)*Math.min(1,dt*1.6))}else if(c!==tc)applyColour(tc)}
@@ -1522,7 +1538,7 @@ function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],p
 $('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started},get T(){return T}};
+if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started},get T(){return T},puddle,puddles};
 }
 </script>
 </body>

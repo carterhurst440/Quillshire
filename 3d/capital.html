@@ -438,7 +438,7 @@ const CGATE=[];let cGateOpen=0;const doorG=add(new THREE.Group());doorG.userData
    for(let k=1;k<5;k++)add(box(.03,4.9,.34,paperMat),-1.25+k*.5,2.5,0,lf);for(const y of[.9,2.5,4.1])add(box(2.4,.12,.36,paperMat),0,y,0,lf);
    for(const y of[.9,2.5,4.1])for(let k=0;k<4;k++)add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),inkMat),-.9+k*.6,y,.19,lf);
    const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.22,.04,4,16),inkMat),sd*-.95,2.4,.25,lf);CGATE.push({pv,sd})}
- CGATE.solid={x0:-2.6,x1:2.6,z0:Z1-.5,z1:Z1+.5};solids.push(CGATE.solid);
+ CGATE.solid={x0:-2.7,x1:2.7,z0:Z1-1.1,z1:Z1+.5};solids.push(CGATE.solid);
  spots.push({x:0,z:Z1-1.8,r:3,kind:'exit',name:'The South Gate',href:'/3d/vale?from=capital',lines:[]})}
 // --- the Hollow Gate: a sealed, guarded door in the north wall, top left, on the road north into Parchmonte ---
 {const Z0=q(CAPW.y0),xD=q(-820),zi=Z0+.82,g=add(new THREE.Group(),xD,0,zi);
