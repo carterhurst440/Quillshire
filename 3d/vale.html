@@ -84,7 +84,14 @@ canvas{display:block}
 
 #mini{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:118px;height:118px;border:2px solid var(--ink);border-radius:4px 10px 5px 9px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);cursor:pointer}
 #mini[hidden]{display:none}
-#panel{position:fixed;left:0;right:0;bottom:0;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(243,238,226,.92) 30%);display:grid;gap:8px;justify-items:center}
+#panel{position:fixed;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 178px);width:min(360px,calc(100% - 20px));max-height:calc(100% - 210px);overflow:auto;padding:12px;background:rgba(243,238,226,.97);border:2.5px solid var(--ink);border-radius:6px 14px 7px 12px;box-shadow:4px 5px 0 var(--ink);display:grid;gap:10px;justify-items:stretch;z-index:12;transform-origin:calc(100% - 22px) -14px;transition:transform .28s cubic-bezier(.2,.9,.3,1.15),opacity .2s,visibility 0s;visibility:visible}
+#panel:not(.open){transform:scale(.4) translateY(-30px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s,opacity .15s,visibility 0s .2s}
+#mini[hidden]~#panel{top:calc(max(12px,env(safe-area-inset-top)) + 54px)}
+#panel .row{justify-content:flex-start}#panel h4{margin:0;font:400 14px 'IM Fell English SC',serif;letter-spacing:.08em;opacity:.65}
+#panel #chips{flex-wrap:wrap;overflow:visible}#panel #chips button{flex:none}
+#sbx{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 128px);width:42px;height:42px;min-height:0;padding:6px;border-radius:50%;display:grid;place-items:center;z-index:10;box-shadow:2px 3px 0 var(--ink)}
+#mini[hidden]~#sbx{top:max(12px,env(safe-area-inset-top))}
+#sbx svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#sbx.on{background:var(--ink)}#sbx.on svg{stroke:var(--paper)}
 .row button{font-size:16px;padding:4px 10px}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
 button{font:17px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;min-height:44px;padding:4px 12px;cursor:pointer}
@@ -96,12 +103,12 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #chips{width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px;scroll-snap-type:x mandatory}
 #chips button{flex:none;scroll-snap-align:start}
 @media(min-width:620px){#chips{justify-content:center}}
-#pad{position:fixed;right:14px;bottom:150px}
+#pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px)}
 #bFlick{width:92px;height:92px;border-radius:50%;padding:0;font-size:20px;touch-action:none;display:grid;place-items:center;line-height:1}
 #bFlick kbd{display:block;font:italic 12px 'IM Fell English',serif;opacity:.65}
 #bFlick.on{transform:scale(.94)}
 @media(pointer:coarse){#bFlick kbd{display:none}}
-#act{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:var(--ink);color:var(--paper)}
+#act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 34px);background:var(--ink);color:var(--paper)}
 #act[hidden]{display:none}
 #toast{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:28px "IM Fell English SC",serif;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
@@ -114,7 +121,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #powers h3{margin:0;font:400 24px 'IM Fell English SC',serif}
 .pr{display:grid;gap:3px}.pr b{font:400 18px 'IM Fell English SC',serif}.pr i{font-size:14px;opacity:.8}.pr.off{opacity:.5}
 .pseg{display:flex}.pseg button{flex:1;border-radius:0;min-height:40px;padding:2px}.pseg button+button{border-left:0}.pseg button:first-child{border-radius:3px 0 0 7px}.pseg button:last-child{border-radius:0 8px 4px 0}
-#specs{position:fixed;right:30px;bottom:254px;display:flex;flex-direction:column-reverse;gap:12px;align-items:center}
+#specs{position:fixed;right:30px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 124px);display:flex;flex-direction:column-reverse;gap:12px;align-items:center}
 #specs button{width:60px;height:60px;padding:0;border:0;background:none;border-radius:50%;position:relative;touch-action:none;min-height:0}
 #specs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #specs b{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--paper);border:1.6px solid var(--ink);font:700 12px/16px 'IM Fell English',serif;color:var(--ink);text-align:center}
@@ -134,6 +141,13 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="wash"></div><div id="vig"></div><div id="grain"></div>
 <div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span><button id="adv" hidden aria-label="An upgrade is ready"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0-13L3.2-4.2L12.4-4L5.2 1.8L7.8 11L0 5.6L-7.8 11L-5.2 1.8L-12.4-4L-3.2-4.2Z"/></svg></button></div></div>
 <canvas id="mini" width="236" height="236" hidden title="Places"></canvas>
+<button id="sbx" aria-label="Sandbox tools" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12h18l-2.2 14a2 2 0 0 1-2 1.7h-9.6a2 2 0 0 1-2-1.7z"/><path d="M9.5 12c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><path d="M8 17h16"/><path d="M23 4l4 4M25 6l-6 7"/></svg></button>
+<div id="panel" role="dialog" aria-label="Sandbox tools">
+  <h4>Mode</h4>
+  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button><button id="bPaths">Paths</button><button id="bSet">Settings</button></div>
+  <h4>Spawn a creature</h4>
+  <div class="row" id="chips"></div>
+</div>
 <button id="satbtn" aria-label="Satchel" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9.5V7.5C11 5.6 12.6 4.5 16 4.5S21 5.6 21 7.5V9.5"/><rect x="5" y="9.5" width="22" height="18" rx="4"/><path d="M5 15.5H27"/><rect class="sf" x="13.5" y="13.5" width="5" height="4.5" rx="1"/></svg></button>
 <div id="satp" role="dialog" aria-label="Satchel"><div id="sbar" role="toolbar" aria-label="Satchel items"></div></div><div id="sdet" hidden></div>
 <div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
@@ -144,10 +158,6 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <div id="toast"></div>
 <div id="stick"><div id="knob"></div></div>
-<div id="panel">
-  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button><button id="bPaths">Paths</button><button id="bSet">Settings</button></div>
-  <div class="row" id="chips"></div>
-</div>
 <div id="settings" class="card" hidden><div><h1 style="font-size:30px;margin:0 0 10px">Settings</h1><label class="tg"><input type="checkbox" id="sFull"> Show the full upgrade tree<small>Every path and every step, not just the next ones.</small></label><div class="row"><button id="setDone">Done</button></div></div></div>
 <div id="powers" hidden><div><h3>Powers</h3><div class="row"><button id="pFresh">Fresh</button><button id="pMax">All maxed</button></div><div id="plist2"></div><button id="pDone">Done</button></div></div>
 <div id="places" hidden><div><h3>Places in the Vale</h3><span id="plist" style="display:grid;gap:6px"></span><button id="pclose">Close</button></div></div>
@@ -598,6 +608,9 @@ let mode='sand',started=false,T=0;
 function setMode(m,jump=true){mode=m;$('mSand').classList.toggle('on',m==='sand');$('mVale').classList.toggle('on',m==='vale');$('mini').hidden=m!=='vale';$('bRoam').hidden=m!=='vale';
   if(jump){for(const e of enemies.slice())scene.remove(e.g,e.sh);enemies.length=0;if(m==='sand'){P.x=AX;P.z=AZ+8}else{P.x=0;P.z=u(NIBY)-5}P.fz=-1;P.fx=0;snap=true}
   $('place').textContent=m==='sand'?'Sandbox':'The Vale';$('sub').textContent=m==='sand'?'a blank page to test creatures':'Old farmland, gone quiet.'}
+function sbxOpen(on){const o=on===undefined?!$('panel').classList.contains('open'):on;$('panel').classList.toggle('open',o);$('sbx').classList.toggle('on',o);$('sbx').setAttribute('aria-expanded',o)}
+$('sbx').onclick=e=>{e.stopPropagation();sbxOpen()};$('sbx').addEventListener('pointerdown',e=>e.stopPropagation());
+document.addEventListener('pointerdown',e=>{if($('panel').classList.contains('open')&&!$('panel').contains(e.target)&&!$('sbx').contains(e.target))sbxOpen(false)});
 $('mSand').onclick=()=>setMode('sand');$('mVale').onclick=()=>setMode('vale');
 $('bGod').onclick=()=>{S.god=!S.god;$('bGod').classList.toggle('on',S.god)};
 $('bRoam').onclick=()=>{S.roam=!S.roam;$('bRoam').classList.toggle('on',S.roam)};$('bRoam').classList.add('on');
@@ -799,7 +812,7 @@ function renderPowers(){const row=(k,label,names,max,desc)=>`<div class="pr"><b 
   $('plist2').innerHTML=h;syncLook();renderSpecs();if(typeof invSave==='function'){invSave();renderWeb()}}
 $('plist2').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;PW[b.dataset.p]=+b.dataset.v;for(const [k] of MIXES)if(!mixOn(k))PW[k]=0;renderPowers()});
 $('pFresh').onclick=()=>{for(const k in PW)PW[k]=0;renderPowers()};$('pMax').onclick=()=>{PW.black=4;PW.red=PW.yellow=PW.blue=3;PW.purple=PW.orange=PW.green=3;renderPowers()};
-$('bPow').onclick=()=>{$('powers').hidden=!$('powers').hidden};$('pDone').onclick=()=>{$('powers').hidden=true};
+$('bPow').onclick=()=>{sbxOpen(false);$('powers').hidden=!$('powers').hidden};$('pDone').onclick=()=>{$('powers').hidden=true};
 const SICON={spike:'M-8.5 8.5L-3 1.2L8 -8L1.2 3ZM-3 1.2L1.2 3',meteor:'M7.5 4A3.5 3.5 0 1 1 0.5 4A3.5 3.5 0 1 1 7.5 4M1.5 1.5L-8.5-8.5M5.5 .6L-2-7M.6 5.5L-7-2',meteor2:'M8.3 3.5A4.8 4.8 0 1 1 -1.3 3.5A4.8 4.8 0 1 1 8.3 3.5M.3-.1Q-4.5-5.5-10-6.2M7-.5Q3-6.5-3-9.6M-.5 7Q-6.5 3-9.6-3',
   bolt:'M2.5-10L-6 1.5H-.5L-2.5 10L6-1.5H.5Z',chain:'M-5.7 -7A1.8 1.8 0 1 1 -9.3 -7A1.8 1.8 0 1 1 -5.7 -7M9.3 -2A1.8 1.8 0 1 1 5.7 -2A1.8 1.8 0 1 1 9.3 -2M-1.2 7.5A1.8 1.8 0 1 1 -4.8 7.5A1.8 1.8 0 1 1 -1.2 7.5M-6-5.8L-1.5-3L-3.5-2L5.8-2.4M6.2-.6L1.5 2L3.5 3.5L-1.4 6.6',
   storm:'M-6.5 1.5A4 4 0 0 1-5.5-6.3A5.5 5.5 0 0 1 5.2-5.5A3.6 3.6 0 0 1 6.5 1.5ZM-2.5 3.5L-4.5 7H-1.5L-3.2 10.2M3.5 3.5L1.5 7H4.5L2.8 10.2',
@@ -1103,7 +1116,7 @@ function webBuy(a){const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?
 function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
 $('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
 $('jar').addEventListener('click',()=>openWeb());$('adv').onclick=e=>{e.stopPropagation();toggleSat(false);openWeb(true)};$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
-$('bSet').onclick=()=>{$('sFull').checked=fullTree;$('settings').hidden=false};$('setDone').onclick=()=>{$('settings').hidden=true};$('sFull').onchange=e=>{fullTree=e.target.checked;try{localStorage.setItem('qs3d-fulltree',fullTree?'1':'0')}catch(_){}renderWeb()};$('bPaths').onclick=()=>{toggleSat(false);const f=fullTree;fullTree=true;openWeb(true);fullTree=f;webForce=true};
+$('bSet').onclick=()=>{sbxOpen(false);$('sFull').checked=fullTree;$('settings').hidden=false};$('setDone').onclick=()=>{$('settings').hidden=true};$('sFull').onchange=e=>{fullTree=e.target.checked;try{localStorage.setItem('qs3d-fulltree',fullTree?'1':'0')}catch(_){}renderWeb()};$('bPaths').onclick=()=>{sbxOpen(false);toggleSat(false);const f=fullTree;fullTree=true;openWeb(true);fullTree=f;webForce=true};
 
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
