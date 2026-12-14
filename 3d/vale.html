@@ -290,7 +290,7 @@ const CLIFFX=SVB.x1+60,CAPY=SVA.y0-35,NIBY=SVA.y1+80,SILO={x:6300,y:-4800};
 const ROADM=KS([[0,640],[40,300],[-80,0],[60,-400],[0,-800],[-100,-1200],[30,-1600],[0,-2000],[-60,-2400],[80,-2800],[-40,-3200],[30,-3600],[0,-4000],[0,-4380]]);
 const ROADE=KS([[0,-2000],[500,-1960],[1000,-2060],[1500,-1990],[2000,-2040],[2500,-1980],[3000,-2050],[3330,-2150],[3600,-2200]]).map(([x,y],i,a)=>i===a.length-1?[CLIFFX-150,y]:[x,y]);
 const ROADS=[[6300,-4185],[6290,-4400],[6300,-4530]];
-const ZONES={flowers:KR({x0:-1380,x1:-360,y0:-1380,y1:-620}),mills:KR({x0:360,x1:1400,y0:-1120,y1:-240}),marsh:KR({x0:-1410,x1:-300,y0:-3520,y1:-2440}),hills:KR({x0:300,x1:1410,y0:-3680,y1:-2640}),silo:{x0:5250,x1:SVB.x1,y0:SVB.y0,y1:-4480}};
+const ZONES={flowers:KR({x0:-1380,x1:-360,y0:-1380,y1:-620}),mills:KR({x0:360,x1:1400,y0:-1120,y1:-240}),marsh:KR({x0:-1410,x1:-300,y0:-3520,y1:-2440}),hills:KR({x0:300,x1:1410,y0:-3680,y1:-2640}),silo:{x0:5000,x1:SVB.x1,y0:SVB.y0,y1:-4480}};
 const LAKES=[{x:-1000,y:-3150,rx:260,ry:120},{x:-620,y:-2760,rx:190,ry:90},{x:-1180,y:-2640,rx:150,ry:70},{x:-560,y:-3330,rx:130,ry:60}].map(l=>({x:l.x*K,y:l.y*K,rx:l.rx*1.7,ry:l.ry*1.7}));
 const HILLS=[{x:600,y:-3300,r:260},{x:1050,y:-2900,r:300},{x:1080,y:-3480,r:200},{x:520,y:-2860,r:170},{x:820,y:-3560,r:180}].map(h=>({x:h.x*K,y:h.y*K,r:h.r*1.6}));
 const u=v=>v*SC; // game px -> units (z = game y)
@@ -420,10 +420,10 @@ function tower(x,z,r=1.9,h=5.4){const t=stoneT.clone();t.needsUpdate=true;t.repe
 
 const rockM=hatchM('#d2bd96');
 // the east cliff, and the Great Stair up to the Fontman Academy (palace style: three flights, two landings, a carved centre ramp)
-{const cx=u(CLIFFX);seed=31;for(let y=SVB.y0-140;y<=SVB.y1+160;y+=46){if(y>-4700&&y<-4120)continue;const s=RS(2.2,3.6);D.position.set(cx-2+RS(0,1.5),s*.9,u(y));D.rotation.set(RS(0,3),RS(0,6),RS(0,3),'XYZ');D.scale.set(s,s*1.9,s*1.1);push(boulderM)}
- const clT=tex(256,256,(x,w,h)=>{x.fillStyle='#ddd2ba';x.fillRect(0,0,w,h);x.strokeStyle='rgba(20,18,16,.45)';x.lineWidth=1;for(let i=0;i<9;i++){const a=R(0,w),b=R(0,h),rw=R(20,50),rh=R(50,120);for(let k=0;k<rw;k+=3.5){x.beginPath();x.moveTo(a+k,b);x.lineTo(a+k+R(-2,2),b+rh);x.stroke()}}
-   x.strokeStyle='#141210';for(let i=0;i<12;i++){let a=R(0,w),y=-10;x.lineWidth=R(.8,2.2);x.beginPath();x.moveTo(a,y);while(y<h+10){y+=R(14,30);a+=R(-1.5,1.5);x.lineTo(a,y)}x.stroke()}});
- const cliffBox=(x0,x1,z0,z1,h)=>{const t=clT.clone();t.needsUpdate=true;t.repeat.set((z1-z0)/14,h/14);const m=add(new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h,z1-z0),[tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:groundT}),'#d7e6b0'),paperMat,tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894')]),(x0+x1)/2,h/2,(z0+z1)/2);
+{
+ const clT=tex(256,256,(x,w,h)=>{x.fillStyle='#e4dac4';x.fillRect(0,0,w,h);for(let i=0;i<220;i++){const a=R(0,w),b=R(0,h);x.strokeStyle=`rgba(20,18,16,${R(.06,.18)})`;x.lineWidth=1;x.beginPath();x.moveTo(a,b);x.lineTo(a+R(-.6,.6),b+R(20,70));x.stroke()}
+   x.strokeStyle='rgba(20,18,16,.5)';x.lineWidth=1.2;for(let i=0;i<4;i++){const a=R(0,w);x.beginPath();x.moveTo(a,0);x.lineTo(a+R(-1,1),h);x.stroke()}});
+ const cliffBox=(x0,x1,z0,z1,h)=>{const t=clT.clone();t.needsUpdate=true;t.repeat.set((z1-z0)/22,h/22);const m=add(new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h,z1-z0),[tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:groundT}),'#d7e6b0'),paperMat,tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894'),tint(new THREE.MeshBasicMaterial({map:t}),'#cdb894')]),(x0+x1)/2,h/2,(z0+z1)/2);
    add(box(x1-x0+.12,h+.12,z1-z0+.12,outMat),(x0+x1)/2,h/2,(z0+z1)/2);return m};
  cliffBox(308,420,u(SVB.y0)-14,-205,STY);cliffBox(308,420,-162,u(SVB.y1)+10,STY);cliffBox(342,420,-205,-162,STY);
  // the stair stands free in the cliff's bay: retaining walls follow its slope down to the ground
@@ -456,16 +456,9 @@ const rockM=hatchM('#d2bd96');
  const red=hatchM('#b8322a'),gold=hatchM('#d9a520');
  const pillar=(x,z,h,parent=scene,y=0)=>{add(hatchOut(new THREE.CylinderGeometry(.42,.48,h,12),1.08,red),x,y+h/2,z,parent);add(hatchOut(new THREE.CylinderGeometry(.7,.75,.5,12),1.06,marble),x,y+.25,z,parent)};
  const plaque=(txt,w,h)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const x=c.getContext('2d');x.fillStyle='#141210';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#d9a520';x.lineWidth=8;x.strokeRect(10,10,c.width-20,c.height-20);x.fillStyle='#e9c46a';x.font=`bold ${Math.round(c.height*.42)}px "Courier New",monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height/2+3);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}))};
- // the gateway arch at the foot of the stair
- {const gx=299.5,g=add(new THREE.Group(),gx,0,0);for(const z of[SZ0+.6,SMZ-4.4,SMZ+4.4,SZ1-.6])pillar(0,z,9,g);
-  hbox(1,.8,SZ1-SZ0+1.6,g,0,8.2,(SZ0+SZ1)/2,red);hbox(1,.5,SZ1-SZ0+1.2,g,0,6.6,(SZ0+SZ1)/2,red);
-  cnRoof(3.4,9.6,2.6,tileM('#2f6f62'),g,0,9.2,SMZ,0);cnRoof(2.8,5.2,1.9,tileM('#2f6f62'),g,0,7.8,SMZ-6.9,0);cnRoof(2.8,5.2,1.9,tileM('#2f6f62'),g,0,7.8,SMZ+6.9,0);
-  const pl=add(plaque('FONTMAN ACADEMY',7,1.3),-.56,7.4,SMZ,g);pl.rotation.y=-Math.PI/2;for(const z of[SZ0+.6,SMZ-4.4,SMZ+4.4,SZ1-.6])solids.push({x0:gx-.6,z0:z-.6,x1:gx+.6,z1:z+.6})}
- // stone lions on plinths
- const lionM=hatchM('#e2d8c2');for(const s of[-1,1]){const z=SMZ+s*7.2,l=add(new THREE.Group(),296.5,0,z);hbox(2.4,1.6,2.4,l,0,.8,0,marble);add(hatchOut(new THREE.SphereGeometry(1,12,10),1.06,lionM),0,2.4,0,l).scale.set(1,.9,.8);
-   const hd=add(hatchOut(new THREE.SphereGeometry(.75,12,10),1.06,lionM),-.6,3.4,0,l);for(let i=0;i<8;i++){const a=i/8*6.283;add(hatchOut(new THREE.SphereGeometry(.32,8,6),1.1,lionM),-.6+Math.cos(a)*.02,3.4+Math.sin(a)*.75,Math.cos(a)*.75,l)}
-   add(new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),inkMat),-1.3,3.55,.28,l);add(new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),inkMat),-1.3,3.55,-.28,l);add(hatchOut(new THREE.SphereGeometry(.42,10,8),1.08,lionM),-.9,1.8,s*.9,l);
-   solids.push({x0:295.3,z0:z-1.2,x1:297.7,z1:z+1.2})}
+ // two great pillars stand at the foot of the stair
+ for(const z of[SZ0-1.4,SZ1+1.4]){add(hatchOut(new THREE.BoxGeometry(3.4,1.4,3.4),1.04,marble),302.5,.7,z);add(hatchOut(new THREE.CylinderGeometry(1.25,1.35,15,20),1.04,marble),302.5,8.9,z);for(let k=0;k<12;k++){const a=k/12*6.283;add(box(.06,14.6,.06,inkMat),302.5+Math.cos(a)*1.3,8.9,z+Math.sin(a)*1.3)}
+   add(hatchOut(new THREE.BoxGeometry(3,1,3),1.04,marble),302.5,16.9,z);add(hatchOut(new THREE.CylinderGeometry(1.1,.9,1.4,16),1.06,marble),302.5,18.1,z);solids.push({x0:300.8,z0:z-1.7,x1:304.2,z1:z+1.7});polyShadow(circ(302.5,z,1.4),18)}
  // lanterns on the landings
  const lantM=tint(new THREE.MeshBasicMaterial({color:PAPER}),'#d9463a');for(const [x,y] of[[314.4,6],[317.6,6],[328.4,12],[331.6,12],[342.6,STY],[342.6,STY]])for(const z of[SZ0+.7,SZ1-.7]){add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,2.6,6),inkMat),x,y+1.3,z);const L=add(new THREE.Mesh(new THREE.SphereGeometry(.5,12,10),lantM),x,y+2.9,z);L.scale.set(1,1.3,1);add(box(.6,.1,.6,inkMat),x,y+3.6,z);add(box(.5,.1,.5,inkMat),x,y+2.25,z);add(new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),glowMat),x,y+2.9,z)}
  // the Academy hall on the terrace: red columns, lattice, double eaves
@@ -536,7 +529,7 @@ const WX=u(6300),WZ=u(-4800),SIL=[];
  spots.push({x:WX+2,z:WZ+13,r:3,name:'The Grain Works',lines:['Vale Grain Works. Five silos, one elevator leg, belts that never stop.','Nobody here has seen the miller in years. The belts keep running anyway.']});
 }
 // the Old Silo: older than the works, stone-built, and something inside it breathes
-const OS={x:WX+40,z:WZ-6.5};
+const OS={x:WX-44,z:WZ-4};
 {const g=add(new THREE.Group(),OS.x,0,OS.z);const t=stoneT.clone();t.needsUpdate=true;t.repeat.set(6,4);add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,13,24),tint(new THREE.MeshBasicMaterial({map:t}),'#d9c79e')),0,6.5,0,g);
  add(new THREE.Mesh(new THREE.CylinderGeometry(4.38,4.68,13.05,24),outMat),0,6.5,0,g);const q=roofT.clone();q.needsUpdate=true;q.repeat.set(5,1.4);add(new THREE.Mesh(new THREE.ConeGeometry(5,4.4,24),tint(new THREE.MeshBasicMaterial({map:q}),'#6b4636')),0,15.2,0,g);
  const s=new THREE.Shape();s.moveTo(-1.2,0);s.lineTo(1.2,0);s.lineTo(1.2,2);s.absarc(0,2,1.2,0,Math.PI,false);s.closePath();add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),0,0,4.53,g);add(box(2.2,.07,.05,glowMat),0,.1,4.6,g);
@@ -689,7 +682,8 @@ function build(k){const g=new THREE.Group(),b=add(new THREE.Group(),0,0,0,g),par
 const enemies=[],darts=[],globs=[],bits=[],puddles=[];
 function spawn(k,x,z){const c=CR[k],m=build(k);m.g.position.set(x,0,z);scene.add(m.g);const sh=new THREE.Mesh(shG(),shadowMat);sh.renderOrder=1;scene.add(sh);
   const e={k,...m,sh,x,z,r:c.r,hp:c.hp,sp:c.sp*R(.9,1.15),ph:R(0,6),born:T,hit:-9,cd:T+1.5+R(0,1.5),hidden:k==='mole',up:0,fire:-9,puff:-9};enemies.push(e);return e}
-function spawnNear(k){const sb=mode==='sand';for(let i=0;i<20;i++){const a=R(0,6.28),d=sb?R(9,14):R(18,28);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(sb){const dx=x-AX,dz=z-AZ,l=Math.hypot(dx,dz);if(l>AR-2){x=AX+dx/l*(AR-2);z=AZ+dz/l*(AR-2)}}else if(!inVale(x,z,-2)||ellipses.some(q=>((x-q.x)/q.rx)**2+((z-q.z)/q.rz)**2<1.3))continue;return spawn(k,x,z)}}
+const onStair=(x,z)=>x>301&&z>STZ0-1.5&&z<STZ1+1.5;
+function spawnNear(k){const sb=mode==='sand';for(let i=0;i<20;i++){const a=R(0,6.28),d=sb?R(9,14):R(18,28);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(sb){const dx=x-AX,dz=z-AZ,l=Math.hypot(dx,dz);if(l>AR-2){x=AX+dx/l*(AR-2);z=AZ+dz/l*(AR-2)}}else if(!inVale(x,z,-2)||onStair(x,z)||ellipses.some(q=>((x-q.x)/q.rx)**2+((z-q.z)/q.rz)**2<1.3))continue;return spawn(k,x,z)}}
 function killE(e,i){if(e.boss){enemies.splice(i,1);scene.remove(e.sh);scene.remove(e.g);puddle(e.x,e.z+7,2.6,10);splat(e.x,8,e.z,40,2.2);bossWin(e);return}scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,e.k==='splotch'?1.7:.9,e.k==='splotch'?3:1);
   if(e.k==='splotch'){spawn('drip',e.x-.8,e.z).born=T-.6;spawn('drip',e.x+.8,e.z+.3).born=T-.6}}
 const dotG=new THREE.SphereGeometry(1,8,6);
@@ -1020,9 +1014,9 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
       if(e.k==='thistle'&&T>e.cd){e.cd=T+2.6;e.puff=T;for(let k=0;k<8;k++){const a=k/8*6.283+e.ph;const m=add(new THREE.Mesh(dotG,inkMat),e.x,.7,e.z);m.scale.setScalar(.2);globs.push({m,x:e.x,z:e.z,y:.7,vx:Math.cos(a)*8.6,vz:Math.sin(a)*8.6,vy:0,life:2.2})}}
       if(e.k==='mole'){if(e.hidden){mvx=dx;mvz=dz;sp*=1.15;if(Math.random()<dt*10)splat(e.x,.2,e.z,1,.5);if(d<3.2&&T>e.cd){e.hidden=false;e.up=T+1.7;splat(e.x,.4,e.z,12,.9)}}
         else if(T>e.up){e.hidden=true;e.cd=T+1.2;splat(e.x,.3,e.z,8,.8)}}
-      if(mvx||mvz){const o={x:e.x+mvx*sp*dt,z:e.z+mvz*sp*dt};for(const f of enemies){if(f===e)continue;const ex=o.x-f.x,ez=o.z-f.z,ed=Math.hypot(ex,ez),m=e.r+f.r;if(ed<m&&ed>1e-4){o.x+=ex/ed*(m-ed)*.5;o.z+=ez/ed*(m-ed)*.5}}collide(o,e.r*.8);e.x=o.x;e.z=o.z}
+      if(mvx||mvz){const o={x:e.x+mvx*sp*dt,z:e.z+mvz*sp*dt};for(const f of enemies){if(f===e)continue;const ex=o.x-f.x,ez=o.z-f.z,ed=Math.hypot(ex,ez),m=e.r+f.r;if(ed<m&&ed>1e-4){o.x+=ex/ed*(m-ed)*.5;o.z+=ez/ed*(m-ed)*.5}}collide(o,e.r*.8);if(!onStair(o.x,o.z)){e.x=o.x;e.z=o.z}}
       if(!e.hidden&&d<e.r+.45&&P.h<.5)hurt()}
-    if(e.kx||e.kz){const o={x:e.x+e.kx*dt,z:e.z+e.kz*dt};collide(o,e.r*.8);e.x=o.x;e.z=o.z;const dk=Math.pow(.015,dt);e.kx*=dk;e.kz*=dk;if(Math.abs(e.kx)+Math.abs(e.kz)<.05)e.kx=e.kz=0}
+    if(e.kx||e.kz){const o={x:e.x+e.kx*dt,z:e.z+e.kz*dt};collide(o,e.r*.8);if(!onStair(o.x,o.z)){e.x=o.x;e.z=o.z}const dk=Math.pow(.015,dt);e.kx*=dk;e.kz*=dk;if(Math.abs(e.kx)+Math.abs(e.kz)<.05)e.kx=e.kz=0}
     e.g.position.set(e.x,(T<(e.carried||0)?(e.lift||0):0)+gY(e.x,e.z),e.z);e.g.rotation.y=Math.atan2(dx,dz);e.g.scale.setScalar(grow);
     const fl=T-e.hit<.1,bm=U.uCol.value>.5&&vcMat[e.k]?vcMat[e.k]:inkMat;for(const p of e.parts)p.material=fl?flashMat:bm;
     if(e.k==='drip'){e.b.position.y=hop*.35;const q=1-hop;e.b.scale.set(.6*(1+q*.25),.6*(1-q*.25),.6*(1+q*.25))}
