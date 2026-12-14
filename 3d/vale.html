@@ -575,37 +575,89 @@ function buildGuardian(){const G=new THREE.Group();const o={G};
   return o}
 GUARD.m=buildGuardian();add(GUARD.m.G,GX,0,GZ);GUARD.m.head.rotation.x=.5;
 GUARD.motes=[];for(let i=0;i<22;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),glowMat),GX,0,GZ);GUARD.motes.push({m,ph:R(0,1),a:R(0,6.28),r:R(.8,6)})}
-const GHP=90;let boss=null,bossWon=false;const ROOTS=[];
+const GHP=110;let boss=null,bossWon=false;const ROOTS=[],HS=[],LASH=[],NOVA=[],BEAM=[],FALL=[];
 function guardianDone(){return S.got.includes('guardian')}
-function bossStart(){boss={k:'guardian',g:GUARD.m.G,parts:[],sh:new THREE.Mesh(shG(),shadowMat),x:GX,z:GZ,r:3.4,hp:GHP,sp:0,ph:0,born:T-2,hit:-9,cd:T+2,root:T+4,storm:T+9,summon:T+14,boss:1};scene.add(boss.sh);
-  enemies.push(boss);for(const e of GUARD.m.eyesShut)e.visible=false;for(const e of GUARD.m.eyesOpen)e.eo.visible=true;GUARD.m.mouth.rotation.z=Math.PI;
-  $('bossbar').hidden=false;showBanner('Guardian of the Vale','the bloom the Yellow hero drew');S.shake=Math.max(S.shake||0,.8)}
-function bossReset(){boss=null;for(const e of GUARD.m.eyesShut)e.visible=true;for(const e of GUARD.m.eyesOpen)e.eo.visible=false;GUARD.m.mouth.rotation.z=0;$('bossbar').hidden=true;for(const r of ROOTS)scene.remove(r.g);ROOTS.length=0;
-  if(!GUARD.m.G.parent&&!guardianDone())add(GUARD.m.G,GX,0,GZ)}
+const goldM=new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide});
+function bossStart(){boss={k:'guardian',g:GUARD.m.G,parts:[],sh:new THREE.Mesh(shG(),shadowMat),x:GX,z:GZ,r:3.4,hp:GHP,sp:0,ph:0,born:T-2,hit:-9,cd:1e9,boss:1,
+    wake:T,next:T+3.2,last:'',summon:T+16,fury:0,pose:{rear:0,flare:1,spin:0,tilt:0},spinV:0};scene.add(boss.sh);enemies.push(boss);
+  for(const e of GUARD.m.eyesShut)e.visible=false;for(const e of GUARD.m.eyesOpen)e.eo.visible=true;GUARD.m.mouth.rotation.z=Math.PI;$('bossbar').hidden=false;
+  showBanner('Guardian of the Vale','the bloom the Yellow hero drew');S.shake=Math.max(S.shake||0,1);
+  // the waking: the bud unfurls, the head lifts and turns once, light pours off it
+  for(let k=0;k<3;k++)setTimeout(()=>{if(!boss)return;novaRing(5,.9,0);S.shake=Math.max(S.shake||0,.5)},300+k*350);
+  for(let k=0;k<30;k++)burstC(GX+R(-3,3),R(9,16),GZ+R(-2,2),'yellow',1,1.3);boss.spinV=6.283}
+function bossReset(){boss=null;for(const e of GUARD.m.eyesShut)e.visible=true;for(const e of GUARD.m.eyesOpen)e.eo.visible=false;GUARD.m.mouth.rotation.z=0;$('bossbar').hidden=true;
+  for(const L of[ROOTS,HS,LASH,NOVA,BEAM])for(const r of L)scene.remove(r.g||r.m);ROOTS.length=HS.length=LASH.length=NOVA.length=BEAM.length=0;GUARD.m.faceMat.color.set(INK);
+  for(const p of GUARD.m.pet)p.pv.scale.setScalar(1);if(GUARD.m.fury)GUARD.m.fury.visible=false;if(!GUARD.m.G.parent&&!guardianDone())add(GUARD.m.G,GX,0,GZ)}
 function spore(x,y,z,a,sp){const m=add(hatchOut(new THREE.SphereGeometry(.38,10,8),1.12,petM),x,y,z);globs.push({m,x,z,y,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:0,life:5,hr:.85})}
-function bossTick(dt){if(!inSilo()){if(boss){const i=enemies.indexOf(boss);if(i>=0)enemies.splice(i,1);scene.remove(boss.sh);bossReset()}return}const m=GUARD.m;const awake=!!boss;
-  // sway, breathe; asleep the head bows
-  const br=Math.sin(T*(awake?1.6:.8));m.head.rotation.x+=((awake?(T<(boss&&boss.pre||0)?-.35:0):.5)-m.head.rotation.x)*Math.min(1,dt*3);m.head.position.y=13.4+br*.2;
-  for(const p of m.pet){const op=awake?(T<(boss.pre||0)?.82:boss.puff&&T-boss.puff<.5?1.18:1):.92;p.pv.scale.setScalar(op+(Math.sin(T*1.3+p.a*2)*.03));p.pv.rotation.z=p.a+(awake?T*.15*(p.ring?-1:1):Math.sin(T*.8+p.a*2)*.04)}
-  for(const l of m.leaves)l.a.rotation.z=l.s*(-.3+br*(awake?.18:.06));m.G.rotation.z=Math.sin(T*.5)*.03;
-  for(const q of GUARD.motes){const f=(T*.08+q.ph)%1;q.m.position.set(GX+Math.cos(q.a+T*.2)*q.r,.3+f*12,GZ+Math.sin(q.a+T*.2)*q.r);q.m.visible=f<.9}
+const headPos=()=>{const v=new THREE.Vector3();GUARD.m.head.getWorldPosition(v);return v};
+// ---- the attacks ----
+function atkFan(e,ph2){e.pose.rear=1;setTimeout(()=>{if(!boss)return;e.pose.rear=-.4;e.pose.flare=1.25;const a0=Math.atan2(P.x-GX,P.z-GZ),n=ph2?15:11;for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*.15;spore(GX+Math.sin(a)*5,2.2,GZ+Math.cos(a)*5,a,ph2?7.5:6.2)}splat(GX,13,GZ,12,1.2);setTimeout(()=>{e.pose.rear=0;e.pose.flare=1},500)},800);return 1.8}
+function atkRoots(e,ph2){e.pose.tilt=.35;const n=ph2?4:2;for(let k=0;k<n;k++)setTimeout(()=>{if(!boss)return;rootAt(P.x+(k?R(-4,4):0),P.z+(k?R(-4,4):0))},k*380);setTimeout(()=>e.pose.tilt=0,1600);return 2.2}
+function rootAt(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1.9,2.2,32),new THREE.MeshBasicMaterial({color:0x6fa85a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})),0,.08,0,g);rg.rotation.x=-Math.PI/2;
+  const sp=[];for(let i=0;i<7;i++){const a=i/7*6.283,c=add(hatchOut(new THREE.ConeGeometry(.35,2.6,6),1.1,stemM),Math.cos(a)*(i?1.1:0),-1.4,Math.sin(a)*(i?1.1:0),g);c.rotation.set(R(-.3,.3),0,R(-.3,.3));sp.push(c)}ROOTS.push({g,rg,sp,t:T,x,z,hit:0})}
+function atkHoming(e,ph2){e.pose.flare=1.35;e.pose.spin=1;const n=ph2?9:6;for(let k=0;k<n;k++)setTimeout(()=>{if(!boss)return;const h=headPos(),a=k/n*6.283+T;const g=new THREE.Group();g.position.set(h.x+Math.cos(a)*3,h.y-1,h.z+Math.sin(a)*3);scene.add(g);
+    add(hatchOut(new THREE.SphereGeometry(.42,12,10),1.14,petM),0,0,0,g);add(new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),glowMat),0,0,.32,g);for(let i=0;i<5;i++){const t=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.5,4),inkMat),0,0,0,g);t.rotation.set(Math.cos(i*1.3)*1.6,0,Math.sin(i*1.3)*1.6)}
+    HS.push({g,x:g.position.x,z:g.position.z,y:g.position.y,vx:Math.cos(a)*3,vz:Math.sin(a)*3,life:ph2?10:8.5,sp:ph2?4:3.4})},k*160);setTimeout(()=>{e.pose.flare=1;e.pose.spin=0},n*160+400);return 3.2}
+function atkLash(e,ph2){const n=ph2?3:1;for(let k=0;k<n;k++)setTimeout(()=>{if(!boss)return;const a=Math.atan2(P.x-GX,P.z-GZ)+(k?(k%2?.5:-.5):0);e.pose.tilt=.6;e.lashA=a;
+    const g=new THREE.Group();g.position.set(GX,0,GZ);g.rotation.y=a;scene.add(g);const strip=add(new THREE.Mesh(new THREE.PlaneGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6fa85a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide})),0,.07,20,g);strip.rotation.x=-Math.PI/2;
+    const piv=add(new THREE.Group(),0,1.2,5.5,g);const vine=add(hatchOut(new THREE.CylinderGeometry(.35,.75,28,10),1.06,stemM),0,14,0,piv);for(let i=0;i<10;i++){const t=add(new THREE.Mesh(new THREE.ConeGeometry(.18,.8,5),inkMat),R(-.4,.4),2+i*2.5,.5,piv);t.rotation.x=1.2}
+    piv.rotation.x=-.25;LASH.push({g,strip,piv,t:T,a,hit:0})},k*700);setTimeout(()=>e.pose.tilt=0,n*700+900);return 1.2+n*.7}
+function novaRing(r0,speed,dmg){const m=add(new THREE.Mesh(new THREE.RingGeometry(.92,1,96),goldM.clone()),GX,.12,GZ);m.rotation.x=-Math.PI/2;const o=add(new THREE.Mesh(new THREE.RingGeometry(.88,.92,96),new THREE.MeshBasicMaterial({color:INK,transparent:true,side:THREE.DoubleSide,depthWrite:false})),GX,.13,GZ);o.rotation.x=-Math.PI/2;NOVA.push({m,o,t:T,r0,spd:speed*14,dmg,hit:0})}
+function atkNova(e,ph2){e.pose.rear=1.2;e.pose.flare=.7;setTimeout(()=>{if(!boss)return;e.pose.rear=-.2;e.pose.flare=1.45;S.shake=Math.max(S.shake||0,.7);novaRing(5.5,1,1);for(let k=0;k<20;k++)burstC(GX+R(-2,2),12,GZ+R(-2,2),'yellow',1,1.1);
+    if(ph2)setTimeout(()=>{if(boss)novaRing(5.5,1.25,1)},900);setTimeout(()=>{e.pose.rear=0;e.pose.flare=1},700)},1000);return ph2?3.4:2.6}
+function atkBeam(e){const a0=Math.atan2(P.x-GX,P.z-GZ),dir=Math.random()<.5?1:-1;e.pose.tilt=.9;GUARD.m.faceMat.color.set(0xf2c14e);
+  const g=new THREE.Group();g.position.set(GX,0,GZ);scene.add(g);const strip=add(new THREE.Mesh(new THREE.PlaneGeometry(2.4,30),goldM.clone()),0,.09,21,g);strip.rotation.x=-Math.PI/2;strip.material.opacity=.15;
+  const shaft=add(new THREE.Mesh(new THREE.CylinderGeometry(.7,1.3,1,12,1,true),goldM.clone()),0,0,0,scene);shaft.material.opacity=0;BEAM.push({g,strip,shaft,t:T,a0:a0-dir*1.1,a1:a0+dir*1.1});return 4.6}
+function atkStorm(e){e.pose.spin=2;e.pose.flare=1.4;for(let w=0;w<4;w++)setTimeout(()=>{if(!boss)return;for(let k=0;k<16;k++){const a=k/16*6.283+w*.2;spore(GX+Math.sin(a)*5,1.6,GZ+Math.cos(a)*5,a,5.2)}},w*420);setTimeout(()=>{e.pose.spin=0;e.pose.flare=1},2000);return 2.6}
+const ATK={fan:atkFan,roots:atkRoots,homing:atkHoming,lash:atkLash,nova:atkNova,beam:atkBeam,storm:atkStorm};
+function bossTick(dt){if(!inSilo()){if(boss){const i=enemies.indexOf(boss);if(i>=0)enemies.splice(i,1);scene.remove(boss.sh);bossReset()}tickFall(dt);return}
+  const m=GUARD.m,e=boss,awake=!!e&&!e.dead;
+  // ---- movement and flourish ----
+  const br=Math.sin(T*(awake?1.7:.8)),po=awake?e.pose:{rear:0,flare:.92,spin:0,tilt:0};
+  const wakeF=awake?Math.min(1,(T-e.wake)/1.4):1,unfurl=awake?(wakeF<1?.35+.65*(1-Math.pow(1-wakeF,3))+Math.sin(wakeF*Math.PI)*.25:1):1;
+  const rearT=awake?(.05-po.rear*.45+po.tilt*.55):.5;m.head.rotation.x+=(rearT-m.head.rotation.x)*Math.min(1,dt*(po.rear<0?10:4));m.head.position.y=13.4+br*.25+(awake?Math.max(0,po.rear)*.8:0);
+  if(awake){e.spinV*=Math.pow(.25,dt);m.head.rotation.z+=dt*(e.spinV+po.spin*2.4)}else m.head.rotation.z+=(Math.sin(T*.35)*.06-m.head.rotation.z)*dt;
+  let i=0;for(const p of m.pet){const wave=Math.sin(T*(awake?4:1.3)-i*.55)*(awake?.07:.03);p.pv.scale.setScalar((po.flare*unfurl)+wave);p.p.rotation.x=awake?Math.sin(T*3+i)*.12:0;
+    if(awake&&T-e.hit<.15)p.pv.rotation.z=p.a+R(-.05,.05);else p.pv.rotation.z=p.a+(awake?0:Math.sin(T*.8+p.a*2)*.04);i++}
+  for(const l of m.leaves)l.a.rotation.z=l.s*(-.3+br*(awake?.28:.06)+(awake?po.rear*.35:0));
+  m.G.rotation.z=Math.sin(T*(awake?.9:.5))*(awake?.06:.03);m.G.rotation.x=awake?Math.sin(T*.7)*.04-po.tilt*.08:0;
+  for(const q of GUARD.motes){const f=(T*(awake?.16:.08)+q.ph)%1;q.m.position.set(GX+Math.cos(q.a+T*(awake?.6:.2))*q.r*(awake?1.4:1),.3+f*14,GZ+Math.sin(q.a+T*(awake?.6:.2))*q.r*(awake?1.4:1));q.m.visible=f<.9}
+  if(awake&&Math.random()<dt*3){const h=headPos();const pm=add(new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),petM),h.x+R(-3,3),h.y+R(-1,2),h.z+R(-2,2));pm.scale.set(1,.15,.6);FALL.push({m:pm,vy:-R(.8,1.5),vx:R(-.6,.6),vz:R(.2,1),sp:R(1,3),ph:R(0,6)})}
+  tickFall(dt);
   if(!boss){if(!guardianDone()&&started&&Math.hypot(P.x-GX,P.z-GZ)<20)bossStart();return}
-  const e=boss;if(e.dead||!enemies.includes(e))return;e.x=GX;e.z=GZ;e.kx=e.kz=0;$('bfill').style.width=Math.max(0,e.hp/GHP*100)+'%';
-  if(T-e.hit<.12)m.faceMat.color.set(0xffffff);else m.faceMat.color.copy(U.uCol.value>.5?new THREE.Color('#6a4424'):new THREE.Color(INK)).lerp(new THREE.Color('#6a4424'),U.uCol.value);
-  for(const o of m.eyesOpen){const dx=P.x-GX,dz=P.z-GZ,l=Math.hypot(dx,dz)||1;o.pu.position.x=dx/l*.18}
-  const ph2=e.hp<GHP*.5,hx=GX,hz=GZ+1.2,a0=Math.atan2(P.x-hx,P.z-hz);
-  // spore fan, telegraphed by the head rearing back
-  if(T>e.cd-.8&&!e.pre)e.pre=e.cd;if(T>e.cd){e.cd=T+(ph2?2.4:3.4);e.pre=0;e.puff=T;const n=ph2?13:9;for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*.17;spore(hx+Math.sin(a)*3.8,2.2,hz+Math.cos(a)*3.8,a,ph2?7.5:6)}splat(hx,12,hz,10,1.2)}
-  // roots: a ring marks where they will burst
-  if(T>e.root){e.root=T+(ph2?3.6:5);const n=ph2?3:1;for(let k=0;k<n;k++){const x=P.x+(k?R(-5,5):0),z=P.z+(k?R(-5,5):0);const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1.9,2.2,32),new THREE.MeshBasicMaterial({color:0x6fa85a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})),0,.08,0,g);rg.rotation.x=-Math.PI/2;
-    const sp=[];for(let i=0;i<7;i++){const a=i/7*6.283,c=add(hatchOut(new THREE.ConeGeometry(.35,2.6,6),1.1,stemM),Math.cos(a)*(i?1.1:0),-1.4,Math.sin(a)*(i?1.1:0),g);c.rotation.set(R(-.3,.3),0,R(-.3,.3));sp.push(c)}ROOTS.push({g,rg,sp,t:T,x,z,hit:0})}}
-  for(let i=ROOTS.length-1;i>=0;i--){const r=ROOTS[i],age=T-r.t;r.rg.scale.setScalar(1+Math.sin(age*20)*.05*(age<1));if(age>1){const u=Math.min(1,(age-1)/.12);for(const c of r.sp)c.position.y=-1.4+u*2.4;if(!r.hit&&u>.5){r.hit=1;S.shake=Math.max(S.shake||0,.35);splat(r.x,.4,r.z,8,1);if(Math.hypot(P.x-r.x,P.z-r.z)<2.2&&P.h<.8)hurt()}}
-    if(age>1.9){scene.remove(r.g);ROOTS.splice(i,1)}}
-  // half-way: petal storms, and the Guardian calls for help
-  if(ph2&&T>e.storm){e.storm=T+7;for(let w=0;w<3;w++)setTimeout(()=>{if(!boss)return;for(let k=0;k<16;k++){const a=k/16*6.283+w*.2;spore(GX+Math.sin(a)*4,1.6,GZ+Math.cos(a)*4,a,5.5)}},w*450)}
-  if(ph2&&T>e.summon){e.summon=T+13;for(const s of[-1,1])spawn(Math.random()<.5?'thistle':'drip',GX+s*9,GZ+7).born=T-.2}}
-function bossWin(e){bossWon=true;S.got.push('guardian');$('bossbar').hidden=true;for(const r of ROOTS)scene.remove(r.g);ROOTS.length=0;for(const en of enemies.slice())if(en!==e){en.dead=true}
-  for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1;showBanner('The Guardian rests','the Yellow Spring runs gold again');
+  if(e.dead||!enemies.includes(e))return;e.x=GX;e.z=GZ;e.kx=e.kz=0;$('bfill').style.width=Math.max(0,e.hp/GHP*100)+'%';
+  if(!BEAM.length){if(T-e.hit<.12)m.faceMat.color.set(0xffffff);else m.faceMat.color.copy(new THREE.Color(INK)).lerp(new THREE.Color('#6a4424'),U.uCol.value)}
+  for(const o of m.eyesOpen){const dx=P.x-GX,l=Math.hypot(dx,P.z-GZ)||1;o.pu.position.x=dx/l*.18}
+  const ph2=e.hp<GHP*.5;
+  // fury: at half health the bloom throws its head back and opens a third ring of petals
+  if(ph2&&!e.fury){e.fury=1;e.next=T+3;e.pose.rear=1.4;S.shake=1.2;showBanner('The Guardian blooms','fury of the Yellow Spring');if(!m.fury){m.fury=add(new THREE.Group(),0,0,-.4,m.head);for(let k=0;k<12;k++){const pv=add(new THREE.Group(),0,0,0,m.fury);pv.rotation.z=k/12*6.283+.13;const p=add(hatchOut(new THREE.SphereGeometry(1,12,8),1.04,hatchM('#e8a317')),0,5.6,0,pv);p.scale.set(1.1,2.4,.25)}}m.fury.visible=true;m.fury.scale.setScalar(.1);
+    for(let k=0;k<3;k++)setTimeout(()=>{if(boss)novaRing(5,.7,0)},k*300);for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(8,16),GZ+R(-3,3),'yellow',1,1.4);setTimeout(()=>{if(boss)e.pose.rear=0},1300)}
+  if(m.fury&&m.fury.visible){m.fury.scale.setScalar(Math.min(1,m.fury.scale.x+dt*1.5));m.fury.rotation.z-=dt*.6}
+  // ---- choose the next attack ----
+  if(T>e.next&&T-e.wake>2.5){const pool=ph2?['fan','roots','homing','lash','nova','beam','storm','homing','beam']:['fan','roots','homing','lash','nova'];let k;do{k=pool[(Math.random()*pool.length)|0]}while(k===e.last&&pool.length>1);e.last=k;e.next=T+ATK[k](e,ph2)+(ph2?1.1:1.8)}
+  if(ph2&&T>e.summon){e.summon=T+14;for(const s of[-1,1])spawn(Math.random()<.5?'thistle':'drip',GX+s*10,GZ+8).born=T-.2}
+  // ---- attack bodies ----
+  for(let j=ROOTS.length-1;j>=0;j--){const r=ROOTS[j],age=T-r.t;if(age>1){const u=Math.min(1,(age-1)/.12);for(const c of r.sp)c.position.y=-1.4+u*2.4;if(!r.hit&&u>.5){r.hit=1;S.shake=Math.max(S.shake||0,.35);splat(r.x,.4,r.z,8,1);if(Math.hypot(P.x-r.x,P.z-r.z)<2.2&&P.h<.8)hurt()}}if(age>1.9){scene.remove(r.g);ROOTS.splice(j,1)}}
+  for(let j=HS.length-1;j>=0;j--){const h=HS[j];h.life-=dt;const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz)||1;let a=Math.atan2(h.vx,h.vz),want=Math.atan2(dx,dz),da=Math.atan2(Math.sin(want-a),Math.cos(want-a));a+=Math.max(-1.5*dt,Math.min(1.5*dt,da));
+    h.vx=Math.sin(a)*h.sp;h.vz=Math.cos(a)*h.sp;h.x+=h.vx*dt;h.z+=h.vz*dt;h.y+=(1.4+Math.sin(T*4+j)*.25-h.y)*Math.min(1,dt*2);h.g.position.set(h.x,h.y,h.z);h.g.rotation.y+=dt*3;
+    let pop=h.life<=0||Math.hypot(h.x-IX,h.z-IZ)>AR2-.5;if(d<.85&&P.h<1){hurt();pop=true}for(const o of HS)if(o!==h&&!pop&&Math.hypot(o.x-h.x,o.z-h.z)<.6&&o.life>0&&h.life<o.life){pop=true}
+    if(pop){burstC(h.x,h.y,h.z,'yellow',6,.8);scene.remove(h.g);HS.splice(j,1)}}
+  for(let j=LASH.length-1;j>=0;j--){const L=LASH[j],age=T-L.t;L.strip.material.opacity=age<.9?.2+.25*Math.abs(Math.sin(age*14)):.35*(1-(age-.9)/1.1);
+    if(age<.9)L.piv.rotation.x=-.25-age*.4;else{const u=Math.min(1,(age-.9)/.14);L.piv.rotation.x=-.61+u*(Math.PI/2+.61)-.0;if(u>=1&&!L.hit){L.hit=1;S.shake=Math.max(S.shake||0,.6);const ca=Math.cos(L.a),sa=Math.sin(L.a),rx=P.x-GX,rz=P.z-GZ,along=rx*sa+rz*ca,perp=rx*ca-rz*sa;
+      for(let k=0;k<10;k++)splat(GX+sa*(7+k*2.6),.4,GZ+ca*(7+k*2.6),2,.8);if(along>5&&along<34&&Math.abs(perp)<1.5&&P.h<.7)hurt()}}
+    if(age>2.1){L.piv.rotation.x-=dt*3}if(age>2.6){scene.remove(L.g);LASH.splice(j,1)}}
+  for(let j=NOVA.length-1;j>=0;j--){const N=NOVA[j],r=N.r0+(T-N.t)*N.spd;N.m.scale.setScalar(r);N.o.scale.setScalar(r);N.m.material.opacity=.85*(1-r/AR2*.6);const d=Math.hypot(P.x-GX,P.z-GZ);if(N.dmg&&!N.hit&&Math.abs(d-r)<.75&&P.h<.45){N.hit=1;hurt()}if(r>AR2){scene.remove(N.m,N.o);NOVA.splice(j,1)}}
+  for(let j=BEAM.length-1;j>=0;j--){const B=BEAM[j],age=T-B.t;const a=age<1.2?B.a0:B.a0+(B.a1-B.a0)*Math.min(1,(age-1.2)/2.8);B.g.rotation.y=a;B.strip.material.opacity=age<1.2?.12+.12*Math.abs(Math.sin(age*10)):.75;
+    const h=headPos(),end=new THREE.Vector3(GX+Math.sin(a)*14,.1,GZ+Math.cos(a)*14);if(age>=1.2){const L=h.distanceTo(end);B.shaft.position.copy(h).lerp(end,.5);B.shaft.scale.set(1,L,1);B.shaft.lookAt(end);B.shaft.rotateX(Math.PI/2);B.shaft.material.opacity=.55+.2*Math.sin(T*30);
+      if(Math.random()<dt*20)burstC(GX+Math.sin(a)*R(6,30),.4,GZ+Math.cos(a)*R(6,30),'yellow',1,.9);const ca=Math.cos(a),sa=Math.sin(a),rx=P.x-GX,rz=P.z-GZ,along=rx*sa+rz*ca,perp=rx*ca-rz*sa;if(along>5&&Math.abs(perp)<1.3&&T>(B.hitT||0)){B.hitT=T+.6;hurt()}}
+    if(age>4.2){scene.remove(B.g,B.shaft);BEAM.splice(j,1);e.pose.tilt=0}}}
+function tickFall(dt){for(let j=FALL.length-1;j>=0;j--){const f=FALL[j];f.m.position.x+=(f.vx+Math.sin(T*f.sp+f.ph)*.8)*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;f.m.rotation.set(Math.sin(T*f.sp+f.ph)*.8,T*f.sp,0);if(f.m.position.y<.1){scene.remove(f.m);FALL.splice(j,1)}}}
+function bossWin(e){bossWon=true;S.got.push('guardian');$('bossbar').hidden=true;for(const L of[ROOTS,HS,LASH,NOVA,BEAM])for(const r of L)scene.remove(r.g||r.m,r.o||r.shaft||r.m);ROOTS.length=HS.length=LASH.length=NOVA.length=BEAM.length=0;for(const en of enemies.slice())if(en!==e){en.dead=true}
+  // the last bloom: every petal lets go and drifts down; a column of gold rises out of the spring
+  for(let k=0;k<70;k++){const pm=add(new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),petM),GX+R(-5,5),R(9,17),GZ+R(-4,4));pm.scale.set(1,.15,.6);FALL.push({m:pm,vy:-R(.7,1.6),vx:R(-1.2,1.2),vz:R(-.4,1.4),sp:R(1,3),ph:R(0,6)})}
+  const col=add(new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,60,32,1,true),new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide})),GX,30,GZ);setTimeout(()=>scene.remove(col),5000);
+  for(let k=0;k<4;k++)setTimeout(()=>novaRing(5,.6,0),k*400);
+  for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1.2;showBanner('The Guardian rests','the Yellow Spring runs gold again');
   makePick({id:'ypig',k:'pigment',pc:'gamboge',yellow:1,master:1,n:'The Yellow Pigment',x:GX,z:GZ+8,lines:'The first pigment, warm as a lamp. Yellow powers wake in your quill.'});invSave();boss=null}
 function worksTick(dt){for(const b of BELTS)b.offset.y-=dt*.9;for(const s of SMOKE){const f=(T*.12+s.ph)%1;s.m.position.y=18.4+f*9;s.m.position.x=WX-26-5.5+f*3.5+Math.sin(T+s.ph*9)*.4;s.m.scale.setScalar(.5+f*1.6);s.m.visible=f<.95}
   bossTick(dt)}
@@ -1245,7 +1297,7 @@ function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],p
 $('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,gY,goTo,IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,zap,heroPt,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v}};
+if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,zap,heroPt,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v}};
 }
 </script>
 </body>
