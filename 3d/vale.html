@@ -76,8 +76,9 @@ canvas{display:block}
 #web .nm{font-family:'IM Fell English SC',serif;font-size:14px;fill:#141210}#web .sd{font-style:italic;font-size:11.5px;fill:#141210;opacity:.8}#web .pts{font-family:'IM Fell English SC',serif;font-size:17px;letter-spacing:.06em;fill:#141210}
 #web .nd.av .ring{animation:ringp 1.5s ease-in-out infinite alternate;transform-origin:center}@keyframes ringp{to{stroke-width:4.5}}
 #web .wx,#web .buy{cursor:pointer}
-#adv{width:34px;height:34px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
-#adv[hidden]{display:none}#adv svg{width:28px;height:28px;fill:#f2c14e;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;animation:advs 6s linear infinite;filter:drop-shadow(0 0 3px rgba(242,193,78,.7))}@keyframes advp{50%{transform:scale(1.12);opacity:.85}}@keyframes advs{to{transform:rotate(360deg)}}
+#adv{min-height:0;height:24px;padding:0 9px;margin-left:4px;border:1.6px solid var(--ink);border-radius:12px;background:var(--ink);color:#f2c14e;font:700 12px/1 'IM Fell English SC',serif;letter-spacing:.14em;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
+#adv[hidden]{display:none}@keyframes advp{50%{box-shadow:0 0 10px 2px rgba(242,193,78,.65)}}
+#jar.canup #jtxt .mj{filter:drop-shadow(0 0 3px #f2c14e) drop-shadow(0 0 6px rgba(242,193,78,.7));animation:jglow 1.8s ease-in-out infinite}@keyframes jglow{50%{filter:drop-shadow(0 0 5px #f2c14e) drop-shadow(0 0 10px rgba(242,193,78,.9))}}
 #settings .tg{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;font-size:18px;margin-bottom:16px}#settings .tg input{width:22px;height:22px}#settings .tg small{grid-column:2;margin:0;font-size:14px}#web .nd.lock{cursor:pointer}
 #web .ctr{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:.12em;fill:#f3eee2;stroke:none}#web .ctr2{font-style:italic;font-size:10px;fill:#f3eee2;stroke:none}#web .bt{font-family:'IM Fell English SC',serif;font-size:15px;fill:#f3eee2;stroke:none}
 #web .nd.next .ring{filter:drop-shadow(0 0 4px currentColor)}
@@ -146,7 +147,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .card small{display:block;margin-top:14px;font-size:13px;opacity:.7}
 </style>
 <div id="wash"></div><div id="vig"></div><div id="grain"></div>
-<div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span><button id="adv" hidden aria-label="An upgrade is ready"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0-13L3.2-4.2L12.4-4L5.2 1.8L7.8 11L0 5.6L-7.8 11L-5.2 1.8L-12.4-4L-3.2-4.2Z"/></svg></button></div></div>
+<div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button></div></div>
 <canvas id="mini" width="236" height="236" hidden title="Places"></canvas>
 <button id="sbx" aria-label="Sandbox tools" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12h18l-2.2 14a2 2 0 0 1-2 1.7h-9.6a2 2 0 0 1-2-1.7z"/><path d="M9.5 12c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><path d="M8 17h16"/><path d="M23 4l4 4M25 6l-6 7"/></svg></button>
 <div id="panel" role="dialog" aria-label="Sandbox tools">
@@ -954,7 +955,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   powersUpdate(dt);updStuck(dt);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)killE(enemies[i],i);
   {const c=U.uCol.value,tc=colT;if(Math.abs(c-tc)>.001){applyColour(c+(tc-c)*Math.min(1,dt*1.6))}else if(c!==tc)applyColour(tc)}
   S.gulp=Math.max(0,S.gulp-dt*2.5);$('jar').classList.toggle('soak',soaking);
-  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap the star to upgrade':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=0;hpDirty=true;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend them on an upgrade, or find a master jar')}}}
+  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap UPGRADE by your jars':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=0;hpDirty=true;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend them on an upgrade, or find a master jar')}}}
   if(S.respawn){S.respawn=false;for(const e of enemies)scene.remove(e.g,e.sh);enemies.length=0;for(const g of globs)scene.remove(g.m);globs.length=0;if(mode==='sand'){P.x=AX;P.z=AZ+8}else{P.x=0;P.z=u(NIBY)-5}snap=true}
   for(const m of mills)m.hub.rotation.z+=m.sp*dt;
   worksTick(dt);pickTick(dt);buffTick(dt);
@@ -1114,7 +1115,7 @@ function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
   for(const [k,a,b] of MIXES)if(PW[a]>=3&&PW[b]>=3&&PW[k]<3){const i=PW[k];L.push({a:WMANG[k],act:k,lvl:i,c:EL[k],i:WICO[MICO[k]],nm:`${MIXN[k][0]} ${i+1}`,sd:MIXN[k][i+1]})}
   for(const s of L)s.cost=stepCost(s.act,s.lvl);return L}
 const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
-function advSync(){const b=$('adv');if(b)b.hidden=!canAdvance()}
+function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c;$('jar').classList.toggle('canup',c)}
 function costTxt(n){return n+(n>1?' jars':' jar')}
 function capNote(s){return s.cost>S.cap?`needs ${costTxt(s.cost)}: find a bigger jar store`:s.cost>S.jars?`needs ${costTxt(s.cost)} · you have ${S.jars} full`:`${costTxt(s.cost)}`}
 function renderWeb(){$('web').hidden=!webOpen;$('jar').classList.toggle('ready',S.jars>0);advSync();if(!webOpen)return;if(fullTree||webForce)return renderTree();
