@@ -412,7 +412,7 @@ function tower(x,z,r=1.9,h=5.4){const y=H(x,z)-1;const t=stoneT.clone();t.needsU
   add(new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.06,h+1,16,1,true),new THREE.MeshBasicMaterial({map:t})),x,y+(h+1)/2,z);add(new THREE.Mesh(new THREE.CylinderGeometry(r+.25,r+.25,.3,16),inkMat),x,y+h+1,z);
   add(new THREE.Mesh(new THREE.ConeGeometry(r+.45,2.6,16),new THREE.MeshBasicMaterial({map:(()=>{const q=roofT.clone();q.needsUpdate=true;q.repeat.set(3,1.2);return q})()})),x,y+h+2.45,z);
   add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.9,4),inkMat),x,y+h+4.1,z);add(box(.5,.3,.03,inkMat),x+.25,y+h+4.4,z);windowAt(scene,x,y+1+h*.62,z+r+.02,.4,.6);polyShadow(circ(x,z,r),h+1.5,H(x,z));circles.push({x,z,r:r+.1})}
-{const NW=[];for(let x=-58;x<=50;x+=6)NW.push([x,northWallZ(x)]);NW[0][0]=westWallX(northWallZ(-58));wallRun(NW,4.2,1.5,(a,b)=>a<4&&b>-4);
+{const NW=[];for(let x=-58;x<=50;x+=6){if(x>-3&&x<3)continue;NW.push([x,northWallZ(x)]);if(x===-4)NW.push([-2.6,northWallZ(-2.6)],[2.6,northWallZ(2.6)])}NW[0][0]=westWallX(northWallZ(-58));wallRun(NW,4.2,1.5,(a,b)=>a===-2.6&&b===2.6);
  const gz=northWallZ(0);for(const [x] of NW){if(Math.abs(x)<5)continue;if(Math.round(x)%18===2||x===NW[0][0]||x===50)tower(x,northWallZ(x),1.9,6.2)}
  // the gatehouse
  tower(-4.6,northWallZ(-4.6),2.1,7.2);tower(4.6,northWallZ(4.6),2.1,7.2);const gy=H(0,gz);add(texBox(7,1.6,1.8,stoneT,2.1,.47),0,gy+5.6,gz);add(box(7.2,.25,2,inkMat),0,gy+6.45,gz);
