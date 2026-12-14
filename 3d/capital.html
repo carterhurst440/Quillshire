@@ -28,6 +28,9 @@ canvas{display:block}
 #mini[hidden]{display:none}
 #act{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:11px 26px;min-height:48px;border-radius:3px 10px 4px 9px;white-space:nowrap;cursor:pointer;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 #act[hidden]{display:none}
+#colbtn{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 130px);width:118px;min-height:40px;font:17px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#colbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#colbtn[hidden]{display:none}
 #act:focus-visible,.card button:focus-visible,#places button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 #dlg{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border:2.5px solid var(--ink);border-radius:4px 12px 5px 10px;padding:14px 18px 12px;box-shadow:5px 6px 0 var(--ink);cursor:pointer}
 #dlg[hidden]{display:none}
@@ -56,6 +59,7 @@ canvas{display:block}
 <div id="place"><b>Illumina</b><i>The capital of the calligraphic Order</i></div>
 <canvas id="mini" width="236" height="236" title="Places in Illumina" hidden></canvas>
 <button id="act" hidden></button>
+<button id="colbtn" hidden aria-pressed="false">Colour</button>
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
 <div id="fade"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -88,17 +92,18 @@ const instV=`
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
 #endif`;
+U.uCol={value:0};const WASHV=`attribute vec3 wash;varying vec3 vWa;`,WASHF=`uniform float uCol;varying vec3 vWa;vec3 washC(){return dot(vWa,vec3(1.))>.01?vWa:vec3(.98,.93,.82);}`;
 const hatchMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
-vertexShader:`varying vec3 vN;void main(){vec4 p=vec4(position,1.);vec3 n=normal;${instV}
+vertexShader:WASHV+`varying vec3 vN;void main(){vWa=wash;vec4 p=vec4(position,1.);vec3 n=normal;${instV}
 vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*modelViewMatrix*p;}`,
-fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;
+fragmentShader:WASHF+`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;
 float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=0.;
 if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
 if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
 if(l<.28)k=max(k,h(p.x,3.5,.2));
 if(l<.1)k=1.;
-gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+vec3 w=washC();gl_FragColor=vec4(mix(mix(uPaper,w,uCol),mix(uInk,w*.3,uCol*.7),k),1.);}`});
 const shadowMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
 vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 p=vec4(position,1.);vec3 n=normal;${instV}
 gl_Position=projectionMatrix*modelViewMatrix*p;}`,
@@ -116,8 +121,8 @@ float foam=step(abs(z-shore),.14)+step(abs(z-shore-.55),.06);
 float k=max(ln*dash,foam);if(z<shore-.15)discard;
 gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
 const plankMat=new THREE.ShaderMaterial({uniforms:U,
-vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;varying vec3 vW;
+vertexShader:WASHV+`varying vec3 vN;varying vec3 vW;void main(){vWa=wash;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:WASHF+`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;varying vec3 vW;
 float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
 void main(){vec3 n=normalize(vN);float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;
 float along=abs(n.z)>.5?vW.x:vW.z;float row=floor(vW.y/.42);
@@ -127,7 +132,7 @@ float grain=step(abs(fract(vW.y*9.+sin(along*2.3+row)*.6)-.5),.04)*step(.75,frac
 if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
 if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
 if(l<.28)k=max(k,h(p.x,3.5,.2));
-gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+vec3 c=washC();gl_FragColor=vec4(mix(mix(uPaper,c,uCol),mix(uInk,c*.3,uCol*.7),k),1.);}`});
 const polyMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
 vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform float uPR;uniform vec3 uInk;void main(){vec2 p=gl_FragCoord.xy/uPR;if(step(abs(fract((p.x-p.y)/4.)-.5),.2)<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
@@ -179,7 +184,6 @@ function solid(x0,z0,x1,z1){solids.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z
 function roof(w,d,rh,parent,y){const s=new THREE.Shape();s.moveTo(-w/2-.45,0);s.lineTo(w/2+.45,0);s.lineTo(0,rh);s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:d+.7,bevelEnabled:false});g.translate(0,0,-(d+.7)/2);
   return add(new THREE.Mesh(g,roofMat()),0,y,0,parent)}
-function roofMat(){if(!roofShared){const t=roofT.clone();t.needsUpdate=true;t.repeat.set(.45,.45);roofShared=new THREE.MeshBasicMaterial({map:t})}return roofShared}
 function windowAt(parent,x,y,z,w=.62,h=.78){add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),glowMat),x,y,z,parent);
   add(box(w+.16,.09,.06,inkMat),x,y,z+.02,parent);add(box(.07,h,.06,inkMat),x,y,z+.02,parent);
   add(box(w+.24,.12,.16,inkMat),x,y-h/2-.06,z+.04,parent);add(box(w+.16,h+.16,.03,inkMat),x,y,z-.02,parent)}
@@ -194,10 +198,12 @@ function drawSigns(){for(const s of signs){const t=tex(340,140,(x,w,h)=>{x.fillS
   x.fillStyle='#141210';x.textAlign='center';x.textBaseline='middle';let fs=52;x.font=`${fs}px "IM Fell English SC",Georgia,serif`;while(x.measureText(s.text).width>w-40){fs-=2;x.font=`${fs}px "IM Fell English SC",Georgia,serif`}x.fillText(s.text,w/2,h/2+3)});
   t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;s.board.material.map=t;s.board.material.color.set(0xffffff);s.board.material.needsUpdate=true}}
 
+const GREENS=['#7fbf5e','#99cf6e','#6aa85a'].map(c=>new THREE.Color(c));
 // one world-space stone for every box, so they can all merge into a single draw
-const stoneW=new THREE.ShaderMaterial({uniforms:{map:{value:stoneT}},
- vertexShader:`varying vec3 vW;varying vec3 vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform sampler2D map;varying vec3 vW;varying vec3 vN;void main(){vec3 n=abs(vN);vec2 uv=n.y>.5?vW.xz:n.x>n.z?vec2(vW.z,vW.y):vec2(vW.x,vW.y);gl_FragColor=vec4(texture2D(map,uv/3.4).rgb,1.);}`});
+const stoneW=new THREE.ShaderMaterial({uniforms:{map:{value:stoneT},uCol:U.uCol},
+ vertexShader:WASHV+`varying vec3 vW;varying vec3 vN;void main(){vWa=wash;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:WASHF+`uniform sampler2D map;varying vec3 vW;varying vec3 vN;void main(){vec3 n=abs(vN);vec2 uv=n.y>.5?vW.xz:n.x>n.z?vec2(vW.z,vW.y):vec2(vW.x,vW.y);vec3 t=texture2D(map,uv/3.4).rgb;
+  vec3 w=washC();vec3 c=mix(w*.42,mix(w,vec3(1.),.45),smoothstep(.2,.7,t.r));gl_FragColor=vec4(mix(t,c,uCol),1.);}`});
 let roofShared=null;
 
 // ---------- shared builders (from Nibwick in 3D) ----------
@@ -218,7 +224,7 @@ function tower(x,z,r=1.9,h=5.4,par=scene){
   windowAt(par,x,h*.62,z+r+.02,.4,.6);
   polyShadow(circ(x,z,r),h+1.5);circles.push({x,z,r:r+.1})}
 function puff(x,z,s=1){const h=2.4*s;add(new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,h+.6,6),inkMat),x,(h+.6)/2,z);
-  for(let i=0;i<3;i++){const r=R(.8,1.25)*s,a=R(0,6.28),o=i?R(.5,.9)*s:0;add(hatchOut(new THREE.SphereGeometry(r,14,10),1.07),x+Math.cos(a)*o,h+R(.3,1)*s,z+Math.sin(a)*o)}
+  for(let i=0;i<3;i++){const r=R(.8,1.25)*s,a=R(0,6.28),o=i?R(.5,.9)*s:0;add(hatchOut(new THREE.SphereGeometry(r,14,10),1.07),x+Math.cos(a)*o,h+R(.3,1)*s,z+Math.sin(a)*o).userData.wash=GREENS[(Math.random()*3)|0]}
   shadowAt(x,z,2.4*s,2.9*s);circles.push({x,z,r:.4})}
 function lineTree(x,z){const h=R(6,11);add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.18,h,6),inkMat),x,h/2,z);
   for(let i=0,n=3+(Math.random()*4|0);i<n;i++){const len=R(1,2.6),m=new THREE.Mesh(new THREE.CylinderGeometry(.025,.06,len,5),inkMat);m.geometry.translate(0,len/2,0);m.position.set(x,R(.4,.9)*h,z);m.rotation.set(0,R(0,6.28),R(.45,1)*(Math.random()<.5?-1:1),'YXZ');scene.add(m)}
@@ -230,21 +236,27 @@ function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.Insta
 
 function texBoxM(w,h,d,rx,ry){const tt=stoneT.clone();tt.needsUpdate=true;tt.repeat.set(rx,ry);return box(w,h,d,new THREE.MeshBasicMaterial({map:tt}))}
 
+function roofMat(){if(!roofShared){roofShared=new THREE.ShaderMaterial({uniforms:{map:{value:roofT},uCol:U.uCol},
+  vertexShader:WASHV+`varying vec2 vUv;void main(){vWa=wash;vUv=uv*.45;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:WASHF+`uniform sampler2D map;varying vec2 vUv;void main(){vec3 t=texture2D(map,vUv).rgb;vec3 w=washC();vec3 c=mix(w*.5,mix(w,vec3(1.),.6),step(.4,t.r));gl_FragColor=vec4(mix(t,c,uCol),1.);}`});roofShared.userData.uv=1}return roofShared}
+const paperSM=new THREE.ShaderMaterial({uniforms:{uPaper:U.uPaper,uCol:U.uCol},vertexShader:WASHV+`void main(){vWa=wash;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:WASHF+`uniform vec3 uPaper;void main(){gl_FragColor=vec4(mix(uPaper,mix(washC(),vec3(1.),.25),uCol),1.);}`});
+
 // =====================================================================
 // Illumina: layout from the live game's capBuild (game px ÷ 20)
 // =====================================================================
 renderer.domElement.id='gl';camera.near=1;camera.far=260;
-const spots=[],flames=[],ellipsesC=[],lateTex=[];
+const spots=[],flames=[],ellipsesC=[],lateTex=[],TINT=[];
 const hatchOut=(geo,s=1.08)=>{const g=new THREE.Group();g.add(new THREE.Mesh(geo,hatchMat));const o=new THREE.Mesh(geo,outMat);o.scale.setScalar(s);g.add(o);return g};
 function texLate(w,h,draw){const t=tex(w,h,draw);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;lateTex.push([t,draw]);return t}
-const q=v=>v/20;
+const K=1.15,q=v=>v/20*K,u20=v=>v/20;
 const rng=seed=>{let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}};
 const hash=(a,b)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0};
 const CAPW={x0:-1130,x1:1130,y0:-1130,y1:850};
 const CAPYS=[600,300,0,-300,-600];
 const DIST={red:{n:'Vermilion Ward'},yellow:{n:'Ochre Ward'},blue:{n:'Ultramarine Ward'},green:{n:'Verdigris Ward'},purple:{n:'Tyrian Ward'}};
 function capDist(x,y){if(y<-450)return'purple';if(y>150)return x<0?'yellow':'red';return x<0?'blue':'green'}
-const RED=0xa3161a,redMat=new THREE.MeshBasicMaterial({color:RED});
+let CODEXZ=-44;const RED=0xa3161a,redMat=new THREE.MeshBasicMaterial({color:RED});
 
 // ---------- the ward emblems, drawn in ink (rank is read by emblem and sash, not colour) ----------
 function emblem(x,d,cx,cy,s,ink,pap){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=ink;x.strokeStyle=ink;x.lineWidth=1.6;x.lineCap='round';
@@ -259,6 +271,7 @@ const EMB={};for(const d of['yellow','red','blue','green','purple','order']){
   const t=tex(128,192,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.lineWidth=2;x.strokeRect(16,16,w-32,h-32);
     emblem(x,d,w/2,h*.44,3.4,'#141210','#f3eee2');x.fillStyle='#141210';x.beginPath();x.moveTo(16,h-16);x.lineTo(w/2,h-44);x.lineTo(w-16,h-16);x.fill()});
   t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;EMB[d]=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})}
+for(const d in EMB)TINT.push([EMB[d],{yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',green:'#3fa86a',purple:'#9a5bd6',order:'#e8b84a'}[d]]);
 
 // ---------- paving: one sett grid in world space, so every crossing lines up ----------
 const paveT=tex(256,256,(x,w,h)=>{x.fillStyle='#ebe5d6';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineCap='round';
@@ -268,21 +281,25 @@ const paveT=tex(256,256,(x,w,h)=>{x.fillStyle='#ebe5d6';x.fillRect(0,0,w,h);x.st
   for(let i=0;i<900;i++){x.fillStyle=`rgba(20,18,16,${R(0,.3)})`;x.fillRect(R(0,w),R(0,h),1,1)}});
 const letterT=tex(256,256,(x,w,h)=>{x.drawImage(paveT.image,0,0);x.fillStyle='#141210';x.textAlign='center';x.textBaseline='middle';x.font='22px "IM Fell English SC",Georgia,serif';
   const A='ABCDEFGHIKLMNOPQRSTVWXYZ';for(let r=0;r<8;r++){const off=r%2?32:0;for(let c=-1;c<5;c++){if(Math.random()<.55)continue;x.globalAlpha=R(.35,.8);x.fillText(A[(Math.random()*A.length)|0],off+c*64+32,r*32+17)}}x.globalAlpha=1});
-const PSC=6.4;
+const PSC=5.12;
 function flatW(x0,z0,x1,z1,t,y){const w=x1-x0,d=z1-z0,g=new THREE.PlaneGeometry(w,d),uv=g.attributes.uv,p=g.attributes.position;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+(x0+x1)/2)/PSC,(-p.getY(i)-(z0+z1)/2)/PSC*-1);
-  const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),(x0+x1)/2,y,(z0+z1)/2);m.rotation.x=-Math.PI/2;return m}
+  for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+(x0+x1)/2)/PSC,(p.getY(i)-(z0+z1)/2)/PSC);
+  const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),(x0+x1)/2,y,(z0+z1)/2);m.rotation.x=-Math.PI/2;TINT.push([m.material,t===letterT?'#f6d98a':'#f2d6ae']);return m}
 function ovalW(cx,cz,rx,rz,t,y){const g=new THREE.CircleGeometry(1,64);g.scale(rx,rz,1);const uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+cx)/PSC,(p.getY(i)-cz)/PSC);
-  const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),cx,y,cz);m.rotation.x=-Math.PI/2;return m}
-const kerbs=[];function kerb(x0,z0,x1,z1){kerbs.push([x0,z0,x1,z1])}
-{const P=(x0,y0,x1,y1,t=paveT,y=.008)=>{flatW(q(x0),q(y0),q(x1),q(y1),t,y)};
- const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshBasicMaterial({map:groundT})),0,0,0);ground.rotation.x=-Math.PI/2;
- for(const Y of CAPYS)P(-1100,Y-46,1100,Y+46);for(const X of[-560,560])P(X-42,-646,X+42,850);for(const X of[-1072,1072])P(X-28,-646,X+28,800);
- P(-1100,768,1100,830);P(-420,-872,420,-646);ovalW(0,q(150),q(250),q(165),paveT,.01);P(-100,-872,100,850,letterT,.012);
- flat(-3,42,3,70,cobT,.006,2.2);  // the Vale road out of the South Gate
- for(const Y of CAPYS){kerb(-55,q(Y-46),55,q(Y-46));kerb(-55,q(Y+46),55,q(Y+46))}}
-{const g=[];for(const [x0,z0,x1,z1] of kerbs){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.06,.12));m.position.set((x0+x1)/2,.03,z0);m.updateMatrix();g.push(m)}
- for(const m of g){m.material=inkMat;scene.add(m)}}
+  const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),cx,y,cz);m.rotation.x=-Math.PI/2;TINT.push([m.material,'#f5dcb0']);return m}
+const STREETS=[];
+{const P=(x0,y0,x1,y1,t=paveT,y=.008)=>{flatW(q(x0),q(y0),q(x1),q(y1),t,y);STREETS.push([q(x0),q(y0),q(x1),q(y1)])};
+ const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshBasicMaterial({map:groundT})),0,0,0);ground.rotation.x=-Math.PI/2;TINT.push([ground.material,'#e7efc4']);
+ for(const Y of CAPYS)P(-1100,Y-46,1100,Y+46);for(const X of[-560,560])P(X-42,-646,X+42,800);for(const X of[-1072,1072])P(X-28,-646,X+28,800);
+ P(-1100,768,1100,830);P(-420,-872,420,-646);P(-100,-872,100,850,letterT,.012);
+ ovalW(0,q(150),q(250),q(165),paveT,.01);
+ flat(-3,q(CAPW.y1),3,q(CAPW.y1)+30,cobT,.006,2.2)}
+{const inPl=(x,z)=>((x/q(250))**2+((z-q(150))/q(165))**2)<1.02,inSt=(x,z,me)=>STREETS.some((r,k)=>k!==me&&x>r[0]-.01&&x<r[2]+.01&&z>r[1]-.01&&z<r[3]+.01);
+ const segs=[];STREETS.forEach((r,k)=>{const E=[[r[0],r[1],r[2],r[1]],[r[0],r[3],r[2],r[3]],[r[0],r[1],r[0],r[3]],[r[2],r[1],r[2],r[3]]];
+   for(const [ax,az,bx,bz] of E){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/.2);let st=null;for(let i=0;i<=n;i++){const f=i/n,x=ax+(bx-ax)*f,z=az+(bz-az)*f,ok=!inSt(x,z,k)&&!inPl(x,z)&&Math.abs(x)<q(1130)-.9&&z<q(CAPW.y1)-.9&&z>q(CAPW.y0)+.9;
+     if(ok&&!st)st=[x,z];if((!ok||i===n)&&st){if(Math.hypot(x-st[0],z-st[1])>.3)segs.push([st[0],st[1],x,z]);st=null}}}});
+ for(const [ax,az,bx,bz] of segs){const L=Math.hypot(bx-ax,bz-az),m=add(box(L,.07,.13,inkMat),(ax+bx)/2,.03,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax)}
+ const rg=add(new THREE.Mesh(new THREE.RingGeometry(1,1.012,96),inkMat),0,.03,q(150));rg.rotation.x=-Math.PI/2;rg.scale.set(q(250),q(165),1)}
 
 // ---------- shared bits for facades ----------
 const archG=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI,false);s.closePath();return new THREE.ShapeGeometry(s)};
@@ -293,7 +310,9 @@ function archDoor(g,x,z){add(new THREE.Mesh(DOOR_F,paperMat),x,0,z-.01,g);add(ne
 
 // ---------- buildings ----------
 const BLD=[];
-function capBld(o){const {cx,W,D,H,st}=o,cz=o.front-D/2,g=add(new THREE.Group(),cx,0,cz);
+const WPAL={yellow:['#f4d06f','#f7e2a1','#f2b950','#fbe8b8'],red:['#f08a6c','#f6b59a','#e9674d','#fbcbb6'],blue:['#8fb4e8','#b9d0f2','#6b95d8','#cfe0f7'],green:['#93cf9a','#bfe3c0','#6fb87d','#d6eed2'],purple:['#c3a0e6','#dcc6f2','#a77fd6','#ead9f7']};
+const WCOL={yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',green:'#3fa86a',purple:'#9a5bd6',order:'#e8b84a'};
+function capBld(o){const {cx,W,D,H,st}=o,cz=o.front-D/2,g=add(new THREE.Group(),cx,0,cz);{const pal=WPAL[o.ward||capDist(cx*20/K,o.front*20/K)];g.userData.wash=new THREE.Color(pal[o.s%pal.length])}
   if(o.stone)add(texBox(W,H,D,stoneT,W/3.4,H/3.4),0,H/2,0,g);
   else{add(box(W,H,D,plankMat),0,H/2,0,g);add(box(W+.2,H+.08,D+.2,outMat),0,H/2,0,g);for(const sx of[-1,1])for(const sz of[-1,1])add(box(.24,H,.24,inkMat),sx*(W/2-.05),H/2,sz*(D/2-.05),g)}
   add(box(W+.12,.24,D+.12,inkMat),0,.12,0,g);add(box(W+.34,.2,D+.34,inkMat),0,H-.04,0,g);
@@ -365,7 +384,7 @@ const CAMPS=[];
 {const j=rng(4401);const si={};
  CAPYS.forEach((Y,row)=>{const base=Y-48;
   for(const L of LODGES)if(L.row===row){const key='lodge_'+L.d;capRoom(key,L.n,'lodge',{x:0,y:-50,n:L.m,look:L.d==='purple'?'tophat':'cap',sash:L.d==='purple'?'gold':'ward',lines:L.lines},[{x:-90,y:30,n:'A lodge member',look:'cap',sash:'ward',lines:['The '+DIST[L.d].n+' looks after its own.']}]);RM[key].ward=L.d;
-    j();capBld({cx:q(L.x),front:q(base),W:10,D:7,H:6.6,st:1,stone:1,gild:1,orn:1,lodge:1,s:7+row,room:key,name:L.n});lodgeFront(q(L.x),q(base),L.d)}
+    j();capBld({cx:q(L.x),front:q(base),W:10,D:7,H:6.6,st:1,stone:1,gild:1,orn:1,lodge:1,s:2,ward:L.d,room:key,name:L.n});lodgeFront(q(L.x),q(base),L.d)}
   const segs=[[-1080,-615],[-505,-110],[110,505],[615,1080]];
   for(const [a,b] of segs){let x=a+8;while(x<b-60){const w=[48,56,64,72][(j()*4)|0];if(x+w*2>b)break;const cx=x+w;x+=w*2+16;
     if((row===1||row===2)&&Math.abs(cx)<280)continue;if(row===4&&Math.abs(cx)<400)continue;if(row===4&&cx>680&&cx<840)continue;if(LODGES.some(L=>L.row===row&&Math.abs(L.x-cx)<w+112))continue;
@@ -378,8 +397,8 @@ const CAMPS=[];
     if(use)keeper=kind==='tailor'?{x:0,y:-20,n:'A sash tailor',look:'cap',sash:'ward',lines:['Blue for scholars, green for gardeners, gold for the high order.','Red is… rarely ordered. Lord Rubric’s was the last.']}:{x:0,y:kind==='hostel'?60:-20,n:['The keeper','The shopkeeper','The owner'][(j()*3)|0],look:HATLOOK[CIT_KINDS[ck][0]],sash:CIT_KINDS[ck][1]?'ward':'',lines:[CAP_ROOMKIT[kind][2]||CIT_KINDS[ck][2][0]]};
     const gild=!plain&&(d==='purple'||j()<.2),orn=!plain&&(d==='purple'||j()<.3),s=(j()*1e6)|0;
     const key=use?'shop'+(RI++):null;if(key)capRoom(key,name,kind,keeper);
-    const W=q(w*2),H=Math.max(3.4,q(hgt)*.78);
-    capBld({cx:q(cx),front:q(base),W,D:Math.min(6.2,Math.max(4.6,W*.85)),H,st,stone:d==='purple'||(!plain&&gild),plain,gild,orn,shop:!!use,sign:use?TITLE(use[0]):'',s,room:key,name,lines:[KNOCK[s%KNOCK.length]]})}}});
+    const W=u20(w*2),H=Math.max(3.4,u20(hgt)*.78);
+    capBld({ward:d,cx:q(cx),front:q(base),W,D:Math.min(6.2,Math.max(4.6,W*.85)),H,st,stone:d==='purple'||(!plain&&gild),plain,gild,orn,shop:!!use,sign:use?TITLE(use[0]):'',s,room:key,name,lines:[KNOCK[s%KNOCK.length]]})}}});
 }
 
 // ---------- the lodges: banners with the ward emblem either side of the door ----------
@@ -404,20 +423,20 @@ const southG=add(new THREE.Group());southG.userData.dyn=1;
 const fadeMats=[];southG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.depthWrite=false;fadeMats.push(o.material)}});
 // outside the walls: trees along the Vale road
 {let s=31;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
- for(let i=0;i<70;i++){const x=(r()-.5)*150,z=45+r()*30;if(Math.abs(x)<5)continue;r()<.6?lineTree(x,z):puff(x,z,.9+r()*.4)}
- for(let i=0;i<60;i++){const side=r()<.5?-1:1,x=side*(60+r()*14),z=-62+r()*104;r()<.5?lineTree(x,z):puff(x,z,1+r()*.3)}
- for(let i=0;i<34;i++){const x=(r()-.5)*130,z=-60-r()*12;r()<.6?lineTree(x,z):puff(x,z,1)}}
+ for(let i=0;i<70;i++){const x=(r()-.5)*150*K,z=(45+r()*30)*K;if(Math.abs(x)<5)continue;r()<.6?lineTree(x,z):puff(x,z,.9+r()*.4)}
+ for(let i=0;i<60;i++){const side=r()<.5?-1:1,x=side*(60+r()*14)*K,z=(-62+r()*104)*K;r()<.5?lineTree(x,z):puff(x,z,1+r()*.3)}
+ for(let i=0;i<34;i++){const x=(r()-.5)*130*K,z=(-60-r()*12)*K;r()<.6?lineTree(x,z):puff(x,z,1)}}
 
 // ---------- the Great Codex: a cathedral built like an open book ----------
 const bells=[];
-{const CZ=-49.6,FZ=-44,g=add(new THREE.Group(),0,0,0);
+{const FZ=q(-880)+.5,CZ=FZ-5.6,g=add(new THREE.Group(),0,0,0);g.userData.wash=new THREE.Color('#f4d98c');CODEXZ=FZ;
  add(texBox(22,9,11.2,stoneT,22/3.4,9/3.4),0,4.5,CZ,g);add(box(22.3,.3,11.5,inkMat),0,9,CZ,g);add(box(22.3,.3,11.5,inkMat),0,.15,CZ,g);
  for(const x of[-10.6,-5.4,5.4,10.6])hbox(.6,9,.5,g,x,4.5,FZ+.2);
  // the pages: layered, rising from the spine and curling down at the fore-edge
  const page=(s,lift,th,sh)=>{const p=new THREE.Shape(),N=26,Wd=11.6*sh,f=u=>9.15+lift+4.5*Math.pow(Math.sin(Math.PI*u*.93),.72)*(1-.32*u);
    for(let i=0;i<=N;i++){const u=i/N,x=s*(.12+u*Wd);i?p.lineTo(x,f(u)):p.moveTo(x,f(u))}for(let i=N;i>=0;i--){const u=i/N;p.lineTo(s*(.12+u*Wd),f(u)-th)}p.closePath();
    const gg=new THREE.ExtrudeGeometry(p,{depth:12.2,bevelEnabled:false,curveSegments:2});gg.translate(0,0,-12.2/2);return gg};
- for(const s of[-1,1])for(let k=0;k<4;k++){add(new THREE.Mesh(page(s,-k*.34,.27,1-k*.025),hatchMat),0,0,CZ,g);add(new THREE.Mesh(page(s,-k*.34-.27,.07,1-k*.025),inkMat),0,0,CZ,g)}
+ for(const s of[-1,1])for(let k=0;k<4;k++){add(new THREE.Mesh(page(s,-k*.34,.27,1-k*.025),hatchMat),0,0,CZ,g).userData.wash=new THREE.Color('#fff6e0');add(new THREE.Mesh(page(s,-k*.34-.27,.07,1-k*.025),inkMat),0,0,CZ,g)}
  // lines of script along the top page
  for(const s of[-1,1])for(let i=1;i<9;i++){const u=i/9.5,x=s*(.12+u*11.6),y=9.18+4.5*Math.pow(Math.sin(Math.PI*u*.93),.72)*(1-.32*u);add(box(.06,.04,9.6-((i*7)%3),inkMat),x,y+.02,CZ+.4,g)}
  // the ribbon bookmark hanging down the front of the spine
@@ -426,12 +445,12 @@ const bells=[];
  {const dz=CZ-1.5;
   const drum=add(new THREE.Mesh(new THREE.CylinderGeometry(3.7,3.8,3.2,24,1,true),plankMat),0,10.6,dz,g);add(new THREE.Mesh(new THREE.CylinderGeometry(3.95,3.95,.3,24),inkMat),0,12.2,dz,g);
   for(let i=0;i<10;i++){const a=i/10*6.283;const w=add(new THREE.Mesh(WIN_G,glowMat),Math.sin(a)*3.82,9.9,dz+Math.cos(a)*3.82,g);w.rotation.y=a;w.scale.set(.75,.9,1)}
-  add(hatchOut(new THREE.SphereGeometry(3.85,28,14,0,6.283,0,Math.PI/2),1.03),0,12.3,dz,g);
+  add(hatchOut(new THREE.SphereGeometry(3.85,28,14,0,6.283,0,Math.PI/2),1.03),0,12.3,dz,g).userData.wash=new THREE.Color('#f0b93a');
   for(let i=0;i<8;i++){const t=add(new THREE.Mesh(new THREE.TorusGeometry(3.9,.07,4,24,Math.PI),inkMat),0,12.3,dz,g);t.rotation.y=i*Math.PI/8}
   add(new THREE.Mesh(new THREE.CylinderGeometry(.7,.8,1.5,8),plankMat),0,16.7,dz,g);for(let i=0;i<4;i++){const a=i*Math.PI/2,w=add(new THREE.Mesh(WIN_G,glowMat),Math.sin(a)*.77,16.15,dz+Math.cos(a)*.77,g);w.rotation.y=a;w.scale.set(.45,.7,1)}
   add(new THREE.Mesh(new THREE.ConeGeometry(.95,1.4,8),inkMat),0,18.15,dz,g);add(new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),glowMat),0,19.05,dz,g);add(box(.06,.9,.06,inkMat),0,19.6,dz,g);add(box(.5,.06,.06,inkMat),0,19.75,dz,g)}
  // twin bell towers
- for(const s of[-1,1]){const x=s*13.6,z=-47.2;add(texBox(4,15,4,stoneT,1.2,15/3.4),x,7.5,z,g);add(box(4.3,.3,4.3,inkMat),x,15,z,g);add(box(4.3,.3,4.3,inkMat),x,9.4,z,g);
+ for(const s of[-1,1]){const x=s*13.6,z=FZ-3.2;add(texBox(4,15,4,stoneT,1.2,15/3.4),x,7.5,z,g);add(box(4.3,.3,4.3,inkMat),x,15,z,g);add(box(4.3,.3,4.3,inkMat),x,9.4,z,g);
    for(const dy of[3.4,6.6])archWin(g,x,dy,z+2.05,hash(s,dy)%2===0);
    add(new THREE.Mesh(archG(1.7,2.6),inkMat),x,11.2,z+2.04,g);const bell=add(new THREE.Group(),x,13.4,z+1.4,g);bell.userData.dyn=1;
    {const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.62,.95,12,1,true),inkMat),0,-.55,0,bell);b.material=inkMat;add(new THREE.Mesh(new THREE.SphereGeometry(.12,6,4),inkMat),0,-1.05,0,bell)}bells.push({g:bell,ph:s});
@@ -445,12 +464,12 @@ const bells=[];
  for(let i=0;i<6;i++){const b=add(box(.08,3.2,.05,inkMat),0,6.9,FZ+.09,g);b.rotation.z=i*Math.PI/6}
  // the steps up to the door
  for(let i=0;i<5;i++){const h=(5-i)*.17;add(box(19.6-i*.4,h,.52,hatchMat),0,h/2,FZ+.26+i*.52,g);add(box(19.7-i*.4,.04,.04,inkMat),0,h+.01,FZ+.52+i*.52-.02,g)}
- polyShadow(rect(-11,-55.2,11,-44),11);solid(-11.2,-55.4,11.2,-44);
- spots.push({x:0,z:-42.4,r:2.4,kind:'enter',name:'The Great Codex',room:'cath_nave'})}
-const heightAt=(x,z)=>Math.abs(x)<9.6&&z>-44&&z<-41.4?Math.ceil((-41.4-z)/.52)*.17:0;
+ polyShadow(rect(-11,FZ-11.2,11,FZ),11);solid(-11.2,FZ-11.4,11.2,FZ);
+ spots.push({x:0,z:FZ+1.6,r:2.4,kind:'enter',name:'The Great Codex',room:'cath_nave'})}
+const heightAt=(x,z)=>Math.abs(x)<9.6&&z>CODEXZ&&z<CODEXZ+2.6?Math.ceil((CODEXZ+2.6-z)/.52)*.17:0;
 
 // ---------- Lord Rubric's tower ----------
-{const x=38,z=-34.2;const t=stoneT.clone();t.needsUpdate=true;t.repeat.set(2.2,4);add(new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.5,13,16,1,true),new THREE.MeshBasicMaterial({map:t})),x,6.5,z);
+{const x=q(760),z=q(-684);const t=stoneT.clone();t.needsUpdate=true;t.repeat.set(2.2,4);add(new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.5,13,16,1,true),new THREE.MeshBasicMaterial({map:t})),x,6.5,z);
  add(new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.3,16),inkMat),x,13,z);add(new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.42,.5,16,1,true),redMat),x,12.2,z);
  add(new THREE.Mesh(new THREE.ConeGeometry(1.8,3.6,16),inkMat),x,14.95,z);add(box(.05,1.6,.05,inkMat),x,17.4,z);
  {const p=new THREE.Shape();p.moveTo(0,0);p.lineTo(1.1,-.22);p.lineTo(0,-.45);p.closePath();const pn=add(new THREE.Mesh(new THREE.ShapeGeometry(p),new THREE.MeshBasicMaterial({color:RED,side:THREE.DoubleSide})),x,18.1,z);pn.userData.dyn=1;bells.push({flag:pn})}
@@ -487,6 +506,23 @@ function banner(x,z,d,face=0){add(new THREE.Mesh(new THREE.CylinderGeometry(.05,
    const b=add(new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.65),EMB[d]),px,2.55,pz+.08);add(box(1.2,1.75,.06,inkMat),px,2.55,pz+.03);circles.push({x:px,z:pz,r:.25});
    spots.push({x:px,z:pz+1,r:1.5,kind:'door',name:DIST[d].n,lines:[{yellow:'The Ochre Ward: bakers, innkeepers, candlemakers. A sun, stamped in ink.',red:'The Vermilion Ward: forges, lanterns, the guard. A flame, stamped in ink.',blue:'The Ultramarine Ward: maps, books, the letter school. Two waves, stamped in ink.',green:'The Verdigris Ward: herbs, baths, the sash tailor. A leaf, stamped in ink.',purple:'The Tyrian Ward, the Rubrication: the high order’s homes and gardens. A crown, stamped in ink.'}[d]]})}}
 
+// ---------- lights strung across the streets ----------
+const BULBS=[],WIRES=[];
+function lightString(a,b,sag){const L=Math.hypot(b[0]-a[0],b[2]-a[2]),N=Math.max(6,Math.round(L/.6)),pts=[];for(let i=0;i<=N;i++){const f=i/N;pts.push(new THREE.Vector3(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f-Math.sin(f*Math.PI)*sag,a[2]+(b[2]-a[2])*f))}
+  for(let i=0;i<N;i++)WIRES.push(pts[i],pts[i+1]);for(let i=1;i<N;i++)BULBS.push(pts[i].clone().add(new THREE.Vector3(0,-.12,0)))}
+function lpole(x,z,h=4.7){add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,h,5),inkMat),x,h/2,z);add(new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),inkMat),x,h,z)}
+{const avX=[[-q(100),q(100)],[q(-560)-q(42),q(-560)+q(42)],[q(560)-q(42),q(560)+q(42)]],onAv=x=>avX.some(([a,b])=>x>a-1.2&&x<b+1.2);
+ CAPYS.forEach((Y,ri)=>{const zN=q(Y-46)+.15,zS=q(Y+46)-.15;let flip=0;for(let x=q(-1060);x<q(1060)-3;x+=6.4){if(onAv(x)||onAv(x+3.2))continue;if(Y===0||Y===300){if(Math.abs(x)<q(270))continue}
+   const a=flip?[x,4.6,zS]:[x,4.6,zN],b=flip?[x+3.2,4.6,zN]:[x+3.2,4.6,zS];flip^=1;lightString(a,b,.6);lpole(a[0],a[2]);lpole(b[0],b[2])}});
+ for(const [x0,x1] of avX){let flip=0;for(let z=q(-640);z<q(760);z+=4.2){if(x0<0&&x1>0&&Math.abs(z-q(150))<q(175))continue;if(CAPYS.some(Y=>Math.abs(z-q(Y))<q(60)))continue;
+   const a=[flip?x1-.15:x0+.15,4.8,z],b=[flip?x0+.15:x1-.15,4.8,z+2.1];flip^=1;lightString(a,b,.55);lpole(a[0],a[2],4.9);lpole(b[0],b[2],4.9)}}
+ // the plaza: strings fanning out from the well's dome
+ for(let i=0;i<10;i++){const an=i/10*6.283+.3,ex=Math.cos(an)*q(235),ez=q(150)+Math.sin(an)*q(155);lightString([0,6.6,q(150)],[ex,4.2,ez],.7);lpole(ex,ez,4.2)}}
+const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),BULBS.length);bulbMesh.userData.dyn=1;bulbMesh.frustumCulled=false;
+{const m4=new THREE.Matrix4(),c=new THREE.Color(GLOW);BULBS.forEach((p,i)=>{m4.makeTranslation(p.x,p.y,p.z);bulbMesh.setMatrixAt(i,m4);bulbMesh.setColorAt(i,c)});bulbMesh.instanceColor.needsUpdate=true;scene.add(bulbMesh)}
+{const g=new THREE.BufferGeometry().setFromPoints(WIRES);const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:INK}));l.userData.dyn=1;scene.add(l)}
+const RAINBOW=['#ff4d4d','#ffb33a','#ffe14a','#5fd35f','#3fb6ff','#7a6bff','#ff6bd6'].map(c=>new THREE.Color(c));
+
 // ---------- the Margins: stalls, carts, camps and the candles by the wall ----------
 const fires=[];
 function stall(x,z){const g=add(new THREE.Group(),x,0,z);hbox(3,.9,1.2,g,0,.45,0);for(const sx of[-1,1])for(const sz of[-1,1])add(box(.08,2.6,.08,inkMat),sx*1.45,1.3,sz*.6,g);
@@ -508,7 +544,7 @@ function campAt(cx,cy,big){const n=big?3:2,fx=q(cx),fz=q(cy+20);campfire(fx,fz);
 for(const [x,y,k] of[[-720,712,'stall'],[-420,712,'stall'],[420,712,'stall'],[720,712,'stall'],[-1000,708,'cart'],[1000,708,'cart']])(k==='stall'?stall:cart)(q(x),q(y));
 for(const [cx,cy] of CAMPS)campAt(cx,cy,0);campAt(-850,700,1);campAt(850,700,1);
 // candles along the foot of the wall, one for every lost child
-{for(let i=0;i<46;i++){const x=R(-48,48),z=q(CAPW.y1)-1.15-R(0,.5);if(Math.abs(x)<5)continue;const h=R(.25,.6);add(hatchOut(new THREE.CylinderGeometry(.06,.06,h,6),1.2),x,h/2,z);const f=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.15,5),glowMat),x,h+.09,z);f.userData.dyn=1;flames.push(f)}
+{for(let i=0;i<46;i++){const x=R(-48,48)*K,z=q(CAPW.y1)-1.15-R(0,.5);if(Math.abs(x)<5)continue;const h=R(.25,.6);add(hatchOut(new THREE.CylinderGeometry(.06,.06,h,6),1.2),x,h/2,z);const f=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.15,5),glowMat),x,h+.09,z);f.userData.dyn=1;flames.push(f)}
  const cx=q(-280),cz=q(724);for(let i=0;i<14;i++){const a=R(0,6.28),r=R(.2,1.1),h=R(.3,.8),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r*.6;add(hatchOut(new THREE.CylinderGeometry(.07,.07,h,6),1.2),x,h/2,z);const f=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.18,5),glowMat),x,h+.1,z);f.userData.dyn=1;flames.push(f)}
  circles.push({x:cx,z:cz,r:1.2});spots.push({x:cx,z:cz+1.4,r:1.8,kind:'door',name:'Candles for the lost',lines:['Dozens of candles, each with a name scratched into the wax. Children who went into the woods after the red ink.','The newest ones are still soft.']})}
 for(const sx of[-1,1]){const x=sx*q(300),z=q(690);add(texBox(1.5,1.2,1.5,stoneT,.5,.35),x,.6,z);const f=add(new THREE.Group(),x,1.2,z);add(hatchOut(new THREE.ConeGeometry(.55,2,12)),0,1,0,f);add(hatchOut(new THREE.SphereGeometry(.32,12,10)),0,2.25,0,f);
@@ -516,38 +552,38 @@ for(const sx of[-1,1]){const x=sx*q(300),z=q(690);add(texBox(1.5,1.2,1.5,stoneT,
 
 // ---------- the forecourt and the Rubrication gardens ----------
 function topiary(x,z,s=1){add(new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.8*s,6),inkMat),x,.4*s,z);const k=Math.random();
-  if(k<.5){add(hatchOut(new THREE.ConeGeometry(.75*s,2.4*s,10),1.08),x,1.9*s,z)}else{for(let i=0;i<3;i++)add(hatchOut(new THREE.SphereGeometry((.62-i*.14)*s,12,8),1.08),x,(1+i*.9)*s,z)}
+  if(k<.5){add(hatchOut(new THREE.ConeGeometry(.75*s,2.4*s,10),1.08),x,1.9*s,z).userData.wash=GREENS[2]}else{for(let i=0;i<3;i++)add(hatchOut(new THREE.SphereGeometry((.62-i*.14)*s,12,8),1.08),x,(1+i*.9)*s,z).userData.wash=GREENS[i%3]}
   add(hatchOut(new THREE.CylinderGeometry(.45*s,.36*s,.5*s,10),1.1),x,.25*s,z);shadowAt(x,z,1.6*s,2.4*s);circles.push({x,z,r:.6*s})}
-for(const sx of[-1,1]){const fx=sx*12.5,fz=-34.5,t=stoneT.clone();t.needsUpdate=true;t.repeat.set(4,.3);
+for(const sx of[-1,1]){const fx=sx*q(250),fz=q(-690),t=stoneT.clone();t.needsUpdate=true;t.repeat.set(4,.3);
   add(new THREE.Mesh(new THREE.CylinderGeometry(2,2.1,.75,20,1,true),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})),fx,.38,fz);add(new THREE.Mesh(new THREE.TorusGeometry(2,.1,6,24),inkMat),fx,.76,fz).rotation.x=Math.PI/2;
   const w=add(new THREE.Mesh(new THREE.CircleGeometry(1.95,24),rippleMat(fx,fz)),fx,.6,fz);w.rotation.x=-Math.PI/2;
   add(hatchOut(new THREE.CylinderGeometry(.22,.3,2.2,10),1.1),fx,1.5,fz);add(hatchOut(new THREE.SphereGeometry(.85,14,8,0,6.283,0,Math.PI/2),1.06),fx,2.4,fz).rotation.x=Math.PI;add(new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),inkMat),fx,2.75,fz);
   circles.push({x:fx,z:fz,r:2.15});polyShadow(circ(fx,fz,2),3);spots.push({x:fx,z:fz+2.7,r:1.8,kind:'door',name:'A forecourt fountain',lines:['Black water spills from the basin. An old cleric says it ran blue when she was a girl.']});
-  topiary(sx*6.5,-36);topiary(sx*18.5,-38);topiary(sx*18.5,-33.6,.8);
-  const gx=sx*4.5,gz=-41.5,gp=add(new THREE.Group(),gx,0,gz);hbox(1.2,2.4,1.2,gp,0,1.2,0);add(new THREE.Mesh(new THREE.ConeGeometry(.95,.9,4),inkMat),0,2.85,0,gp).rotation.y=Math.PI/4;add(new THREE.Mesh(archG(.7,1.5),inkMat),0,0,.61,gp);circles.push({x:gx,z:gz,r:.85})}
+  topiary(sx*q(130),q(-720));topiary(sx*q(370),q(-760));topiary(sx*q(370),q(-672),.8);
+  const gx=sx*q(90),gz=q(-830),gp=add(new THREE.Group(),gx,0,gz);hbox(1.2,2.4,1.2,gp,0,1.2,0);add(new THREE.Mesh(new THREE.ConeGeometry(.95,.9,4),inkMat),0,2.85,0,gp).rotation.y=Math.PI/4;add(new THREE.Mesh(archG(.7,1.5),inkMat),0,0,.61,gp);circles.push({x:gx,z:gz,r:.85})}
 function rippleMat(cx,cz){return new THREE.ShaderMaterial({uniforms:Object.assign({},U,{uC:{value:new THREE.Vector2(cx,cz)}}),vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uT;uniform vec2 uC;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;void main(){float r=length(vW.xz-uC);float wv=fract(r*1.4-uT*.45);gl_FragColor=vec4(mix(uInk,uPaper,step(.9,wv)*step(.35,r)*.85),1.);}`})}
 // gardens north of the high houses: hedges, trees, a pond
 {let s=77;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
- for(const sx of[-1,1]){for(let i=0;i<9;i++){const x=sx*(22+r()*31),z=-41-r()*13;if(sx>0&&Math.abs(x-38)<3.5&&z>-38)continue;if(!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2.2)||solids.some(q2=>x>q2.x0-1.5&&x<q2.x1+1.5&&z>q2.z0-1.5&&z<q2.z1+1.5))continue;r()<.55?topiary(x,z,1+r()*.3):puff(x,z,.9+r()*.3)}
-   for(let x=22;x<54;x+=.5){if(Math.abs(x-38)<2&&sx>0)continue;D.position.set(sx*x,.45,-39.6);D.rotation.set(0,0,0);D.scale.set(.5,.9,.7);push(fenceM)}}
- const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),inkMat),-36,.03,-50);pd.rotation.x=-Math.PI/2;pd.scale.set(5,2.6,1);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1,1.08,32),inkMat),-36,.035,-50);rg.rotation.x=-Math.PI/2;rg.scale.set(5.3,2.9,1);
- for(let i=0;i<5;i++){const w=add(box(R(.6,1.4),.01,.04,paperMat),-36+R(-3,3),.04,-50+R(-1.4,1.4))}
- ellipsesC.push({x:-36,z:-50,rx:5.2,rz:2.8});spots.push({x:-36,z:-46.6,r:2.2,kind:'door',name:'The Rubrication pond',lines:['Still, black, and very private. A sign: “For the contemplation of the ranked.”']})}
+ for(const sx of[-1,1]){for(let i=0;i<9;i++){const x=sx*(q(440)+r()*q(620)),z=q(-820)-r()*q(260);if(sx>0&&Math.abs(x-q(760))<3.5&&z>q(-760))continue;if(!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2.2)||solids.some(q2=>x>q2.x0-1.5&&x<q2.x1+1.5&&z>q2.z0-1.5&&z<q2.z1+1.5))continue;r()<.55?topiary(x,z,1+r()*.3):puff(x,z,.9+r()*.3)}
+   for(let x=q(440);x<q(1090);x+=.5){if(Math.abs(x-q(760))<2&&sx>0)continue;D.position.set(sx*x,.45,q(-792));D.rotation.set(0,0,0);D.scale.set(.5,.9,.7);push(fenceM)}}
+ const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),inkMat),q(-720),.03,q(-1000));pd.rotation.x=-Math.PI/2;pd.scale.set(5,2.6,1);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1,1.08,32),inkMat),q(-720),.035,q(-1000));rg.rotation.x=-Math.PI/2;rg.scale.set(5.3,2.9,1);
+ for(let i=0;i<5;i++){const w=add(box(R(.6,1.4),.01,.04,paperMat),q(-720)+R(-3,3),.04,q(-1000)+R(-1.4,1.4))}
+ ellipsesC.push({x:q(-720),z:q(-1000),rx:5.2,rz:2.8});spots.push({x:q(-720),z:q(-932),r:2.2,kind:'door',name:'The Rubrication pond',lines:['Still, black, and very private. A sign: “For the contemplation of the ranked.”']})}
 // backyards: a tree here and there behind each row
-{let s=901;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};for(let i=0;i<160;i++){const x=(r()-.5)*104,row=(r()*4)|0,z=q(CAPYS[row])-5.4-6.4-r()*1.8;if(Math.abs(x)<6)continue;
-  if(row===1&&Math.abs(x)<14)continue;if(solids.some(q2=>x>q2.x0-1.2&&x<q2.x1+1.2&&z>q2.z0-1.2&&z<q2.z1+1.2)||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2))continue;const k=r();k<.45?puff(x,z,.75+r()*.25):k<.7?barrel(x,z):k<.85?lineTree(x,z):washline(x,z)}}function rippleMat(cx,cz){return new THREE.ShaderMaterial({uniforms:Object.assign({},U,{uC:{value:new THREE.Vector2(cx,cz)}}),vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+{let s=901;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};for(let i=0;i<160;i++){const x=(r()-.5)*q(2080),row=(r()*4)|0,z=q(CAPYS[row]-48)-6.6-r()*1.8;if(Math.abs(x)<q(130))continue;
+  if(row===1&&Math.abs(x)<q(290))continue;if(solids.some(q2=>x>q2.x0-1.2&&x<q2.x1+1.2&&z>q2.z0-1.2&&z<q2.z1+1.2)||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2))continue;const k=r();k<.45?puff(x,z,.75+r()*.25):k<.7?barrel(x,z):k<.85?lineTree(x,z):washline(x,z)}}function rippleMat(cx,cz){return new THREE.ShaderMaterial({uniforms:Object.assign({},U,{uC:{value:new THREE.Vector2(cx,cz)}}),vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uT;uniform vec2 uC;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;void main(){float r=length(vW.xz-uC);float wv=fract(r*1.4-uT*.45);gl_FragColor=vec4(mix(uInk,uPaper,step(.9,wv)*step(.35,r)*.85),1.);}`})}
 // gardens north of the high houses: hedges, trees, a pond
 {let s=77;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
- for(const sx of[-1,1]){for(let i=0;i<9;i++){const x=sx*(22+r()*31),z=-41-r()*13;if(sx>0&&Math.abs(x-38)<3.5&&z>-38)continue;if(!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2.2)||solids.some(q2=>x>q2.x0-1.5&&x<q2.x1+1.5&&z>q2.z0-1.5&&z<q2.z1+1.5))continue;r()<.55?topiary(x,z,1+r()*.3):puff(x,z,.9+r()*.3)}
-   for(let x=22;x<54;x+=.5){if(Math.abs(x-38)<2&&sx>0)continue;D.position.set(sx*x,.45,-39.6);D.rotation.set(0,0,0);D.scale.set(.5,.9,.7);push(fenceM)}}
- const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),inkMat),-36,.03,-50);pd.rotation.x=-Math.PI/2;pd.scale.set(5,2.6,1);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1,1.08,32),inkMat),-36,.035,-50);rg.rotation.x=-Math.PI/2;rg.scale.set(5.3,2.9,1);
- for(let i=0;i<5;i++){const w=add(box(R(.6,1.4),.01,.04,paperMat),-36+R(-3,3),.04,-50+R(-1.4,1.4))}
- ellipsesC.push({x:-36,z:-50,rx:5.2,rz:2.8});spots.push({x:-36,z:-46.6,r:2.2,kind:'door',name:'The Rubrication pond',lines:['Still, black, and very private. A sign: “For the contemplation of the ranked.”']})}
+ for(const sx of[-1,1]){for(let i=0;i<9;i++){const x=sx*(q(440)+r()*q(620)),z=q(-820)-r()*q(260);if(sx>0&&Math.abs(x-q(760))<3.5&&z>q(-760))continue;if(!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2.2)||solids.some(q2=>x>q2.x0-1.5&&x<q2.x1+1.5&&z>q2.z0-1.5&&z<q2.z1+1.5))continue;r()<.55?topiary(x,z,1+r()*.3):puff(x,z,.9+r()*.3)}
+   for(let x=q(440);x<q(1090);x+=.5){if(Math.abs(x-q(760))<2&&sx>0)continue;D.position.set(sx*x,.45,q(-792));D.rotation.set(0,0,0);D.scale.set(.5,.9,.7);push(fenceM)}}
+ const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),inkMat),q(-720),.03,q(-1000));pd.rotation.x=-Math.PI/2;pd.scale.set(5,2.6,1);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1,1.08,32),inkMat),q(-720),.035,q(-1000));rg.rotation.x=-Math.PI/2;rg.scale.set(5.3,2.9,1);
+ for(let i=0;i<5;i++){const w=add(box(R(.6,1.4),.01,.04,paperMat),q(-720)+R(-3,3),.04,q(-1000)+R(-1.4,1.4))}
+ ellipsesC.push({x:q(-720),z:q(-1000),rx:5.2,rz:2.8});spots.push({x:q(-720),z:q(-932),r:2.2,kind:'door',name:'The Rubrication pond',lines:['Still, black, and very private. A sign: “For the contemplation of the ranked.”']})}
 // backyards: a tree here and there behind each row
-{let s=901;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};for(let i=0;i<160;i++){const x=(r()-.5)*104,row=(r()*4)|0,z=q(CAPYS[row])-5.4-6.4-r()*1.8;if(Math.abs(x)<6)continue;
-  if(row===1&&Math.abs(x)<14)continue;if(solids.some(q2=>x>q2.x0-1.2&&x<q2.x1+1.2&&z>q2.z0-1.2&&z<q2.z1+1.2)||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2))continue;const k=r();k<.45?puff(x,z,.75+r()*.25):k<.7?barrel(x,z):k<.85?lineTree(x,z):washline(x,z)}}
+{let s=901;const r=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};for(let i=0;i<160;i++){const x=(r()-.5)*q(2080),row=(r()*4)|0,z=q(CAPYS[row]-48)-6.6-r()*1.8;if(Math.abs(x)<q(130))continue;
+  if(row===1&&Math.abs(x)<q(290))continue;if(solids.some(q2=>x>q2.x0-1.2&&x<q2.x1+1.2&&z>q2.z0-1.2&&z<q2.z1+1.2)||!circles.every(c=>Math.hypot(c.x-x,c.z-z)>2))continue;const k=r();k<.45?puff(x,z,.75+r()*.25):k<.7?barrel(x,z):k<.85?lineTree(x,z):washline(x,z)}}
 
 const SZ={bed:[60,26],table:[40,16],desk:[46,16],chest:[30,12],counter:[150,18],barrel:[16,8],crate:[22,10],bench:[80,18],wheel:[24,10],stool:[10,5],lectern:[20,10],pew:[70,12],candles:[10,5],rock:[34,14],loom:[44,12],maptable:[60,20],chair:[10,6],shelves:[34,10]};
 const floorT=tex(256,256,(x,w,h)=>{x.fillStyle='#efe8d8';x.fillRect(0,0,w,h);x.strokeStyle='#141210';
@@ -718,7 +754,7 @@ function person(name,x,z,look,lines,sash,dyn=true){
   if(look==='monk'){add(new THREE.Mesh(new THREE.TorusGeometry(.3,.1,6,14),inkMat),0,1.0,-.05,b).rotation.x=Math.PI/2;add(new THREE.Mesh(new THREE.CircleGeometry(.12,10),paperMat),0,1.52,0,b).rotation.x=-Math.PI/2}
   if(look==='kid')b.scale.setScalar(.7);
   if(look==='wide')b.scale.set(1.3,1,1.3);
-  if(sash){const m=sash==='gold'?hatchOut(new THREE.BoxGeometry(.1,.95,.05),1.25):new THREE.Mesh(new THREE.BoxGeometry(.11,.95,.05),sashMat[sash]||paperMat);add(m,0,.62,.3,b).rotation.z=.75;m.position.x=.02;
+  if(sash){let sm=sashMat[sash]||paperMat;if(sash==='ward'||sash==='gold'){sm=new THREE.MeshBasicMaterial({color:PAPER});TINT.push([sm,sash==='gold'?WCOL.order:WCOL[capDist(x*20/K,z*20/K)]])}const m=sash==='gold'?(()=>{const g2=new THREE.Group();g2.add(new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.05),sm));const o2=new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.05),outMat);o2.scale.setScalar(1.25);g2.add(o2);return g2})():new THREE.Mesh(new THREE.BoxGeometry(.11,.95,.05),sm);add(m,0,.62,.3,b).rotation.z=.75;m.position.x=.02;
     if(sash!=='gold')add(new THREE.Mesh(new THREE.BoxGeometry(.13,.97,.03),inkMat),0,.62,.29,b).rotation.z=.75}
   const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);sh.userData.dyn=1;placeShadow(sh,x,z,.75,1.15);
   const n={g,b,sh,name,lines,x,z,ph:R(0,6)};npcs.push(n);spots.push({x,z,r:2.2,kind:'npc',name,lines,npc:n});return n}
@@ -732,12 +768,12 @@ for(const [n,hat,sash,x,y,lines] of[['Lord Rubric','hood','red',690,-585,['A red
 for(const p of roomPeople)person(p.n,p.wx,p.wz,p.look||'cap',p.lines,p.sash||'');
 for(const s of sitters){const p=person('A '+s.kind,s.x,s.z,HATLOOK[CIT_KINDS[s.kind][0]],[s.line],'');p.sit=1;p.b.scale.y*=.82}
 for(const x of[-3,3])person('A gate guard',x,q(CAPW.y1)-2.4,'helm',[CIT_KINDS.guard[2][0],CIT_KINDS.guard[2][1]],'');
-for(const x of[-4.5,4.5])person('A Codex guard',x,-40.2,'helm',['The Codex is open to all who come in peace.','Mind the steps. The pilgrims wear them slippery.'],'');
+for(const x of[-q(90),q(90)])person('A Codex guard',x,q(-804),'helm',['The Codex is open to all who come in peace.','Mind the steps. The pilgrims wear them slippery.'],'');
 
 // citizens walking the streets and avenues
 const walkers=[];
 {const j=rng(9091),KK=Object.keys(CIT_KINDS);for(let i=0;i<46;i++){const k=KK[(j()*KK.length)|0],h=j()<.62,line=CIT_KINDS[k][2][(j()*CIT_KINDS[k][2].length)|0];
-  const L=h?q(CAPYS[(j()*5)|0])+(j()-.5)*1.6:[-28.6,-27.4,-3.9,3.9,27.4,28.6][(j()*6)|0],u0=h?-47:-31,u1=h?47:37,u=u0+j()*(u1-u0);
+  const L=h?q(CAPYS[(j()*5)|0])+(j()-.5)*1.6:[q(-560)-.6,q(-560)+.6,-3.9,3.9,q(560)-.6,q(560)+.6][(j()*6)|0],u0=h?q(-940):q(-620),u1=h?q(940):q(740),u=u0+j()*(u1-u0);
   const sash=CIT_KINDS[k][1]===2?'gold':CIT_KINDS[k][1]?'ward':'';const n=person('A '+k,h?u:L,h?L:u,HATLOOK[CIT_KINDS[k][0]],[line],sash);
   walkers.push({n,h,L,u,u0,u1,dir:j()<.5?-1:1,sp:.8+j()*1.1,pause:0})}}
 
@@ -745,7 +781,7 @@ const walkers=[];
 inst(shG,shadowMat,shM,1);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst(new THREE.BoxGeometry(1,1,1),hatchMat,fenceM);
 
 // ---------- hero (the drape) ----------
-const hero=add(new THREE.Group(),0,0,40);hero.userData.dyn=1;const heroBody=add(new THREE.Group(),0,0,0,hero);
+const hero=add(new THREE.Group(),0,0,q(790));hero.userData.dyn=1;const heroBody=add(new THREE.Group(),0,0,0,hero);
 const drapeG=(()=>{const H=1.8,pts=[[.001,H],[.1,1.7],[.2,1.56],[.27,1.38],[.27,1.2],[.26,1.04],[.31,.8],[.39,.5],[.47,.2],[.5,.03],[.001,0]].reverse().map(([r,y])=>new THREE.Vector2(r,y));
   const g=new THREE.LatheGeometry(pts,28),p=g.attributes.position;
   for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=y/H;z+=Math.pow(f,3)*.2;if(z<0)z*=1+Math.pow(1-f,1.6)*1.05;if(z>0)z*=1-(1-f)*.15;p.setXYZ(i,x,y,z)}g.computeVertexNormals();return g})();
@@ -761,11 +797,11 @@ for(const f of flames)f.userData.dyn=1;
 {const MERGE=new Set([inkMat,paperMat,glowMat,outMat,hatchMat,plankMat,polyMat,redMat,stoneW,roofMat()]);const groups=new Map();scene.updateMatrixWorld(true);
  const walk=o=>{if(o.userData.dyn)return;for(const c of o.children.slice())walk(c);if(o.isMesh&&!o.isInstancedMesh&&MERGE.has(o.material)){if(!groups.has(o.material))groups.set(o.material,[]);groups.get(o.material).push(o)}};walk(scene);
  for(const [mat,list] of groups){const pos=[],nor=[];let order=0;
-   const uvs=[];for(const m of list){let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();if(!g.attributes.normal)g.computeVertexNormals();g.applyMatrix4(m.matrixWorld);
-     pos.push(g.attributes.position.array);nor.push(g.attributes.normal.array);if(mat.map)uvs.push(g.attributes.uv?g.attributes.uv.array:new Float32Array(g.attributes.position.count*2));order=Math.max(order,m.renderOrder);m.parent.remove(m);g.dispose()}
+   const uvs=[],was=[],needUV=mat.map||mat.userData.uv;for(const m of list){let wc=null;for(let o=m;o&&!wc;o=o.parent)wc=o.userData.wash||null;let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();if(!g.attributes.normal)g.computeVertexNormals();g.applyMatrix4(m.matrixWorld);
+     pos.push(g.attributes.position.array);nor.push(g.attributes.normal.array);if(needUV)uvs.push(g.attributes.uv?g.attributes.uv.array:new Float32Array(g.attributes.position.count*2));{const n=g.attributes.position.count,a=new Float32Array(n*3);if(wc)for(let i=0;i<n;i++){a[i*3]=wc.r;a[i*3+1]=wc.g;a[i*3+2]=wc.b}was.push(a)}order=Math.max(order,m.renderOrder);m.parent.remove(m);g.dispose()}
    const cat=arrs=>{let n=0;for(const a of arrs)n+=a.length;const out=new Float32Array(n);let o=0;for(const a of arrs){out.set(a,o);o+=a.length}return out};
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(cat(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(cat(nor),3));if(mat.map)g.setAttribute('uv',new THREE.BufferAttribute(cat(uvs),2));
-   const m=new THREE.Mesh(g,mat);m.renderOrder=order;m.frustumCulled=false;scene.add(m)}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(cat(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(cat(nor),3));if(needUV)g.setAttribute('uv',new THREE.BufferAttribute(cat(uvs),2));g.setAttribute('wash',new THREE.BufferAttribute(cat(was),3));
+   const m=new THREE.Mesh(g,mat===paperMat?paperSM:mat);m.renderOrder=order;m.frustumCulled=false;scene.add(m)}}
 
 // ---------- input & UI ----------
 const $=id=>document.getElementById(id);
@@ -774,9 +810,15 @@ let joy=null,started=false;const stick=$('stick'),knob=$('knob');
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;snap=true};
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;snap=true};
+let colWant=0,colNow=0,chaseT=0;$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
+const stoneMats=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image===stoneT.image&&!stoneMats.includes(o.material))stoneMats.push(o.material)});
+const TW=new THREE.Color(1,1,1),tmpC=new THREE.Color(),PAPC=new THREE.Color(PAPER),WARMC=new THREE.Color('#f7e9c8');
+function applyColour(c){U.uCol.value=c;for(const [m,col] of TINT){if(!m.__tc)m.__tc=new THREE.Color(col);m.color.copy(TW).lerp(m.__tc,c)}
+  for(const m of stoneMats){if(!m.__tc)m.__tc=new THREE.Color('#f0c995');m.color.copy(TW).lerp(m.__tc,c)}renderer.setClearColor(tmpC.copy(PAPC).lerp(WARMC,c))}
+function bulbColours(t){const n=BULBS.length,g=new THREE.Color(GLOW);for(let i=0;i<n;i++){if(colNow<.5)bulbMesh.setColorAt(i,g);else{const k=(i+Math.floor(t*3))%RAINBOW.length;tmpC.copy(RAINBOW[k]);bulbMesh.setColorAt(i,tmpC)}}bulbMesh.instanceColor.needsUpdate=true}
 let near=null,dlg=null,room=null,snap=false,busy=false;
-const P={x:0,z:39.5,fx:0,fz:-1};
+const P={x:0,z:q(790),fx:0,fz:-1};
 function fadeTo(fn){$('fade').classList.add('on');$('act').hidden=true;lastLabel='';joy=null;stick.style.display='none';busy=true;setTimeout(()=>{fn();snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260)}
 function say(name,lines){dlg={s:{name,lines,x:P.x,z:P.z,r:99},i:0};$('dlg').querySelector('b').textContent=name;$('dlg').querySelector('p').textContent=lines[0];$('dlg').hidden=false;$('act').hidden=true}
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
@@ -789,16 +831,16 @@ $('act').onclick=act;$('dlg').onclick=act;
 let lastLabel='';
 
 // ---------- minimap and places ----------
-const PLACES=[['The South Gate',0,40],['The Well Plaza',0,12],['The Great Codex',0,-40.5],['Rubric’s Tower',38,-31],['The Ochre Lodge',-16.5,30],['The Vermilion Lodge',16.5,30],['The Ultramarine Lodge',-40,0],['The Verdigris Lodge',40,0],['The Tyrian Lodge',-38,-30],['The Margins camps',-42.5,37.5]];
-const mc=$('mini'),mx=mc.getContext('2d'),MX0=-60,MX1=60,MZ0=-60,MZ1=46,ms=Math.min(236/(MX1-MX0),236/(MZ1-MZ0)),mp=(x,z)=>[(x-MX0)*ms+(236-(MX1-MX0)*ms)/2,(z-MZ0)*ms+(236-(MZ1-MZ0)*ms)/2];
+const PLACES=[['The South Gate',0,q(790)],['The Well Plaza',0,q(250)],['The Great Codex',0,q(-805)],['Rubric’s Tower',q(760),q(-620)],['The Ochre Lodge',q(-330),q(600)],['The Vermilion Lodge',q(330),q(600)],['The Ultramarine Lodge',q(-800),q(0)],['The Verdigris Lodge',q(800),q(0)],['The Tyrian Lodge',q(-760),q(-600)],['The Margins camps',q(-850),q(750)]];
+const mc=$('mini'),mx=mc.getContext('2d'),MX0=q(-1200),MX1=q(1200),MZ0=q(-1200),MZ1=q(920),ms=Math.min(236/(MX1-MX0),236/(MZ1-MZ0)),mp=(x,z)=>[(x-MX0)*ms+(236-(MX1-MX0)*ms)/2,(z-MZ0)*ms+(236-(MZ1-MZ0)*ms)/2];
 const mbase=document.createElement('canvas');mbase.width=mbase.height=236;
 {const g=mbase.getContext('2d');g.fillStyle='#f3eee2';g.fillRect(0,0,236,236);
  const R2=(x0,z0,x1,z1)=>{const [a,b]=mp(x0,z0),[c,d]=mp(x1,z1);g.fillRect(a,b,c-a,d-b)};
  g.fillStyle='#e2dac6';R2(q(CAPW.x0),q(CAPW.y0),q(CAPW.x1),q(CAPW.y1));
- g.fillStyle='#f6f2e8';for(const Y of CAPYS)R2(-55,q(Y-46),55,q(Y+46));for(const X of[-560,560])R2(q(X-42),-32.3,q(X+42),42.5);R2(-5,-43.6,5,42.5);R2(-21,-43.6,21,-32.3);R2(-55,38.4,55,41.5);
- {const [a,b]=mp(0,7.5);g.beginPath();g.ellipse(a,b,12.5*ms,8.25*ms,0,0,7);g.fill()}
- g.fillStyle='#141210';for(const b of BLD)R2(b.x0,b.z0,b.x1,b.z1);R2(-11,-55.2,11,-44);
- {const [a,b]=mp(0,-51);g.beginPath();g.arc(a,b,3.9*ms,0,7);g.fill()}{const [a,b]=mp(38,-34.2);g.beginPath();g.arc(a,b,1.6*ms+1,0,7);g.fill()}{const [a,b]=mp(0,7.5);g.strokeStyle='#141210';g.lineWidth=1.4;g.beginPath();g.arc(a,b,3.2*ms,0,7);g.stroke()}
+ g.fillStyle='#f6f2e8';for(const r of STREETS)R2(r[0],r[1],r[2],r[3]);
+ {const [a,b]=mp(0,q(150));g.beginPath();g.ellipse(a,b,q(250)*ms,q(165)*ms,0,0,7);g.fill()}
+ g.fillStyle='#141210';for(const b of BLD)R2(b.x0,b.z0,b.x1,b.z1);R2(-11,CODEXZ-11.2,11,CODEXZ);
+ {const [a,b]=mp(0,CODEXZ-7);g.beginPath();g.arc(a,b,3.9*ms,0,7);g.fill()}{const [a,b]=mp(q(760),q(-684));g.beginPath();g.arc(a,b,1.6*ms+1,0,7);g.fill()}{const [a,b]=mp(0,q(150));g.strokeStyle='#141210';g.lineWidth=1.4;g.beginPath();g.arc(a,b,3.2*ms,0,7);g.stroke()}
  g.lineWidth=3;g.strokeStyle='#141210';{const [a,b]=mp(q(CAPW.x0),q(CAPW.y0)),[c,d]=mp(q(CAPW.x1),q(CAPW.y1));g.strokeRect(a,b,c-a,d-b);const [e]=mp(-3.2,0),[f]=mp(3.2,0);g.strokeStyle='#f3eee2';g.beginPath();g.moveTo(e,d);g.lineTo(f,d);g.stroke()}}
 function drawMini(){mx.drawImage(mbase,0,0);if(room)return;const [a,b]=mp(P.x,P.z);mx.save();mx.translate(a,b);mx.rotate(Math.atan2(P.fx,-P.fz));mx.fillStyle='#a3161a';mx.strokeStyle='#141210';mx.lineWidth=2;mx.beginPath();mx.moveTo(0,-7);mx.lineTo(5,5);mx.lineTo(-5,5);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 $('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
@@ -817,13 +859,13 @@ function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Ma
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
     if(d<rad){if(d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}else{const l=o.x-s.x0,r=s.x1-o.x,t=o.z-s.z0,b=s.z1-o.z,m=Math.min(l,r,t,b);if(m===l)o.x=s.x0-rad;else if(m===r)o.x=s.x1+rad;else if(m===t)o.z=s.z0-rad;else o.z=s.z1+rad}}}
   for(const e of ellipsesC){const ex=(o.x-e.x)/e.rx,ez=(o.z-e.z)/e.rz,d=Math.hypot(ex,ez);if(d<1&&d>1e-4){o.x=e.x+ex/d*e.rx;o.z=e.z+ez/d*e.rz}}
-  if(room)return;o.x=Math.max(-70,Math.min(70,o.x));o.z=Math.max(-66,Math.min(72,o.z))}
+  if(room)return;o.x=Math.max(-80,Math.min(80,o.x));o.z=Math.max(-76,Math.min(82,o.z))}
 function goRoom(k){const r=RM[k];room=k;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1;snap=true}
 let last=performance.now(),t=0,miniT=0;const cam=new THREE.Vector3(0,60,90),camLook=new THREE.Vector3();
 const WARD={yellow:['The Ochre Ward','bakers, inns and candlelight'],red:['The Vermilion Ward','forges, lanterns and the guard'],blue:['The Ultramarine Ward','maps, books and the letter school'],green:['The Verdigris Ward','herbs, baths and the sash tailor'],purple:['The Rubrication','the high order’s homes and gardens']};
 function whereAmI(){if(room)return[RM[room].n,RM[room].cath?'inside the Great Codex':'inside'];if(P.z>q(CAPW.y1)+1)return['The Vale road','outside the South Gate'];
-  if(P.z>37)return['The Margins','pilgrims, beggars and candles by the wall'];if(P.z<-36&&Math.abs(P.x)<22)return['The Great Codex','the cathedral of the Order'];
-  if(((P.x/12.5)**2+((P.z-7.5)/8.25)**2)<1)return['The Well Plaza','where every road bends'];if(Math.abs(P.x)<5)return['The Avenue of Letters','tiled, one letter at a time'];return WARD[capDist(P.x*20,P.z*20)]}
+  if(P.z>q(740))return['The Margins','pilgrims, beggars and candles by the wall'];if(P.z<q(-650)&&Math.abs(P.x)<q(420))return['The Great Codex','the cathedral of the Order'];
+  if(((P.x/q(250))**2+((P.z-q(150))/q(165))**2)<1)return['The Well Plaza','where every road bends'];if(Math.abs(P.x)<q(100))return['The Avenue of Letters','tiled, one letter at a time'];return WARD[capDist(P.x*20/K,P.z*20/K)]}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
@@ -843,6 +885,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     n.b.position.y=mv?Math.abs(Math.sin(t*9+n.ph))*.07:0}
   for(const n of npcs){if(n.walk)continue;const d=Math.hypot(P.x-n.x,P.z-n.z);if(walkers.some(w=>w.n===n))continue;const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;
     let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.05}
+  if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow);bulbColours(t)}
+  if(colNow>.5){chaseT-=dt;if(chaseT<=0){chaseT=.35;bulbColours(t)}}
   for(const b of bells){if(b.flag)b.flag.rotation.y=Math.sin(t*2.3)*.35;else b.g.rotation.z=Math.sin(t*1.1+b.ph)*.18}
   for(const p of pigeons){p.p.rotation.x=Math.max(0,Math.sin(t*3+p.ph))*.5;p.p.position.y=0}
   for(const p of pages){p.rotation.z=-((t*.08)%1)*Math.PI}
@@ -853,7 +897,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(dlg&&dlg.s.r<99&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
   const where=whereAmI();if($('place').firstChild.textContent!==where[0]){$('place').firstChild.textContent=where[0];$('place').lastChild.textContent=where[1]}
   // camera
-  let tx=P.x,tz=P.z,dd=camD;if(room){const r=RM[room];tx=r.ox+(P.x-r.ox)*.35;tz=r.oz+(P.z-r.oz)*.3;dd=Math.min(camD,(r.W+2.5)/(2*Math.tan(THREE.MathUtils.degToRad(16))*camera.aspect),(r.H+5)/(2*Math.tan(THREE.MathUtils.degToRad(16))))}
+  let tx=P.x,tz=P.z,dd=camD;if(room){const r=RM[room];tx=r.ox;tz=r.oz+.6;const T16=2*Math.tan(THREE.MathUtils.degToRad(16));dd=Math.max((r.W+4.5)/(T16*camera.aspect),(r.H+7)*.8/T16)}
   if(!started){tx=Math.sin(t*.12)*14;tz=22;dd=camD*1.4}
   const look=new THREE.Vector3(tx,0,tz),tgt=look.clone().addScaledVector(CAMDIR,dd);
   if(snap){cam.copy(tgt);camLook.copy(look);snap=false}else{cam.lerp(tgt,Math.min(1,dt*4.5));camLook.lerp(look,Math.min(1,dt*4.5))}camera.position.copy(cam);camera.lookAt(camLook);
