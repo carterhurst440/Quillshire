@@ -1080,7 +1080,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
     else{const k=Math.max(0,p.life/1.2);m.scale.set(p.s*1.6*k,.01,p.s*1.6*k)}if(p.life<=0){scene.remove(m);bits.splice(i,1)}}
   let soaking=false;
   const magU=mixOn('orange')?[0,96,140,200][PW.orange]*PX:0;
-  for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];p.a-=dt*.05;let rad=p.r*Math.sqrt(Math.max(p.a,0));let sk=false;
+  for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];p.a-=dt*.2;let rad=p.r*Math.sqrt(Math.max(p.a,0));let sk=false;
     {const dx=P.x-p.x,dz=P.z-p.z,m=Math.hypot(dx,dz);const pull=p.val&&((p.pull&&T<p.pull)?18:0);if(pull&&m>.5){const st=Math.min(m-.4,pull*dt);p.x+=dx/m*st;p.z+=dz/m*st;p.m.position.x=p.x;p.m.position.z=p.z;p.drops.forEach(d=>d.visible=false)}
       }
     // the Magnet doesn't move puddles: it lets the hero soak them from farther away
