@@ -58,8 +58,11 @@ canvas{display:block}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
 #places{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(243,238,226,.7)}
 #places[hidden]{display:none}
-#places>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:16px;display:grid;gap:6px;width:min(340px,100%);max-height:calc(100% - 20px);overflow:auto}
+#places>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:14px;display:grid;gap:8px;width:min(380px,100%);max-height:calc(100% - 20px);overflow:auto}
 #places h3{margin:0 0 4px;font:400 24px "IM Fell English SC",serif}
+#bigmap{width:100%;aspect-ratio:1;border:2px solid var(--ink);border-radius:3px 9px 4px 8px;background:var(--paper);touch-action:manipulation}
+#ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#ptabs[hidden]{display:none}#ptabs button{text-align:center}#ptabs button.on{background:var(--ink);color:var(--paper)}
+#phint{font:italic 15px Georgia,serif;text-align:center;opacity:.8}
 #places button{font:17px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;min-height:44px;padding:4px 12px;cursor:pointer;text-align:left}
 .card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(243,238,226,.6)}
 .card[hidden]{display:none}
@@ -79,7 +82,7 @@ canvas{display:block}
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
 <div id="fade"></div><div id="banner"><b></b><i></i></div>
 <div id="stick"><div id="knob"></div></div>
-<div id="places" hidden><div><h3>Places in Illumina</h3><span id="plist" style="display:grid;gap:6px"></span><button id="pclose">Close</button></div></div>
+<div id="places" hidden><div><h3 id="ptitle">Illumina</h3><span id="ptabs" hidden><button data-f="1">Upper</button><button data-f="0">Ground</button><button data-f="-1">Crypt</button></span><canvas id="bigmap"></canvas><small id="phint"></small><button id="pclose">Close</button></div></div>
 <div class="card" id="start"><div>
   <h1>Illumina</h1>
   <h2>The walled seat of the calligraphic Order</h2>
@@ -696,8 +699,8 @@ function decor(k,g,R0){
 
 // ---------- the Great Codex inside: ten chambers linked by doorways (the game's CATH table) ----------
 const CATH=[
- {k:'cath_nave',n:'The Nave',w:640,h:440,exit:1,items:[['pew',-170,-60],['pew',170,-60],['pew',-170,30],['pew',170,30],['pew',-170,120],['pew',170,120],['candles',-270,-170],['candles',270,-170]],wall:[['banner',-250],['rose',-90],['rose',90],['banner',250]],
-  objs:[{x:-60,y:80,n:'A praying pilgrim',talk:1,look:'hood',lines:['I walked from Parchmonte to kneel here. The Codex is through there, past the screen.']},{x:220,y:-120,n:'A cleric',talk:1,look:'cap',sash:'ward',lines:['The Sanctuary lies ahead. The Hall of the Seven is above it; the Reliquary below.']}],
+ {k:'cath_nave',n:'The Nave',w:640,h:440,exit:1,items:[['pew',-170,-60],['pew',170,-60],['pew',-170,30],['pew',170,30],['pew',-170,120],['pew',170,120],['candles',-270,-170],['candles',270,-170],['pew',-235,-150],['pew',235,-150]],wall:[['banner',-250],['rose',-90],['rose',90],['banner',250]],
+  objs:[{x:-200,y:-140,n:'The West Choir Loft',lines:['Empty choir stalls. From up here the pews below look like lines on a page.']},{x:200,y:-140,n:'The East Choir Loft',lines:['A hymnal lies open. Seven verses. The last one has been scratched out.']},{x:-60,y:80,n:'A praying pilgrim',talk:1,look:'hood',lines:['I walked from Parchmonte to kneel here. The Codex is through there, past the screen.']},{x:60,y:-110,n:'A cleric',talk:1,look:'cap',sash:'ward',lines:['The Sanctuary lies ahead. The Hall of the Seven is above it; the Reliquary below.']}],
   links:[{s:'n',p:0,to:'cath_sanct'},{s:'w',p:-20,to:'cath_chapel'},{s:'e',p:-20,to:'cath_vestry'}]},
  {k:'cath_sanct',n:'The Sanctuary of the Codex',w:540,h:400,items:[['codexstand',0,-70],['candles',-210,-150],['candles',210,-150],['candles',-120,-170],['candles',120,-170],['rug',0,70]],wall:[['banner',-190],['rose',0],['banner',190]],
   objs:[{x:0,y:-40,n:'The Great Codex',lines:['A book the size of a door, open on its stand. Its pages turn by themselves, very slowly.','Each page is a list of names. The newest are written in red.']},{x:-150,y:40,n:'The Head of the Order',talk:1,look:'mitre',sash:'gold',lines:['Every word in Quillshire was once a prayer. We only keep them safe.','You carry an old quill. Older than you know. Keep it close.']}],
@@ -708,11 +711,11 @@ const CATH=[
  {k:'cath_vestry',n:'The Vestry',w:440,h:360,items:[['table',0,-20],['chest',-140,70],['chest',140,70],['stool',50,-10]],wall:[['rack',-110],['banner',0],['rack',110]],
   objs:[{x:-110,y:-100,n:'A rack of sashes',lines:['Gold, blue, green, purple, ochre… One hook is empty, labelled in red: “R.”']},{x:120,y:-10,n:'The deacon',talk:1,look:'cap',sash:'gold',lines:['Robes for the ceremony. The Seven have not met in years.']}],
   links:[{s:'w',p:0,to:'cath_nave'},{s:'s',p:110,to:'cath_bell',label:'Stair up: the Bell Tower',stair:'up'}]},
- {k:'cath_script',n:'The Scriptorium',w:460,h:360,items:[['desk',-120,-60],['desk',0,-60],['desk',120,-60],['stool',-120,-30],['stool',0,-30],['stool',120,-30],['desk',-60,50],['desk',60,50],['lectern',0,140]],wall:[['shelves',-140],['window',0],['shelves',140]],
-  objs:[{x:-120,y:-10,n:'A monk copying',talk:1,look:'monk',lines:['(he does not look up) “…and the seventh was not written down…” Hm? Oh. Don’t read over my shoulder.']},{x:60,y:20,n:'A half-copied page',lines:['“Before the first word there was a wondering.” The copy stops mid-line.']}],
+ {k:'cath_script',n:'The Scriptorium',w:460,h:360,items:[['desk',-120,-60],['desk',0,-60],['desk',120,-60],['stool',-120,-30],['stool',0,-30],['stool',120,-30],['desk',-60,50],['desk',60,50],['lectern',0,140],['lectern',40,-150],['chest',180,-150]],wall:[['window',-195],['shelves',0],['shelves',140]],
+  objs:[{x:-120,y:-10,n:'A monk copying',talk:1,look:'monk',lines:['(he does not look up) “…and the seventh was not written down…” Hm? Oh. Don’t read over my shoulder.']},{x:120,y:-140,n:'The Reading Gallery',lines:['Books too fragile for the desks below. One lies open: a map of Parchmonte, with the Monastery of the First Quill circled in ink.']},{x:60,y:20,n:'A half-copied page',lines:['“Before the first word there was a wondering.” The copy stops mid-line.']}],
   links:[{s:'e',p:0,to:'cath_sanct'}]},
- {k:'cath_archive',n:'The Archive',w:460,h:360,items:[['maptable',0,-10],['chest',-150,80],['lectern',140,-110],['stool',100,-90]],wall:[['shelves',-140],['shelves',0],['shelves',140]],
-  objs:[{x:-150,y:60,n:'A sealed book',lines:['Bound in red cord, sealed with wax. The seal is Lord Rubric’s.']},{x:140,y:-80,n:'The archivist',talk:1,look:'cap',sash:'ward',lines:['Every ceremony, every rank, every name. All here. Except the ones that were removed.']}],
+ {k:'cath_archive',n:'The Archive',w:460,h:360,items:[['maptable',0,-10],['chest',-150,80],['stool',-100,40],['chest',-190,-150],['shelves',-40,-150],['lectern',60,-140]],wall:[['shelves',-140],['shelves',0],['window',195]],
+  objs:[{x:-150,y:60,n:'A sealed book',lines:['Bound in red cord, sealed with wax. The seal is Lord Rubric’s.']},{x:-130,y:-135,n:'The Upper Stacks',lines:['Ledgers of every ceremony, shelved by year. One whole shelf has been emptied. Only dust outlines remain.']},{x:150,y:20,n:'The archivist',talk:1,look:'cap',sash:'ward',lines:['Every ceremony, every rank, every name. All here. Except the ones that were removed.']}],
   links:[{s:'w',p:0,to:'cath_sanct'}]},
  {k:'cath_seven',n:'The Hall of the Seven',w:560,h:420,items:[['table',0,0],['chair',0,-110],['chair',86,-68],['chair',107,24],['chair',48,98],['chair',-48,98],['chair',-107,24],['chair',-86,-68],['candles',-230,-160],['candles',230,-160]],wall:[['banner',-200],['rose',0],['banner',200]],
   objs:[{x:0,y:20,n:'The mixing bowl',lines:['A shallow stone bowl at the centre of the seven seats. Stained with every colour, faintly.']},{x:-48,y:128,n:'The seventh seat',lines:['Six seats are carved with a name. The seventh is blank.']}],
@@ -747,6 +750,31 @@ function propC(k,g,sx,sz){switch(k){
   default:prop(k,g,sx,sz)}}
 function decorC(k,g,R0){if(k==='mural'){add(new THREE.Mesh(new THREE.PlaneGeometry(4.6,2),new THREE.MeshBasicMaterial({map:muralT})),0,1.45,.04,g);add(box(4.9,.08,.08,inkMat),0,2.5,.06,g)}else decor(k,g,R0)}
 const S=1/28;
+// raised galleries inside cathedral rooms: walk the stair to reach them (room px coords)
+const LOFTS={
+ cath_nave:[{x0:-320,x1:-140,z0:-220,z1:-118,h:1.7,st:{x0:-140,x1:-78,z0:-220,z1:-150,d:'w'}},{x0:140,x1:320,z0:-220,z1:-118,h:1.7,st:{x0:78,x1:140,z0:-220,z1:-150,d:'e'}}],
+ cath_script:[{x0:-100,x1:230,z0:-180,z1:-108,h:1.8,st:{x0:-162,x1:-100,z0:-180,z1:-122,d:'e'}}],
+ cath_archive:[{x0:-230,x1:110,z0:-180,z1:-100,h:1.8,st:{x0:110,x1:172,z0:-180,z1:-122,d:'w'}}]};
+function loftH(k,x,z){const L=LOFTS[k];if(!L)return 0;const R0=RM[k],px=(x-R0.ox)/S,pz=(z-R0.oz)/S;
+  for(const l of L){if(px>=l.x0&&px<=l.x1&&pz>=l.z0&&pz<=l.z1)return l.h;const t=l.st;
+    if(px>=t.x0&&px<=t.x1&&pz>=t.z0&&pz<=t.z1)return l.h*(t.d==='w'?(t.x1-px)/(t.x1-t.x0):t.d==='e'?(px-t.x0)/(t.x1-t.x0):t.d==='n'?(t.z1-pz)/(t.z1-t.z0):(pz-t.z0)/(t.z1-t.z0))}return 0}
+function buildLoft(k,l){const R0=RM[k],ox=R0.ox,oz=R0.oz,X=v=>ox+v*S,Z=v=>oz+v*S,w=(l.x1-l.x0)*S,d=(l.z1-l.z0)*S,cx=X((l.x0+l.x1)/2),cz=Z((l.z0+l.z1)/2),h=l.h,t=l.st;
+  add(texBox(w,h,d,stoneT,w/3.4,h/3.4),cx,h/2,cz);add(box(w+.06,.1,d+.06,inkMat),cx,h+.01,cz);flat(X(l.x0)+.03,Z(l.z0)+.03,X(l.x1)-.03,Z(l.z1)-.03,floorT,h+.07,2.2);
+  // arcade on the face below the gallery
+  const na=Math.max(1,Math.round(w/1.9));for(let i=0;i<na;i++){const ax=X(l.x0)+(i+.5)*w/na;add(new THREE.Mesh(archG(Math.min(1.25,w/na-.4),h-.28),inkMat),ax,0,Z(l.z1)+.015)}
+  // balustrade: posts and a rail along every open edge
+  const rail=(x0,z0,x1,z1)=>{const L0=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L0/.55));for(let i=0;i<=n;i++)add(box(.07,.62,.07,inkMat),x0+(x1-x0)*i/n,h+.38,z0+(z1-z0)*i/n);
+    const r=add(box(L0+.08,.09,.11,inkMat),(x0+x1)/2,h+.72,(z0+z1)/2);r.rotation.y=-Math.atan2(z1-z0,x1-x0)};
+  rail(X(l.x0),Z(l.z1),X(l.x1),Z(l.z1));
+  const side=(xe,wallSide)=>{if(Math.abs(xe)>=R0.w/2-2)return;const joins=t.d==='w'?t.x1===xe||t.x0===xe:t.x0===xe||t.x1===xe;rail(X(xe),joins?Z(t.z1):Z(l.z0),X(xe),Z(l.z1))};side(l.x0);side(l.x1);
+  // the stair itself: stone steps climbing toward the gallery
+  const n=8,run=(t.d==='w'||t.d==='e')?(t.x1-t.x0)*S:(t.z1-t.z0)*S,dep=(t.d==='w'||t.d==='e')?(t.z1-t.z0)*S:(t.x1-t.x0)*S;
+  for(let i=0;i<n;i++){const sh=h*(i+1)/n,u=(i+.5)/n;let sx,sz,bw,bd;
+    if(t.d==='e'){sx=X(t.x0)+u*run;sz=Z((t.z0+t.z1)/2);bw=run/n;bd=dep}else if(t.d==='w'){sx=X(t.x1)-u*run;sz=Z((t.z0+t.z1)/2);bw=run/n;bd=dep}
+    else if(t.d==='n'){sz=Z(t.z1)-u*run;sx=X((t.x0+t.x1)/2);bw=dep;bd=run/n}else{sz=Z(t.z0)+u*run;sx=X((t.x0+t.x1)/2);bw=dep;bd=run/n}
+    add(texBox(bw,sh,bd,stoneT,.4,sh/3.4),sx,sh/2,sz);add(box(bw+.02,.05,bd+.02,inkMat),sx,sh,sz)}
+  {const y0=.38,a=t.d==='w'?X(t.x1):X(t.x0),b=t.d==='w'?X(t.x0):X(t.x1),zz=Z(t.z1),L0=Math.hypot(b-a,h),r=add(box(L0,.09,.11,inkMat),(a+b)/2,h/2+.72,zz);r.rotation.z=Math.atan2(h,b-a);
+    for(let i=1;i<n;i+=2){const u=i/n;add(box(.07,.62,.07,inkMat),a+(b-a)*u,h*u+y0,zz)}}}
 const roomPeople=[];
 Object.keys(RM).forEach((k,i)=>{const R0=RM[k],W=R0.w*S,H=R0.h*S,ox=220+i*70,oz=0;Object.assign(R0,{ox,oz,W,H});
   const void0=add(new THREE.Mesh(new THREE.PlaneGeometry(70,90),inkMat),ox,.004,oz);void0.rotation.x=-Math.PI/2;
@@ -758,11 +786,12 @@ Object.keys(RM).forEach((k,i)=>{const R0=RM[k],W=R0.w*S,H=R0.h*S,ox=220+i*70,oz=
   else for(const s of[-1,1]){add(lipM(lip),ox+s*(.8+lip/2),.22,oz+H/2+.17);add(box(lip+.04,.08,.39,inkMat),ox+s*(.8+lip/2),.47,oz+H/2+.17);solid(ox+s*.8,oz+H/2,ox+s*(W/2+.4),oz+H/2+.35)}
   solid(ox-W/2-.4,oz-H/2-.35,ox+W/2+.4,oz-H/2);solid(ox-W/2-.4,oz-H/2,ox-W/2,oz+H/2+.35);solid(ox+W/2,oz-H/2,ox+W/2+.4,oz+H/2+.35);
   if(!R0.noExit)solid(ox-1,oz+H/2+1.2,ox+1,oz+H/2+1.5);
-  for(const [it,x,y] of R0.items){const g=add(new THREE.Group(),ox+x*S,0,oz+y*S),sz=SZ[it]||[0,0];propC(it,g,sz[0]*S*2,sz[1]*S*2);
+  if(LOFTS[k])for(const l of LOFTS[k])buildLoft(k,l);
+  for(const [it,x,y] of R0.items){const g=add(new THREE.Group(),ox+x*S,loftH(k,ox+x*S,oz+y*S),oz+y*S),sz=SZ[it]||[0,0];propC(it,g,sz[0]*S*2,sz[1]*S*2);
     if(SZ[it]&&it!=='rug')solid(ox+x*S-sz[0]*S,oz+y*S-sz[1]*S,ox+x*S+sz[0]*S,oz+y*S+sz[1]*S)}
-  for(const [d,x] of R0.wall)decorC(d,add(new THREE.Group(),ox+x*S,0,oz-H/2),R0);
+  for(const [d,x] of R0.wall)decorC(d,add(new THREE.Group(),ox+x*S,loftH(k,ox+x*S,oz-H/2+.3),oz-H/2),R0);
   if(R0.ward){for(const x of[-150,150]){const b=add(new THREE.Mesh(new THREE.PlaneGeometry(.85,1.3),EMB[R0.ward]),ox+x*S,1.7,oz-H/2+.15)}}
-  for(const [x,y,n,lines] of R0.objs)spots.push({x:ox+x*S,z:oz+y*S,r:1.7,kind:'door',name:n,lines});
+  for(const [x,y,n,lines] of R0.objs)spots.push({x:ox+x*S,z:oz+y*S,r:1.7,kind:'door',name:n,lines,lh:loftH(k,ox+x*S,oz+y*S)});
   for(const p of R0.ppl)roomPeople.push(Object.assign({},p,{wx:ox+p.x*S,wz:oz+p.y*S,ward:R0.ward}));
   if(!R0.noExit)spots.push({x:ox,z:oz+H/2,r:1.4,kind:'leave',name:'Leave',room:k});
   // doorways between chambers
@@ -854,7 +883,7 @@ for(const f of flames)f.userData.dyn=1;
 
 // ---------- input & UI ----------
 const $=id=>document.getElementById(id);
-const keys={};let jumpQ=false;const JP={y:0,vy:0};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started)openPlaces()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};let jumpQ=false;const JP={y:0,vy:0};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started){if($('places').hidden)openMap();else closeMap()}if(k==='escape'&&!$('places').hidden)closeMap()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let joy=null,started=false;const stick=$('stick'),knob=$('knob');
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
@@ -883,21 +912,80 @@ let lastLabel='';
 
 // ---------- minimap and places ----------
 const PLACES=[['The South Gate',0,q(790)],['The Well Plaza',0,q(250)],['The Great Codex',0,q(-805)],['Rubric’s Tower',q(760),q(-620)],['The Ochre Lodge',q(-330),q(600)],['The Ultramarine Lodge',q(-800),q(0)],['The Vermilion Lodge',q(-760),q(-600)],['The Margins camps',q(-850),q(750)]];
-const mc=$('mini'),mx=mc.getContext('2d'),MX0=q(-1200),MX1=q(1200),MZ0=q(-1200),MZ1=q(920),ms=Math.min(236/(MX1-MX0),236/(MZ1-MZ0)),mp=(x,z)=>[(x-MX0)*ms+(236-(MX1-MX0)*ms)/2,(z-MZ0)*ms+(236-(MZ1-MZ0)*ms)/2];
-const mbase=document.createElement('canvas');mbase.width=mbase.height=236;
-{const g=mbase.getContext('2d');g.fillStyle='#f3eee2';g.fillRect(0,0,236,236);
+const mc=$('mini'),mx=mc.getContext('2d'),MX0=q(-1200),MX1=q(1200),MZ0=q(-1200),MZ1=q(920);
+function mkMP(N){const s0=Math.min(N/(MX1-MX0),N/(MZ1-MZ0)),ax=(N-(MX1-MX0)*s0)/2,az=(N-(MZ1-MZ0)*s0)/2;return[(x,z)=>[(x-MX0)*s0+ax,(z-MZ0)*s0+az],s0]}
+const [mp,ms]=mkMP(236);
+function drawCity(g,N){const [mp,ms]=mkMP(N),k=N/236;g.fillStyle='#f3eee2';g.fillRect(0,0,N,N);
  const R2=(x0,z0,x1,z1)=>{const [a,b]=mp(x0,z0),[c,d]=mp(x1,z1);g.fillRect(a,b,c-a,d-b)};
  g.fillStyle='#e2dac6';R2(q(CAPW.x0),q(CAPW.y0),q(CAPW.x1),q(CAPW.y1));
  g.fillStyle='#f6f2e8';for(const r of STREETS)R2(r[0],r[1],r[2],r[3]);
  {const [a,b]=mp(0,q(150));g.beginPath();g.ellipse(a,b,q(250)*ms,q(165)*ms,0,0,7);g.fill()}
  g.fillStyle='#141210';for(const b of BLD)R2(b.x0,b.z0,b.x1,b.z1);R2(-11,CODEXZ-11.2,11,CODEXZ);
- {const [a,b]=mp(0,CODEXZ-7);g.beginPath();g.arc(a,b,3.9*ms,0,7);g.fill()}{const [a,b]=mp(q(760),q(-684));g.beginPath();g.arc(a,b,1.6*ms+1,0,7);g.fill()}{const [a,b]=mp(0,q(150));g.strokeStyle='#141210';g.lineWidth=1.4;g.beginPath();g.arc(a,b,3.2*ms,0,7);g.stroke()}
- g.lineWidth=3;g.strokeStyle='#141210';{const [a,b]=mp(q(CAPW.x0),q(CAPW.y0)),[c,d]=mp(q(CAPW.x1),q(CAPW.y1));g.strokeRect(a,b,c-a,d-b);const [e]=mp(-3.2,0),[f]=mp(3.2,0);g.strokeStyle='#f3eee2';g.beginPath();g.moveTo(e,d);g.lineTo(f,d);g.stroke()}}
-function drawMini(){mx.drawImage(mbase,0,0);if(room)return;const [a,b]=mp(P.x,P.z);mx.save();mx.translate(a,b);mx.rotate(Math.atan2(P.fx,-P.fz));mx.fillStyle='#a3161a';mx.strokeStyle='#141210';mx.lineWidth=2;mx.beginPath();mx.moveTo(0,-7);mx.lineTo(5,5);mx.lineTo(-5,5);mx.closePath();mx.fill();mx.stroke();mx.restore()}
-$('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
-function openPlaces(){if(room||busy)return;$('places').hidden=false}
-$('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PLACES[+b.dataset.i];$('places').hidden=true;fadeTo(()=>{P.x=p[1];P.z=p[2];P.fx=0;P.fz=-1})};
-mc.onclick=openPlaces;$('pclose').onclick=()=>{$('places').hidden=true};
+ {const [a,b]=mp(0,CODEXZ-7);g.beginPath();g.arc(a,b,3.9*ms,0,7);g.fill()}{const [a,b]=mp(q(760),q(-684));g.beginPath();g.arc(a,b,1.6*ms+k,0,7);g.fill()}{const [a,b]=mp(0,q(150));g.strokeStyle='#141210';g.lineWidth=1.4*k;g.beginPath();g.arc(a,b,3.2*ms,0,7);g.stroke()}
+ g.lineWidth=3*k;g.strokeStyle='#141210';{const [a,b]=mp(q(CAPW.x0),q(CAPW.y0)),[c,d]=mp(q(CAPW.x1),q(CAPW.y1));g.strokeRect(a,b,c-a,d-b);const [e]=mp(-3.2,0),[f]=mp(3.2,0);g.strokeStyle='#f3eee2';g.beginPath();g.moveTo(e,d);g.lineTo(f,d);g.stroke();
+  // the sealed Hollow Gate, top left
+  const [hx,hz]=mp(q(-820),q(CAPW.y0));g.fillStyle='#9b1d2a';g.beginPath();g.arc(hx,hz,3.2*k,0,7);g.fill()}}
+const mbase=document.createElement('canvas');mbase.width=mbase.height=236;drawCity(mbase.getContext('2d'),236);
+function arrow(g,a,b,ang,k){g.save();g.translate(a,b);g.rotate(ang);g.fillStyle='#a3161a';g.strokeStyle='#141210';g.lineWidth=2*k;g.beginPath();g.moveTo(0,-7*k);g.lineTo(5*k,5*k);g.lineTo(-5*k,5*k);g.closePath();g.fill();g.stroke();g.restore()}
+// where the player is on the city map (inside a house: its door)
+function cityPos(){if(!room)return[P.x,P.z,Math.atan2(P.fx,-P.fz)];const d=spots.find(q2=>q2.kind==='enter'&&q2.room===room);return d?[d.x,d.z,Math.PI]:[P.x,P.z,0]}
+
+// ---------- the Great Codex, as a dungeon map ----------
+// rooms laid out on three floors, in map units (1u = 220 room px)
+const CMAP={cath_nave:[0,0,0],cath_sanct:[0,0,-2.25],cath_chapel:[0,-2.75,0],cath_vestry:[0,2.75,0],cath_script:[0,-2.62,-2.25],cath_archive:[0,2.62,-2.25],
+  cath_seven:[1,0,-2.25],cath_bell:[1,2.75,0],cath_crypt:[-1,-2.75,0],cath_reliq:[-1,-.4,0]};
+const SHORTN={cath_nave:'Nave',cath_sanct:'Sanctuary',cath_chapel:'Chapel',cath_vestry:'Vestry',cath_script:'Scriptorium',cath_archive:'Archive',cath_seven:'Hall of the Seven',cath_bell:'Bell Tower',cath_crypt:'Crypt',cath_reliq:'Reliquary'};
+const FLOORS={1:'Upper floor',0:'Ground floor','-1':'The Crypt'},CSEEN=new Set();
+function drawDungeon(g,N,fl,mini){const k=N/236;g.fillStyle='#f3eee2';g.fillRect(0,0,N,N);
+  const rooms=Object.keys(CMAP).filter(r=>CMAP[r][0]===fl);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(const r of rooms){const [,cx,cz]=CMAP[r],hw=RM[r].w/440,hh=RM[r].h/440;x0=Math.min(x0,cx-hw);x1=Math.max(x1,cx+hw);z0=Math.min(z0,cz-hh);z1=Math.max(z1,cz+hh)}
+  const top=(mini?30:8)*k,pad=12*k,sc=Math.min((N-2*pad)/(x1-x0),(N-top-pad)/(z1-z0)),ox=(N-(x1-x0)*sc)/2-x0*sc,oz=top+(N-top-pad-(z1-z0)*sc)/2-z0*sc,M=(x,z)=>[ox+x*sc,oz+z*sc];
+  g.fillStyle='#141210';g.textAlign='center';g.textBaseline='middle';g.font=`${(mini?19:24)*k}px "IM Fell English SC",serif`;if(mini)g.fillText(FLOORS[fl],N/2,16*k);
+  const known=r=>CSEEN.has(r)||RM[r].links.some(L=>CSEEN.has(L.to)&&RM[L.to].links.some(B=>B.to===r));
+  // doorways first, then rooms on top
+  for(const r of rooms){if(!known(r))continue;const [,cx,cz]=CMAP[r],R0=RM[r],hw=R0.w/440,hh=R0.h/440;
+    for(const L of R0.links){if(L.stair)continue;const p=L.p/220;let a,b,c,d;
+      if(L.s==='n'){a=c=cx+p;b=cz-hh;d=b-.36}else if(L.s==='s'){a=c=cx+p;b=cz+hh;d=b+.36}else if(L.s==='w'){b=d=cz+p;a=cx-hw;c=a-.36}else{b=d=cz+p;a=cx+hw;c=a+.36}
+      const [A,B]=M(a,b),[C,D]=M(c,d);g.strokeStyle='#141210';g.lineWidth=7*k;g.beginPath();g.moveTo(A,B);g.lineTo(C,D);g.stroke();g.strokeStyle='#f3eee2';g.lineWidth=3*k;g.stroke();
+      if(L.locked){g.fillStyle='#9b1d2a';g.beginPath();g.arc((A+C)/2,(B+D)/2,4.5*k,0,7);g.fill()}}}
+  for(const r of rooms){const [,cx,cz]=CMAP[r],R0=RM[r],hw=R0.w/440,hh=R0.h/440,[a,b]=M(cx-hw,cz-hh),w=hw*2*sc,h=hh*2*sc,seen=CSEEN.has(r),here=r===room;
+    if(!seen&&!known(r))continue;
+    if(!seen){g.setLineDash([4*k,4*k]);g.strokeStyle='#141210';g.lineWidth=1.6*k;g.strokeRect(a,b,w,h);g.setLineDash([]);g.fillStyle='#141210';g.font=`${18*k}px "IM Fell English SC",serif`;g.fillText('?',a+w/2,b+h/2);continue}
+    g.fillStyle=here?'#e2dac6':'#f6f2e8';g.fillRect(a,b,w,h);
+    if(R0.cave){g.save();g.beginPath();g.rect(a,b,w,h);g.clip();g.strokeStyle='rgba(20,18,16,.18)';g.lineWidth=1*k;for(let i=-h;i<w;i+=6*k){g.beginPath();g.moveTo(a+i,b+h);g.lineTo(a+i+h,b);g.stroke()}g.restore()}
+    // galleries: cross-hatched, with their stairs as rungs
+    for(const l of LOFTS[r]||[]){const u=v=>v/220,[la,lb]=M(cx+u(l.x0),cz+u(l.z0)),[lc,ld]=M(cx+u(l.x1),cz+u(l.z1));g.save();g.beginPath();g.rect(la,lb,lc-la,ld-lb);g.clip();g.strokeStyle='rgba(20,18,16,.35)';g.lineWidth=1*k;
+      for(let i=-(ld-lb);i<lc-la;i+=5*k){g.beginPath();g.moveTo(la+i,ld);g.lineTo(la+i+(ld-lb),lb);g.stroke()}g.restore();g.strokeStyle='#141210';g.lineWidth=1.4*k;g.strokeRect(la,lb,lc-la,ld-lb);
+      const t=l.st,[sa,sb]=M(cx+u(t.x0),cz+u(t.z0)),[sc2,sd]=M(cx+u(t.x1),cz+u(t.z1));g.strokeRect(sa,sb,sc2-sa,sd-sb);for(let i=1;i<5;i++){const v=sa+(sc2-sa)*i/5;g.beginPath();g.moveTo(v,sb);g.lineTo(v,sd);g.stroke()}}
+    // stairs to other floors
+    for(const L of R0.links){if(!L.stair)continue;const p=L.p/220;let sx,sz;if(L.s==='n'){sx=cx+p;sz=cz-hh+.2}else if(L.s==='s'){sx=cx+p;sz=cz+hh-.2}else if(L.s==='w'){sx=cx-hw+.2;sz=cz+p}else{sx=cx+hw-.2;sz=cz+p}
+      const [A,B]=M(sx,sz),q2=7*k;g.fillStyle='#141210';g.fillRect(A-q2,B-q2,q2*2,q2*2);g.strokeStyle='#f3eee2';g.lineWidth=1.3*k;for(let i=1;i<4;i++){g.beginPath();g.moveTo(A-q2+i*q2/2,B-q2+2*k);g.lineTo(A-q2+i*q2/2,B+q2-2*k);g.stroke()}
+      if(!mini){g.fillStyle='#141210';g.font=`${15*k}px "IM Fell English SC",serif`;g.fillText(L.stair==='up'?'▲ up':'▼ down',A,B+(L.s==='n'?-q2-8*k:q2+9*k))}}
+    g.strokeStyle='#141210';g.lineWidth=(here?4:2.6)*k;g.strokeRect(a,b,w,h);
+    if(!mini){g.fillStyle='#141210';g.font=`${Math.min(17,w/8/k)*k}px "IM Fell English SC",serif`;const nm=SHORTN[r];g.fillText(nm,a+w/2,b+h/2+(LOFTS[r]?h*.18:0))}}
+  if(room&&CMAP[room]&&CMAP[room][0]===fl){const [,cx,cz]=CMAP[room],R0=RM[room],[A,B]=M(cx+(P.x-R0.ox)/S/220,cz+(P.z-R0.oz)/S/220);arrow(g,A,B,Math.atan2(P.fx,-P.fz),k*(mini?1.1:1))}}
+
+function drawMini(){if(room&&RM[room].cath)return drawDungeon(mx,236,CMAP[room][0],true);mx.drawImage(mbase,0,0);const [x,z,a]=cityPos(),[u,v]=mp(x,z);arrow(mx,u,v,a,1)}
+
+// ---------- the big map: tap the minimap ----------
+const BN=680,bm=$('bigmap'),bx=bm.getContext('2d');bm.width=bm.height=BN;let mapFl=null,mapHits=[];
+function drawBig(){mapHits=[];const k=BN/236;
+  if(mapFl!==null){drawDungeon(bx,BN,mapFl,false);$('ptabs').hidden=false;$('ptitle').textContent='The Great Codex';$('phint').textContent='Rooms you have not entered are marked ?';
+    [...$('ptabs').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===mapFl));return}
+  $('ptabs').hidden=true;$('ptitle').textContent='Illumina';$('phint').textContent=room?'Leave this room to travel':'Tap a place to travel there';
+  drawCity(bx,BN);const [M]=mkMP(BN);
+  bx.font='25px "IM Fell English SC",serif';bx.textBaseline='middle';bx.lineJoin='round';
+  PLACES.forEach((p,i)=>{const [a,b]=M(p[1],p[2]),left=a>BN*.62;bx.fillStyle='#141210';bx.beginPath();bx.moveTo(a,b-7);bx.lineTo(a+7,b);bx.lineTo(a,b+7);bx.lineTo(a-7,b);bx.closePath();bx.fill();
+    const nm=p[0].replace(/^The /,''),tx=left?a-12:a+12,ty=b+(p[2]>q(700)?-16:0);bx.textAlign=left?'right':'left';bx.strokeStyle='#f3eee2';bx.lineWidth=7;bx.strokeText(nm,tx,ty);bx.fillText(nm,tx,ty);
+    const w=bx.measureText(nm).width;mapHits.push({i,x0:Math.min(a-14,left?tx-w:tx),x1:Math.max(a+14,left?tx:tx+w),y0:ty-18,y1:ty+18})});
+  {const [hx,hz]=M(q(-820),q(CAPW.y0));bx.font='19px "IM Fell English SC",serif';bx.textAlign='left';bx.strokeText('Hollow Gate · sealed',hx+10,hz+20);bx.fillStyle='#9b1d2a';bx.fillText('Hollow Gate · sealed',hx+10,hz+20)}
+  const [x,z,a]=cityPos(),[u,v]=M(x,z);arrow(bx,u,v,a,k*.7)}
+function openMap(){if(busy||!started)return;mapFl=room&&RM[room].cath?CMAP[room][0]:null;$('places').hidden=false;joy=null;stick.style.display='none';busy=true;drawBig()}
+function closeMap(){$('places').hidden=true;busy=false}
+bm.onclick=e=>{if(mapFl!==null||room)return;const r=bm.getBoundingClientRect(),x=(e.clientX-r.left)*BN/r.width,y=(e.clientY-r.top)*BN/r.height;
+  const h=mapHits.find(m=>x>=m.x0&&x<=m.x1&&y>=m.y0&&y<=m.y1);if(!h)return;const p=PLACES[h.i];closeMap();fadeTo(()=>{P.x=p[1];P.z=p[2];P.fx=0;P.fz=-1})};
+$('ptabs').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;mapFl=+b.dataset.f;drawBig()};
+mc.onclick=openMap;$('pclose').onclick=closeMap;
 
 // ---------- resize, fonts ----------
 const CAMDIR=new THREE.Vector3(0,15,13).normalize();let camD=60;
@@ -914,20 +1002,20 @@ function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Ma
 function goRoom(k){const r=RM[k];room=k;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1;snap=true}
 let last=performance.now(),t=0,miniT=0;const cam=new THREE.Vector3(0,60,90),camLook=new THREE.Vector3();
 const WARD={yellow:['The Ochre Ward','bakers, inns, forges and candlelight'],blue:['The Ultramarine Ward','maps, books and the letter school'],red:['The Vermilion Ward','the devout, in the shadow of the Codex']};
-function whereAmI(){if(room)return[RM[room].n,RM[room].cath?'inside the Great Codex':'inside'];if(P.z>q(CAPW.y1)+1)return['The Vale road','outside the South Gate'];
+function whereAmI(){if(room)return[RM[room].n,RM[room].cath?(loftH(room,P.x,P.z)>1?'up in the gallery':'inside the Great Codex'):'inside'];if(P.z>q(CAPW.y1)+1)return['The Vale road','outside the South Gate'];
   if(P.z>q(740))return['The Margins','pilgrims, beggars and candles by the wall'];if(P.z<q(-650)&&Math.abs(P.x)<q(420))return['The Great Codex','the cathedral of the Order'];
   if(((P.x/q(250))**2+((P.z-q(150))/q(165))**2)<1)return['The Well Plaza','where every road bends'];if(Math.abs(P.x)<q(100))return['The Avenue of Letters','tiled, one letter at a time'];return WARD[capDist(P.x*20/K,P.z*20/K)]}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
   const moving=started&&!dlg&&!busy&&ml>.08;
-  if(moving){const o={x:P.x+mvx*6.8*dt,z:P.z+mvz*6.8*dt};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mvx;P.fz=mvz}
+  if(moving){const o={x:P.x+mvx*6.8*dt,z:P.z+mvz*6.8*dt};collide(o,.42);if(room&&LOFTS[room]){const h0=loftH(room,P.x,P.z);if(Math.abs(loftH(room,o.x,P.z)-h0)>.4)o.x=P.x;if(Math.abs(loftH(room,o.x,o.z)-h0)>.4)o.z=P.z}P.x=o.x;P.z=o.z;P.fx=mvx;P.fz=mvz}
   if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
-  const hy=room?0:heightAt(P.x,P.z);hero.position.set(P.x,hy+JP.y,P.z);
+  const hy=room?loftH(room,P.x,P.z):heightAt(P.x,P.z);if(room&&RM[room].cath)CSEEN.add(room);hero.position.set(P.x,hy+JP.y,P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
-  robeTick(dt,moving,t);inkSteps(dt,moving,null);feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
+  robeTick(dt,moving,t);inkSteps(dt,moving,room&&LOFTS[room]?(x,z)=>loftH(room,x,z):null);feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
   placeShadow(heroSh,P.x,P.z,.8*(1-Math.min(.5,JP.y*.15)),1.25*(1-Math.min(.5,JP.y*.15)));heroSh.position.y=.021+hy;
   // citizens walk their street, pause, and turn to whoever talks to them
   for(const w of walkers){const n=w.n,dp=Math.hypot(P.x-n.x,P.z-n.z),talking=dlg&&dlg.s.npc===n;let mv=false;
@@ -944,7 +1032,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   for(const p of pigeons){p.p.rotation.x=Math.max(0,Math.sin(t*3+p.ph))*.5;p.p.position.y=0}
   for(const p of pages){p.rotation.z=-((t*.08)%1)*Math.PI}
   // nearest thing to talk to or enter
-  let best=null,bd=1e9;for(const s of spots){const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
+  let best=null,bd=1e9;const curH=room?loftH(room,P.x,P.z):0;for(const s of spots){if(s.lh!==undefined&&Math.abs(curH-s.lh)>.6)continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
   near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name:near.kind==='enter'?'Enter · '+near.name:near.kind==='leave'?'Leave':near.kind==='exit'?'Open · '+near.name:near.kind==='link'?(near.locked?'A sealed door':'Go · '+near.name):near.name):'';
   if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
   if(dlg&&dlg.s.r<99&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
@@ -963,7 +1051,7 @@ requestAnimationFrame(frame);
 const FROM=new URLSearchParams(location.search).get('from');
 if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=0;P.z=q(CAPW.y1)-3.4;P.fx=0;P.fz=-1;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','the capital of the calligraphic order')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer};
+if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer,openMap,closeMap,loftH,CSEEN,get started(){return started}};
 }
 </script>
 </body>
