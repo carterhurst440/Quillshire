@@ -7,7 +7,7 @@
 <title>Illumina in 3D</title>
 <meta name="claude:search" content="A walkable 3D look test of Illumina, the walled capital of the calligraphic Order in Quillshire, built with Three.js. A small hooded hero walks letter-tile avenues through five wards, the Margins camps by the South Gate, the Well Plaza, guild lodges and shops with interiors, Lord Rubric's red tower, and the Great Codex, a cathedral built like an open book with linked chambers inside.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pinyon+Script&family=Special+Elite&family=VT323&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#f3eee2;--ink:#141210;--glow:#f2c14e}
 *{box-sizing:border-box;min-width:0}
@@ -37,6 +37,18 @@ canvas{display:block}
 #dlg b{display:block;font:400 19px "IM Fell English SC",serif;margin-bottom:4px}
 #dlg p{margin:0;font-size:17px;min-height:2.8em}
 #dlg small{display:block;text-align:right;font-style:italic;font-size:13px;opacity:.65;margin-top:4px}
+#dlg{position:fixed}
+#dlg.f-ink{border-radius:14px 6px 16px 8px/8px 14px 6px 16px;border-width:2.4px}
+#dlg.f-ink p{font:500 25px/1.2 Caveat,"IM Fell English",cursive}#dlg.f-ink b{font:700 21px Caveat,cursive;letter-spacing:.02em}
+#dlg.f-zealot{background:#f3efe2;border:3px double #8a6a1f;box-shadow:0 0 0 5px #f3efe2,0 0 0 7px #8a6a1f,6px 6px 0 7px rgba(20,20,20,.35);padding:18px 26px 14px}
+#dlg.f-zealot::before,#dlg.f-zealot::after{content:"❦";position:absolute;top:2px;font-size:20px;color:#8a6a1f}#dlg.f-zealot::before{left:8px;transform:scaleX(-1)}#dlg.f-zealot::after{right:8px}
+#dlg.f-zealot p{font:30px/1.15 "Pinyon Script",cursive;color:#1a1408}#dlg.f-zealot b{font:600 13px "IM Fell English SC",serif;letter-spacing:.3em;color:#8a6a1f;text-align:center;text-transform:uppercase}#dlg.f-zealot small{color:#8a6a1f}
+#dlg.f-print{background:#fbfaf6;border-radius:2px;border:1.6px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background-image:repeating-linear-gradient(transparent 0 25px,rgba(40,70,200,.12) 25px 26px)}
+#dlg.f-print p{font:17px/26px "Special Elite","Courier New",monospace}#dlg.f-print b{font:15px "Special Elite",monospace;letter-spacing:.14em;border-bottom:1.5px solid var(--ink);display:inline-block;padding-bottom:2px;text-transform:uppercase}#dlg.f-print small{font:12px "Special Elite",monospace;font-style:normal}
+#dlg.f-led{background:#0b0f14;color:#6ff;border:2px solid #2a3a44;border-radius:10px;box-shadow:0 0 18px rgba(102,255,255,.35),4px 4px 0 #000;background-image:repeating-linear-gradient(rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+#dlg.f-led p{font:26px/1.05 VT323,monospace;text-shadow:0 0 6px #6ff,0 0 14px rgba(102,255,255,.6)}#dlg.f-led p::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
+#dlg.f-led b{font:20px VT323,monospace;color:#bff;letter-spacing:.12em;text-shadow:0 0 6px #6ff}#dlg.f-led small{font:16px VT323,monospace;font-style:normal;color:#6ff;opacity:.7}
+@keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){#dlg.f-led p::after{animation:none}}
 #fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
@@ -757,7 +769,7 @@ function person(name,x,z,look,lines,sash,dyn=true){
   if(sash){let sm=sashMat[sash]||paperMat;if(sash==='ward'||sash==='gold'){sm=new THREE.MeshBasicMaterial({color:PAPER});TINT.push([sm,sash==='gold'?WCOL.order:WCOL[capDist(x*20/K,z*20/K)]])}const m=sash==='gold'?(()=>{const g2=new THREE.Group();g2.add(new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.05),sm));const o2=new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.05),outMat);o2.scale.setScalar(1.25);g2.add(o2);return g2})():new THREE.Mesh(new THREE.BoxGeometry(.11,.95,.05),sm);add(m,0,.62,.3,b).rotation.z=.75;m.position.x=.02;
     if(sash!=='gold')add(new THREE.Mesh(new THREE.BoxGeometry(.13,.97,.03),inkMat),0,.62,.29,b).rotation.z=.75}
   const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);sh.userData.dyn=1;placeShadow(sh,x,z,.75,1.15);
-  const n={g,b,sh,name,lines,x,z,ph:R(0,6)};npcs.push(n);spots.push({x,z,r:2.2,kind:'npc',name,lines,npc:n});return n}
+  const n={g,b,sh,name,lines,x,z,ph:R(0,6)};npcs.push(n);spots.push({x,z,r:2.2,f:/cleric|noble|Order|Rubric|warden|steward|deacon|archivist|sister|monk|crier|guard/i.test(name)?'zealot':'ink',kind:'npc',name,lines,npc:n});return n}
 const shG=new THREE.PlaneGeometry(1,1);
 function placeShadow(m,x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);m.position.set(x+SD.x*len*.36,.021,z+SD.y*len*.36);m.rotation.set(-Math.PI/2,0,a);m.scale.set(w,len,1)}
 
@@ -820,13 +832,13 @@ function bulbColours(t){const n=BULBS.length,g=new THREE.Color(GLOW);for(let i=0
 let near=null,dlg=null,room=null,snap=false,busy=false;
 const P={x:0,z:q(790),fx:0,fz:-1};
 function fadeTo(fn){$('fade').classList.add('on');$('act').hidden=true;lastLabel='';joy=null;stick.style.display='none';busy=true;setTimeout(()=>{fn();snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260)}
-function say(name,lines){dlg={s:{name,lines,x:P.x,z:P.z,r:99},i:0};$('dlg').querySelector('b').textContent=name;$('dlg').querySelector('p').textContent=lines[0];$('dlg').hidden=false;$('act').hidden=true}
+function say(name,lines){dlg={s:{name,lines,x:P.x,z:P.z,r:99},i:0};$('dlg').className='';$('dlg').querySelector('b').textContent=name;$('dlg').querySelector('p').textContent=lines[0];$('dlg').hidden=false;$('act').hidden=true}
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;const sp=near;
   if(sp.kind==='enter')return fadeTo(()=>{const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1});
   if(sp.kind==='leave')return fadeTo(()=>{room=null;const d=spots.find(q2=>q2.kind==='enter'&&q2.room===sp.room);P.x=d.x;P.z=d.z+.6;P.fx=0;P.fz=1});
   if(sp.kind==='link'){if(sp.locked)return say('A sealed door',[sp.locked]);const L=RM[sp.room].links[sp.li];return fadeTo(()=>{const a=linkArrive(L.to,sp.room);room=L.to;P.x=a[0];P.z=a[1];P.fx=a[2];P.fz=a[3]})}
-  dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
+  dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;
 let lastLabel='';
 

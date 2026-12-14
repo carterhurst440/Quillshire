@@ -6,7 +6,7 @@
 <title>Nibwick in 3D</title>
 <meta name="claude:search" content="A walkable 3D look test of Nibwick, a walled ink-on-paper village, built with Three.js. A small hooded hero wanders cobbled lanes past a cottage, an inn, shops, a keep, a scriptorium and a manor hall, talks to the inky villagers, and walks out the north gate or down to the dock. Hatched shading, woodcut stone walls, black shingle roofs and glowing yellow windows give it a pen-and-ink illustration look, like a storybook town explorer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pinyon+Script&family=Special+Elite&family=VT323&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#f3eee2;--ink:#141210;--glow:#f2c14e}
 *{box-sizing:border-box;min-width:0}
@@ -24,12 +24,26 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #place i{font-size:15px;opacity:.75}
 #act{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:11px 26px;min-height:48px;border-radius:3px 10px 4px 9px;white-space:nowrap;cursor:pointer}
 #act[hidden]{display:none}
+#colbtn{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));min-width:104px;min-height:42px;font:18px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#colbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}#colbtn[hidden]{display:none}
 #act:focus-visible,.card button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 #dlg{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border:2.5px solid var(--ink);border-radius:4px 12px 5px 10px;padding:14px 18px 12px;box-shadow:5px 6px 0 var(--ink);cursor:pointer}
 #dlg[hidden]{display:none}
 #dlg b{display:block;font:400 19px "IM Fell English SC",serif;margin-bottom:4px}
 #dlg p{margin:0;font-size:17px;min-height:2.8em}
 #dlg small{display:block;text-align:right;font-style:italic;font-size:13px;opacity:.65;margin-top:4px}
+#dlg{position:fixed}
+#dlg.f-ink{border-radius:14px 6px 16px 8px/8px 14px 6px 16px;border-width:2.4px}
+#dlg.f-ink p{font:500 25px/1.2 Caveat,"IM Fell English",cursive}#dlg.f-ink b{font:700 21px Caveat,cursive;letter-spacing:.02em}
+#dlg.f-zealot{background:#f3efe2;border:3px double #8a6a1f;box-shadow:0 0 0 5px #f3efe2,0 0 0 7px #8a6a1f,6px 6px 0 7px rgba(20,20,20,.35);padding:18px 26px 14px}
+#dlg.f-zealot::before,#dlg.f-zealot::after{content:"❦";position:absolute;top:2px;font-size:20px;color:#8a6a1f}#dlg.f-zealot::before{left:8px;transform:scaleX(-1)}#dlg.f-zealot::after{right:8px}
+#dlg.f-zealot p{font:30px/1.15 "Pinyon Script",cursive;color:#1a1408}#dlg.f-zealot b{font:600 13px "IM Fell English SC",serif;letter-spacing:.3em;color:#8a6a1f;text-align:center;text-transform:uppercase}#dlg.f-zealot small{color:#8a6a1f}
+#dlg.f-print{background:#fbfaf6;border-radius:2px;border:1.6px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background-image:repeating-linear-gradient(transparent 0 25px,rgba(40,70,200,.12) 25px 26px)}
+#dlg.f-print p{font:17px/26px "Special Elite","Courier New",monospace}#dlg.f-print b{font:15px "Special Elite",monospace;letter-spacing:.14em;border-bottom:1.5px solid var(--ink);display:inline-block;padding-bottom:2px;text-transform:uppercase}#dlg.f-print small{font:12px "Special Elite",monospace;font-style:normal}
+#dlg.f-led{background:#0b0f14;color:#6ff;border:2px solid #2a3a44;border-radius:10px;box-shadow:0 0 18px rgba(102,255,255,.35),4px 4px 0 #000;background-image:repeating-linear-gradient(rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+#dlg.f-led p{font:26px/1.05 VT323,monospace;text-shadow:0 0 6px #6ff,0 0 14px rgba(102,255,255,.6)}#dlg.f-led p::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
+#dlg.f-led b{font:20px VT323,monospace;color:#bff;letter-spacing:.12em;text-shadow:0 0 6px #6ff}#dlg.f-led small{font:16px VT323,monospace;font-style:normal;color:#6ff;opacity:.7}
+@keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){#dlg.f-led p::after{animation:none}}
 #fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
@@ -46,6 +60,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="grain"></div>
 <div id="place"><b>Nibwick</b><i>Three.js look test</i></div>
 <button id="act" hidden></button>
+<button id="colbtn" hidden aria-pressed="false">Colour</button>
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
 <div id="fade"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -72,7 +87,7 @@ const R=(a,b)=>a+Math.random()*(b-a);
 // ---------- materials ----------
 const L=new THREE.Vector3(-.6,.7,.45).normalize();
 const SD=new THREE.Vector2(-L.x,-L.z).normalize();
-const U={uL:{value:L},uPR:{value:pr},uPaper:{value:new THREE.Color(PAPER)},uInk:{value:new THREE.Color(INK)},uT:{value:0}};
+const U={uL:{value:L},uPR:{value:pr},uPaper:{value:new THREE.Color(PAPER)},uInk:{value:new THREE.Color(INK)},uT:{value:0},uCol:{value:0},uWash:{value:new THREE.Color('#f6e8c8')}};
 const instV=`
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
@@ -80,14 +95,14 @@ p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
 const hatchMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
 vertexShader:`varying vec3 vN;void main(){vec4 p=vec4(position,1.);vec3 n=normal;${instV}
 vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*modelViewMatrix*p;}`,
-fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;
+fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;uniform vec3 uWash;uniform float uCol;varying vec3 vN;
 float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=0.;
 if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
 if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
 if(l<.28)k=max(k,h(p.x,3.5,.2));
 if(l<.1)k=1.;
-gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+gl_FragColor=vec4(mix(mix(uPaper,uWash,uCol),mix(uInk,uWash*.3,uCol*.7),k),1.);}`});
 const shadowMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
 vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 p=vec4(position,1.);vec3 n=normal;${instV}
 gl_Position=projectionMatrix*modelViewMatrix*p;}`,
@@ -96,7 +111,7 @@ void main(){vec2 p=gl_FragCoord.xy/uPR;float d=length(vUv-.5)*2.;if(d>1.)discard
 float hh=step(abs(fract((p.x-p.y)/4.)-.5),.2);if(d>.55&&hh<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
 const seaMat=new THREE.ShaderMaterial({uniforms:U,
 vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform float uT;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;
+fragmentShader:`uniform float uT;uniform float uCol;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;
 void main(){float z=vW.z-41.;float shore=.9*sin(uT*.55+vW.x*.035)+.45*sin(uT*.21);if(z<shore-.08)discard;float fz=z-shore;
 float wv=vW.z+sin(vW.x*.3+uT*1.1)*.45+sin(vW.x*.09-uT*.5)*.7;
 float ln=step(abs(fract(wv/2.6)-.5),.009+clamp(fz*.0006,0.,.008))*step(.55,fract(vW.x/5.5+floor(wv/2.6)*.37+uT*.03))*step(1.4,fz);
@@ -104,10 +119,10 @@ float edge=step(abs(fz),.035);
 float swash=step(abs(fz-.55-.3*sin(uT*.9+vW.x*.25)),.022)*step(.35,fract(vW.x*.55+sin(vW.x*.13)*1.7));
 float foam2=step(abs(fz-1.15-.2*sin(uT*.7-vW.x*.18)),.016)*step(.6,fract(vW.x*.33+uT*.05));
 float bub=step(.985,fract(sin(dot(floor(vW.xz*4.),vec2(12.9,78.2)))*43758.5))*step(fz,.9);
-float k=max(max(ln,edge),max(max(swash,foam2),bub));gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+float k=max(max(ln,edge),max(max(swash,foam2),bub));vec3 wat=mix(vec3(.55,.8,.92),vec3(.32,.6,.84),clamp(fz*.06,0.,1.));gl_FragColor=vec4(mix(mix(uPaper,wat,uCol),mix(uInk,mix(vec3(.12,.25,.5),vec3(1.),edge+swash),uCol),k),1.);}`});
 const plankMat=new THREE.ShaderMaterial({uniforms:U,
 vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vN;varying vec3 vW;
+fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;uniform vec3 uWash;uniform float uCol;varying vec3 vN;varying vec3 vW;
 float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
 void main(){vec3 n=normalize(vN);float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;
 float along=abs(n.z)>.5?vW.x:vW.z;float row=floor(vW.y/.42);
@@ -117,7 +132,7 @@ float grain=step(abs(fract(vW.y*9.+sin(along*2.3+row)*.6)-.5),.04)*step(.75,frac
 if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
 if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
 if(l<.28)k=max(k,h(p.x,3.5,.2));
-gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+gl_FragColor=vec4(mix(mix(uPaper,uWash,uCol),mix(uInk,uWash*.3,uCol*.7),k),1.);}`});
 const polyMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
 vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`uniform float uPR;uniform vec3 uInk;void main(){vec2 p=gl_FragCoord.xy/uPR;if(step(abs(fract((p.x-p.y)/4.)-.5),.2)<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
@@ -185,8 +200,9 @@ function drawSigns(){for(const s of signs){const t=tex(340,140,(x,w,h)=>{x.fillS
 
 // ---------- doors & people (from the game) ----------
 const spots=[];
+const HOUSEW=['#f6d98e','#f2b9a2','#bcd6ee','#cfe6b8','#f5ceda','#f1e2bd'],ROOFW=['#b5483a','#4f6a8f','#5f7d4a','#c48a2c','#7c5a8e','#9b4a2c'];let houseN=0;
 function house(name,dx,dz,w,d,h,o={}){
-  const cx=dx,cz=dz-d/2,g=add(new THREE.Group(),cx,0,cz);
+  const cx=dx,cz=dz-d/2,g=add(new THREE.Group(),cx,0,cz);g.userData.wash=new THREE.Color(o.wash||HOUSEW[houseN%HOUSEW.length]);g.userData.roof=new THREE.Color(o.roofc||ROOFW[houseN++%ROOFW.length]);
   if(o.stone){const b=texBox(w,h,d,stoneT,w/3.4,h/3.4);add(b,0,h/2,0,g)}else{add(box(w,h,d,plankMat),0,h/2,0,g);add(box(w+.22,h+.1,d+.22,outMat),0,h/2,0,g);
     for(const sx of[-1,1])for(const sz of[-1,1])add(box(.24,h,.24,inkMat),sx*(w/2-.05),h/2,sz*(d/2-.05),g);
     add(box(w+.1,.2,d+.1,inkMat),0,.1,0,g);add(box(w+.1,.16,d+.1,inkMat),0,h-.08,0,g)}
@@ -220,10 +236,11 @@ const NPC_DATA=[
 const NPC_ROOM={"Grandma": "home", "Tilda the Inkmonger": "ink", "Bram the Penwright": "pen", "Hobb, innkeeper": "inn", "Captain Wren": "keep", "Lady Ines Everwritt, Townslady": "hall", "Elder Sable": "chapel", "Oona the weaver": "nbw", "Old Tam, mapmaker": "nbe"};
 const npcs=[];
 const hatchOut=(geo,s=1.08)=>{const g=new THREE.Group();g.add(new THREE.Mesh(geo,hatchMat));const o=new THREE.Mesh(geo,outMat);o.scale.setScalar(s);g.add(o);return g};
+const ROBES=[];
 function inky([name,x0,z0,look,lines]){
   const rk=NPC_ROOM[name],RMk=rk&&RM[rk];const x=RMk?RMk.ox+x0*S:x0,z=RMk?RMk.oz+z0*S:z0,n0x=x,n0z=z;
   const g=add(new THREE.Group(),x,0,z),b=add(new THREE.Group(),0,0,0,g);
-  const robe=look==='ornate'?hatchOut(new THREE.ConeGeometry(.45,1.15,12)):new THREE.Mesh(new THREE.ConeGeometry(.42,1.1,12),inkMat);add(robe,0,.55,0,b);
+  const robe=look==='ornate'?hatchOut(new THREE.ConeGeometry(.45,1.15,12)):new THREE.Mesh(new THREE.ConeGeometry(.42,1.1,12),new THREE.MeshBasicMaterial({color:INK}));if(look!=='ornate')ROBES.push([robe.material,['#3f5d8a','#7a3b3b','#4f6b3a','#6a4a7d','#8a5a2b','#2f6f6f'][ROBES.length%6]]);add(robe,0,.55,0,b);
   const head=add(new THREE.Mesh(new THREE.SphereGeometry(.31,14,10),look==='led'?new THREE.MeshBasicMaterial({color:0x7fe3ff}):inkMat),0,1.25,0,b);
   if(look==='led'){head.geometry=new THREE.BoxGeometry(.6,.48,.5);add(box(.68,.56,.44,inkMat),0,1.25,-.05,b)}
   else for(const s of[-1,1])add(new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),paperMat),.11*s,1.28,.27,b);
@@ -236,7 +253,7 @@ function inky([name,x0,z0,look,lines]){
   if(look==='goggles')for(const s of[-1,1])add(new THREE.Mesh(new THREE.TorusGeometry(.09,.03,6,12),paperMat),.12*s,1.3,.28,b);
   const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);placeShadow(sh,n0x,n0z,.75,1.15);
   circles.push({x,z,r:.45});const n={g,b,name,lines,x,z,ph:R(0,6),led:look==='led'?head:null};npcs.push(n);
-  spots.push({x,z,r:2.2,kind:'npc',name,lines,npc:n})}
+  spots.push({x,z,r:2.2,kind:'npc',name,lines,npc:n,f:look==='led'?'led':look==='goggles'?'print':look==='ornate'?'zealot':'ink'})}
 const shG=new THREE.PlaneGeometry(1,1);
 function placeShadow(m,x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);m.position.set(x+SD.x*len*.36,.02,z+SD.y*len*.36);m.rotation.set(-Math.PI/2,0,a);m.scale.set(w,len,1)}
 
@@ -253,7 +270,7 @@ flat(9,3.6,11.8,16,cobT,.011);               // to inn
 flat(-110,22,110,44,sandT,.008,4);{const g=new THREE.PlaneGeometry(220,1.4);const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xe3dac6})),0,.009,40.8);m.rotation.x=-Math.PI/2}           // beach below the terrace
 const sea=add(new THREE.Mesh(new THREE.PlaneGeometry(260,100),seaMat),0,.015,88);
 const rockG=new THREE.DodecahedronGeometry(1,1);{const p=rockG.attributes.position;for(let i=0;i<p.count;i++){const k=.85+((Math.sin(p.getX(i)*7.1+p.getY(i)*3.3+p.getZ(i)*5.7)+1)*.12);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}rockG.computeVertexNormals()}
-function boulder(x,z,s,sy=.75,ry=0){const g=add(new THREE.Group(),x,0,z);const r=add(new THREE.Mesh(rockG,hatchMat),0,s*sy*.55,0,g);r.scale.set(s,s*sy,s*.85);r.rotation.y=ry;const o=add(new THREE.Mesh(rockG,outMat),0,s*sy*.55,0,g);o.scale.set(s*1.05,s*sy*1.05,s*.9);o.rotation.y=ry;
+function boulder(x,z,s,sy=.75,ry=0){const g=add(new THREE.Group(),x,0,z);g.userData.wash=new THREE.Color('#cdbfa6');const r=add(new THREE.Mesh(rockG,hatchMat),0,s*sy*.55,0,g);r.scale.set(s,s*sy,s*.85);r.rotation.y=ry;const o=add(new THREE.Mesh(rockG,outMat),0,s*sy*.55,0,g);o.scale.set(s*1.05,s*sy*1.05,s*.9);o.rotation.y=ry;
   for(let k=0;k<3;k++){const c=add(box(s*.5,.03,.03,inkMat),R(-s*.3,s*.3),s*sy*(.7+k*.18),s*.6,g);c.rotation.z=R(-.6,.6)}shadowAt(x,z,s*1.9,s*2.1);return g}
 for(const sx of[-1,1]){let k=0;for(let z=19.5;z<60;z+=2.6){const x=sx*(38.2+R(0,2.5)+Math.max(0,z-40)*.08),s=R(2.4,3.6);boulder(x,z,s,R(.8,1.2),R(0,6));if(k++%2)boulder(x+sx*R(2.5,4),z+R(-1,1),s*R(.7,1),R(.9,1.3),R(0,6))}
   solid(sx>0?35.4:-70,19,sx>0?70:-35.4,62)}
@@ -326,9 +343,9 @@ const ship=add(new THREE.Group(),-17.75,0,51);const sails=[];
 {const L=12,HB=1.75,sec=(z)=>{const u=z/(L/2);const bow=u>0?Math.pow(u,2.2):Math.pow(-u,4);return{w:HB*Math.sqrt(Math.max(.02,1-bow))*(u<-.85?.92:1),top:1.55+.35*u*u+(u<-.6?.25:0),keel:-1.05*(1-.35*u*u)}};
  // lofted hull: ink planking with pale seams, a wale stripe and gunports
  const hullMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,vertexShader:`varying vec3 vL;varying vec3 vN;void main(){vL=position;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vL;varying vec3 vN;void main(){float seam=step(fract(vL.y/.26),.07)*step(vL.y,.75);float butt=step(fract((vL.z+floor(vL.y/.26)*.9)/2.2),.012)*step(vL.y,.75);
+  fragmentShader:`uniform vec3 uPaper;uniform vec3 uInk;uniform float uCol;varying vec3 vL;varying vec3 vN;void main(){float seam=step(fract(vL.y/.26),.07)*step(vL.y,.75);float butt=step(fract((vL.z+floor(vL.y/.26)*.9)/2.2),.012)*step(vL.y,.75);
    float wale=step(.82,vL.y)*step(vL.y,1.12);float port=wale*step(.3,fract(vL.z/1.25))*step(fract(vL.z/1.25),.62)*step(.86,vL.y)*step(vL.y,1.06);float rim=step(abs(vL.y-1.16),.025);
-   float k=1.-max(max(seam,butt)*.85,wale);k=max(k,port);k=max(k,rim);gl_FragColor=vec4(mix(uPaper,uInk,k),1.);}`});
+   float k=1.-max(max(seam,butt)*.85,wale);k=max(k,port);k=max(k,rim);gl_FragColor=vec4(mix(mix(uPaper,vec3(.96,.9,.78),uCol),mix(uInk,vec3(.36,.2,.12),uCol*.9),k),1.);}`});
  {const NS=28,NP=13,pos=[],idx=[];for(let s=0;s<=NS;s++){const z=-L/2+L*s/NS,c=sec(z);for(let p=0;p<=NP;p++){const a=p/NP*Math.PI,x=-Math.cos(a)*c.w,yb=c.keel+(c.top-c.keel)*(1-Math.pow(Math.sin(a),1.6));
      const y=p===0||p===NP?c.top:Math.min(c.top,c.keel+(c.top-c.keel)*(1-Math.sin(a))*1.05+ (c.top-c.keel)*.0);pos.push(x,p===0||p===NP?c.top:c.keel*Math.pow(Math.sin(a),.7)+c.top*(1-Math.pow(Math.sin(a),.7))*1,z)}}
    for(let s=0;s<NS;s++)for(let p=0;p<NP;p++){const a=s*(NP+1)+p,b=a+NP+1;idx.push(a,b,a+1,a+1,b,b+1)}
@@ -368,7 +385,7 @@ spots.push({x:-14,z:52.5,r:2.4,kind:'door',name:'The Penman',lines:['The Penman 
 // ---------- greenery, lamps, props ----------
 const wobblers=[];function wobbler(g,k=1){const w={g,ax:0,az:0,vx:0,vz:0,k};wobblers.push(w);return w}
 function bump(w,dx,dz,sp){if(!w)return;const s=Math.min(1,sp/6)*1.6*w.k;if(Math.hypot(w.vx,w.vz)>1.2)return;w.vx+=dx*s;w.vz+=dz*s}
-function puff(x,z,s=1){const g=add(new THREE.Group(),x,0,z);const h=2.4*s;add(new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,h+.6,6),inkMat),0,(h+.6)/2,0,g);
+function puff(x,z,s=1){const g=add(new THREE.Group(),x,0,z);g.userData.wash=new THREE.Color(['#7fbf5e','#99cf6e','#6aa85a'][(Math.random()*3)|0]);const h=2.4*s;add(new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,h+.6,6),inkMat),0,(h+.6)/2,0,g);
   for(let i=0;i<3;i++){const r=R(.8,1.25)*s,a=R(0,6.28),o=i?R(.5,.9)*s:0;add(hatchOut(new THREE.SphereGeometry(r,14,10),1.07),Math.cos(a)*o,h+R(.3,1)*s,Math.sin(a)*o,g)}
   shadowAt(x,z,2.4*s,2.9*s);circles.push({x,z,r:.4,w:wobbler(g,1/s)})}
 function lineTree(x,z){const g=add(new THREE.Group(),x,0,z);const h=R(6,11);add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.18,h,6),inkMat),0,h/2,0,g);
@@ -424,15 +441,15 @@ D.position.set(-9,.75,16.4);D.scale.set(9.2,.08,.08);D.position.x=-9;
 solid(-13.6,16.3,-10.3,16.5);solid(-8.8,16.3,-4.4,16.5);
 for(let i=0;i<620;i++){const x=R(-60,60),z=R(-72,21);if(Math.abs(x)<2.2)continue;const inB=solids.some(s=>x>s.x0-.5&&x<s.x1+.5&&z>s.z0-.5&&z<s.z1+.5);if(inB)continue;const ry=R(0,6);
   for(let j=0;j<5;j++){D.position.set(x+R(-.25,.25),0,z+R(-.25,.25));D.rotation.set(0,ry+j,R(-.5,.5),'YXZ');D.scale.set(1,R(.5,1.1),1);push(bladeM)}}
-function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;scene.add(m)}
+function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;scene.add(m);return m}
 const bladeG=new THREE.BoxGeometry(.045,.6,.045);bladeG.translate(0,.3,0);
 const uHero={value:new THREE.Vector2(0,6)};
-const bladeMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:uHero},
+const bladeMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:uHero,uCol:U.uCol},
  vertexShader:`uniform float uT;uniform vec2 uP;void main(){float top=clamp(position.y/.6,0.,1.);top*=top;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vec4 b=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
   vec2 d=b.xz-uP;float dist=length(d);float push=smoothstep(1.7,.25,dist);vec2 dir=dist>.001?d/dist:vec2(0.);
   w.xz+=dir*push*.42*top;w.y-=push*.18*top;w.x+=sin(uT*1.6+b.x*.7+b.z*.45)*.07*top;w.z+=cos(uT*1.3+b.x*.4)*.04*top;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform vec3 uInk;void main(){gl_FragColor=vec4(uInk,1.);}`});
-inst(bladeG,bladeMat,bladeM);inst(bladeG,inkMat,stemM);inst(new THREE.CylinderGeometry(.13,.04,.06,7),hatchMat,headM);inst(new THREE.CylinderGeometry(.16,.06,.05,7),outMat,headM);inst(new THREE.SphereGeometry(.045,6,4),inkMat,dotM);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst(new THREE.BoxGeometry(1,1,1),hatchMat,fenceM);inst(new THREE.BoxGeometry(1,1,1),inkMat,postM);
+ fragmentShader:`uniform vec3 uInk;uniform float uCol;void main(){gl_FragColor=vec4(mix(uInk,vec3(.36,.62,.27),uCol),1.);}`});
+inst(bladeG,bladeMat,bladeM);inst(bladeG,inkMat,stemM);const headMesh=inst(new THREE.CylinderGeometry(.13,.04,.06,7),new THREE.MeshBasicMaterial({color:0xffffff}),headM);inst(new THREE.CylinderGeometry(.16,.06,.05,7),outMat,headM);inst(new THREE.SphereGeometry(.045,6,4),inkMat,dotM);inst(new THREE.BoxGeometry(1,1,1),inkMat,merlonM);inst(new THREE.BoxGeometry(1,1,1),hatchMat,fenceM);inst(new THREE.BoxGeometry(1,1,1),inkMat,postM);
 inst(new THREE.BoxGeometry(1,1,1),hatchMat,plankM);inst(new THREE.BoxGeometry(1.03,1.3,1.12),outMat,plankM);
 
 // ---------- interiors (room layouts from the game's ROOMS table) ----------
@@ -527,7 +544,7 @@ function decor(k,g,R0){
     add(new THREE.Mesh(new THREE.TorusGeometry(.32,.05,6,20),inkMat),0,1.75,.05,g);for(let i=0;i<8;i++){const sp=add(box(.04,1.7,.04,inkMat),0,1.75,.05,g);sp.rotation.z=i*Math.PI/8}break}}
 const flames=[];
 Object.keys(RM).forEach((k,i)=>{const R0=RM[k],W=R0.w*S,H=R0.h*S,ox=300+i*50,oz=0;Object.assign(R0,{ox,oz,W,H});
-  const void0=add(new THREE.Mesh(new THREE.PlaneGeometry(W+30,H+30),inkMat),ox,.004,oz);void0.rotation.x=-Math.PI/2;
+  const void0=add(new THREE.Mesh(new THREE.PlaneGeometry(52,90),inkMat),ox,.004,oz);void0.rotation.x=-Math.PI/2;
   flat(ox-W/2,oz-H/2,ox+W/2,oz+H/2,R0.cave?sandT:floorT,.02,R0.cave?3:2.2);
   const wh=R0.cave?3.2:2.8,wall=(w,d,x,z)=>{const m=R0.cave?texBox(w,wh,d,stoneT,Math.max(w,d)/3.4,wh/3.4):box(w,wh,d,plankMat);add(m,x,wh/2,z);add(box(w+.04,.12,d+.04,inkMat),x,wh+.06,z)};
   wall(W+.7,.35,ox,oz-H/2-.17);wall(.35,H+.35,ox-W/2-.17,oz+.0);wall(.35,H+.35,ox+W/2+.17,oz);
@@ -566,19 +583,37 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;i
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
-$('go').onclick=()=>{$('start').hidden=true;started=true};
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false};
+const colShaders=[],tints=[];let colWant=0,colNow=0;
+{const washOf=o=>{for(let p=o;p;p=p.parent)if(p.userData.wash)return p.userData;return null};const tint=(m,c)=>{if(!m.__t){m.__t=new THREE.Color(c);tints.push(m)}};
+ scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const m=o.material,w=washOf(o);
+  if((m===hatchMat||m===plankMat)&&w){const c=m.clone();c.uniforms.uWash.value=w.wash.clone();o.material=c;colShaders.push(c);return}
+  if(!m.map)return;const im=m.map.image;
+  if(im===roofT.image){if(!m.__roof){m.__roof={value:(w&&w.roof)||new THREE.Color('#8a4a36')};m.onBeforeCompile=sh=>{sh.uniforms.uRoof=m.__roof;sh.uniforms.uColR=U.uCol;
+    sh.fragmentShader='uniform vec3 uRoof;uniform float uColR;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,mix(uRoof*.6,mix(uRoof,vec3(1.),.45),step(.4,diffuseColor.r)),uColR);')};m.customProgramCacheKey=()=>'roofcol';m.needsUpdate=true}return}
+  if(im===stoneT.image)tint(m,'#e8c79b');else if(im===groundT.image)tint(m,'#cfe6a6');else if(im===sandT.image)tint(m,'#f4dcaa');else if(im===cobT.image)tint(m,'#ead2ad');else if(im===floorT.image)tint(m,'#e7c592');else if(im===rugT.image)tint(m,'#d46a55')});
+ for(const [m,c] of ROBES){m.__t=new THREE.Color(c);m.__from=new THREE.Color(INK);tints.push(m)}}
+const FLOWERC=['#ff8fc0','#c08ff0','#ffd34a','#ff6f7a','#ffffff'].map(c=>new THREE.Color(c));
+function applyColour(c){U.uCol.value=c;for(const m of colShaders)m.uniforms.uCol.value=c;
+  for(const m of tints){const f=m.__from||(m.__from=new THREE.Color(1,1,1));m.color.copy(f).lerp(m.__t,c)}
+  if(headMesh){const p=new THREE.Color(PAPER),tc=new THREE.Color();for(let i=0;i<headM.length;i++){tc.copy(p).lerp(FLOWERC[i%5],c);headMesh.setColorAt(i,tc)}headMesh.instanceColor.needsUpdate=true}
+  renderer.setClearColor(new THREE.Color(PAPER).lerp(new THREE.Color('#e9efc9'),c))}
+applyColour(0);
+$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
 let near=null,dlg=null,room=null,snap=false,busy=false;
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;
   if(near.kind==='enter'||near.kind==='leave'){const sp=near;$('fade').classList.add('on');$('act').hidden=true;joy=null;stick.style.display='none';busy=true;
     setTimeout(()=>{if(sp.kind==='enter'){const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1}else{room=null;const d=spots.find(q=>q.kind==='enter'&&q.room===sp.room);P.x=d.x;P.z=d.z+.6;P.fx=0;P.fz=1}
       snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260);return}
-  dlg={s:near,i:0};joy=null;stick.style.display='none';$('dlg').querySelector('b').textContent=near.name;$('dlg').querySelector('p').textContent=near.lines[0];$('dlg').hidden=false;$('act').hidden=true}
+  dlg={s:near,i:0};joy=null;stick.style.display='none';$('dlg').className=near.f?'f-'+near.f:'';$('dlg').querySelector('b').textContent=near.name;$('dlg').querySelector('p').textContent=near.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;
 let lastLabel='';
 
 // ---------- resize ----------
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?56:38;camera.updateProjectionMatrix()}
+// the same zoom as the Vale, Illumina and the lobby: visible ground width = screen width × 0.058
+const CAMDIR=new THREE.Vector3(0,15,13).normalize();let camD=60;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=32;camD=Math.max(22,w*.058)/(2*Math.tan(THREE.MathUtils.degToRad(16))*camera.aspect);camera.near=Math.max(2,camD*.25);camera.far=camD+200;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 (document.fonts&&document.fonts.load?document.fonts.load('52px "IM Fell English SC"').catch(()=>{}):Promise.resolve()).then(drawSigns);
 
@@ -594,7 +629,7 @@ const P={x:0,z:6,fx:0,fz:-1,onPier:false};let stepT=0,printI=0,splT=0,wasIn=fals
 const ringG=new THREE.RingGeometry(.86,1,40),dropG=new THREE.SphereGeometry(.07,6,4);
 function ripple(x,z,r){const m=add(new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide})),x,.06,z);m.rotation.x=-Math.PI/2;m.renderOrder=3;fxs.push({ring:1,m,t:0,d:.9,r})}
 function drop(x,z,p){const m=add(new THREE.Mesh(dropG,Math.random()<.5?inkMat:paperMat),x+R(-.25,.25),.3,z+R(-.25,.25));const a=R(0,6.28),v=R(.8,2.2)*p;fxs.push({m,t:0,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:R(2.5,5)*p})}
-const prints=Array.from({length:40},()=>{const m=add(new THREE.Mesh(new THREE.CircleGeometry(.09,8).scale(.8,1.4,1),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:0,depthWrite:false})));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;return m});let last=performance.now(),t=0;const cam=new THREE.Vector3(0,16,19);
+const prints=Array.from({length:40},()=>{const m=add(new THREE.Mesh(new THREE.CircleGeometry(.09,8).scale(.8,1.4,1),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:0,depthWrite:false})));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;return m});let last=performance.now(),t=0;const cam=new THREE.Vector3(0,50,50),camLook=new THREE.Vector3();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mx=joy.dx;mz=joy.dy}const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
@@ -641,13 +676,15 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   const where=room?[RM[room].n,'inside']:P.z<WN-1?['The Vale road','beyond the north gate']:P.z>WS+.5?['The shore','below the sea terrace']:['Nibwick','Three.js look test'];
   if($('place').firstChild.textContent!==where[0]){$('place').firstChild.textContent=where[0];$('place').lastChild.textContent=where[1]}
   // camera
-  const ch=room?13.5:15,cz=room?10.5:13;let tx=P.x,tz=P.z;if(room){const r=RM[room];tx=r.ox+(P.x-r.ox)*.45;tz=r.oz+(P.z-r.oz)*.4-.6}
-  const tgt=new THREE.Vector3(tx,ch,tz+cz);if(!started){tgt.x+=Math.sin(t*.2)*4;tgt.z+=2}
-  if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));camera.position.copy(cam);camera.lookAt(cam.x,0,cam.z-cz);
+  let tx=P.x,tz=P.z,dd=camD;if(room){const r=RM[room],T16=2*Math.tan(THREE.MathUtils.degToRad(16));tx=r.ox;tz=r.oz+.6;dd=Math.max((r.W+4.5)/(T16*camera.aspect),(r.H+7)*.8/T16)}
+  if(!started){tx+=Math.sin(t*.2)*4;tz+=2}
+  const look=new THREE.Vector3(tx,0,tz),tgt=look.clone().addScaledVector(CAMDIR,dd);
+  if(snap){cam.copy(tgt);camLook.copy(look);snap=false}else{cam.lerp(tgt,Math.min(1,dt*4.5));camLook.lerp(look,Math.min(1,dt*4.5))}camera.position.copy(cam);camera.lookAt(camLook);
   for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.18;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
+  if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow)}
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,spots,act,get near(){return near}};
+if(location.hash==='#test')window.__t={P,spots,act,col:()=>$('colbtn').click(),get near(){return near}};
 }
 </script>
 </body>
