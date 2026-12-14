@@ -151,7 +151,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <button id="sbx" aria-label="Sandbox tools" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12h18l-2.2 14a2 2 0 0 1-2 1.7h-9.6a2 2 0 0 1-2-1.7z"/><path d="M9.5 12c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><path d="M8 17h16"/><path d="M23 4l4 4M25 6l-6 7"/></svg></button>
 <div id="panel" role="dialog" aria-label="Sandbox tools">
   <h4>Mode</h4>
-  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button><button id="bPaths">Paths</button><button id="bSet">Settings</button></div>
+  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button><button id="bPaths">Paths</button><button id="bSet">Settings</button><button id="bReset">Reset to basic</button></div>
   <h4>Spawn a creature</h4>
   <div class="row" id="chips"></div>
 </div>
@@ -1141,6 +1141,9 @@ $('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault
 $('jar').addEventListener('click',()=>openWeb());$('adv').onclick=e=>{e.stopPropagation();toggleSat(false);openWeb(true)};$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bSet').onclick=()=>{sbxOpen(false);$('sFull').checked=fullTree;$('settings').hidden=false};$('setDone').onclick=()=>{$('settings').hidden=true};$('sFull').onchange=e=>{fullTree=e.target.checked;try{localStorage.setItem('qs3d-fulltree',fullTree?'1':'0')}catch(_){}renderWeb()};$('bPaths').onclick=()=>{sbxOpen(false);toggleSat(false);const f=fullTree;fullTree=true;openWeb(true);fullTree=f;webForce=true};
 
+function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],pigs:{},got:[],ward:0,inv:0});for(const k in PW)PW[k]=0;for(const k in BUFF)delete BUFF[k];
+  for(const o of PK.slice()){scene.remove(o.g)}PK.length=0;for(const pk of PICKS)makePick(pk);toggleSat(false);openWeb(false);hpDirty=true;renderPowers();invSave();sbxOpen(false);toast('Back to basics','3 hearts, 1 jar, no items or upgrades. Every relic is back in the Vale.')}
+$('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__t={P,gY,goTo,IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,zap,heroPt,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v}};
