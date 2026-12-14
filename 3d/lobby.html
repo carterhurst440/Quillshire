@@ -212,7 +212,7 @@ let near=null,last=performance.now(),T=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.uT.value=T;
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(joy){ix=joy.dx;iz=joy.dy}const ml=Math.hypot(ix,iz);if(ml>1){ix/=ml;iz/=ml}
   const moving=started&&!busy&&ml>.08;if(moving){let x=P.x+ix*6.4*dt,z=P.z+iz*6.4*dt;for(const c of circles){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),m=.42+c.r;if(d<m&&d>1e-4){x=c.x+dx/d*m;z=c.z+dz/d*m}}const r=Math.hypot(x,z);if(r>60){x*=60/r;z*=60/r}P.x=x;P.z=z;P.fx=ix;P.fz=iz}
-  if(jumpQ&&P.h===0&&started&&!busy)P.vh=15.4;jumpQ=false;P.vh-=52*dt;P.h=Math.max(0,P.h+P.vh*dt);if(P.h===0)P.vh=0;
+  if(jumpQ&&P.h===0&&started&&!busy)P.vh=17.2;jumpQ=false;P.vh-=52*dt;P.h=Math.max(0,P.h+P.vh*dt);if(P.h===0)P.vh=0;
   hero.position.set(P.x,P.h,P.z);let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving&&!P.h?.04+Math.abs(Math.sin(T*11))*.09:0;heroBody.rotation.x=moving?.1:0;feet.forEach((f,i)=>{f.visible=moving||P.h>0;f.position.z=Math.sin(T*11+i*Math.PI)*.22});
   heroSh.position.set(P.x+SD.x*.45,.03,P.z+SD.y*.45);heroSh.scale.set(.8/(1+P.h*.25),1.25/(1+P.h*.25),1);

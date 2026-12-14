@@ -891,7 +891,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   const moving=started&&!dlg&&!busy&&ml>.08;
   const depth=room||P.onPier?0:Math.max(0,Math.min(1,(SEAY-H(P.x,P.z))/.95)),spd0=6*(1-depth*.55);let gq=0,gp=null;if(!room)for(const q of PILES){const v=1-Math.hypot(P.x-q.x,P.z-q.z)/q.r;if(v>gq){gq=v;gp=q}}const spd=spd0*(1-.62*Math.min(1,gq*2.2));
   if(moving){const o={x:P.x+mx*spd*dt,z:P.z+mz*spd*dt,sp:spd*Math.hypot(mx,mz)};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mx;P.fz=mz}
-  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=15.4}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0;JP.landed=true}}
+  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0;JP.landed=true}}
   let gy=room?0:P.onPier?DECKY+.08:(onBridge(P.x,P.z)??H(P.x,P.z));if(gp&&gq>0)gy+=Math.max(0,gp.hh*(1-Math.pow(1-gq,1.6))-.55);if(gp&&gq>.05&&moving){grT-=dt;if(grT<=0){grT=.12;for(let k=0;k<3;k++)drop(P.x,P.z,.7,gy+.2)}}P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y,P.z);
   // splashes: rings and droplets while wading, a big one when you land in the water
   if(!room&&depth>0){if(moving){splT-=dt;if(splT<=0){splT=.22;ripple(P.x,P.z,.6+depth*.8);for(let k=0;k<3+depth*4;k++)drop(P.x,P.z,1+depth*.6)}}else{splT-=dt;if(splT<=0){splT=1.4;ripple(P.x,P.z,.5)}}
