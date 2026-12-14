@@ -195,11 +195,14 @@ function unitGeo(s){switch(s){
   case'torus':{const g=new THREE.TorusGeometry(.38,.12,8,26);g.rotateX(Math.PI/2);g.scale(1/1,1/.24,1);return g}
   case'capsule':{const p=[];for(let i=0;i<=7;i++){const a=-Math.PI/2+i/7*Math.PI/2;p.push(new THREE.Vector2(Math.max(.001,Math.cos(a)*.5),-.25+Math.sin(a)*.25))}for(let i=0;i<=7;i++){const a=i/7*Math.PI/2;p.push(new THREE.Vector2(Math.max(.001,Math.cos(a)*.5),.25+Math.sin(a)*.25))}return new THREE.LatheGeometry(p,14)}
   case'horn':{const g=new THREE.ConeGeometry(.5,1,10,8),q=g.attributes.position;for(let i=0;i<q.count;i++){const f=q.getY(i)+.5;q.setZ(i,q.getZ(i)-.55*f*f)}g.computeVertexNormals();return g}
+  case'blob':{const g=new THREE.SphereGeometry(.5,30,22),q=g.attributes.position,s=R(0,9),v=new THREE.Vector3();for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const d=v.clone().normalize();
+      let k=1+.07*Math.sin(d.x*4.1+s)*Math.sin(d.y*3.3+s*1.7)+.05*Math.sin(d.z*5.3+s*.6)+.04*Math.sin((d.x+d.z)*7+s);if(d.y<0)k*=1+.12*(-d.y)*(1+d.y);if(d.y<-.6)k*=.94;v.copy(d).multiplyScalar(.5*k);q.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
+  case'drip':{const p=[];for(let i=0;i<=14;i++){const u=i/14;p.push(new THREE.Vector2(Math.max(.002,.5*Math.pow(Math.sin(Math.PI*u),.85)*Math.pow(u,.55)),-.5+u))}return new THREE.LatheGeometry(p,14)}
   default:return new THREE.SphereGeometry(.5,18,14)}}
 function orient(g,ext){if(ext==='down')g.rotateX(Math.PI);else if(ext==='forward')g.rotateX(Math.PI/2);else if(ext==='back')g.rotateX(-Math.PI/2);else if(ext==='left')g.rotateZ(-Math.PI/2);else if(ext==='right')g.rotateZ(Math.PI/2)}
 function shift(g,ext,sz){const d={up:[0,1,0],down:[0,-1,0],forward:[0,0,1],back:[0,0,-1],left:[1,0,0],right:[-1,0,0]}[ext];if(!d)return;const L=d[0]?sz[0]:d[1]?sz[1]:sz[2];g.translate(d[0]*L/2,d[1]*L/2,d[2]*L/2)}
-function partMesh(geo,look,outs){const mat=look==='paper'?paperMat:look==='hatch'?rigHatch:inkMat,g=new THREE.Group();g.add(new THREE.Mesh(geo,mat));
-  const o=new THREE.Mesh(geo,look==='ink'?paperBack:outMat);g.add(o);geo.computeBoundingBox();outs.push({o,c:geo.boundingBox.getCenter(new THREE.Vector3()),s:geo.boundingBox.getSize(new THREE.Vector3()),ink:look==='ink'});return g}
+function partMesh(geo,look,outs){const mat=look==='paper'?paperMat:look==='hatch'?rigHatch:inkMat,g=new THREE.Group();g.add(new THREE.Mesh(geo,mat));if(look==='ink')return g;
+  const o=new THREE.Mesh(geo,outMat);g.add(o);geo.computeBoundingBox();outs.push({o,c:geo.boundingBox.getCenter(new THREE.Vector3()),s:geo.boundingBox.getSize(new THREE.Vector3()),ink:false});return g}
 function wingGeo(){const s=new THREE.Shape();s.moveTo(0,0);s.quadraticCurveTo(.5,-.14,1,-.04);const n=5;let px=1,py=-.04;for(let i=1;i<=n;i++){const x=1-i/n,y=.35+.6*Math.sin(i/n*Math.PI*.9);s.quadraticCurveTo((px+x)/2,(py+y)/2-.18,x,y);px=x;py=y}s.lineTo(0,.25);s.closePath();const g=new THREE.ShapeGeometry(s,6);g.rotateX(-Math.PI/2);return g}
 function buildRig(spec){const parts=(Array.isArray(spec.parts)?spec.parts:[]).slice(0,48).filter(p=>p&&typeof p==='object');if(parts.length<3)throw new Error('it needs at least 3 parts');
   const ids=new Set(['root']),kids={root:[]};for(const p of parts){let id=String(p.id||'p').slice(0,40);while(ids.has(id))id+='_';p._id=id;const par=ids.has(String(p.parent))?String(p.parent):'root';ids.add(id);kids[id]=[];kids[par].push(p)}
@@ -230,14 +233,14 @@ function makeRigCreature(spec){const r=buildRig(spec);const holder=new THREE.Gro
 function spawnCre(c,o,m){scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6));const temper=TEMPERS.includes(o.temper)?o.temper:(m==='friend'?'hunter':'hunter');
   const cr={...c,kind:o.kind,x:c.g.position.x,z:c.g.position.z,y:-c.h,mode:m,born:T,ang:R(0,6),face:1,yaw:R(0,6),tx:0,tz:0,wait:0,
     spd:1.6+num(o.speed,2,1,3)*.9,temper,gaitK:GAITS.includes(o.gait)?o.gait:'walk',gait:0,v:0,hop:R(.25,.5),name:o.name,
-    hp:num(o.hp,5,3,14),max:num(o.hp,5,3,14),atks:attacksOf(o),cd:0,st:'move',stT:0,atkP:0,kx:0,kz:0,hitT:-9,lean:0,dead:false,ready:false};
+    hp:num(o.hp,5,3,14),max:num(o.hp,5,3,14),atks:attacksOf(o),orb:Math.random()<.5?1:-1,retreat:0,cd:0,st:'move',stT:0,atkP:0,kx:0,kz:0,hitT:-9,lean:0,dead:false,ready:false};
   cr.rad=c.rad||clamp(c.w*.35,.45,1.6);cr.r=cr.rad;cr.sh=shadow(0,0,Math.max(.8,cr.rad*1.6),Math.max(1,cr.rad*1.9));
   // a small ink bar over a wild creature's head, shown once it's been hit
   if(m==='foe'){const bar=new THREE.Group();add(new THREE.Mesh(new THREE.PlaneGeometry(1.08,.17),inkMat),0,0,0,bar);add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),paperMat),0,0,.002,bar);const f=add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),inkMat),0,0,.004,bar);f.geometry.translate(.5,0,0);f.position.x=-.5;cr.bar=bar;cr.barF=f;bar.visible=false;scene.add(bar)}
-  cr.ranged=cr.atks.every(a=>a.reach>4.6);cr.heavy=cr.max>=10||cr.atks.some(a=>a.kind==='charge'||a.kind==='slam');CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
+  cr.ranged=cr.atks.every(a=>a.reach>4.6);cr.maxR=Math.max(...cr.atks.map(a=>a.reach));cr.move=MOVES.includes(o.move)?o.move:cr.ranged?'circle':['stalk','skirmish','erratic'][(Math.random()*3)|0];cr.heavy=cr.max>=10||cr.atks.some(a=>a.kind==='charge'||a.kind==='slam');CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
   showBanner(o.name,o.line);ripple(4);inkBurst(0,1.3,0,30);return cr}
 function removeCre(c){dropMark(c);if(c.wave)scene.remove(c.wave);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);scene.remove(c.g,c.sh);if(c.bar)scene.remove(c.bar)}
-function riseCreature(o,m){const H=o.h||R(2,2.8),c=makeCut(o.tex,o.aspect,H);c.rad=clamp(H*o.aspect*.32,.45,1.4);return spawnCre(c,{...o,kind:'cut',attacks:[{kind:'lunge',name:'Bite'},{kind:Math.random()<.5?'pounce':'spit'}],hp:5,speed:2},m)}
+function riseCreature(o,m){const H=o.h||R(2,2.8),c=makeCut(o.tex,o.aspect,H);c.rad=clamp(H*o.aspect*.32,.45,1.4);return spawnCre(c,{...o,kind:'cut',attacks:(()=>{const k=Object.keys(AK).filter(x=>x!=='dive').sort(()=>Math.random()-.5);return[{kind:k[0],name:AKN[k[0]]},{kind:k[1],name:AKN[k[1]]}]})(),hp:5,speed:2},m)}
 function riseRig(spec,m){const c=makeRigCreature(spec);return spawnCre(c,{...spec,kind:'rig'},m)}
 // ---- the hero's health ----
 let PW={black:0,red:0,yellow:0,blue:0};const S={hp:3,max:3,inv:0,dead:false,shake:0,cd:0,charge:0,hold0:0};
@@ -262,12 +265,13 @@ const PT={isP:true,get x(){return P.x},get z(){return P.z}};
 // every creature fights: each has one or two attacks, designed with it (or picked from its temper)
 const AK={lunge:{reach:1.7,wind:.45,cd:1.1,dur:.24},charge:{reach:7.5,wind:.8,cd:2.3,dur:.7},spit:{reach:9,wind:.5,cd:1.7,dur:.15},spray:{reach:5,wind:.55,cd:2,dur:.2},burst:{reach:4.5,wind:.75,cd:2.6,dur:.2},
   pounce:{reach:7.5,wind:.55,cd:2,dur:.7},dive:{reach:9,wind:.6,cd:2.4,dur:.8},slam:{reach:3.4,wind:.75,cd:2.4,dur:.55},web:{reach:9,wind:.6,cd:3.2,dur:.2},sweep:{reach:2.6,wind:.6,cd:1.8,dur:.35}};
+const AKN={lunge:'Snap',charge:'Ink Rush',spit:'Blot Spit',spray:'Spatter',burst:'Splatter Burst',pounce:'Pounce',dive:'Swoop',slam:'Ink Quake',sweep:'Lashing Swing',web:'Tar Web'};
 const TEMPER_ATK={hunter:'lunge',brute:'charge',spitter:'spit',leaper:'pounce',skittish:'lunge'};
 function normAtk(a){a=a&&typeof a==='object'?a:{};const kind=AK[a.kind]?a.kind:'lunge',d=AK[kind];
   return{name:String(a.name||kind).slice(0,32),kind,reach:num(a.range,d.reach,1.2,12),wind:num(a.windup,d.wind,.3,1.4),cd:num(a.cooldown,d.cd,.8,5),dur:d.dur,
     count:Math.round(num(a.count,{spit:1,spray:6,burst:10}[kind]||1,1,14)),speed:num(a.speed,1,.6,1.8),size:num(a.size,1,.6,2.2),effect:['none','slow','knock'].includes(a.effect)?a.effect:'none'}}
 function attacksOf(o){let L=Array.isArray(o.attacks)?o.attacks.slice(0,3).map(normAtk):[];if(!L.length)L=[normAtk({kind:TEMPER_ATK[o.temper]||'lunge'})];return L}
-const PUDS=[];
+const PUDS=[],MOVES=['stalk','circle','skirmish','rooted','erratic'];
 function nearestFoe(x,z,r){let best=null,bd=r;for(const o of CRE)if(o.mode==='foe'&&o.ready&&!o.dead){const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;best=o}}return best}
 function targetOf(c){if(c.mode==='foe'){if(!started||S.dead)return null;const d=Math.hypot(P.x-c.x,P.z-c.z);return d<14||T<(c.aggro||0)?PT:null}return nearestFoe(P.x,P.z,11)}
 function strikeHit(c,t,dmg,eff){if(t.isP){const was=S.hp;hurt(c);if(S.hp<was||S.dead){if(eff==='slow')S.slowT=T+2.2;if(eff==='knock'){kb.x*=1.9;kb.z*=1.9}}}else hurtCre(t,dmg,c)}
@@ -279,8 +283,11 @@ function marker(c,a,t){// a warning drawn on the ground while it winds up
   else if(a.kind==='slam'||a.kind==='burst'){m=add(new THREE.Mesh(new THREE.RingGeometry(a.kind==='slam'?a.reach*.9:c.rad,a.kind==='slam'?a.reach:c.rad+.25,48),mat),c.x,.06,c.z);m.rotation.x=-Math.PI/2}
   else if(a.kind==='pounce'||a.kind==='dive'){const d=Math.min(a.reach,Math.hypot(t.x-c.x,t.z-c.z)),an=Math.atan2(t.x-c.x,t.z-c.z);m=add(new THREE.Mesh(new THREE.RingGeometry(1.7,2.1,40),mat),c.x+Math.sin(an)*d,.06,c.z+Math.cos(an)*d);m.rotation.x=-Math.PI/2}
   else if(a.kind==='sweep'){m=add(new THREE.Mesh(new THREE.RingGeometry(c.rad,a.reach,40,1,0,Math.PI*1.1),mat),c.x,.06,c.z);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(t.z-c.z,t.x-c.x)*-1-Math.PI*.55}
-  if(m){m.renderOrder=1;c.mark=m}}
-function dropMark(c){if(c.mark){scene.remove(c.mark);c.mark=null}}
+  if(m){m.renderOrder=1;c.mark=m}if(c.mode==='foe')atkLabel(c,a)}
+function atkLabel(c,a){if(!a.tex){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.font="italic 52px 'IM Fell English',Georgia,serif";g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=12;g.strokeStyle='#f3eee2';g.strokeText(a.name,256,50);g.fillStyle='#141210';g.fillText(a.name,256,50);a.tex=new THREE.CanvasTexture(cv)}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:a.tex,transparent:true,depthTest:false}));s.scale.set(3.6,.68,1);s.renderOrder=9;scene.add(s);c.lab=s}
+function dropMark(c){if(c.mark){scene.remove(c.mark);c.mark=null}if(c.lab){scene.remove(c.lab);c.lab=null}}
 function startStrike(c){const a=c.cur,tg=c.tg||PT;dropMark(c);c.st='strike';c.hit=false;c.stT=a.dur;c.dir=Math.atan2(tg.x-c.x,tg.z-c.z);const fr=c.mode==='friend';
   if(a.kind==='spit'){const n=Math.min(7,a.count+(c.hp<c.max*.5&&!fr?1:0));for(let i=0;i<n;i++)glob(c,a,c.dir+(i-(n-1)/2)*.26,10*a.speed,1.4,.2*a.size,'spit')}
   else if(a.kind==='spray'){const n=Math.max(3,a.count);for(let i=0;i<n;i++)glob(c,a,c.dir+(i/(n-1)-.5)*1.3+R(-.05,.05),12*a.speed*R(.85,1.1),.45,.13*a.size,'spray')}
@@ -299,20 +306,25 @@ function strikeTick(c,dt){const a=c.cur,tg=c.tg;c.stT-=dt;c.atkP=Math.max(0,c.at
     if(tg&&!c.hit){const d=Math.hypot(tg.x-c.x,tg.z-c.z);if(d>r0-.45&&d<R1+.45&&(!tg.isP||P.h<.45)){c.hit=true;strikeHit(c,tg,2,a.effect)}}if(c.stT<=0){scene.remove(c.wave);c.wave=null}}
   else if(a.kind==='sweep'){const f=1-Math.max(0,c.stT)/a.dur,ang=c.sw0+f*3.2;c.dir=ang;if(Math.random()<dt*40)inkBurst(c.x+Math.sin(ang)*a.reach*.8,.6,c.z+Math.cos(ang)*a.reach*.8,1);
     if(tg&&!c.hit){const d=Math.hypot(tg.x-c.x,tg.z-c.z),ta=Math.atan2(tg.x-c.x,tg.z-c.z);if(d<a.reach+.4&&Math.abs(wrapA(ta-ang))<.35&&(!tg.isP||P.h<.9)){c.hit=true;strikeHit(c,tg,2,a.effect)}}}
-  if(c.stT<=0){c.st='recover';c.stT=a.kind==='charge'?.7:a.kind==='slam'?.5:.35;c.cd=T+a.cd*(c.mode==='friend'?.8:1)}
+  if(c.stT<=0){c.st='recover';c.stT=a.kind==='charge'?.7:a.kind==='slam'?.5:.35;c.cd=T+a.cd*(c.mode==='friend'?.8:1);if(c.move==='skirmish')c.retreat=T+a.cd*.6+.5}
   return moving}
 function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if(!c||c.dead)continue;const age=T-c.born;let moving=false,want=null;
     if(age<1.6){const f=age/1.6;c.y=-c.h+(c.h+1.25)*Math.min(1,f*1.4);if(f>.75){const u=(f-.75)/.25,a=c.ang;c.x=Math.cos(a)*u*4.8;c.z=Math.sin(a)*u*4.8+(c.mode==='friend'?u:0);c.y=1.25*(1-u)+Math.sin(u*Math.PI)*1.6}}
     else{c.ready=true;if(!(c.st==='strike'&&c.cur&&(c.cur.kind==='pounce'||c.cur.kind==='dive')))c.y=0;const t=targetOf(c);
       const go=(tx,tz,sp)=>{const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz);if(d<.05)return;const s=Math.min(d,sp*dt*(T<(c.slowT||0)?.5:1));c.x+=dx/d*s;c.z+=dz/d*s;moving=true;want=Math.atan2(dx,dz)};
-      if(c.st==='wind'){c.stT-=dt;c.atkP=Math.min(1,c.atkP+dt/c.cur.wind);if(c.tg&&!c.tg.dead&&c.cur.kind!=='charge')want=Math.atan2(c.tg.x-c.x,c.tg.z-c.z);if(c.mark){c.mark.material.opacity=.15+.35*c.atkP*(.7+.3*Math.sin(T*25));if(c.cur.kind==='slam'||c.cur.kind==='burst'||c.cur.kind==='sweep')c.mark.position.set(c.x,.06,c.z)}if(c.stT<=0)startStrike(c)}
+      if(c.st==='wind'){c.stT-=dt;c.atkP=Math.min(1,c.atkP+dt/c.cur.wind);if(c.tg&&!c.tg.dead&&c.cur.kind!=='charge')want=Math.atan2(c.tg.x-c.x,c.tg.z-c.z);if(c.lab)c.lab.position.set(c.x,c.h+1.1,c.z);if(c.mark){c.mark.material.opacity=.15+.35*c.atkP*(.7+.3*Math.sin(T*25));if(c.cur.kind==='slam'||c.cur.kind==='burst'||c.cur.kind==='sweep')c.mark.position.set(c.x,.06,c.z)}if(c.stT<=0)startStrike(c)}
       else if(c.st==='strike'){moving=strikeTick(c,dt);want=c.dir}
       else if(c.st==='recover'){c.stT-=dt;c.atkP=Math.max(0,c.atkP-dt*3);if(c.stT<=0)c.st='move'}
       else if(t){const d=Math.hypot(t.x-c.x,t.z-c.z);want=Math.atan2(t.x-c.x,t.z-c.z);const close=c.rad+(t.isP?.6:t.rad),ready=T>c.cd;
         const inR=a=>d<=(a.kind==='lunge'||a.kind==='sweep'||a.kind==='slam'?a.reach+close-.4:a.reach);
         if(ready){const opts=c.atks.filter(inR);if(opts.length){const a=opts[(Math.random()*opts.length)|0];c.cur=a;c.st='wind';c.stT=a.wind;c.tg=t;c.atkP=0;marker(c,a,t)}}
-        if(c.st!=='wind'){const keep=c.ranged?Math.max(4,Math.min(...c.atks.map(a=>a.reach))*.7):0;
-          if(keep&&d<keep*.6)go(c.x-(t.x-c.x),c.z-(t.z-c.z),c.spd*.8);else if(d>(keep||close+.5))go(t.x,t.z,ready?c.spd:c.spd*.55);if(!moving)want=Math.atan2(t.x-c.x,t.z-c.z)}}
+        if(c.st!=='wind'){const keep=c.ranged?Math.max(4,Math.min(...c.atks.map(a=>a.reach))*.7):0,mv=c.move;
+          if(mv==='skirmish'&&T<c.retreat)go(c.x-(t.x-c.x),c.z-(t.z-c.z),c.spd*1.25);                       // darts in, hits, backs off
+          else if(mv==='rooted'){if(d>c.maxR+.5)go(t.x,t.z,c.spd*.3)}                                   // holds its ground
+          else if(mv==='circle'){const rr=Math.max(3,keep||Math.min(6,c.maxR*.8)),a=Math.atan2(c.x-t.x,c.z-t.z)+c.orb*.7;go(t.x+Math.sin(a)*rr,t.z+Math.cos(a)*rr,c.spd)} // orbits
+          else if(mv==='erratic'){if(d>(keep||close+.4)){const a=Math.atan2(t.x-c.x,t.z-c.z)+Math.sin(T*3.3+c.born*7)*1.2;go(c.x+Math.sin(a)*3,c.z+Math.cos(a)*3,c.spd*1.15)}} // zigzags
+          else if(keep&&d<keep*.6)go(c.x-(t.x-c.x),c.z-(t.z-c.z),c.spd*.8);else if(d>(keep||close+.5))go(t.x,t.z,ready?c.spd:c.spd*.55);
+          if(!moving)want=Math.atan2(t.x-c.x,t.z-c.z)}}
       else if(c.mode==='friend'){const dx=P.x-c.x,dz=P.z-c.z,d=Math.hypot(dx,dz);if(d>2.6)go(P.x-dx/d*2.2,P.z-dz/d*2.2,c.spd*1.4)}
       else{c.wait-=dt;const d=Math.hypot(c.tx-c.x,c.tz-c.z);if(c.wait<=0&&d<.3){const a=R(0,6.283),r=R(5,10);c.tx=Math.cos(a)*r;c.tz=Math.sin(a)*r;c.wait=R(.4,2)}if(d>.3&&c.wait<=0)go(c.tx,c.tz,c.spd*.6)}
       // knockback, the stones, the well, each other
@@ -321,6 +333,7 @@ function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if
       if(c.st!=='strike'||!c.cur||(c.cur.kind!=='pounce'&&c.cur.kind!=='dive')){const r=Math.hypot(c.x,c.z),rm=3.8+c.rad*.5;if(r<rm){c.x*=rm/(r||1);c.z*=rm/(r||1)}if(r>26){c.x*=26/r;c.z*=26/r}}
       for(const o of CRE)if(o!==c&&o.ready){const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=(c.rad+o.rad)*.7;if(d<m&&d>1e-4){const p=(m-d)*.5;c.x+=dx/d*p;c.z+=dz/d*p}}}
     // pose and animation
+    if(moving&&c.ready&&Math.random()<dt*(c.st==='strike'?14:3)){const d=add(new THREE.Mesh(new THREE.CircleGeometry(R(.08,.2)*Math.min(2,c.rad),10),inkMat),c.x+R(-.3,.3)*c.rad,.025,c.z+R(-.3,.3)*c.rad);d.rotation.x=-Math.PI/2;d.scale.y=R(.7,1.3);const t0=T;FX.push({u:()=>{const f=(T-t0)/2.2;if(f>.6)d.scale.setScalar(Math.max(.01,(1-f)/.4));if(f>=1){scene.remove(d);return true}}})}
     c.v+=((moving?1:0)-c.v)*Math.min(1,dt*8);c.gait+=dt*(moving?c.spd*2.4/Math.max(.7,c.h*.42):0);
     if(want!=null)c.yaw+=wrapA(want-c.yaw)*Math.min(1,dt*(c.st==='strike'?20:9));
     const wind=c.st==='wind'?c.atkP:0;c.lean+=((c.st==='wind'?-.32*wind:c.st==='strike'&&c.cur&&['lunge','charge','slam','sweep'].includes(c.cur.kind)?.25:0)-c.lean)*Math.min(1,dt*12);
@@ -392,28 +405,30 @@ $('specs').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-c]
 let flickHeld=false;{const b=$('bFlick');const dn=e=>{e.preventDefault();e.stopPropagation();flickHeld=true;b.classList.add('on')},up=()=>{flickHeld=false;b.classList.remove('on')};b.addEventListener('pointerdown',dn);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,up)}
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k={'1':'red','2':'yellow','3':'blue'}[e.key];if(k)cast(k)});
 // ---------- written creatures: Claude designs a rigged body and how it fights ----------
-const RIG_EX=`{"name":"Ash Fox","line":"It shakes the ink from its tail and grins.","height":1.3,"hp":5,"speed":3,"gait":"walk","attacks":[{"name":"Snapping Bite","kind":"lunge","range":2,"windup":0.4,"cooldown":1.1},{"name":"Ember Pounce","kind":"pounce","range":7,"windup":0.55,"cooldown":2.2,"size":1,"effect":"knock"}],"parts":[
-{"id":"body","parent":"root","shape":"ellipsoid","pos":[0,0.75,0],"size":[0.5,0.5,1.1],"extend":"none","look":"ink","anim":"breath","amp":0.6},
-{"id":"legF","parent":"body","shape":"limb","pos":[0.17,-0.05,0.35],"size":[0.12,0.72,0.12],"extend":"down","look":"ink","anim":"leg","phase":0,"amp":1,"mirror":true},
-{"id":"legB","parent":"body","shape":"limb","pos":[0.17,-0.05,-0.35],"size":[0.13,0.72,0.13],"extend":"down","look":"ink","anim":"leg","phase":0.5,"amp":1,"mirror":true},
-{"id":"neck","parent":"body","shape":"cylinder","pos":[0,0.15,0.45],"size":[0.22,0.4,0.22],"extend":"up","rot":[35,0,0],"look":"ink"},
-{"id":"head","parent":"neck","shape":"ellipsoid","pos":[0,0.38,0],"size":[0.38,0.34,0.42],"rot":[-35,0,0],"look":"ink","anim":"head","amp":1},
-{"id":"snout","parent":"head","shape":"cone","pos":[0,-0.04,0.16],"size":[0.18,0.16,0.3],"extend":"forward","look":"ink"},
-{"id":"jaw","parent":"head","shape":"box","pos":[0,-0.1,0.1],"size":[0.12,0.05,0.26],"extend":"forward","look":"paper","anim":"jaw","amp":1},
-{"id":"ear","parent":"head","shape":"cone","pos":[0.11,0.14,-0.04],"size":[0.12,0.24,0.07],"extend":"up","rot":[0,0,-12],"look":"ink","anim":"antenna","amp":0.3,"mirror":true},
-{"id":"eye","parent":"head","shape":"eye","pos":[0.13,0.05,0.13],"size":[0.11,0.11,0.11],"look":"paper","mirror":true},
-{"id":"tail1","parent":"body","shape":"ellipsoid","pos":[0,0.1,-0.5],"size":[0.22,0.22,0.5],"extend":"back","rot":[-20,0,0],"look":"ink","anim":"tail","amp":0.8},
-{"id":"tail2","parent":"tail1","shape":"cone","pos":[0,0,-0.45],"size":[0.2,0.2,0.35],"extend":"back","look":"paper","anim":"tail","phase":0.25,"amp":0.8}]}`;
+const RIG_EX=`{"name":"Blotling","line":"A blot of ink pulls itself up and blinks.","height":1.3,"hp":5,"speed":2,"gait":"hop","move":"skirmish","attacks":ATKS,"parts":[
+{"id":"body","parent":"root","shape":"blob","pos":[0,0.62,0],"size":[1.15,1.0,1.05],"look":"ink","anim":"breath","amp":0.8},
+{"id":"eye","parent":"body","shape":"eye","pos":[0.2,0.2,0.43],"size":[0.22,0.22,0.22],"mirror":true},
+{"id":"leg","parent":"body","shape":"limb","pos":[0.3,-0.3,0.05],"size":[0.14,0.36,0.14],"extend":"down","look":"ink","anim":"leg","phase":0,"mirror":true},
+{"id":"horn","parent":"body","shape":"horn","pos":[0.2,0.42,0.05],"size":[0.1,0.38,0.1],"extend":"up","rot":[0,0,-20],"look":"ink","mirror":true},
+{"id":"drip","parent":"body","shape":"drip","pos":[-0.32,-0.18,-0.28],"size":[0.15,0.32,0.15],"extend":"down","look":"ink","anim":"antenna","amp":0.3},
+{"id":"tail","parent":"body","shape":"cone","pos":[0,-0.1,-0.45],"size":[0.18,0.18,0.5],"extend":"back","rot":[-20,0,0],"look":"ink","anim":"tail","amp":0.8}]}`;
+const EX_ATKS=[
+ [{"name":"Splash Stomp","kind":"slam","range":3.5,"windup":0.7,"cooldown":2.4,"size":1.2},{"name":"Blot Spit","kind":"spit","range":8,"windup":0.5,"cooldown":1.8,"count":3}],
+ [{"name":"Tail Lash","kind":"sweep","range":2.4,"windup":0.55,"cooldown":1.6,"effect":"knock"},{"name":"Inkquill Burst","kind":"burst","range":4.5,"windup":0.8,"cooldown":3,"count":10}],
+ [{"name":"Headlong Rush","kind":"charge","range":8,"windup":0.9,"cooldown":2.6,"speed":1.2},{"name":"Soot Spray","kind":"spray","range":4.5,"windup":0.5,"cooldown":2,"count":7}],
+ [{"name":"Tar Snare","kind":"web","range":9,"windup":0.6,"cooldown":3.4,"size":1.3,"effect":"slow"},{"name":"Gnash","kind":"lunge","range":2,"windup":0.4,"cooldown":1.1}],
+ [{"name":"Blot Drop","kind":"pounce","range":7,"windup":0.6,"cooldown":2.2,"size":1.4},{"name":"Spatter Ring","kind":"burst","range":4,"windup":0.7,"cooldown":2.8,"count":8}]];
 async function castWords(text,m){stage('The well imagines your words…');let sample=null;try{sample=window.QS&&QS.sample?QS.sample:null;if(!sample&&window.claude)sample=await claude.use('sample')}catch(_){}
   if(!sample){stage('');showBanner('The well is quiet','it can’t hear words right now. Try drawing it.');return}
-  const prompt=`You are the creature designer and technical rigger for "Quillshire", a 3D game drawn as black ink on white paper (Three.js). The game renders your parts as solid ink, light-shaded hatching or bare paper, each with an outline, and animates your rig.
+  const PK=Object.keys(AK).sort(()=>Math.random()-.5),PICK=PK[0]+' and '+PK[1];
+  const prompt=`You are the creature designer and technical rigger for "Quillshire", a 3D game drawn as black ink on white paper (Three.js). The game renders your parts as solid ink, light-shaded hatching or bare paper, and animates your rig.
 
 From the player's words, design ONE creature as a rigged 3D model built from primitive parts, and decide how it fights.
 The player's words: "${text.slice(0,600)}"
 ${m==='friend'?'Role: the player’s COMPANION. It follows the hero and fights the wild creatures beside them.':'Role: a WILD creature. It roams the stone circle and fights the hero.'}
 
 Reply with ONE \`\`\`json block and nothing else:
-{"name":"1-3 word evocative name","line":"one storybook sentence the well says as it rises","height":1.2 to 3.2,"hp":3 to 14,"speed":1 to 3,"gait":"walk"|"hop"|"slither"|"fly","attacks":[ATTACK, optionally a second ATTACK],"parts":[...]}
+{"name":"1-3 word evocative name","line":"one storybook sentence the well says as it rises","height":1.2 to 3.2,"hp":3 to 14,"speed":1 to 3,"gait":"walk"|"hop"|"slither"|"fly","move":"stalk"|"circle"|"skirmish"|"rooted"|"erratic","attacks":[ATTACK, optionally a second ATTACK],"parts":[...]}
 
 SPACE: metres in the creature's own frame. Origin on the ground under its middle. +y is up, +z is the way it faces (its nose), +x is its LEFT side. The hero is 1.8 tall; build it at its real "height".
 PART: {"id":"unique","parent":"an EARLIER part's id, or root","shape":…,"pos":[x,y,z],"size":[x,y,z],"extend":…,"rot":[x,y,z],"look":"ink"|"hatch"|"paper","anim":…,"phase":0-1,"amp":0-1,"mirror":true|false}
@@ -426,20 +441,23 @@ PART: {"id":"unique","parent":"an EARLIER part's id, or root","shape":…,"pos":
 - mirror:true adds a copy on the other side (x flipped), with its children and with leg phase shifted half a step. Model only the LEFT (+x) part of every pair.
 
 RIGGING RULES
-- 14 to 40 parts. Build a real hierarchy so it moves well: body → legs; body → neck → head → jaw, eyes, horns, ears; body → tail1 → tail2 → tail3; body → wings.
+- THE LOOK: Quillshire creatures are living ink, like a blot that got up and walked. Make ONE big main body (shape "blob", or a smooth ellipsoid/capsule) that is most of the creature. Everything else is small and few: stubby legs, a horn or two, drips, a tail, spines. Ink parts melt together into one silhouette, so overlapping ink reads as one form. Big paper eyes give it life. Avoid skeletal, many-jointed anatomy; no separate neck-head-snout stacks unless the words demand it.
+- 6 to 18 parts. Parent everything to the body (or to a part on it) so it moves as one: body → legs, eyes, horns, drips, tail → tail tip, wings.
+- shape "blob" is a lumpy, bottom-heavy ink mass (best for the body). shape "drip" is a hanging teardrop of ink (extend "down") for drips, droplets and dangling bits.
 - Walkers and hoppers: every limb must reach the ground (y = 0) from its joint. Fliers ("gait":"fly") hover; their legs can dangle short. Serpents ("slither") are a chain of segments lying on the ground with anim "wave".
-- Mostly "ink". Use "hatch" for big shaded masses (shell, belly, mane), "paper" for teeth, claws, bone, horns, markings and plates. Give it eyes with presence.
-- Silhouette first, then 2 or 3 signature features straight from the player's words (many eyes, a frill, plates, spines, huge claws…). It should look fierce and alive, not like a toy.
+- Almost all "ink". Use "paper" sparingly for teeth, claws, bone, eye-whites and a marking or two; "hatch" rarely, for a shell or mane.
+- Silhouette first, then 1 to 3 signature features straight from the player's words (many eyes, a frill, a crown of spines, huge claws…). Fierce and alive, but simple, like a brush drawing.
 FIGHTING
 - Every creature fights. Give it 1 or 2 ATTACKS that come straight from its body and the player's words (tusks charge, spines burst, a heavy tail sweeps, a moth sprays dust, a spider webs).
 ATTACK: {"name":"2-3 evocative words","kind":…,"range":metres,"windup":seconds,"cooldown":seconds,"count":n,"speed":0.6-1.8,"size":0.6-2.2,"effect":"none"|"slow"|"knock"}
 - kind: lunge (a quick bite or claw at close range), charge (a straight-line rush), spit (aimed ink globs; count 1-5), spray (a short wide fan of droplets; count 4-9), burst (globs fly out all around it; count 6-14), pounce (a leap that lands with a splash), dive (fliers: rise and swoop down onto the target), slam (stomps: a ring of ink runs out along the ground that must be jumped), sweep (a wide swing of a tail, arm or horns in front of it), web (one slow sticky glob that leaves a puddle that slows).
 - windup 0.3-1.4 (heavier attacks have longer windups; the game shows a warning on the ground), cooldown 0.8-5, range: lunge/sweep ~2, slam 2.5-5, spray/burst 3-6, charge/pounce 5-9, spit/web/dive 6-11. effect: slow slows what it hits, knock throws it back.
-- Pair a close attack with a far one when it suits the creature (a bite and a pounce; a sweep and a burst).
+- Make its moves its OWN. Don't default to lunge and pounce; every creature should fight differently, and the two attacks should be different kinds. Read the words: what would THIS thing do? If the words don't say, build its moves around ${PICK}.
+- "move": how it behaves between attacks: stalk (closes in steadily), circle (orbits its target at a distance), skirmish (darts in to strike, then backs off), rooted (barely moves; holds ground like a turret), erratic (zigzags unpredictably). Put "move" next to "gait".
 - hp: small 3-5, medium 6-9, huge 10-14. speed: 1 slow, 2 steady, 3 quick.
 
-A trimmed example of the format (a small fox; yours should be richer):
-${RIG_EX}`;
+A trimmed example of the format (yours should be its own creature):
+${RIG_EX.replace('ATKS',JSON.stringify(EX_ATKS[(Math.random()*EX_ATKS.length)|0]))}`;
   let spec=null,last='';for(let attempt=0;attempt<3&&!spec;attempt++){stage(attempt?'The well tries again…':'The well imagines your words…');let txt='';
     try{const r=await Promise.race([sample(attempt?prompt+`\n\nYour previous design failed: ${last}. Fix it and send the whole json block again.`:prompt,{modelTier:'best',maxTokens:12000}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),170000))]);txt=String(r&&r.text||'')}catch(e){last=e.message;continue}
     const js=txt.match(/```json\s*([\s\S]*?)```/i);let o=null;try{o=JSON.parse(js?js[1]:txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))}catch(e){last='the json did not parse: '+e.message;continue}
