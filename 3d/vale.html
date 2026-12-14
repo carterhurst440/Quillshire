@@ -27,6 +27,7 @@ canvas{display:block}
 #place{font:400 28px/1 "IM Fell English SC",serif}
 #fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .7s;z-index:20}#fade.on{opacity:1}
 #banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30;color:#141210}
+#bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 96px);width:min(70vw,420px);text-align:center;z-index:6;pointer-events:none}#bossbar[hidden]{display:none}#bossbar b{font:400 18px 'IM Fell English SC',serif;text-shadow:0 0 6px var(--paper)}#bossbar span{display:block;height:12px;border:2px solid var(--ink);border-radius:7px;background:var(--paper);overflow:hidden;margin-top:3px}#bossbar i{display:block;height:100%;width:100%;background:#d9a520;transition:width .15s}
 #banner.on{opacity:1;transform:translate(-50%,0)}
 #banner b{display:block;font:400 clamp(34px,9vw,58px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.04em;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}
 #banner i{display:block;margin-top:6px;font:italic 400 18px/1.2 'IM Fell English',Georgia,serif;text-shadow:0 0 10px #f3eee2}
@@ -162,6 +163,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="draw" hidden role="dialog" aria-label="Draw on a page"><div><h3>Draw or write</h3><canvas id="dcv" width="360" height="360"></canvas><div class="row"><button id="dclear">Clear</button><button id="dcancel">Cancel</button><button id="ddone" class="on">Done</button></div></div></div>
 
 <button id="act" hidden></button>
+<div id="bossbar" hidden><b>Guardian of the Vale</b><span><i id="bfill"></i></span></div>
 <div id="banner"><b></b><i></i></div><div id="fade"></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <div id="toast"></div>
@@ -485,36 +487,78 @@ const OS={x:WX+36,z:WZ+2};
  for(let k=0;k<14;k++){const v=add(box(.06,R(.8,2.4),.04,inkMat),R(-3.4,3.4),R(.6,4),4.42-Math.abs(R(-3.4,3.4))*.1,g);v.rotation.z=R(-.6,.6)}
  polyShadow(circ(OS.x,OS.z,4.3),15);circles.push({x:OS.x,z:OS.z,r:4.5});
  spots.push({x:OS.x,z:OS.z+6.2,r:2.4,name:'The Old Silo',label:'Enter · The Old Silo',go:'silo',lines:['']})}
-// inside the Old Silo: the Ancient Spring and the Flower Guardian, asleep
-const IX=-1000,IZ=-300,inSilo=()=>Math.hypot(P.x-IX,P.z-IZ)<40,GUARD={};
-{add(new THREE.Mesh(new THREE.CircleGeometry(70,40),inkMat),IX,-.02,IZ).rotation.x=-Math.PI/2;
- const ft=stoneT.clone();ft.needsUpdate=true;ft.repeat.set(9,9);const fl=add(new THREE.Mesh(new THREE.CircleGeometry(16,48),tint(new THREE.MeshBasicMaterial({map:ft}),'#d9c79e')),IX,0,IZ);fl.rotation.x=-Math.PI/2;
- const wt=stoneT.clone();wt.needsUpdate=true;wt.repeat.set(16,2);add(new THREE.Mesh(new THREE.CylinderGeometry(16,16,7,48,1,true),tint(new THREE.MeshBasicMaterial({map:wt,side:THREE.BackSide}),'#d9c79e')),IX,3.5,IZ);
- for(let i=0;i<3;i++){const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.6,2.6,16,16,1,true),new THREE.MeshBasicMaterial({color:PAPER,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide})),IX-6+i*6,8,IZ-2+i*1.5);b.rotation.z=.25}
- // the spring
+// inside the Old Silo: a great round arena; the Ancient Spring at the far end, and in it the Guardian of the Vale
+const IX=-1000,IZ=-300,AR2=33,inSilo=()=>Math.hypot(P.x-IX,P.z-IZ)<60,GX=IX,GZ=IZ-15,GUARD={};
+{add(new THREE.Mesh(new THREE.CircleGeometry(90,40),inkMat),IX,-.02,IZ).rotation.x=-Math.PI/2;
+ const ft=tex(256,256,(x,w,h)=>{x.fillStyle='#ece5d3';x.fillRect(0,0,w,h);x.strokeStyle='rgba(20,18,16,.55)';x.lineWidth=1.6;for(let r=0;r<4;r++){let px=r%2?-40:0;while(px<w){const sw=R(50,80);x.beginPath();x.roundRect?x.roundRect(px+3,r*64+3,sw-6,58,8):x.rect(px+3,r*64+3,sw-6,58);x.stroke();px+=sw}}for(let i=0;i<500;i++){x.fillStyle=`rgba(20,18,16,${R(.05,.25)})`;x.fillRect(R(0,w),R(0,h),1.4,1.4)}},14,14);const fl=add(new THREE.Mesh(new THREE.CircleGeometry(AR2+1,64),tint(new THREE.MeshBasicMaterial({map:ft}),'#e2cfa2')),IX,0,IZ);fl.rotation.x=-Math.PI/2;
+ // rings of old floor-stones, and the scuffs of grain carts
+ for(const r of[10,20,AR2-1]){const g=add(new THREE.Mesh(new THREE.RingGeometry(r,r+.18,96),inkMat),IX,.02,IZ);g.rotation.x=-Math.PI/2}
+ const wt=stoneT.clone();wt.needsUpdate=true;wt.repeat.set(34,3);add(new THREE.Mesh(new THREE.CylinderGeometry(AR2+1,AR2+1,11,72,1,true),tint(new THREE.MeshBasicMaterial({map:wt,side:THREE.BackSide}),'#d9c79e')),IX,5.5,IZ);
+ add(new THREE.Mesh(new THREE.TorusGeometry(AR2+1,.3,6,96),inkMat),IX,11,IZ).rotation.x=Math.PI/2;
+ for(let i=0;i<24;i++){const a=i/24*6.283;if(Math.abs(Math.sin(a))>.97&&Math.cos(a)>-.2)continue;const x=IX+Math.cos(a)*(AR2+.6),z=IZ+Math.sin(a)*(AR2+.6);add(box(.6,11,.6,inkMat),x,5.5,z).rotation.y=-a}
+ for(let i=0;i<5;i++){const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.9,4.2,26,16,1,true),new THREE.MeshBasicMaterial({color:PAPER,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide})),IX-16+i*8,12,IZ-6+i*3);b.rotation.z=.28}
+ // grain heaps round the wall (wade-able)
+ for(const [a,r,s,h] of[[.5,27,3.4,2.2],[1.1,28,2.6,1.6],[2.0,27,3.2,2],[2.6,28,2.4,1.5],[3.4,27,3,1.9],[4.1,27.5,2.2,1.4],[5.2,27,2.8,1.8]])gPile(IX+Math.cos(a)*r,IZ+Math.sin(a)*r,s,h);
+ // the spring, cupped in stone, with the Guardian rooted in it
  const spM=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float uT;uniform vec3 uInk;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q),a=atan(q.y,q.x);float rg=step(abs(fract(r*5.-uT*.35)-.5),.06)*step(.4,fract(a*1.6+floor(r*5.-uT*.35)*.7));
-   float sp=step(.985,fract(sin(dot(floor(q*22.),vec2(12.9,78.2))+floor(uT*3.))*43758.5));vec3 gold=vec3(.95,.76,.3);gl_FragColor=vec4(mix(uInk,gold,max(rg*.9,sp)),1.);}`});
- const sp=add(new THREE.Mesh(new THREE.CircleGeometry(4,48),spM),IX,.06,IZ);sp.rotation.x=-Math.PI/2;add(hatchOut(new THREE.TorusGeometry(4.2,.45,8,40),1.04,hatchM('#d9c79e')),IX,.2,IZ).rotation.x=Math.PI/2;
- spots.push({x:IX,z:IZ+5.6,r:2.6,name:'The Ancient Spring',lines:['The Yellow Spring. The water is ink-dark, but gold moves in it, slow, like something remembering.','Behind it, the Flower Guardian sleeps with its face bowed. Every breath, the spring glows a little brighter.','(The Guardian of the Vale wakes later, in the story.)']});
- // the Flower Guardian
- const G=add(new THREE.Group(),IX,0,IZ-6.4);GUARD.g=G;const stem=hatchM('#6fa85a'),pet=hatchM('#f2c94c');
- add(hatchOut(new THREE.CylinderGeometry(.55,1.1,7,12),1.06,stem),0,3.5,0,G);for(let i=0;i<6;i++){const r=add(hatchOut(new THREE.CylinderGeometry(.18,.32,3.2,6),1.08,stem),Math.cos(i)*1.4,.3,Math.sin(i)*1.4+1.2,G);r.rotation.set(Math.sin(i)*1.1,0,Math.cos(i)*1.1)}
- GUARD.arms=[];for(const s of[-1,1]){const a=add(new THREE.Group(),s*.5,3.6,0,G);const lf=add(hatchOut(new THREE.SphereGeometry(1,14,10),1.05,stem),s*1.8,0,0,a);lf.scale.set(2.1,.22,.95);add(box(3.4,.05,.05,inkMat),s*1.8,.24,0,a);a.rotation.z=s*-.35;GUARD.arms.push({a,s})}
- const head=add(new THREE.Group(),0,7.6,.3,G);head.rotation.x=.45;GUARD.head=head;GUARD.pet=[];
- for(let ring=0;ring<2;ring++){const n=ring?8:11;for(let i=0;i<n;i++){const a=i/n*6.283+ring*.3,pv=add(new THREE.Group(),0,0,0,head);pv.rotation.z=a;const p=add(hatchOut(new THREE.SphereGeometry(1,12,8),1.05,pet),0,ring?1.7:2.5,-.1-ring*.1,pv);p.scale.set(ring?.6:.75,ring?1.2:1.6,.18);GUARD.pet.push({pv,a,ring})}}
- const face=add(new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.4,24),tint(new THREE.MeshBasicMaterial({color:INK}),'#5a3a22')),0,0,.15,head);face.rotation.x=Math.PI/2;
- for(const s of[-1,1]){const e=add(new THREE.Mesh(new THREE.TorusGeometry(.32,.06,6,16,Math.PI),paperMat),s*.55,.25,.38,head);e.rotation.z=Math.PI}
- add(new THREE.Mesh(new THREE.TorusGeometry(.22,.05,6,12,Math.PI),paperMat),0,-.45,.38,head);
- GUARD.motes=[];for(let i=0;i<14;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.07,6,4),glowMat),IX,0,IZ);GUARD.motes.push({m,ph:R(0,1),a:R(0,6.28),r:R(.5,3.6)})}
- gPile(IX-11,IZ+4,3,1.8);gPile(IX+11.5,IZ+3,2.6,1.6);gPile(IX+8,IZ-10,2.4,1.5);
- spots.push({x:IX,z:IZ+13.2,r:2.2,name:'Out',label:'Leave · The Grain Works',go:'out',lines:['']})}
+  fragmentShader:`uniform float uT;uniform vec3 uInk;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q),a=atan(q.y,q.x);float rg=step(abs(fract(r*6.-uT*.35)-.5),.06)*step(.4,fract(a*1.6+floor(r*6.-uT*.35)*.7));
+   float sp=step(.985,fract(sin(dot(floor(q*26.),vec2(12.9,78.2))+floor(uT*3.))*43758.5));vec3 gold=vec3(.95,.76,.3);gl_FragColor=vec4(mix(uInk,gold,max(rg*.9,sp)),1.);}`});
+ const sp=add(new THREE.Mesh(new THREE.CircleGeometry(6,56),spM),GX,.06,GZ);sp.rotation.x=-Math.PI/2;add(hatchOut(new THREE.TorusGeometry(6.3,.6,8,48),1.04,hatchM('#d9c79e')),GX,.3,GZ).rotation.x=Math.PI/2;
+ spots.push({x:IX,z:IZ+30.4,r:2.4,name:'Out',label:'Leave · The Grain Works',go:'out',lines:['']});
+ {const s=new THREE.Shape();s.moveTo(-2.2,0);s.lineTo(2.2,0);s.lineTo(2.2,3.4);s.absarc(0,3.4,2.2,0,Math.PI,false);s.closePath();const d=add(new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),IX,0,IZ+AR2+.8);d.rotation.y=Math.PI}}
+// the Guardian of the Vale: the giant bloom, built for 3D
+const stemM=hatchM('#6fa85a'),petM=hatchM('#f2c94c');
+function buildGuardian(){const G=new THREE.Group();const o={G};
+  // a curved stem made of tapering segments
+  const pts=[];for(let i=0;i<=10;i++){const f=i/10;pts.push(new THREE.Vector3(-Math.sin(f*Math.PI)*2.2,f*13,Math.sin(f*2.2)*.8))}const cv=new THREE.CatmullRomCurve3(pts);
+  const tg=new THREE.TubeGeometry(cv,40,.9,12,false),tp=tg.attributes.position;for(let i=0;i<tp.count;i++){}add(hatchOut(tg,1.05,stemM),0,0,0,G);
+  for(let i=0;i<9;i++){const a=i/9*6.283,r=add(hatchOut(new THREE.ConeGeometry(.5,4.2,6),1.08,stemM),Math.cos(a)*2,.6,Math.sin(a)*2,G);r.rotation.set(Math.sin(a)*1.25,0,-Math.cos(a)*1.25)}
+  o.leaves=[];for(const s of[-1,1]){const a=add(new THREE.Group(),s*.9-(s<0?1.4:0),5.2+(s>0?1.2:0),0,G);const lf=add(hatchOut(new THREE.SphereGeometry(1,16,10),1.05,stemM),s*3.4,0,0,a);lf.scale.set(3.8,.35,1.6);add(box(6.6,.08,.08,inkMat),s*3.4,.38,0,a);a.rotation.z=s*-.3;o.leaves.push({a,s})}
+  const head=add(new THREE.Group(),0,13.4,.4,G);o.head=head;o.pet=[];
+  for(let ring=0;ring<2;ring++){const n=ring?8:9;for(let i=0;i<n;i++){const a=i/n*6.283+ring*.35,pv=add(new THREE.Group(),0,0,0,head);pv.rotation.z=a;const p=add(hatchOut(new THREE.SphereGeometry(1,14,10),1.04,petM),0,ring?3.1:4.3,-.15-ring*.12,pv);p.scale.set(ring?1.05:1.35,ring?2:2.6,.3);o.pet.push({pv,a,ring,p})}}
+  o.faceMat=tint(new THREE.MeshBasicMaterial({color:INK}),'#6a4424');const face=add(new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,.6,32),o.faceMat),0,0,.25,head);face.rotation.x=Math.PI/2;
+  for(let k=0;k<9;k++){const a=k/9*6.283;add(new THREE.Mesh(new THREE.SphereGeometry(.13,6,4),paperMat),Math.cos(a)*1.7,Math.sin(a)*1.6,.6,head)}
+  o.eyesShut=[];o.eyesOpen=[];for(const s of[-1,1]){const e=add(new THREE.Mesh(new THREE.TorusGeometry(.5,.09,6,16,Math.PI),paperMat),s*.85,.35,.62,head);e.rotation.z=Math.PI;o.eyesShut.push(e);
+    const eo=add(new THREE.Group(),s*.85,.3,.6,head);add(new THREE.Mesh(new THREE.CircleGeometry(.52,20),paperMat),0,0,0,eo);const pu=add(new THREE.Mesh(new THREE.CircleGeometry(.24,14),inkMat),0,-.06,.02,eo);eo.visible=false;o.eyesOpen.push({eo,pu})}
+  o.mouth=add(new THREE.Mesh(new THREE.TorusGeometry(.4,.08,6,14,Math.PI),paperMat),0,-.75,.62,head);
+  return o}
+GUARD.m=buildGuardian();add(GUARD.m.G,GX,0,GZ);GUARD.m.head.rotation.x=.5;
+GUARD.motes=[];for(let i=0;i<22;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),glowMat),GX,0,GZ);GUARD.motes.push({m,ph:R(0,1),a:R(0,6.28),r:R(.8,6)})}
+const GHP=90;let boss=null,bossWon=false;const ROOTS=[];
+function guardianDone(){return S.got.includes('guardian')}
+function bossStart(){boss={k:'guardian',g:GUARD.m.G,parts:[],sh:new THREE.Mesh(shG(),shadowMat),x:GX,z:GZ,r:3.4,hp:GHP,sp:0,ph:0,born:T-2,hit:-9,cd:T+2,root:T+4,storm:T+9,summon:T+14,boss:1};scene.add(boss.sh);
+  enemies.push(boss);for(const e of GUARD.m.eyesShut)e.visible=false;for(const e of GUARD.m.eyesOpen)e.eo.visible=true;GUARD.m.mouth.rotation.z=Math.PI;
+  $('bossbar').hidden=false;showBanner('Guardian of the Vale','the bloom the Yellow hero drew');S.shake=Math.max(S.shake||0,.8)}
+function bossReset(){boss=null;for(const e of GUARD.m.eyesShut)e.visible=true;for(const e of GUARD.m.eyesOpen)e.eo.visible=false;GUARD.m.mouth.rotation.z=0;$('bossbar').hidden=true;for(const r of ROOTS)scene.remove(r.g);ROOTS.length=0;
+  if(!GUARD.m.G.parent&&!guardianDone())add(GUARD.m.G,GX,0,GZ)}
+function spore(x,y,z,a,sp){const m=add(hatchOut(new THREE.SphereGeometry(.38,10,8),1.12,petM),x,y,z);globs.push({m,x,z,y,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:0,life:5,hr:.85})}
+function bossTick(dt){if(!inSilo()){if(boss){const i=enemies.indexOf(boss);if(i>=0)enemies.splice(i,1);scene.remove(boss.sh);bossReset()}return}const m=GUARD.m;const awake=!!boss;
+  // sway, breathe; asleep the head bows
+  const br=Math.sin(T*(awake?1.6:.8));m.head.rotation.x+=((awake?(T<(boss&&boss.pre||0)?-.35:0):.5)-m.head.rotation.x)*Math.min(1,dt*3);m.head.position.y=13.4+br*.2;
+  for(const p of m.pet){const op=awake?(T<(boss.pre||0)?.82:boss.puff&&T-boss.puff<.5?1.18:1):.92;p.pv.scale.setScalar(op+(Math.sin(T*1.3+p.a*2)*.03));p.pv.rotation.z=p.a+(awake?T*.15*(p.ring?-1:1):Math.sin(T*.8+p.a*2)*.04)}
+  for(const l of m.leaves)l.a.rotation.z=l.s*(-.3+br*(awake?.18:.06));m.G.rotation.z=Math.sin(T*.5)*.03;
+  for(const q of GUARD.motes){const f=(T*.08+q.ph)%1;q.m.position.set(GX+Math.cos(q.a+T*.2)*q.r,.3+f*12,GZ+Math.sin(q.a+T*.2)*q.r);q.m.visible=f<.9}
+  if(!boss){if(!guardianDone()&&started&&Math.hypot(P.x-GX,P.z-GZ)<20)bossStart();return}
+  const e=boss;if(e.dead||!enemies.includes(e))return;e.x=GX;e.z=GZ;e.kx=e.kz=0;$('bfill').style.width=Math.max(0,e.hp/GHP*100)+'%';
+  if(T-e.hit<.12)m.faceMat.color.set(0xffffff);else m.faceMat.color.copy(U.uCol.value>.5?new THREE.Color('#6a4424'):new THREE.Color(INK)).lerp(new THREE.Color('#6a4424'),U.uCol.value);
+  for(const o of m.eyesOpen){const dx=P.x-GX,dz=P.z-GZ,l=Math.hypot(dx,dz)||1;o.pu.position.x=dx/l*.18}
+  const ph2=e.hp<GHP*.5,hx=GX,hz=GZ+1.2,a0=Math.atan2(P.x-hx,P.z-hz);
+  // spore fan, telegraphed by the head rearing back
+  if(T>e.cd-.8&&!e.pre)e.pre=e.cd;if(T>e.cd){e.cd=T+(ph2?2.4:3.4);e.pre=0;e.puff=T;const n=ph2?13:9;for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*.17;spore(hx+Math.sin(a)*3.8,2.2,hz+Math.cos(a)*3.8,a,ph2?7.5:6)}splat(hx,12,hz,10,1.2)}
+  // roots: a ring marks where they will burst
+  if(T>e.root){e.root=T+(ph2?3.6:5);const n=ph2?3:1;for(let k=0;k<n;k++){const x=P.x+(k?R(-5,5):0),z=P.z+(k?R(-5,5):0);const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const rg=add(new THREE.Mesh(new THREE.RingGeometry(1.9,2.2,32),new THREE.MeshBasicMaterial({color:0x6fa85a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})),0,.08,0,g);rg.rotation.x=-Math.PI/2;
+    const sp=[];for(let i=0;i<7;i++){const a=i/7*6.283,c=add(hatchOut(new THREE.ConeGeometry(.35,2.6,6),1.1,stemM),Math.cos(a)*(i?1.1:0),-1.4,Math.sin(a)*(i?1.1:0),g);c.rotation.set(R(-.3,.3),0,R(-.3,.3));sp.push(c)}ROOTS.push({g,rg,sp,t:T,x,z,hit:0})}}
+  for(let i=ROOTS.length-1;i>=0;i--){const r=ROOTS[i],age=T-r.t;r.rg.scale.setScalar(1+Math.sin(age*20)*.05*(age<1));if(age>1){const u=Math.min(1,(age-1)/.12);for(const c of r.sp)c.position.y=-1.4+u*2.4;if(!r.hit&&u>.5){r.hit=1;S.shake=Math.max(S.shake||0,.35);splat(r.x,.4,r.z,8,1);if(Math.hypot(P.x-r.x,P.z-r.z)<2.2&&P.h<.8)hurt()}}
+    if(age>1.9){scene.remove(r.g);ROOTS.splice(i,1)}}
+  // half-way: petal storms, and the Guardian calls for help
+  if(ph2&&T>e.storm){e.storm=T+7;for(let w=0;w<3;w++)setTimeout(()=>{if(!boss)return;for(let k=0;k<16;k++){const a=k/16*6.283+w*.2;spore(GX+Math.sin(a)*4,1.6,GZ+Math.cos(a)*4,a,5.5)}},w*450)}
+  if(ph2&&T>e.summon){e.summon=T+13;for(const s of[-1,1])spawn(Math.random()<.5?'thistle':'drip',GX+s*9,GZ+7).born=T-.2}}
+function bossWin(e){bossWon=true;S.got.push('guardian');$('bossbar').hidden=true;for(const r of ROOTS)scene.remove(r.g);ROOTS.length=0;for(const en of enemies.slice())if(en!==e){en.dead=true}
+  for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1;showBanner('The Guardian rests','the Yellow Spring runs gold again');
+  makePick({id:'ypig',k:'pigment',pc:'gamboge',yellow:1,master:1,n:'The Yellow Pigment',x:GX,z:GZ+8,lines:'The first pigment, warm as a lamp. Yellow powers wake in your quill.'});invSave();boss=null}
 function worksTick(dt){for(const b of BELTS)b.offset.y-=dt*.9;for(const s of SMOKE){const f=(T*.12+s.ph)%1;s.m.position.y=18.4+f*9;s.m.position.x=WX-26-5.5+f*3.5+Math.sin(T+s.ph*9)*.4;s.m.scale.setScalar(.5+f*1.6);s.m.visible=f<.95}
-  if(inSilo()){const b=Math.sin(T*.8);GUARD.head.rotation.z=Math.sin(T*.35)*.06;GUARD.head.position.y=7.6+b*.12;for(const p of GUARD.pet)p.pv.rotation.z=p.a+Math.sin(T*.8+p.a*2)*.05*(p.ring?1.6:1);
-    for(const a of GUARD.arms)a.a.rotation.z=a.s*(-.35+b*.08);GUARD.g.rotation.y=Math.sin(T*.2)*.05;
-    for(const q of GUARD.motes){const f=(T*.08+q.ph)%1;q.m.position.set(IX+Math.cos(q.a+T*.2)*q.r,.3+f*7,IZ+Math.sin(q.a+T*.2)*q.r);q.m.visible=f<.9}}}
+  bossTick(dt)}
 function goTo(fn,t,s){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{fn();for(const e of enemies.slice())scene.remove(e.g,e.sh);enemies.length=0;snap=true;setTimeout(()=>{$('fade').classList.remove('on');leaving=false;showBanner(t,s)},250)},750)}
-circles.push({x:IX,z:IZ-6.4,r:2.1});
 // crossroads signpost
 {const x=u(ROADE[0][0]+90),z=u(ROADE[0][1]-70);add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,3,6),inkMat),x,1.5,z);
  for(const [t,a,y] of[['Capital',Math.PI/2,2.5],['Fontman',0,2.05],['Nibwick',-Math.PI/2,1.6]]){const c=document.createElement('canvas');c.width=256;c.height=64;const x2=c.getContext('2d');x2.fillStyle='#f3eee2';x2.fillRect(0,0,256,64);x2.fillStyle='#141210';x2.font='34px "IM Fell English SC",Georgia,serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText(t,118,34);
@@ -588,7 +632,7 @@ const enemies=[],darts=[],globs=[],bits=[],puddles=[];
 function spawn(k,x,z){const c=CR[k],m=build(k);m.g.position.set(x,0,z);scene.add(m.g);const sh=new THREE.Mesh(shG(),shadowMat);sh.renderOrder=1;scene.add(sh);
   const e={k,...m,sh,x,z,r:c.r,hp:c.hp,sp:c.sp*R(.9,1.15),ph:R(0,6),born:T,hit:-9,cd:T+1.5+R(0,1.5),hidden:k==='mole',up:0,fire:-9,puff:-9};enemies.push(e);return e}
 function spawnNear(k){const sb=mode==='sand';for(let i=0;i<20;i++){const a=R(0,6.28),d=sb?R(9,14):R(18,28);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(sb){const dx=x-AX,dz=z-AZ,l=Math.hypot(dx,dz);if(l>AR-2){x=AX+dx/l*(AR-2);z=AZ+dz/l*(AR-2)}}else if(!inVale(x,z,-2)||ellipses.some(q=>((x-q.x)/q.rx)**2+((z-q.z)/q.rz)**2<1.3))continue;return spawn(k,x,z)}}
-function killE(e,i){scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,e.k==='splotch'?1.7:.9,e.k==='splotch'?3:1);
+function killE(e,i){if(e.boss){enemies.splice(i,1);scene.remove(e.sh);scene.remove(e.g);puddle(e.x,e.z+7,2.6,10);splat(e.x,8,e.z,40,2.2);bossWin(e);return}scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,e.k==='splotch'?1.7:.9,e.k==='splotch'?3:1);
   if(e.k==='splotch'){spawn('drip',e.x-.8,e.z).born=T-.6;spawn('drip',e.x+.8,e.z+.3).born=T-.6}}
 const dotG=new THREE.SphereGeometry(1,8,6);
 function splat(x,y,z,n,s=1){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(dotG,inkMat),x,y,z);const sc=R(.06,.16)*s;m.scale.setScalar(sc);const a=R(0,6.28),v=R(2,6);bits.push({m,s:sc,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:R(3,7),life:1.5,land:0})}}
@@ -633,7 +677,7 @@ const PLACES=[['Nibwick Gate',0,u(NIBY)-5],['Wildflower Meadows',u((ZONES.flower
 $('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 $('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PLACES[+b.dataset.i];P.x=p[1];P.z=p[2];snap=true;for(const en of enemies.slice())scene.remove(en.g,en.sh);enemies.length=0;$('places').hidden=true;toast(p[0])};
 $('mini').onclick=()=>openMap(true);$('pclose').onclick=()=>{$('places').hidden=true};
-let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(near.go==='silo'){goTo(()=>{P.x=IX;P.z=IZ+11;P.fx=0;P.fz=-1},'The Old Silo','the Ancient Spring');return}if(near.go==='out'){goTo(()=>{P.x=OS.x;P.z=OS.z+6.9;P.fx=0;P.fz=1},'The Grain Works','Vale Grain Co.');return}if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
+let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(near.go==='silo'){goTo(()=>{P.x=IX;P.z=IZ+28;P.fx=0;P.fz=-1;bossReset()},'The Old Silo','the Ancient Spring');return}if(near.go==='out'){goTo(()=>{P.x=OS.x;P.z=OS.z+6.9;P.fx=0;P.fz=1;bossReset()},'The Grain Works','Vale Grain Co.');return}if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
 const keys={};let flickHeld=false,jumpQ=false;addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='e')$('act').click();if(k===' '){e.preventDefault();jumpQ=true}});
 for(const [id,dn,up] of[['bFlick',()=>{flickHeld=true},()=>{flickHeld=false}]]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');dn()});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');up()})}addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
@@ -672,7 +716,7 @@ function drawMini(){mx.drawImage(mbase,0,0);const [a,b]=mp(P.x,P.z);mx.fillStyle
 const inVale=(x,z,m=0)=>inRect({x0:u(SVA.x0),x1:u(SVA.x1),y0:u(SVA.y0),y1:u(SVA.y1)},x,z,m)||inRect({x0:u(SVB.x0),x1:u(SVB.x1),y0:u(SVB.y0),y1:u(SVB.y1)},x,z,m);
 function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<rad&&d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}}
-  if(Math.hypot(o.x-IX,o.z-IZ)<45){const dx=o.x-IX,dz=o.z-IZ,l=Math.hypot(dx,dz)||1;if(l>15.2){o.x=IX+dx/l*15.2;o.z=IZ+dz/l*15.2}else if(l<4.8){o.x=IX+dx/l*4.8;o.z=IZ+dz/l*4.8}return}
+  if(Math.hypot(o.x-IX,o.z-IZ)<70){const dx=o.x-IX,dz=o.z-IZ,l=Math.hypot(dx,dz)||1;if(l>AR2-.6){o.x=IX+dx/l*(AR2-.6);o.z=IZ+dz/l*(AR2-.6)}const gx=o.x-GX,gz=o.z-GZ,gl=Math.hypot(gx,gz)||1;if(gl<6.6){o.x=GX+gx/gl*6.6;o.z=GZ+gz/gl*6.6}return}
   if(o.x<-30&&!onBoard(o.x,o.z))for(const L of LK){const d=lakeD(L,o.x,o.z);if(d<.6){const k=.6/Math.max(d,.01)*1.002;o.x=L.cx+(o.x-L.cx)*k;o.z=L.cz+(o.z-L.cz)*k}}
   if(Math.hypot(o.x-AX,o.z-AZ)<AR+30){const dx=o.x-AX,dz=o.z-AZ,l=Math.hypot(dx,dz);if(l>AR-.5){o.x=AX+dx/l*(AR-.5);o.z=AZ+dz/l*(AR-.5)}return}
   if(!inVale(o.x,o.z)){const A=[[u(SVA.x0),u(SVA.x1),u(SVA.y0),u(SVA.y1)],[u(SVB.x0),u(SVB.x1),u(SVB.y0),u(SVB.y1)]].map(([a,b,c,d])=>[Math.max(a,Math.min(b,o.x)),Math.max(c,Math.min(d,o.z))]);
@@ -906,7 +950,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(started&&mode==='vale'&&S.roam&&!inSilo()){roamT-=dt;const cap=7;if(roamT<=0&&enemies.length<cap){roamT=R(1.2,2.4);let r=Math.random(),k='drip';for(const [kk,w] of[['drip',.42],['mole',.18],['thistle',.14],['spitter',.14],['splotch',.12]]){if((r-=w)<0){k=kk;break}}spawnNear(k)}}
   // creatures
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e||e.dead)continue;let dx=P.x-e.x,dz=P.z-e.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const age=T-e.born,grow=Math.min(1,age/.6);
-    if(mode==='vale'&&d>70){scene.remove(e.g,e.sh);enemies.splice(i,1);continue}
+    if(mode==='vale'&&d>70&&!e.boss){scene.remove(e.g,e.sh);enemies.splice(i,1);continue}
     let mvx=0,mvz=0,sp=e.sp*(T<(e.slowT||0)?(PW.green>=3?.15:.5):1)*(T<(e.frz||0)?0:1);const hop=Math.abs(Math.sin(T*(e.k==='splotch'?3.5:6.5)+e.ph));
     if(started&&age>.6&&!(T<(e.carried||0))&&!(T<(e.frz||0))&&!(T<(BUFF.calm||0))){
       if(e.k==='drip'){mvx=dx;mvz=dz;sp*=.45+hop*.9}
@@ -935,7 +979,8 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   // enemy ink
   for(let i=globs.length-1;i>=0;i--){const g=globs[i];g.x+=g.vx*dt;g.z+=g.vz*dt;g.life-=dt;let gone=g.life<=0;
     if(g.lob){g.vy-=40*dt;g.y+=g.vy*dt;if(g.y<=.1){gone=true;splat(g.x,.2,g.z,8,.8);puddle(g.x,g.z,.6,0);if(Math.hypot(P.x-g.x,P.z-g.z)<1.25&&P.h<.6)hurt()}}
-    else if(Math.hypot(P.x-g.x,P.z-g.z)<.55&&P.h<.6){gone=true;hurt()}
+    else if(Math.hypot(P.x-g.x,P.z-g.z)<(g.hr||.55)&&P.h<.6){gone=true;hurt()}
+    if(!gone){const w=Math.hypot(g.x-IX,g.z-IZ);if(w>AR2&&w<70)gone=true}
     if(!gone&&!g.lob){const o={x:g.x,z:g.z};for(const c of circles)if(Math.hypot(o.x-c.x,o.z-c.z)<c.r){gone=true;break}}
     g.m.position.set(g.x,g.y,g.z);if(gone){scene.remove(g.m);globs.splice(i,1)}}
   for(let i=bits.length-1;i>=0;i--){const p=bits[i],m=p.m;p.life-=dt;if(!p.land){p.vy-=22*dt;m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;if(m.position.y<=.2){p.land=1;m.position.y=.2;m.scale.set(p.s*1.6,.01,p.s*1.6)}}
@@ -966,8 +1011,8 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
     if($('place').textContent!==pl)$('place').textContent=pl;drawMini()}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   hud();
-  const tgt=new THREE.Vector3(P.x,P.gy*.85,P.z-1.5).addScaledVector(CAMDIR,camD);if(!started){tgt.x+=Math.sin(T*.2)*4}
-  if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));camera.position.copy(cam);camera.lookAt(cam.x-CAMDIR.x*camD,cam.y-CAMDIR.y*camD,cam.z-CAMDIR.z*camD);if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.6);const k=S.shake*S.shake*.6;camera.position.x+=R(-k,k);camera.position.y+=R(-k,k)}
+  const bf=boss&&inSilo()?1:0;const tgt=new THREE.Vector3(P.x+(GX-P.x)*.32*bf,P.gy*.85+3*bf,P.z-1.5+(GZ-P.z)*.42*bf).addScaledVector(CAMDIR,camD*(1+.28*bf));if(!started){tgt.x+=Math.sin(T*.2)*4}
+  if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));camera.position.copy(cam);{const cd=camD*(1+.28*bf);camera.lookAt(cam.x-CAMDIR.x*cd,cam.y-CAMDIR.y*cd,cam.z-CAMDIR.z*cd)}if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.6);const k=S.shake*S.shake*.6;camera.position.x+=R(-k,k);camera.position.y+=R(-k,k)}
   renderer.render(scene,camera)}
 // =================== items, the satchel and the upgrade web ===================
 const BUFF={};const JARINK=1.6;
@@ -1024,7 +1069,7 @@ function makePick(pk){const tx=new THREE.TextureLoader().load(artURL(pickArt(pk)
   PK.push({pk,g,gl,sp,st,beam,ph:R(0,6)})}
 for(const pk of PICKS)if(!S.got.includes(pk.id))makePick(pk);
 function collect(o){const pk=o.pk;S.got.push(pk.id);scene.remove(o.g);PK.splice(PK.indexOf(o),1);
-  let extra='';if(pk.k==='quill'){S.max++;S.hp=S.max}else if(pk.k==='jar'){const was=S.cap;S.cap+=pk.cap;if(pk.full)S.jars=Math.min(S.cap,S.jars+pk.cap);extra=` Jar store ${was} → ${S.cap}.`;$('jtxt').classList.remove('grow');void $('jtxt').offsetWidth;$('jtxt').classList.add('grow')}else if(pk.k==='paper')S.papers.push({n:pk.n,img:null});else if(pk.k==='pigment')S.pigs[pk.pc]=(S.pigs[pk.pc]||0)+1;
+  let extra='';if(pk.k==='quill'){S.max++;S.hp=S.max}else if(pk.k==='jar'){const was=S.cap;S.cap+=pk.cap;if(pk.full)S.jars=Math.min(S.cap,S.jars+pk.cap);extra=` Jar store ${was} → ${S.cap}.`;$('jtxt').classList.remove('grow');void $('jtxt').offsetWidth;$('jtxt').classList.add('grow')}else if(pk.k==='paper')S.papers.push({n:pk.n,img:null});else if(pk.yellow){if(PW.yellow<1)PW.yellow=1;renderPowers()}else if(pk.k==='pigment')S.pigs[pk.pc]=(S.pigs[pk.pc]||0)+1;
   hpDirty=true;toast(pk.n,pk.lines+extra);burstC(o.g.position.x,o.g.position.y+1,o.g.position.z,pk.k==='pigment'?'yellow':'black',14);satPing();satRefresh();invSave()}
 function pickTick(dt){for(const o of PK.slice()){const y=Math.sin(T*2+o.ph)*.15;o.sp.position.y=1.05+y;o.gl.position.y=1.05+y;o.gl.material.opacity=.55+.25*Math.sin(T*3+o.ph);const tw=(T*.8+o.ph)%1;o.st.position.set(Math.cos(o.ph*5+Math.floor(T*.8+o.ph))*.5,1.5+y,0);o.st.scale.setScalar(.45*Math.sin(tw*Math.PI));o.st.material.rotation=T*2;
   o.beam.visible=T<(BUFF.ultra||0);if(started&&Math.hypot(P.x-o.g.position.x,P.z-o.g.position.z)<1.3&&P.h<1)collect(o)}}
@@ -1143,7 +1188,7 @@ $('jar').addEventListener('click',()=>openWeb());$('adv').onclick=e=>{e.stopProp
 $('bSet').onclick=()=>{sbxOpen(false);$('sFull').checked=fullTree;$('settings').hidden=false};$('setDone').onclick=()=>{$('settings').hidden=true};$('sFull').onchange=e=>{fullTree=e.target.checked;try{localStorage.setItem('qs3d-fulltree',fullTree?'1':'0')}catch(_){}renderWeb()};$('bPaths').onclick=()=>{sbxOpen(false);toggleSat(false);const f=fullTree;fullTree=true;openWeb(true);fullTree=f;webForce=true};
 
 function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],pigs:{},got:[],ward:0,inv:0});for(const k in PW)PW[k]=0;for(const k in BUFF)delete BUFF[k];
-  for(const o of PK.slice()){scene.remove(o.g)}PK.length=0;for(const pk of PICKS)makePick(pk);toggleSat(false);openWeb(false);hpDirty=true;renderPowers();invSave();sbxOpen(false);toast('Back to basics','3 hearts, 1 jar, no items or upgrades. Every relic is back in the Vale.')}
+  for(const o of PK.slice()){scene.remove(o.g)}PK.length=0;for(const pk of PICKS)makePick(pk);toggleSat(false);openWeb(false);hpDirty=true;renderPowers();invSave();sbxOpen(false);if(!GUARD.m.G.parent)add(GUARD.m.G,GX,0,GZ);toast('Back to basics','3 hearts, 1 jar, no items or upgrades. Every relic is back in the Vale.')}
 $('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
