@@ -39,7 +39,7 @@ canvas{display:block}
 #jar b i{position:absolute;left:0;right:0;bottom:0;background:var(--ink)}
 #jar{pointer-events:auto;cursor:pointer;width:max-content}
 #jar.ready b{box-shadow:0 0 0 3px #f3eee2,0 0 10px 3px #e0ac12}
-#jar.ready span{font-weight:700}
+#jtxt{display:flex;gap:3px;align-items:flex-end}#jtxt .mj{width:13px;height:17px;fill:var(--paper);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}#jtxt .mj.on{fill:var(--ink)}#jtxt.grow .mj:last-child{animation:mjg .9s cubic-bezier(.2,.9,.3,1.4)}@keyframes mjg{0%{transform:scale(0)}60%{transform:scale(1.6)}100%{transform:none}}
 #satbtn{position:fixed;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 122px);width:50px;height:50px;min-height:0;padding:7px;border-radius:50%;display:grid;place-items:center;z-index:8;box-shadow:2px 3px 0 var(--ink)}
 #satbtn svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 #satbtn svg .sf{fill:var(--ink)}
@@ -82,14 +82,14 @@ canvas{display:block}
 #draw>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:14px;display:grid;gap:10px;width:min(360px,94vw)}
 #draw h3{margin:0;font:400 22px 'IM Fell English SC',serif}#dcv{width:100%;aspect-ratio:1;border:1.6px solid var(--ink);border-radius:6px;touch-action:none;background:#f3f0e8}
 
-#mini{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:118px;height:118px;border:2px solid var(--ink);border-radius:4px 10px 5px 9px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#mini{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:80px;height:80px;border:2px solid var(--ink);border-radius:4px 10px 5px 9px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);cursor:pointer}
 #mini[hidden]{display:none}
-#panel{position:fixed;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 178px);width:min(360px,calc(100% - 20px));max-height:calc(100% - 210px);overflow:auto;padding:12px;background:rgba(243,238,226,.97);border:2.5px solid var(--ink);border-radius:6px 14px 7px 12px;box-shadow:4px 5px 0 var(--ink);display:grid;gap:10px;justify-items:stretch;z-index:12;transform-origin:calc(100% - 22px) -14px;transition:transform .28s cubic-bezier(.2,.9,.3,1.15),opacity .2s,visibility 0s;visibility:visible}
+#panel{position:fixed;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 142px);width:min(360px,calc(100% - 20px));max-height:calc(100% - 210px);overflow:auto;padding:12px;background:rgba(243,238,226,.97);border:2.5px solid var(--ink);border-radius:6px 14px 7px 12px;box-shadow:4px 5px 0 var(--ink);display:grid;gap:10px;justify-items:stretch;z-index:12;transform-origin:calc(100% - 22px) -14px;transition:transform .28s cubic-bezier(.2,.9,.3,1.15),opacity .2s,visibility 0s;visibility:visible}
 #panel:not(.open){transform:scale(.4) translateY(-30px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s,opacity .15s,visibility 0s .2s}
 #mini[hidden]~#panel{top:calc(max(12px,env(safe-area-inset-top)) + 54px)}
 #panel .row{justify-content:flex-start}#panel h4{margin:0;font:400 14px 'IM Fell English SC',serif;letter-spacing:.08em;opacity:.65}
 #panel #chips{flex-wrap:wrap;overflow:visible}#panel #chips button{flex:none}
-#sbx{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 128px);width:42px;height:42px;min-height:0;padding:6px;border-radius:50%;display:grid;place-items:center;z-index:10;box-shadow:2px 3px 0 var(--ink)}
+#sbx{position:fixed;right:20px;top:calc(max(12px,env(safe-area-inset-top)) + 92px);width:42px;height:42px;min-height:0;padding:6px;border-radius:50%;display:grid;place-items:center;z-index:10;box-shadow:2px 3px 0 var(--ink)}
 #mini[hidden]~#sbx{top:max(12px,env(safe-area-inset-top))}
 #sbx svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#sbx.on{background:var(--ink)}#sbx.on svg{stroke:var(--paper)}
 .row button{font-size:16px;padding:4px 10px}
@@ -126,6 +126,10 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #specs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #specs b{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--paper);border:1.6px solid var(--ink);font:700 12px/16px 'IM Fell English',serif;color:var(--ink);text-align:center}
 #specs button.cd svg .blob{filter:saturate(.35) brightness(1.12)}
+#bigmap{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:rgba(20,18,16,.35);z-index:14}#bigmap[hidden]{display:none}
+#bigmap>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:10px 12px 12px;display:grid;gap:6px;width:min(94vw,calc(100vh - 150px),620px)}
+#bigmap .bmh{display:flex;justify-content:space-between;align-items:center}#bigmap h3{margin:0;font:400 26px 'IM Fell English SC',serif}#bigmap .bmh button{min-height:0;width:38px;height:38px;padding:0;border-radius:50%}
+#bmc{width:100%;aspect-ratio:1;border:1.6px solid var(--ink);border-radius:4px;cursor:pointer;background:#f3eee2}#bigmap p{margin:0;font-style:italic;font-size:14px;opacity:.7;text-align:center}
 #places,.card{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(243,238,226,.7)}
 #places[hidden],.card[hidden]{display:none}
 #places div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:16px;display:grid;gap:6px;width:min(340px,100%)}
@@ -160,6 +164,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="stick"><div id="knob"></div></div>
 <div id="settings" class="card" hidden><div><h1 style="font-size:30px;margin:0 0 10px">Settings</h1><label class="tg"><input type="checkbox" id="sFull"> Show the full upgrade tree<small>Every path and every step, not just the next ones.</small></label><div class="row"><button id="setDone">Done</button></div></div></div>
 <div id="powers" hidden><div><h3>Powers</h3><div class="row"><button id="pFresh">Fresh</button><button id="pMax">All maxed</button></div><div id="plist2"></div><button id="pDone">Done</button></div></div>
+<div id="bigmap" hidden role="dialog" aria-label="Map of the Vale"><div><div class="bmh"><h3>The Vale</h3><button id="bmclose" aria-label="Close map">✕</button></div><canvas id="bmc" width="944" height="944"></canvas><p>Tap a name to go there.</p></div></div>
 <div id="places" hidden><div><h3>Places in the Vale</h3><span id="plist" style="display:grid;gap:6px"></span><button id="pclose">Close</button></div></div>
 <div class="card" id="start"><div>
   <h1>The Vale</h1>
@@ -602,7 +607,7 @@ $('chips').innerHTML=KEYS.map(k=>`<button class="chip" data-k="${k}" title="${CR
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&started){const en=spawnNear(b.dataset.k);if(en)toast(CR[b.dataset.k].n,CR[b.dataset.k].line)}});
 let toastT=0;function toast(a,b=''){$('toast').innerHTML=a+(b?`<small>${b}</small>`:'');$('toast').classList.add('on');toastT=1.8}
 const heart=f=>`<svg viewBox="0 0 30 28"><path d="M15 26C6 19 2 14 2 9a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 5-4 10-13 17z" fill="${f?'#a3161a':'none'}" stroke="#141210" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-let hpDirty=true;function hud(){if(hpDirty){hpDirty=false;$('hearts').innerHTML=Array.from({length:S.max||3},(_,i)=>heart(i<S.hp)).join('');$('jtxt').textContent=`${S.jars} of ${S.cap||1} jars full`;$('jar').classList.toggle('ready',S.jars>0);if(typeof advSync==='function')advSync()}$('jfill').style.height=Math.min(100,S.ink/1.6*100)+'%'}
+let hpDirty=true;function hud(){if(hpDirty){hpDirty=false;$('hearts').innerHTML=Array.from({length:S.max||3},(_,i)=>heart(i<S.hp)).join('');$('jtxt').innerHTML=Array.from({length:S.cap||1},(_,i)=>`<svg class="mj${i<S.jars?' on':''}" viewBox="0 0 16 20"><path d="M4 2h8M5 2v3C2 6 2 8 2 10v6c0 2 1 3 3 3h6c2 0 3-1 3-3v-6c0-2 0-4-3-5V2"/></svg>`).join('');$('jtxt').setAttribute('aria-label',`${S.jars} of ${S.cap||1} jars full`);$('jar').classList.toggle('ready',S.jars>0);if(typeof advSync==='function')advSync()}$('jfill').style.height=Math.min(100,S.ink/1.6*100)+'%'}
 const S={hp:3,inv:0,cd:0,ink:0,jars:0,god:false,roam:true,gulp:0,shield:0,hold0:0,charge:0};
 let mode='sand',started=false,T=0;
 function setMode(m,jump=true){mode=m;$('mSand').classList.toggle('on',m==='sand');$('mVale').classList.toggle('on',m==='vale');$('mini').hidden=m!=='vale';$('bRoam').hidden=m!=='vale';
@@ -623,7 +628,7 @@ const PLACES=[['Nibwick Gate',0,u(NIBY)-5],['Wildflower Meadows',u((ZONES.flower
  ['The Marshes',u(-2300),u(-6000)],['The Rolling Hills',u(1500),u(-6500)],['Capital Gate',0,u(CAPY)+6],['Fontman Stair',u(CLIFFX-150)-3,u(ROADE[ROADE.length-1][1])],['The Grain Works',u(6300),u(-4530)]];
 $('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 $('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PLACES[+b.dataset.i];P.x=p[1];P.z=p[2];snap=true;for(const en of enemies.slice())scene.remove(en.g,en.sh);enemies.length=0;$('places').hidden=true;toast(p[0])};
-$('mini').onclick=()=>{$('places').hidden=false};$('pclose').onclick=()=>{$('places').hidden=true};
+$('mini').onclick=()=>openMap(true);$('pclose').onclick=()=>{$('places').hidden=true};
 let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(near.go==='silo'){goTo(()=>{P.x=IX;P.z=IZ+11;P.fx=0;P.fz=-1},'The Old Silo','the Ancient Spring');return}if(near.go==='out'){goTo(()=>{P.x=OS.x;P.z=OS.z+6.9;P.fx=0;P.fz=1},'The Grain Works','Vale Grain Co.');return}if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
 const keys={};let flickHeld=false,jumpQ=false;addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='e')$('act').click();if(k===' '){e.preventDefault();jumpQ=true}});
 for(const [id,dn,up] of[['bFlick',()=>{flickHeld=true},()=>{flickHeld=false}]]){const b=$(id);
@@ -635,7 +640,7 @@ const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<
 
 // minimap
 const mc=$('mini'),mx=mc.getContext('2d'),MX0=-130,MX1=320,MZ0=-380,MZ1=62,ms=Math.min(236/(MX1-MX0),236/(MZ1-MZ0)),mp=(x,z)=>[(x-MX0)*ms+(236-(MX1-MX0)*ms)/2,(z-MZ0)*ms+(236-(MZ1-MZ0)*ms)/2];
-const mbase=document.createElement('canvas');mbase.width=mbase.height=236;{const g=mbase.getContext('2d');g.fillStyle='#f3eee2';g.fillRect(0,0,236,236);g.fillStyle='#e6dcc4';
+function paintBase(g){g.fillStyle='#f3eee2';g.fillRect(0,0,236,236);g.fillStyle='#e6dcc4';
  for(const A of[SVA,SVB]){const [a,b]=mp(u(A.x0),u(A.y0)),[c,d]=mp(u(A.x1),u(A.y1));g.fillRect(a,b,c-a,d-b)}
  g.fillStyle='rgba(20,18,16,.16)';for(const p of PLOTS){if(p.k==='fallow')continue;const [a,b]=mp(u(p.x0),u(p.y0)),[c,d]=mp(u(p.x1),u(p.y1));g.fillRect(a,b,c-a,d-b)}
  g.fillStyle='#141210';for(const L of LK){g.beginPath();for(let i=0;i<=40;i++){const [x,z]=lakePt(L,i/40*6.2832,1),[a,b]=mp(x,z);i?g.lineTo(a,b):g.moveTo(a,b)}g.fill()}
@@ -643,6 +648,20 @@ const mbase=document.createElement('canvas');mbase.width=mbase.height=236;{const
  g.strokeStyle='#141210';g.lineWidth=2;for(const L0 of[ROADM,ROADE,ROADS]){g.beginPath();L0.forEach(([x,y],i)=>{const [a,b]=mp(u(x),u(y));i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()}
  g.lineWidth=3;for(const z of[NIBY,CAPY]){const [a,b]=mp(u(SVA.x0),u(z)),[c]=mp(u(SVA.x1),0);g.beginPath();g.moveTo(a,b);g.lineTo(c,b);g.stroke()}
  {const [a,b]=mp(u(SILO.x),u(SILO.y));g.beginPath();g.arc(a,b,4,0,7);g.fill()}{const [a,b]=mp(u(CLIFFX),u(SVB.y0)),[,d]=mp(0,u(SVB.y1));g.fillRect(a,b,4,d-b)}}
+const mbase=document.createElement('canvas');mbase.width=mbase.height=236;paintBase(mbase.getContext('2d'));
+const BM=4;let bigBase=null,mapOpen=false,mapHits=[];
+const MAPNAMES=()=>[...PLACES.map(p=>({n:p[0],x:p[1],z:p[2],go:1})),{n:'Nibwick',x:0,z:u(NIBY)+7,sub:1},{n:'Illumina',x:0,z:u(CAPY)-8,sub:1}];
+function openMap(on){mapOpen=on;$('bigmap').hidden=!on;if(on){toggleSat(false);sbxOpen(false);drawBig()}}
+function drawBig(){const c=$('bmc'),g=c.getContext('2d');if(!bigBase){bigBase=document.createElement('canvas');bigBase.width=bigBase.height=236*BM;const b=bigBase.getContext('2d');b.setTransform(BM,0,0,BM,0,0);paintBase(b);b.setTransform(1,0,0,1,0,0);
+    b.textAlign='center';b.textBaseline='middle';mapHits=[];for(const L of MAPNAMES()){const DY={'The Grain Works':-7,'Fontman Stair':7,'Capital Gate':4,'Nibwick Gate':-4};const [a,y0]=mp(L.x,L.z),y=y0+(DY[L.n]||0);b.font=L.sub?'italic 38px "IM Fell English",Georgia,serif':'46px "IM Fell English SC",Georgia,serif';const w=b.measureText(L.n).width,X=Math.max(w/2+12,Math.min(236*BM-w/2-12,a*BM)),Y=y*BM;
+      b.lineWidth=11;b.strokeStyle='rgba(243,238,226,.95)';b.lineJoin='round';b.strokeText(L.n,X,Y);b.fillStyle='#141210';b.fillText(L.n,X,Y);if(L.go){b.beginPath();b.arc(a*BM,Y+30,7,0,7);b.fill();mapHits.push({x0:(X-w/2-10)/BM,x1:(X+w/2+10)/BM,y0:(Y-30)/BM,y1:(Y+40)/BM,L})}}}
+  g.clearRect(0,0,c.width,c.height);g.drawImage(bigBase,0,0);
+  for(const o of PK){const [a,b]=mp(o.g.position.x,o.g.position.z);if(T<(BUFF.ultra||0)){g.fillStyle='#e0ac12';g.beginPath();g.arc(a*BM,b*BM,8,0,7);g.fill()}}
+  const [a,b]=mp(P.x,P.z);g.fillStyle='#a3161a';g.strokeStyle='#141210';g.lineWidth=5;g.beginPath();g.arc(a*BM,b*BM,16,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(a*BM+P.fx*30,b*BM+P.fz*30);g.lineTo(a*BM,b*BM);g.stroke()}
+setInterval(()=>{if(mapOpen)drawBig()},300);
+$('bmc').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*236,y=(e.clientY-r.top)/r.height*236;const h=mapHits.find(h=>x>h.x0&&x<h.x1&&y>h.y0&&y<h.y1);
+  if(h){if(mode!=='vale')setMode('vale',false);P.x=h.L.x;P.z=h.L.z;snap=true;for(const en of enemies.slice())scene.remove(en.g,en.sh);enemies.length=0;openMap(false);showBanner(h.L.n,'the Vale')}});
+$('bmclose').onclick=()=>openMap(false);$('bigmap').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='bigmap')openMap(false)});
 function drawMini(){mx.drawImage(mbase,0,0);const [a,b]=mp(P.x,P.z);mx.fillStyle='#a3161a';mx.beginPath();mx.arc(a,b,5,0,7);mx.fill();mx.strokeStyle='#141210';mx.lineWidth=2;mx.stroke()}
 
 // ---------- world rules ----------
@@ -977,7 +996,7 @@ const artURL=s=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http:
 const PICKS=[
  {id:'vq1',k:'quill',n:'Sacred Quill',x:u(-1760),z:u(-2020),lines:'Hidden among the towering wildflowers: a quill white as first snow. (+1 heart)'},
  {id:'vj1',k:'jar',cap:1,full:1,n:'Miller’s ink jar',x:u(1520),z:u(-1280),lines:'The miller left a full jar on the step. (+1 jar, already full)'},
- {id:'vj2',k:'jar',cap:3,n:'Master jar',x:u(-1400),z:u(-5300),lines:'A great three-chambered master jar, half sunk in the marsh mud. Your jar store grows by three.'},
+ {id:'vj2',k:'jar',cap:3,master:1,n:'Master jar',x:u(-1400),z:u(-5300),lines:'A great three-chambered master jar, half sunk in the marsh mud. Your jar store grows by three.'},
  {id:'vp1',k:'paper',n:'Torn almanac page',x:u(1800),z:u(-6220),lines:'An almanac page caught on a hilltop bush. The back is blank.'},
  {id:'vg1',k:'pigment',pc:'vermilion',n:'Bead of Vermilion',x:u(-1120),z:u(320),lines:'A bead of fiery red, deep in the crops. Single use.'},
  {id:'vg2',k:'pigment',pc:'gamboge',n:'Lump of Gamboge',x:u(1400),z:u(-3280),lines:'A glowing yellow lump among the crops. It crackles in your hand.'},
@@ -988,20 +1007,21 @@ const PICKS=[
  {id:'vj3',k:'jar',cap:2,full:1,n:'Brimming double jar',x:WX+18.6,z:WZ+12.6,lines:'A double jar, brimming, half buried in the grain. (+2 jars, both full)'},
  {id:'vg5',k:'pigment',pc:'leadwhite',n:'Lead White crumb',x:u(2600),z:u(-8600),lines:'Under the capital wall, a crumb of pure white, whiter than the page. Rare.'}];
 const pickArt=pk=>pk.k==='pigment'?pigArt(pk.pc):pk.k==='jar'?IL.ink:pk.k==='paper'?IL.page:IL.quill;
-const pickGlow=pk=>pk.k==='pigment'?PIGS[pk.pc].c:pk.k==='quill'?'#7fb7e0':'#d4a21a';
+const pickGlow=pk=>pk.master?'#e0ac12':pk.k==='pigment'?PIGS[pk.pc].c:pk.k==='quill'?'#7fb7e0':'#d4a21a';
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const starTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();for(let i=0;i<8;i++){const a=i/8*6.283,r=i%2?7:30;x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}x.fill();return new THREE.CanvasTexture(c)})();
 const PK=[];
-for(const pk of PICKS){if(S.got.includes(pk.id))continue;const tx=new THREE.TextureLoader().load(artURL(pickArt(pk)));const g=add(new THREE.Group(),pk.x,gY(pk.x,pk.z),pk.z);
-  const gl=add(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:pickGlow(pk),transparent:true,depthWrite:false,opacity:.75})),0,1,0,g);gl.scale.set(3.2,3.2,1);
-  const sp=add(new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false})),0,1,0,g);sp.scale.set(2,1.82,1);
+function makePick(pk){const tx=new THREE.TextureLoader().load(artURL(pickArt(pk)));const g=add(new THREE.Group(),pk.x,gY(pk.x,pk.z),pk.z);
+  const gl=add(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:pickGlow(pk),transparent:true,depthWrite:false,opacity:.75})),0,1,0,g);gl.scale.set(3.2*(pk.master?1.5:1),3.2*(pk.master?1.5:1),1);
+  const sp=add(new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false})),0,1,0,g);const ms=pk.master?1.4:1;sp.scale.set(2*ms,1.82*ms,1);
   const st=add(new THREE.Sprite(new THREE.SpriteMaterial({map:starTex,color:0xffffff,transparent:true,depthWrite:false})),.5,1.5,0,g);st.scale.set(.35,.35,1);
   const beam=add(new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,30,12,1,true),new THREE.MeshBasicMaterial({color:pickGlow(pk),transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide})),0,15,0,g);beam.visible=false;
   const sh=add(new THREE.Mesh(new THREE.CircleGeometry(.4,16),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.25,depthWrite:false})),0,.06,0,g);sh.rotation.x=-Math.PI/2;
   PK.push({pk,g,gl,sp,st,beam,ph:R(0,6)})}
+for(const pk of PICKS)if(!S.got.includes(pk.id))makePick(pk);
 function collect(o){const pk=o.pk;S.got.push(pk.id);scene.remove(o.g);PK.splice(PK.indexOf(o),1);
-  if(pk.k==='quill'){S.max++;S.hp=S.max}else if(pk.k==='jar'){S.cap+=pk.cap;if(pk.full)S.jars=Math.min(S.cap,S.jars+pk.cap)}else if(pk.k==='paper')S.papers.push({n:pk.n,img:null});else if(pk.k==='pigment')S.pigs[pk.pc]=(S.pigs[pk.pc]||0)+1;
-  hpDirty=true;toast(pk.n,pk.lines);burstC(o.g.position.x,o.g.position.y+1,o.g.position.z,pk.k==='pigment'?'yellow':'black',14);satPing();satRefresh();invSave()}
+  let extra='';if(pk.k==='quill'){S.max++;S.hp=S.max}else if(pk.k==='jar'){const was=S.cap;S.cap+=pk.cap;if(pk.full)S.jars=Math.min(S.cap,S.jars+pk.cap);extra=` Jar store ${was} → ${S.cap}.`;$('jtxt').classList.remove('grow');void $('jtxt').offsetWidth;$('jtxt').classList.add('grow')}else if(pk.k==='paper')S.papers.push({n:pk.n,img:null});else if(pk.k==='pigment')S.pigs[pk.pc]=(S.pigs[pk.pc]||0)+1;
+  hpDirty=true;toast(pk.n,pk.lines+extra);burstC(o.g.position.x,o.g.position.y+1,o.g.position.z,pk.k==='pigment'?'yellow':'black',14);satPing();satRefresh();invSave()}
 function pickTick(dt){for(const o of PK.slice()){const y=Math.sin(T*2+o.ph)*.15;o.sp.position.y=1.05+y;o.gl.position.y=1.05+y;o.gl.material.opacity=.55+.25*Math.sin(T*3+o.ph);const tw=(T*.8+o.ph)%1;o.st.position.set(Math.cos(o.ph*5+Math.floor(T*.8+o.ph))*.5,1.5+y,0);o.st.scale.setScalar(.45*Math.sin(tw*Math.PI));o.st.material.rotation=T*2;
   o.beam.visible=T<(BUFF.ultra||0);if(started&&Math.hypot(P.x-o.g.position.x,P.z-o.g.position.z)<1.3&&P.h<1)collect(o)}}
 // pigments: single-use powers
@@ -1036,10 +1056,10 @@ function satDetail(){const d=$('sdet');if(!satSel||!satOpen){d.hidden=true;retur
   else if(id==='jar')h=`<h3>Ink jars · ${S.jars} of ${S.cap} full</h3><div class="bar"><i style="width:${Math.min(100,S.ink/JARINK*100)}%"></i></div><p class="mute">Soak spilled ink to fill your jars. Each full jar is a step on the upgrade web.</p><button data-a="web" ${S.jars<1?'disabled':''}>Open the upgrade web</button>`;
   else if(id.startsWith('paper:')){const p=S.papers[+id.slice(6)];if(!p){satSel=null;d.hidden=true;return}h=`<h3>${p.img?p.n:'Blank page'}</h3>${p.img?`<img class="pv" src="${p.img}" alt="Your drawing">`:'<p>A blank page, waiting for an idea.</p>'}<button data-a="draw">${p.img?'Draw again':'Draw or write'}</button>`}
   else if(id.startsWith('pig:')){const k=id.slice(4),v=PIGS[k];h=`<h3><span class="pb">${pigI(k)}</span>${v.n} · ${v.p}</h3><p>${v.d}</p><p class="mute">Single use. ${S.pigs[k]} left.</p><button data-a="use">Use ${v.n}</button>`}
-  else if(id==='test')h=`<h3>Test tools</h3><p class="mute">Shortcuts for trying things out.</p><button data-a="t_jars">+3 full jars</button><button data-a="t_pigs">One of every pigment</button><button data-a="t_quill">+1 heart, heal</button><button data-a="t_paper">+1 blank page</button><button data-a="t_reset">Empty the satchel and start over</button>`;
+  else if(id==='test')h=`<h3>Test tools</h3><p class="mute">Shortcuts for trying things out.</p><button data-a="t_master">Drop a master jar here</button><button data-a="t_jars">+3 full jars</button><button data-a="t_pigs">One of every pigment</button><button data-a="t_quill">+1 heart, heal</button><button data-a="t_paper">+1 blank page</button><button data-a="t_reset">Empty the satchel and start over</button>`;
   d.innerHTML=h;d.hidden=false;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-    if(a==='map'){toggleSat(false);$('places').hidden=false}else if(a==='web'){toggleSat(false);openWeb(true)}else if(a==='use')usePig(id.slice(4));else if(a==='draw')openDraw(+id.slice(6));
-    else if(a==='t_jars'){S.cap+=3;S.jars+=3}else if(a==='t_pigs'){for(const k in PIGS)S.pigs[k]=(S.pigs[k]||0)+1}else if(a==='t_quill'){S.max++;S.hp=S.max}else if(a==='t_paper')S.papers.push({n:'Blank page',img:null});
+    if(a==='map'){toggleSat(false);openMap(true)}else if(a==='web'){toggleSat(false);openWeb(true)}else if(a==='use')usePig(id.slice(4));else if(a==='draw')openDraw(+id.slice(6));
+    else if(a==='t_master'){toggleSat(false);makePick({id:'mj'+Date.now(),k:'jar',cap:3,master:1,n:'Master jar',x:P.x+(P.fx||0)*3.2,z:P.z+(P.fz||-1)*3.2,lines:'A great three-chambered master jar. Your jar store grows by three.'});return}else if(a==='t_jars'){S.cap+=3;S.jars+=3}else if(a==='t_pigs'){for(const k in PIGS)S.pigs[k]=(S.pigs[k]||0)+1}else if(a==='t_quill'){S.max++;S.hp=S.max}else if(a==='t_paper')S.papers.push({n:'Blank page',img:null});
     else if(a==='t_reset'){try{localStorage.removeItem(SAVEK)}catch(_){}location.reload();return}
     hpDirty=true;invSave();satRefresh()})}
 function toggleSat(on){satOpen=on===undefined?!satOpen:on;const p=$('satp');p.classList.toggle('open',satOpen);$('satbtn').setAttribute('aria-expanded',satOpen);if(satOpen){openWeb(false);satRefresh()}else{satSel=null;$('sdet').hidden=true}}
