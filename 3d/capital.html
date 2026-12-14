@@ -67,7 +67,7 @@ canvas{display:block}
 <div class="card" id="start"><div>
   <h1>Illumina</h1>
   <h2>The walled seat of the calligraphic Order</h2>
-  <p>Drag anywhere (or WASD) to walk. Go near folk and doors to talk or go in. The Great Codex waits at the top of the avenue. Tap the map for places.</p>
+  <p>Drag anywhere (or WASD) to walk. Tap anywhere (or Space) to jump, even while running. Go near folk and doors to talk or go in. The Great Codex waits at the top of the avenue. Tap the map for places.</p>
   <button id="go">Enter the South Gate</button>
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
@@ -254,8 +254,9 @@ const rng=seed=>{let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<
 const hash=(a,b)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0};
 const CAPW={x0:-1130,x1:1130,y0:-1130,y1:850};
 const CAPYS=[600,300,0,-300,-600];
-const DIST={red:{n:'Vermilion Ward'},yellow:{n:'Ochre Ward'},blue:{n:'Ultramarine Ward'},green:{n:'Verdigris Ward'},purple:{n:'Tyrian Ward'}};
-function capDist(x,y){if(y<-450)return'purple';if(y>150)return x<0?'yellow':'red';return x<0?'blue':'green'}
+// three primary factions only, from the gate inward: Ochre, Ultramarine, then Vermilion (the most devout) under the Codex
+const DIST={yellow:{n:'Ochre Ward'},blue:{n:'Ultramarine Ward'},red:{n:'Vermilion Ward'}};
+function capDist(x,y){if(y>150)return'yellow';if(y>-450)return'blue';return'red'}
 let CODEXZ=-44;const RED=0xa3161a,redMat=new THREE.MeshBasicMaterial({color:RED});
 
 // ---------- the ward emblems, drawn in ink (rank is read by emblem and sash, not colour) ----------
@@ -311,6 +312,7 @@ function archDoor(g,x,z){add(new THREE.Mesh(DOOR_F,paperMat),x,0,z-.01,g);add(ne
 // ---------- buildings ----------
 const BLD=[];
 const WPAL={yellow:['#f4d06f','#f7e2a1','#f2b950','#fbe8b8'],red:['#f08a6c','#f6b59a','#e9674d','#fbcbb6'],blue:['#8fb4e8','#b9d0f2','#6b95d8','#cfe0f7'],green:['#93cf9a','#bfe3c0','#6fb87d','#d6eed2'],purple:['#c3a0e6','#dcc6f2','#a77fd6','#ead9f7']};
+const FLOWERS=['#ff8fc0','#c08ff0','#ff6fa8','#f5f0ff'].map(c=>new THREE.Color(c));
 const WCOL={yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',green:'#3fa86a',purple:'#9a5bd6',order:'#e8b84a'};
 function capBld(o){const {cx,W,D,H,st}=o,cz=o.front-D/2,g=add(new THREE.Group(),cx,0,cz);{const pal=WPAL[o.ward||capDist(cx*20/K,o.front*20/K)];g.userData.wash=new THREE.Color(pal[o.s%pal.length])}
   if(o.stone)add(texBox(W,H,D,stoneT,W/3.4,H/3.4),0,H/2,0,g);
@@ -330,7 +332,7 @@ function capBld(o){const {cx,W,D,H,st}=o,cz=o.front-D/2,g=add(new THREE.Group(),
   // windows: arched, a few lit, flower boxes on the fancy ones
   const floors=Math.max(1,Math.floor((H-1.3)/2.25)),cols=Math.max(2,Math.floor(W/1.65));
   for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){const x=-W/2+(c+.5)*W/cols,y=H-1.65-f*2.25;if(y<2.55&&Math.abs(x)<1.25)continue;if(y<.5)continue;
-    archWin(g,x,y,D/2+.06,hash(o.s+c,f)%5===0);if(!o.plain&&(f===floors-1||hash(c,o.s)%3===0)){add(box(.9,.22,.26,inkMat),x,y-.3,D/2+.18,g);for(let k=-1;k<=1;k++)add(new THREE.Mesh(new THREE.SphereGeometry(.1,6,4),paperMat),x+k*.27,y-.14,D/2+.2,g)}}
+    archWin(g,x,y,D/2+.06,hash(o.s+c,f)%5===0);if(!o.plain&&(f===floors-1||hash(c,o.s)%3===0)){add(box(.9,.22,.26,inkMat),x,y-.3,D/2+.18,g);for(let k=-1;k<=1;k++)add(new THREE.Mesh(new THREE.SphereGeometry(.1,6,4),paperMat),x+k*.27,y-.14,D/2+.2,g).userData.wash=FLOWERS[(k+2+c+f)%4]}}
   archDoor(g,0,D/2+.07);add(box(2,.12,.6,inkMat),0,.06,D/2+.3,g);
   if(o.gild){for(let x=-W/2+.4;x<W/2;x+=.8){const m=add(new THREE.Mesh(new THREE.CircleGeometry(.32,10,Math.PI,Math.PI),inkMat),x,H-.22,D/2+.09,g)}add(new THREE.Mesh(new THREE.TorusGeometry(.32,.06,6,18),inkMat),0,2.85,D/2+.09,g)}
   if(o.orn){for(const sx of[-1,1])hbox(.34,H-.3,.26,g,sx*(W/2-.1),(H-.3)/2+.15,D/2+.1);const p=new THREE.Shape();p.moveTo(-1.05,0);p.lineTo(1.05,0);p.lineTo(0,.55);p.closePath();add(new THREE.Mesh(new THREE.ShapeGeometry(p),inkMat),0,2.38,D/2+.1,g)}
@@ -346,7 +348,7 @@ const D0=new THREE.Object3D();function push2(arr){D0.rotation.set(0,0,0);D0.upda
 const RM={};let RI=0;
 const CAP_ROOMKIT={shop:[[['counter',0,-60],['crate',-140,50],['crate',140,60],['barrel',-120,80]],[['shelves',-115],['rack',0],['shelves',115]],'Every nib here is cut by hand. Crystal ones come from Glasswick, at a price.',{n:'A tray of nibs',lines:['Steel, bone, crystal. Each one cut for a different hand.']}],
   ink:[[['counter',0,-60],['barrel',-140,40],['barrel',-110,74],['barrel',140,50]],[['jars',-100],['shelves',100]],'Black, blacker, blackest. Colour? Not since my grandmother’s day.',{n:'Rows of ink pots',lines:['Every label reads a shade of black: Soot, Raven, Midnight, Pitch.']}],
-  tailor:[[['table',0,-40],['loom',-120,-80],['stool',40,-30],['chest',130,60]],[['banner',-120],['rack',0],['banner',120]],'',{n:'Bolts of sash cloth',lines:['Gold for the high order, blue for scholars, green for gardeners.','A single bolt of red, barely touched.']}],
+  tailor:[[['table',0,-40],['loom',-120,-80],['stool',40,-30],['chest',130,60]],[['banner',-120],['rack',0],['banner',120]],'',{n:'Bolts of sash cloth',lines:['Ochre, ultramarine, vermilion: one bolt for each ward. Gold is kept apart, for those who come back from the monastery.','The red bolt is nearly gone. Someone has been ordering a great deal of it.']}],
   scribe:[[['desk',-110,-60],['desk',110,-60],['stool',-110,-30],['stool',110,-30],['lectern',0,40]],[['shelves',-120],['window',0],['shelves',120]],'Letters, deeds, petitions. Two pages a penny.',{n:'A half-copied page',lines:['“Before the first word there was a wondering.” The copy stops mid-line.']}],
   paper:[[['counter',0,-60],['crate',-130,40],['crate',-100,70],['crate',130,50]],[['shelves',-110],['shelves',110]],'Rag paper, vellum, parchment from Parchmonte itself.',{n:'A stack of blank sheets',lines:['Fresh paper, waiting. It smells of possibility.']}],
   seal:[[['desk',0,-60],['chest',-130,40],['stool',0,-30],['crate',130,60]],[['tools',-90],['window',90]],'Every rank has its seal. I have carved them all, even the red one.',{n:'A wax seal mould',lines:['A spiral within a spiral, carved in brass. The Order’s mark.']}],
@@ -368,14 +370,12 @@ const HATLOOK={cap:'cap',tophat:'tophat',hood:'hood',helm:'helm',scarf:'scarf',c
 function capRoom(key,name,kind,person,extra){const K=CAP_ROOMKIT[kind]||CAP_ROOMKIT.house;
   RM[key]={n:name,w:kind==='hostel'||kind==='tea'?400:370,h:kind==='hostel'?330:300,items:K[0],wall:K[1],objs:[[K[0][0][1],K[0][0][2]+30,K[3].n,K[3].lines]],ppl:[]};
   for(const p of[person].concat(extra||[]))if(p){if(p.talk===0)RM[key].objs.push([p.x,p.y,p.n,p.lines]);else RM[key].ppl.push(p)}}
-const LODGES=[{d:'yellow',x:-330,row:0,n:'The Ochre Lodge',m:'The Ochre warden',lines:['Ochre is the colour of bread and harvest. We feed this city, and it forgets us.','Sit, eat. Anyone who walks in hungry is Ochre for the evening.']},{d:'red',x:330,row:0,n:'The Vermilion Lodge',m:'The Vermilion warden',lines:['Vermilion keeps the fires and the forges. Hot work, short tempers.','Some of our young ones have started wearing the red sash differently. I don’t like it.']},
-  {d:'blue',x:-800,row:2,n:'The Ultramarine Lodge',m:'The Ultramarine warden',lines:['We chart the sea and the stars. Ultramarine sailors crew the Penman, when she sails.','Water remembers every word written on it. That is our creed.']},{d:'green',x:800,row:2,n:'The Verdigris Lodge',m:'The Verdigris warden',lines:['Gardeners, healers, menders. Verdigris grows what the city eats and cures what ails it.','The plants have been strange since the springs went quiet.']},
-  {d:'purple',x:-760,row:4,n:'The Tyrian Lodge',m:'The Tyrian steward',lines:['The Tyrian Lodge serves the high order. Mind your sash in here.','Every rank has its seat. Every seat has its price.']}];
-const CAP_USES={yellow:[['BREAD','The Bakery','bake'],['INN','The Inkwell Inn','hostel'],['GRAIN','The Granary','granary'],['ALMS','The Almshouse','hostel'],['CANDLES','The Chandler','candle'],['TEA','The Margin Tea House','tea']],
-  red:[['FORGE','The Smithy','smithy'],['LANTERNS','Lanternsmith','smithy'],['SEALS','Seal Engraver','seal'],['GUARD','The Guardhouse','barracks'],['INK','Ink Merchant','ink'],['QUILLS','The Quillmaker','shop']],
-  blue:[['MAPS','The Map Room','map'],['SCHOOL','The Letter School','school'],['BOOKS','Booksellers','books'],['TONICS','The Apothecary','ink'],['PAPER','The Paper House','paper'],['SCRIBES','Scribes for Hire','scribe']],
-  green:[['HERBS','The Herbalist','ink'],['BATHS','The Bathhouse','tea'],['BINDERY','The Bindery','scribe'],['SASHES','The Sash Tailor','tailor'],['SHRINE','Wayside Shrine','shrine'],['LAUNDRY','The Laundry','granary']],
-  purple:[['ARCHIVE','The Order Archive','books'],['SEALS','The Seal Office','seal'],['COURT','The Petition Court','shrine']]};
+const LODGES=[{d:'yellow',x:-330,row:0,n:'The Ochre Lodge',m:'The Ochre warden',lines:['Ochre is the colour of bread and harvest. We feed this city, and it forgets us.','Sit, eat. Anyone who walks in hungry is Ochre for the evening.']},
+  {d:'blue',x:-800,row:2,n:'The Ultramarine Lodge',m:'The Ultramarine warden',lines:['We chart the sea and the stars, and we keep the books. Ultramarine sailors crew the Penman, when she sails.','Water remembers every word written on it. That is our creed.']},
+  {d:'red',x:-760,row:4,n:'The Vermilion Lodge',m:'The Vermilion warden',lines:['Vermilion stands nearest the Codex. We pray first, and we pray longest.','Some of our young ones have started wearing the red sash differently. Lord Rubric says it is devotion. I am not so sure.']}];
+const CAP_USES={yellow:[['BREAD','The Bakery','bake'],['INN','The Inkwell Inn','hostel'],['GRAIN','The Granary','granary'],['FORGE','The Smithy','smithy'],['ALMS','The Almshouse','hostel'],['CANDLES','The Chandler','candle'],['LANTERNS','Lanternsmith','smithy'],['TEA','The Margin Tea House','tea'],['LAUNDRY','The Laundry','granary']],
+  blue:[['MAPS','The Map Room','map'],['SCHOOL','The Letter School','school'],['BOOKS','Booksellers','books'],['PAPER','The Paper House','paper'],['TONICS','The Apothecary','ink'],['SASHES','The Sash Tailor','tailor'],['SCRIBES','Scribes for Hire','scribe'],['HERBS','The Herbalist','ink'],['BINDERY','The Bindery','scribe'],['BATHS','The Bathhouse','tea']],
+  red:[['ARCHIVE','The Order Archive','books'],['SEALS','The Seal Office','seal'],['COURT','The Petition Court','shrine'],['QUILLS','The Quillmaker','shop'],['GUARD','The Guardhouse','barracks'],['INK','Ink Merchant','ink'],['SHRINE','Wayside Shrine','shrine']]};
 const KNOCK=['A knock. Footsteps, then nothing. Whoever is home would rather not be.','Through the door, someone is humming a hymn, badly.','A child’s face at the window, then gone.','The door is bolted. A fresh candle burns on the sill.','Muffled voices argue about the price of ink.'];
 const TITLE=s=>s.charAt(0)+s.slice(1).toLowerCase();
 
@@ -383,22 +383,22 @@ const TITLE=s=>s.charAt(0)+s.slice(1).toLowerCase();
 const CAMPS=[];
 {const j=rng(4401);const si={};
  CAPYS.forEach((Y,row)=>{const base=Y-48;
-  for(const L of LODGES)if(L.row===row){const key='lodge_'+L.d;capRoom(key,L.n,'lodge',{x:0,y:-50,n:L.m,look:L.d==='purple'?'tophat':'cap',sash:L.d==='purple'?'gold':'ward',lines:L.lines},[{x:-90,y:30,n:'A lodge member',look:'cap',sash:'ward',lines:['The '+DIST[L.d].n+' looks after its own.']}]);RM[key].ward=L.d;
+  for(const L of LODGES)if(L.row===row){const key='lodge_'+L.d;capRoom(key,L.n,'lodge',{x:0,y:-50,n:L.m,look:L.d==='red'?'hood':'cap',sash:L.d==='purple'?'gold':'ward',lines:L.lines},[{x:-90,y:30,n:'A lodge member',look:'cap',sash:'ward',lines:['The '+DIST[L.d].n+' looks after its own.']}]);RM[key].ward=L.d;
     j();capBld({cx:q(L.x),front:q(base),W:10,D:7,H:6.6,st:1,stone:1,gild:1,orn:1,lodge:1,s:2,ward:L.d,room:key,name:L.n});lodgeFront(q(L.x),q(base),L.d)}
   const segs=[[-1080,-615],[-505,-110],[110,505],[615,1080]];
   for(const [a,b] of segs){let x=a+8;while(x<b-60){const w=[48,56,64,72][(j()*4)|0];if(x+w*2>b)break;const cx=x+w;x+=w*2+16;
     if((row===1||row===2)&&Math.abs(cx)<280)continue;if(row===4&&Math.abs(cx)<400)continue;if(row===4&&cx>680&&cx<840)continue;if(LODGES.some(L=>L.row===row&&Math.abs(L.x-cx)<w+112))continue;
     const d=capDist(cx,base),poor=d==='yellow'||d==='red';
     if(row===1&&poor&&(si['camp'+d]||0)<1&&cx-a>50&&b-cx>280){si['camp'+d]=1;CAMPS.push([cx+50,base-60,0]);x=cx+200;continue}
-    const useL=CAP_USES[d],useIdx=si[d]=(si[d]||0),use=j()<(d==='purple'?.5:.55)?useL[useIdx%useL.length]:null;if(use)si[d]++;
-    const kind=use?use[2]:'house',name=use?use[1]:(d==='purple'?['A noble house','A cleric’s house','The Rubrication residence'][(j()*3)|0]:['A townhouse','A scribe’s home','A family home','A widow’s house','Lodgings','A cooper’s house'][(j()*6)|0]),
-      plain=d!=='purple'&&j()<.6,st=d==='purple'?[1,2][(j()*2)|0]:plain?[0,4][(j()*2)|0]:(j()*4)|0,roof=(st===0||st===4)?w*.75:st===1?24:st===2?38:56,hgt=Math.min(196-roof,d==='purple'?150+j()*60:plain?80+j()*50:110+j()*70);
+    const useL=CAP_USES[d],useIdx=si[d]=(si[d]||0),use=j()<(d==='red'?.5:.55)?useL[useIdx%useL.length]:null;if(use)si[d]++;
+    const kind=use?use[2]:'house',name=use?use[1]:(d==='red'?['A noble house','A cleric’s house','The Rubrication residence'][(j()*3)|0]:['A townhouse','A scribe’s home','A family home','A widow’s house','Lodgings','A cooper’s house'][(j()*6)|0]),
+      plain=d!=='red'&&j()<.6,st=d==='red'?[1,2][(j()*2)|0]:plain?[0,4][(j()*2)|0]:(j()*4)|0,roof=(st===0||st===4)?w*.75:st===1?24:st===2?38:56,hgt=Math.min(196-roof,d==='red'?150+j()*60:plain?80+j()*50:110+j()*70);
     const ck=['cleric','scribe','merchant','noble'][(j()*4)|0];let keeper=null;
-    if(use)keeper=kind==='tailor'?{x:0,y:-20,n:'A sash tailor',look:'cap',sash:'ward',lines:['Blue for scholars, green for gardeners, gold for the high order.','Red is… rarely ordered. Lord Rubric’s was the last.']}:{x:0,y:kind==='hostel'?60:-20,n:['The keeper','The shopkeeper','The owner'][(j()*3)|0],look:HATLOOK[CIT_KINDS[ck][0]],sash:CIT_KINDS[ck][1]?'ward':'',lines:[CAP_ROOMKIT[kind][2]||CIT_KINDS[ck][2][0]]};
-    const gild=!plain&&(d==='purple'||j()<.2),orn=!plain&&(d==='purple'||j()<.3),s=(j()*1e6)|0;
+    if(use)keeper=kind==='tailor'?{x:0,y:-20,n:'A sash tailor',look:'cap',sash:'ward',lines:['Ochre for the bakers, blue for the scholars, red for the devout. Gold only for those come back from the monastery.','A red sash with a second stripe? Lord Rubric’s idea. I sew what I am paid to sew.']}:{x:0,y:kind==='hostel'?60:-20,n:['The keeper','The shopkeeper','The owner'][(j()*3)|0],look:HATLOOK[CIT_KINDS[ck][0]],sash:CIT_KINDS[ck][1]?'ward':'',lines:[CAP_ROOMKIT[kind][2]||CIT_KINDS[ck][2][0]]};
+    const gild=!plain&&(d==='red'||j()<.2),orn=!plain&&(d==='red'||j()<.3),s=(j()*1e6)|0;
     const key=use?'shop'+(RI++):null;if(key)capRoom(key,name,kind,keeper);
     const W=u20(w*2),H=Math.max(3.4,u20(hgt)*.78);
-    capBld({ward:d,cx:q(cx),front:q(base),W,D:Math.min(6.2,Math.max(4.6,W*.85)),H,st,stone:d==='purple'||(!plain&&gild),plain,gild,orn,shop:!!use,sign:use?TITLE(use[0]):'',s,room:key,name,lines:[KNOCK[s%KNOCK.length]]})}}});
+    capBld({ward:d,cx:q(cx),front:q(base),W,D:Math.min(6.2,Math.max(4.6,W*.85)),H,st,stone:d==='red'||(!plain&&gild),plain,gild,orn,shop:!!use,sign:use?TITLE(use[0]):'',s,room:key,name,lines:[KNOCK[s%KNOCK.length]]})}}});
 }
 
 // ---------- the lodges: banners with the ward emblem either side of the door ----------
@@ -502,9 +502,9 @@ function banner(x,z,d,face=0){add(new THREE.Mesh(new THREE.CylinderGeometry(.05,
  CAPYS.forEach(Y=>{for(const x of[-830,-280,280,830])lamp(q(x),q(Y+37));for(const x of[-985,-700,-420,-170,170,420,700,985])if(!inPlaza(x,Y+38))banner(q(x),q(Y+38),capDist(x,Y+52))});
  for(const y of[720,450,-150,-450,-760])for(const sx of[-1,1])banner(sx*q(90),q(y),'order',sx*Math.PI/2);
  for(const X of[-560,560])for(const y of[720,450,150,-150,-450])for(const sx of[-1,1])banner(q(X+sx*33),q(y),capDist(X,y),sx*Math.PI/2);
- for(const [x,y,d] of[[-150,520,'yellow'],[150,520,'red'],[-150,-90,'blue'],[150,-90,'green'],[-150,-520,'purple'],[150,-520,'purple']]){const px=q(x),pz=q(y);add(box(.12,2.4,.12,inkMat),px,1.2,pz);
+ for(const [x,y,d] of[[-150,520,'yellow'],[150,520,'yellow'],[-150,-90,'blue'],[150,-90,'blue'],[-150,-520,'red'],[150,-520,'red']]){const px=q(x),pz=q(y);add(box(.12,2.4,.12,inkMat),px,1.2,pz);
    const b=add(new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.65),EMB[d]),px,2.55,pz+.08);add(box(1.2,1.75,.06,inkMat),px,2.55,pz+.03);circles.push({x:px,z:pz,r:.25});
-   spots.push({x:px,z:pz+1,r:1.5,kind:'door',name:DIST[d].n,lines:[{yellow:'The Ochre Ward: bakers, innkeepers, candlemakers. A sun, stamped in ink.',red:'The Vermilion Ward: forges, lanterns, the guard. A flame, stamped in ink.',blue:'The Ultramarine Ward: maps, books, the letter school. Two waves, stamped in ink.',green:'The Verdigris Ward: herbs, baths, the sash tailor. A leaf, stamped in ink.',purple:'The Tyrian Ward, the Rubrication: the high order’s homes and gardens. A crown, stamped in ink.'}[d]]})}}
+   spots.push({x:px,z:pz+1,r:1.5,kind:'door',name:DIST[d].n,lines:[{yellow:'The Ochre Ward, by the gate: bakers, innkeepers, smiths and candlemakers. A sun, stamped in ink.',blue:'The Ultramarine Ward: scholars, mapmakers, the letter school and the sash tailor. Two waves, stamped in ink.',red:'The Vermilion Ward, the Rubrication: the most devout of the three, in the shadow of the Codex. A flame, stamped in ink.'}[d]]})}}
 
 // ---------- lights strung across the streets ----------
 const BULBS=[],WIRES=[];
@@ -805,11 +805,11 @@ for(const f of flames)f.userData.dyn=1;
 
 // ---------- input & UI ----------
 const $=id=>document.getElementById(id);
-const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if((k==='e'||k===' '||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started)openPlaces()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};let jumpQ=false;const JP={y:0,vy:0};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started)openPlaces()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let joy=null,started=false;const stick=$('stick'),knob=$('knob');
-renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
-addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
-const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
+renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
+const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 $('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;snap=true};
 let colWant=0,colNow=0,chaseT=0;$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
 const stoneMats=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image===stoneT.image&&!stoneMats.includes(o.material))stoneMats.push(o.material)});
@@ -831,7 +831,7 @@ $('act').onclick=act;$('dlg').onclick=act;
 let lastLabel='';
 
 // ---------- minimap and places ----------
-const PLACES=[['The South Gate',0,q(790)],['The Well Plaza',0,q(250)],['The Great Codex',0,q(-805)],['Rubric’s Tower',q(760),q(-620)],['The Ochre Lodge',q(-330),q(600)],['The Vermilion Lodge',q(330),q(600)],['The Ultramarine Lodge',q(-800),q(0)],['The Verdigris Lodge',q(800),q(0)],['The Tyrian Lodge',q(-760),q(-600)],['The Margins camps',q(-850),q(750)]];
+const PLACES=[['The South Gate',0,q(790)],['The Well Plaza',0,q(250)],['The Great Codex',0,q(-805)],['Rubric’s Tower',q(760),q(-620)],['The Ochre Lodge',q(-330),q(600)],['The Ultramarine Lodge',q(-800),q(0)],['The Vermilion Lodge',q(-760),q(-600)],['The Margins camps',q(-850),q(750)]];
 const mc=$('mini'),mx=mc.getContext('2d'),MX0=q(-1200),MX1=q(1200),MZ0=q(-1200),MZ1=q(920),ms=Math.min(236/(MX1-MX0),236/(MZ1-MZ0)),mp=(x,z)=>[(x-MX0)*ms+(236-(MX1-MX0)*ms)/2,(z-MZ0)*ms+(236-(MZ1-MZ0)*ms)/2];
 const mbase=document.createElement('canvas');mbase.width=mbase.height=236;
 {const g=mbase.getContext('2d');g.fillStyle='#f3eee2';g.fillRect(0,0,236,236);
@@ -862,7 +862,7 @@ function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Ma
   if(room)return;o.x=Math.max(-80,Math.min(80,o.x));o.z=Math.max(-76,Math.min(82,o.z))}
 function goRoom(k){const r=RM[k];room=k;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1;snap=true}
 let last=performance.now(),t=0,miniT=0;const cam=new THREE.Vector3(0,60,90),camLook=new THREE.Vector3();
-const WARD={yellow:['The Ochre Ward','bakers, inns and candlelight'],red:['The Vermilion Ward','forges, lanterns and the guard'],blue:['The Ultramarine Ward','maps, books and the letter school'],green:['The Verdigris Ward','herbs, baths and the sash tailor'],purple:['The Rubrication','the high order’s homes and gardens']};
+const WARD={yellow:['The Ochre Ward','bakers, inns, forges and candlelight'],blue:['The Ultramarine Ward','maps, books and the letter school'],red:['The Vermilion Ward','the devout, in the shadow of the Codex']};
 function whereAmI(){if(room)return[RM[room].n,RM[room].cath?'inside the Great Codex':'inside'];if(P.z>q(CAPW.y1)+1)return['The Vale road','outside the South Gate'];
   if(P.z>q(740))return['The Margins','pilgrims, beggars and candles by the wall'];if(P.z<q(-650)&&Math.abs(P.x)<q(420))return['The Great Codex','the cathedral of the Order'];
   if(((P.x/q(250))**2+((P.z-q(150))/q(165))**2)<1)return['The Well Plaza','where every road bends'];if(Math.abs(P.x)<q(100))return['The Avenue of Letters','tiled, one letter at a time'];return WARD[capDist(P.x*20/K,P.z*20/K)]}
@@ -871,12 +871,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
   const moving=started&&!dlg&&!busy&&ml>.08;
   if(moving){const o={x:P.x+mvx*6.8*dt,z:P.z+mvz*6.8*dt};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mvx;P.fz=mvz}
-  const hy=room?0:heightAt(P.x,P.z);hero.position.set(P.x,hy,P.z);
+  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=15.4}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
+  const hy=room?0:heightAt(P.x,P.z);hero.position.set(P.x,hy+JP.y,P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.1:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
   feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
-  placeShadow(heroSh,P.x,P.z,.8,1.25);heroSh.position.y=.021+hy;
+  placeShadow(heroSh,P.x,P.z,.8*(1-Math.min(.5,JP.y*.15)),1.25*(1-Math.min(.5,JP.y*.15)));heroSh.position.y=.021+hy;
   // citizens walk their street, pause, and turn to whoever talks to them
   for(const w of walkers){const n=w.n,dp=Math.hypot(P.x-n.x,P.z-n.z),talking=dlg&&dlg.s.npc===n;let mv=false;
     if(!talking&&!(dp<2.4&&near&&near.npc===n)){if(w.pause>0)w.pause-=dt;else{w.u+=w.dir*w.sp*dt;mv=true;if(w.u>w.u1){w.u=w.u1;w.dir=-1;w.pause=R(.6,2.4)}else if(w.u<w.u0){w.u=w.u0;w.dir=1;w.pause=R(.6,2.4)}else if(Math.random()<dt*.06)w.pause=R(1,3.5)}}
@@ -906,7 +907,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,spots,act,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer};
+if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer};
 }
 </script>
 </body>

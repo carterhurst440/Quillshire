@@ -52,7 +52,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div class="card" id="start"><div>
   <h1>Nibwick</h1>
   <h2>A quiet walled village of inkies, in Quillshire</h2>
-  <p>Drag anywhere (or WASD) to walk. Go near folk and doors to talk. The north gate leads to the Vale road, and the stairs lead down to the dock.</p>
+  <p>Drag anywhere (or WASD) to walk. Tap (or Space) to jump. Go near folk and doors to talk. The north gate leads to the Vale road, and the stairs lead down to the dock.</p>
   <button id="go">Walk in</button>
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
@@ -473,11 +473,11 @@ const heroSh=new THREE.Mesh(shG,shadowMat);heroSh.renderOrder=1;scene.add(heroSh
 
 // ---------- input & UI ----------
 const $=id=>document.getElementById(id);
-const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if((k==='e'||k===' '||k==='enter')&&started){e.preventDefault();act()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const keys={};let jumpQ=false;const JP={y:0,vy:0};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let joy=null,started=false;const stick=$('stick'),knob=$('knob');
-renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
-addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
-const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};
+renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
+const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 $('go').onclick=()=>{$('start').hidden=true;started=true};
 let near=null,dlg=null,room=null,snap=false,busy=false;
@@ -506,7 +506,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(joy){mx=joy.dx;mz=joy.dy}const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   const moving=started&&!dlg&&!busy&&ml>.08;
   if(moving){const o={x:P.x+mx*6*dt,z:P.z+mz*6*dt};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mx;P.fz=mz}
-  hero.position.set(P.x,0,P.z);
+  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=15.4}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
+  hero.position.set(P.x,JP.y,P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.1:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
