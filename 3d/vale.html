@@ -437,7 +437,7 @@ const rockM=hatchM('#d2bd96');
  // paving at the foot and on the terrace
  const pv=tex(128,128,(x,w,h)=>{x.fillStyle='#ece5d3';x.fillRect(0,0,w,h);x.strokeStyle='rgba(20,18,16,.6)';x.lineWidth=1.4;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke();x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,h);x.stroke()}},1,1);
  const pave=(x0,x1,z0,z1,y)=>{const t=pv.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/4,(z1-z0)/4);const m=add(new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),tint(new THREE.MeshBasicMaterial({map:t}),'#eadfc4')),(x0+x1)/2,y+.03,(z0+z1)/2);m.rotation.x=-Math.PI/2};
- pave(292,304,SZ0-3,SZ1+3,0);pave(342,384,STZ0,STZ1,STY);
+ pave(292,304,SZ0-3,SZ1+3,0);pave(342,394,STZ0,STZ1,STY);
  // the carved centre ramp on each flight (clouds and a long dragon of type)
  const rampT=tex(128,512,(x,w,h)=>{x.fillStyle='#e9e1cc';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=3;x.strokeRect(6,6,w-12,h-12);x.lineWidth=2.2;for(let i=0;i<9;i++){const y=30+i*55,s=i%2?1:-1;x.beginPath();x.arc(w/2+s*18,y,14,0,5);x.stroke();x.beginPath();x.arc(w/2-s*12,y+18,9,0,5.5);x.stroke()}
    x.lineWidth=5;x.beginPath();for(let y=20;y<h-20;y+=4)x.lineTo(w/2+Math.sin(y*.045)*34,y);x.stroke();x.fillStyle='#141210';for(let y=30;y<h-30;y+=16){x.fillRect(w/2+Math.sin(y*.045)*34-3,y,6,3)}});
@@ -459,20 +459,70 @@ const rockM=hatchM('#d2bd96');
  // two great pillars stand at the foot of the stair
  for(const z of[SZ0-1.4,SZ1+1.4]){add(hatchOut(new THREE.BoxGeometry(3.4,1.4,3.4),1.04,marble),302.5,.7,z);add(hatchOut(new THREE.CylinderGeometry(1.25,1.35,15,20),1.04,marble),302.5,8.9,z);for(let k=0;k<12;k++){const a=k/12*6.283;add(box(.06,14.6,.06,inkMat),302.5+Math.cos(a)*1.3,8.9,z+Math.sin(a)*1.3)}
    add(hatchOut(new THREE.BoxGeometry(3,1,3),1.04,marble),302.5,16.9,z);add(hatchOut(new THREE.CylinderGeometry(1.1,.9,1.4,16),1.06,marble),302.5,18.1,z);solids.push({x0:300.8,z0:z-1.7,x1:304.2,z1:z+1.7});polyShadow(circ(302.5,z,1.4),18)}
- // lanterns on the landings
- const lantM=tint(new THREE.MeshBasicMaterial({color:PAPER}),'#d9463a');for(const [x,y] of[[314.4,6],[317.6,6],[328.4,12],[331.6,12],[342.6,STY],[342.6,STY]])for(const z of[SZ0+.7,SZ1-.7]){add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,2.6,6),inkMat),x,y+1.3,z);const L=add(new THREE.Mesh(new THREE.SphereGeometry(.5,12,10),lantM),x,y+2.9,z);L.scale.set(1,1.3,1);add(box(.6,.1,.6,inkMat),x,y+3.6,z);add(box(.5,.1,.5,inkMat),x,y+2.25,z);add(new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),glowMat),x,y+2.9,z)}
- // the Academy hall on the terrace: red columns, lattice, double eaves
- {const hx=360,g=add(new THREE.Group(),hx,STY,SMZ);hbox(18,1.2,26,g,0,.6,0,marble);for(let k=0;k<5;k++)add(box(1,.25,10,marble),-9.4-k*.0,.12+k*.0,0,g).visible=false;
-  hbox(11,7,21,g,1.2,4.7,0,hatchM('#e7dcc4'));const lat=tex(128,128,(x,w,h)=>{x.fillStyle='#e9dfc8';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=3;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*16,0);x.lineTo(i*16,h);x.stroke();x.beginPath();x.moveTo(0,i*16);x.lineTo(w,i*16);x.stroke()}});
-  for(const z of[-7.5,-4.5,4.5,7.5]){const p=add(new THREE.Mesh(new THREE.PlaneGeometry(2.4,4),tint(new THREE.MeshBasicMaterial({map:lat}),'#e9c46a')),-4.32,4.4,z,g);p.rotation.y=-Math.PI/2}
-  const dr=add(box(.2,5,5,tint(new THREE.MeshBasicMaterial({color:INK}),'#7a1f18')),-4.32,3.7,0,g);for(let i=0;i<5;i++)for(let j=0;j<4;j++)add(new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),gold),-4.45,1.8+i*.9,-1.6+j*1.05+(j>1?.1:0),g);add(box(.25,5,.12,gold),-4.45,3.7,0,g);
-  for(let k=0;k<8;k++)pillar(-6,-10.5+k*3,7.2,g,1.2);hbox(1.2,.7,23,g,-6,8.7,0,red);
-  cnRoof(16,25,4.4,tileM('#2f6f62'),g,0,9.1,0,0);hbox(9,2.4,16,g,1,12.4,0,red);cnRoof(11,18,3.6,tileM('#2f6f62'),g,1,13.6,0,0);
-  const pl=add(plaque('FONTMAN · ACADEMY',8,1.4),-6.65,10.6,0,g);pl.rotation.y=-Math.PI/2;
-  solids.push({x0:hx-9.2,z0:SMZ-13,x1:hx+9,z1:SMZ+13});
-  // the bell and drum pavilions
-  for(const s of[-1,1]){const pg=add(new THREE.Group(),-12,0,s*9.5,g);hbox(4,1,4,pg,0,.5,0,marble);for(const a of[-1.4,1.4])for(const b of[-1.4,1.4])pillar(a,b,3.4,pg,1);cnRoof(4.4,4.6,2,tileM('#2f6f62'),pg,0,4.4,0,0);solids.push({x0:hx-14.2,z0:SMZ+s*9.5-2.2,x1:hx-9.8,z1:SMZ+s*9.5+2.2})}
-  spots.push({x:hx-11,z:SMZ,r:3.2,name:'Fontman Academy',lines:['The great doors are shut. A brass plate, set in perfect type: ADMISSION BY APPOINTMENT OF THE PRESS.','Somewhere inside, a thousand typewriters are clattering at once.','(The academy opens later in the story.)']})}
+ // iron lamps on the landings
+ for(const [x,y] of[[314.4,6],[317.6,6],[328.4,12],[331.6,12],[343,STY]])for(const z of[SZ0+.7,SZ1-.7]){add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,3.2,6),inkMat),x,y+1.6,z);add(box(.55,.7,.55,glowMat),x,y+3.45,z);add(box(.7,.1,.7,inkMat),x,y+3.85,z);add(new THREE.Mesh(new THREE.ConeGeometry(.42,.6,4),inkMat),x,y+4.2,z).rotation.y=Math.PI/4;add(box(.62,.08,.62,inkMat),x,y+3.08,z)}
+ var ACAD={};
+ // ===== the Fontman Academy: an ivory tower and two rival houses, Serif and Sans =====
+ {const Y=STY,stone=hatchM('#efe9da'),ivory=hatchM('#f6f1e2'),slate=(()=>{const q=roofT.clone();q.needsUpdate=true;q.repeat.set(.5,.5);return tint(new THREE.MeshBasicMaterial({map:q}),'#4a5560')})();
+  const arch=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w*.7);s.quadraticCurveTo(w/2,h-w*.15,0,h);s.quadraticCurveTo(-w/2,h-w*.15,-w/2,h-w*.7);s.closePath();return new THREE.ShapeGeometry(s)};
+  const banner=(txt,font,house,col)=>{const c=document.createElement('canvas');c.width=128;c.height=320;const x=c.getContext('2d');x.fillStyle='#f3eee2';x.beginPath();x.moveTo(0,0);x.lineTo(128,0);x.lineTo(128,290);x.lineTo(64,320);x.lineTo(0,290);x.closePath();x.fill();x.strokeStyle='#141210';x.lineWidth=5;x.stroke();
+    x.fillStyle='#141210';x.textAlign='center';x.font=font.replace('S',92);x.fillText(txt,64,150);x.font=font.replace('S',20);x.fillText(house,64,210);x.fillRect(24,232,80,3);x.font=font.replace('S',14);x.fillText('EST. IN INK',64,258);
+    const t=new THREE.CanvasTexture(c);return tint(new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}),col)};
+  const SERIF="italic S px 'IM Fell English',Georgia,serif",SANS="bold S px Helvetica,Arial,sans-serif";
+  // --- a gothic collegiate hall, facing the quad ---
+  function hall(x0,x1,zf,dir,kind){const zc=zf-dir*4.5,w=x1-x0,g=add(new THREE.Group(),(x0+x1)/2,Y,zc);g.rotation.y=dir>0?0:Math.PI;const ser=kind==='serif';
+    add(hatchOut(new THREE.BoxGeometry(w,ser?9:3.6,9),1.01,stone),0,ser?4.5:1.8,0,g);
+    if(ser){const s=new THREE.Shape();s.moveTo(-4.9,0);s.lineTo(4.9,0);s.lineTo(0,5.4);s.closePath();const rg=new THREE.ExtrudeGeometry(s,{depth:w+.6,bevelEnabled:false});rg.translate(0,0,-(w+.6)/2);const r=add(new THREE.Mesh(rg,[inkMat,slate]),0,9,0,g);r.rotation.y=Math.PI/2;
+      for(let k=-w/2+3;k<w/2-1;k+=6){add(hatchOut(new THREE.BoxGeometry(1,4,1),1.06,stone),k,12.2,-2.4,g);add(new THREE.Mesh(new THREE.ConeGeometry(.6,1.4,4),inkMat),k,14.9,-2.4,g).rotation.y=Math.PI/4}
+      // pinnacles and buttresses along the front
+      for(let k=-w/2;k<=w/2+.01;k+=w/6){add(hatchOut(new THREE.BoxGeometry(1,9.6,1.2),1.05,stone),k,4.8,4.7,g);add(hatchOut(new THREE.ConeGeometry(.55,2.2,4),1.08,ivory),k,10.7,4.7,g).rotation.y=Math.PI/4;add(new THREE.Mesh(new THREE.SphereGeometry(.16,6,4),glowMat),k,11.9,4.7,g)}
+      for(let k=-w/2+w/12;k<w/2;k+=w/6){add(new THREE.Mesh(arch(1.7,4.4),inkMat),k,2.6,4.52,g);add(new THREE.Mesh(arch(1.2,3.8),glowMat),k,2.85,4.53,g);add(box(.08,3.6,.05,inkMat),k,4.6,4.56,g);add(new THREE.Mesh(new THREE.TorusGeometry(.32,.05,6,14),inkMat),k,6.1,4.56,g);
+        add(new THREE.Mesh(arch(1,2.2),inkMat),k,7.3,4.52,g)}
+      // tracery band and crenels
+      add(box(w,.3,.3,inkMat),0,8.95,4.6,g);for(let k=-w/2+.4;k<w/2;k+=1.1)add(box(.55,.6,.5,stone),k,9.4,4.4,g)}
+    else{// Sans: the same bones, every flourish shaved off
+      add(hatchOut(new THREE.BoxGeometry(w+1.2,.35,10.2),1.02,ivory),0,3.75,0,g);for(let k=-w/2+1.6;k<w/2-1;k+=2.2){add(box(1.8,2.4,.05,glowMat),k,1.6,4.52,g);add(box(.1,3.4,.08,inkMat),k-1.1,1.7,4.56,g)}add(box(w,.1,.1,inkMat),0,3.42,4.56,g)}
+    // the entrance
+    if(ser)add(new THREE.Mesh(arch(3,5),inkMat),0,0,4.55,g);else add(box(2.4,3,.06,inkMat),0,1.5,4.55,g);
+    // house banners, hung from the eaves
+    for(const k of[-w/2+4.5,w/2-4.5]){const by=ser?6.4:5.6;const b=add(new THREE.Mesh(new THREE.PlaneGeometry(2,5),banner('Aa',ser?SERIF:SANS,ser?'HOUSE SERIF':'HOUSE SANS',ser?'#9b1d2a':'#1d4e89')),k,by,ser?4.7:5.4,g);add(box(2.4,.12,.12,inkMat),k,by+2.6,ser?4.72:5.42,g);if(!ser){add(box(.12,8.4,.12,inkMat),k-1.15,by-.2,5.42,g)}}
+    // ivy climbing the stone (only the old house keeps it)
+    if(ser)for(let i=0;i<9;i++){const iv=add(new THREE.Mesh(new THREE.CircleGeometry(R(1,2),12),polyMat),R(-w/2+1,w/2-1),R(.6,5),4.6,g);iv.renderOrder=2;iv.scale.set(R(.6,1),R(1,1.8),1)}
+    return g}
+  hall(350,388,STZ0-.4,1,'serif');hall(350,388,STZ1+.4,-1,'sans');
+  // --- the Ivory Tower, at the head of the quad ---
+  {const tx=397,g=add(new THREE.Group(),tx,Y,SMZ);add(hatchOut(new THREE.BoxGeometry(8,4,8),1.03,stone),0,2,0,g);add(hatchOut(new THREE.BoxGeometry(6.4,26,6.4),1.02,ivory),0,15,0,g);
+   for(const a of[-1,1])for(const b of[-1,1]){add(hatchOut(new THREE.BoxGeometry(1.2,29,1.2),1.05,ivory),a*3.3,14.5,b*3.3,g);add(hatchOut(new THREE.ConeGeometry(.75,3.2,4),1.08,ivory),a*3.3,30.6,b*3.3,g).rotation.y=Math.PI/4}
+   for(let y=7;y<26;y+=6.2){add(new THREE.Mesh(arch(1.3,3.2),inkMat),-3.22,y,0,g).rotation.y=-Math.PI/2;add(new THREE.Mesh(arch(.9,2.6),glowMat),-3.24,y+.25,0,g).rotation.y=-Math.PI/2}
+   const cl=add(new THREE.Group(),-3.26,22.8,0,g);cl.rotation.y=-Math.PI/2;add(new THREE.Mesh(new THREE.CircleGeometry(1.8,32),paperMat),0,0,0,cl);add(new THREE.Mesh(new THREE.RingGeometry(1.8,2.05,32),inkMat),0,0,.01,cl);for(let k=0;k<12;k++){const m=add(box(.08,.32,.02,inkMat),Math.cos(k/12*6.283)*1.5,Math.sin(k/12*6.283)*1.5,.02,cl);m.rotation.z=k/12*6.283+Math.PI/2}
+   ACAD.clock=[add(box(.1,1.2,.03,inkMat),0,0,.04,cl),add(box(.07,1.6,.03,inkMat),0,0,.05,cl)];ACAD.clock.forEach(h=>h.geometry.translate(0,h===ACAD.clock[0]?.6:.8,0));
+   add(hatchOut(new THREE.BoxGeometry(7.2,1,7.2),1.03,stone),0,28.5,0,g);for(let k=-3;k<=3;k+=1.5)for(const s of[-1,1]){add(box(.7,.9,.6,stone),k,29.4,s*3.3,g);add(box(.6,.9,.7,stone),s*3.3,29.4,k,g)}
+   add(hatchOut(new THREE.CylinderGeometry(.01,3.4,12,8),1.04,ivory),0,35,0,g).rotation.y=Math.PI/8;add(new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),tint(new THREE.MeshBasicMaterial({color:0xf2c14e}),'#f2c14e')),0,41.3,0,g);add(box(.08,2.4,.08,inkMat),0,42.2,0,g);add(box(1.2,.08,.08,inkMat),0,42.4,0,g);
+   add(new THREE.Mesh(arch(2.4,4),inkMat),-4.02,0,0,g).rotation.y=-Math.PI/2;solids.push({x0:tx-4.2,z0:SMZ-4.2,x1:tx+4.2,z1:SMZ+4.2});polyShadow(rect(tx-4,SMZ-4,tx+4,SMZ+4),40,Y);
+   spots.push({x:tx-6.2,z:SMZ,r:2.6,name:'The Ivory Tower',lines:['The Ivory Tower of the Fontman Academy. Its door is locked, and has been, by the look of it, since the Great Kerning.','(The tower opens later in the story.)']})}
+  // --- the Divide: a low wall straight down the quad, with a sign for each side ---
+  {const z=SMZ;add(hatchOut(new THREE.BoxGeometry(37,1.1,.9),1.03,stone),371,Y+.55,z);for(let x=353;x<=389;x+=1.2){add(box(.06,1.1,.06,inkMat),x,Y+1.65,z);add(new THREE.Mesh(new THREE.ConeGeometry(.1,.3,4),inkMat),x,Y+2.3,z)}add(box(37,.06,.06,inkMat),371,Y+1.9,z);solids.push({x0:352.5,z0:z-.6,x1:389.5,z1:z+.6});
+   const sign=(txt1,txt2,font,zz,ry)=>{const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');x.fillStyle='#f3eee2';x.fillRect(0,0,512,160);x.strokeStyle='#141210';x.lineWidth=8;x.strokeRect(6,6,500,148);x.fillStyle='#141210';x.textAlign='center';x.font=font.replace('S',46);x.fillText(txt1,256,70);x.font=font.replace('S',26);x.fillText(txt2,256,118);
+     const s=add(new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})),355,Y+3.2,zz);s.rotation.y=ry;add(box(.1,2.6,.1,inkMat),355,Y+1.3,zz-Math.sign(zz-z)*.06)};
+   sign('Serif Side','mind the flourishes',SERIF,z-.5,Math.PI);sign('SANS SIDE','NO ORNAMENT BEYOND THIS POINT',SANS,z+.5,0)}
+  // --- scholars of each house, in their garb ---
+  const robe=new THREE.MeshBasicMaterial({color:INK});
+  function scholar(x,z,house,face,lines,name){const g=add(new THREE.Group(),x,Y,z);g.rotation.y=face;add(new THREE.Mesh(new THREE.CylinderGeometry(.32,.62,1.6,14),robe),0,.8,0,g);add(new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),robe),0,1.82,0,g);
+    for(const s of[-1,1])add(new THREE.Mesh(new THREE.SphereGeometry(.07,6,4),paperMat),s*.12,1.86,.3,g);const col=house==='serif'?'#9b1d2a':'#1d4e89',sash=tint(new THREE.MeshBasicMaterial({color:PAPER}),col);
+    if(house==='serif'){add(box(.8,.06,.8,robe),0,2.18,0,g).rotation.y=Math.PI/4;add(box(.3,.12,.3,robe),0,2.1,0,g);const ts=add(box(.03,.4,.03,tint(new THREE.MeshBasicMaterial({color:PAPER}),'#d9a520')),.3,2.0,.3,g);
+      for(const s of[-1,1]){const st=add(box(.14,1.2,.04,sash),s*.17,1.15,.38,g);st.rotation.x=-.18}add(new THREE.Mesh(new THREE.TorusGeometry(.33,.08,6,14),paperMat),0,1.55,0,g).rotation.x=Math.PI/2}
+    else{add(new THREE.Mesh(new THREE.SphereGeometry(.36,12,8,0,6.283,0,1.4),sash),0,1.9,0,g);const sh=add(box(.16,1.5,.04,sash),0,1.05,.43,g);sh.rotation.z=.6;for(const s of[-1,1])add(new THREE.Mesh(new THREE.TorusGeometry(.1,.025,6,12),paperMat),s*.13,1.86,.32,g)}
+    circles.push({x,z,r:.6});spots.push({x,z,r:2,name,lines})}
+  scholar(360,SMZ-6,'serif',.4,['Sans? Sans! They took the serifs off the letters and called it progress.','A letter without feet cannot stand. That is simply typography.'],'Prefect Garamond');
+  scholar(371,SMZ-9,'serif',-.3,['We dine at the long table. They dine at the… grid.','Don’t cross the Divide in those shoes. Someone will see.'],'Brother Caslon');
+  scholar(381,SMZ-5,'serif',.2,['My great-great-grandfather drew the ampersand on the north gate. By hand. With a quill.'],'Dame Baskerville');
+  scholar(360,SMZ+6,'sans',Math.PI-.4,['ornament is a crime. we write that in lower case, out of principle.','the serifs are still arguing about a ligature from three hundred years ago.'],'Fellow Futura');
+  scholar(371,SMZ+9,'sans',Math.PI+.3,['clean. legible. efficient. everything they are not.','we would knock the wall down, but it is load-bearing for their egos.'],'Fellow Helvetica');
+  scholar(381,SMZ+5,'sans',Math.PI-.2,['do you know what a serif is for? neither do they.'],'Junior Gill');
+  // the quad: lawn on both sides, paths, and a sundial at the front
+  for(const s of[-1,1]){const lw=add(new THREE.Mesh(new THREE.PlaneGeometry(30,8),tint(new THREE.MeshBasicMaterial({map:groundT}),'#cfe6a6')),370,Y+.05,SMZ+s*7.5);lw.rotation.x=-Math.PI/2}
+  {const x=347,z=SMZ;add(hatchOut(new THREE.CylinderGeometry(.6,.8,1.1,12),1.06,stone),x,Y+.55,z);const d=add(new THREE.Mesh(new THREE.CircleGeometry(.9,24),paperMat),x,Y+1.12,z);d.rotation.x=-Math.PI/2;add(box(.06,.6,.9,inkMat),x,Y+1.35,z);circles.push({x,z,r:1})}
+ }
  spots.push({x:301.5,z:SMZ,r:3.5,name:'The Great Stair',lines:['Three flights and two landings of white stone climb the cliff to the Fontman Academy.','The carved ramp in the middle is for the Press alone. Walk either side.']})}
 
 
@@ -659,7 +709,7 @@ function bossWin(e){bossWon=true;S.got.push('guardian');$('bossbar').hidden=true
   for(let k=0;k<4;k++)setTimeout(()=>novaRing(5,.6,0),k*400);
   for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1.2;showBanner('The Guardian rests','the Yellow Spring runs gold again');
   makePick({id:'ypig',k:'pigment',pc:'gamboge',yellow:1,master:1,n:'The Yellow Pigment',x:GX,z:GZ+8,lines:'The first pigment, warm as a lamp. Yellow powers wake in your quill.'});invSave();boss=null}
-function worksTick(dt){for(const b of BELTS)b.offset.y-=dt*.9;for(const s of SMOKE){const f=(T*.12+s.ph)%1;s.m.position.y=18.4+f*9;s.m.position.x=WX-26-5.5+f*3.5+Math.sin(T+s.ph*9)*.4;s.m.scale.setScalar(.5+f*1.6);s.m.visible=f<.95}
+function worksTick(dt){if(ACAD.clock){ACAD.clock[0].rotation.z=-T*.02;ACAD.clock[1].rotation.z=-T*.24}for(const b of BELTS)b.offset.y-=dt*.9;for(const s of SMOKE){const f=(T*.12+s.ph)%1;s.m.position.y=18.4+f*9;s.m.position.x=WX-26-5.5+f*3.5+Math.sin(T+s.ph*9)*.4;s.m.scale.setScalar(.5+f*1.6);s.m.visible=f<.95}
   bossTick(dt)}
 function goTo(fn,t,s){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{fn();for(const e of enemies.slice())scene.remove(e.g,e.sh);enemies.length=0;snap=true;setTimeout(()=>{$('fade').classList.remove('on');leaving=false;showBanner(t,s)},250)},750)}
 // crossroads signpost
@@ -817,7 +867,7 @@ $('bmclose').onclick=()=>openMap(false);$('bigmap').addEventListener('pointerdow
 function drawMini(){mx.drawImage(mbase,0,0);const [a,b]=mp(P.x,P.z);mx.fillStyle='#a3161a';mx.beginPath();mx.arc(a,b,5,0,7);mx.fill();mx.strokeStyle='#141210';mx.lineWidth=2;mx.stroke()}
 
 // ---------- world rules ----------
-const STAIRR=[{x0:296,x1:342.3,y0:SZ0+.5,y1:SZ1-.5},{x0:342,x1:372,y0:STZ0,y1:STZ1}];
+const STAIRR=[{x0:296,x1:342.3,y0:SZ0+.5,y1:SZ1-.5},{x0:342,x1:391,y0:STZ0,y1:STZ1}];
 const inVale=(x,z,m=0)=>inRect({x0:u(SVA.x0),x1:u(SVA.x1),y0:u(SVA.y0),y1:u(SVA.y1)},x,z,m)||inRect({x0:u(SVB.x0),x1:u(SVB.x1),y0:u(SVB.y0),y1:u(SVB.y1)},x,z,m)||STAIRR.some(r=>inRect(r,x,z,m));
 function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<rad&&d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}}
