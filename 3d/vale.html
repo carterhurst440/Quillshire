@@ -72,7 +72,9 @@ canvas{display:block}
 #web text{font-family:'IM Fell English',Georgia,serif;paint-order:stroke;stroke:#f3eee2;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 #web .nm{font-family:'IM Fell English SC',serif;font-size:14px;fill:#141210}#web .sd{font-style:italic;font-size:11.5px;fill:#141210;opacity:.8}#web .pts{font-family:'IM Fell English SC',serif;font-size:17px;letter-spacing:.06em;fill:#141210}
 #web .nd.av .ring{animation:ringp 1.5s ease-in-out infinite alternate;transform-origin:center}@keyframes ringp{to{stroke-width:4.5}}
-#web .wx{cursor:pointer}
+#web .wx,#web .buy{cursor:pointer}#web .nd.lock{cursor:pointer}
+#web .ctr{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:.12em;fill:#f3eee2;stroke:none}#web .ctr2{font-style:italic;font-size:10px;fill:#f3eee2;stroke:none}#web .bt{font-family:'IM Fell English SC',serif;font-size:15px;fill:#f3eee2;stroke:none}
+#web .nd.next .ring{filter:drop-shadow(0 0 4px currentColor)}
 #draw{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,238,226,.75);z-index:12}#draw[hidden]{display:none}
 #draw>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:14px;display:grid;gap:10px;width:min(360px,94vw)}
 #draw h3{margin:0;font:400 22px 'IM Fell English SC',serif}#dcv{width:100%;aspect-ratio:1;border:1.6px solid var(--ink);border-radius:6px;touch-action:none;background:#f3f0e8}
@@ -140,7 +142,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="toast"></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="panel">
-  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button></div>
+  <div class="row"><div class="seg"><button id="mSand" class="on">Sandbox</button><button id="mVale">The Vale</button></div><button id="bCol">Colour</button><button id="bPow">Powers</button><button id="bPaths">Paths</button></div>
   <div class="row" id="chips"></div>
 </div>
 <div id="powers" hidden><div><h3>Powers</h3><div class="row"><button id="pFresh">Fresh</button><button id="pMax">All maxed</button></div><div id="plist2"></div><button id="pDone">Done</button></div></div>
@@ -1042,22 +1044,32 @@ const WICO={flick:'M-9 6L7-6M3-6H7V-2',twin:'M-9-4H7M3-8L7-4L3 0M-9 5H7M3 1L7 5L
 const FICO=['flick','twin','triple','rocket','rockets'],MICO={purple:'critter',orange:'magnet',green:'thorn'};
 function wIcon(path,col){return `<path d="${path}" fill="none" stroke="#f3eee2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
 function wNode(x,y,r,col,ic,av,act,nm,sd){return `<g class="nd ${av?'av':'next'}" ${act&&av?`data-act="${act}" role="button" tabindex="0" aria-label="${nm}: ${sd||''}"`:''} transform="translate(${x} ${y})"><circle r="${r+14}" fill="transparent"/><circle class="ring" r="${r}" fill="#f3eee2" stroke="${col}" stroke-width="2.4" opacity="${av?1:.45}"/><g transform="scale(${(r/16).toFixed(2)})" opacity="${av?1:.45}">${wIcon(ic,col)}</g><text class="nm" y="${r+15}">${nm}</text><text class="sd" y="${r+29}">${sd||''}</text></g>`}
-function openWeb(on){webOpen=on===undefined?!webOpen:on;renderWeb()}
-function renderWeb(){$('web').hidden=!webOpen;$('jar').classList.toggle('ready',S.jars>0);if(!webOpen)return;const av=S.jars>0,opts=[];
-  for(const c of['red','yellow','blue'])if(PW[c]<3){const nx=SPN[c][PW[c]],cur=PW[c]?SPN[c][PW[c]-1]:null;opts.push({a:WANG[c],c:EL[c],i:SICON[SPI[c][PW[c]]],act:c,nm:`${c[0].toUpperCase()+c.slice(1)} ${PW[c]+1} · ${nx}`,sd:cur?`replaces ${cur}`:SPD[c][PW[c]].split(':')[0]})}
-  for(const [k,a,b] of MIXES)if(PW[a]>=3&&PW[b]>=3&&PW[k]<3)opts.push({a:WMANG[k],c:EL[k],i:WICO[MICO[k]],act:k,nm:`${MIXN[k][0]} ${PW[k]+1}`,sd:MIXN[k][PW[k]+1]});
-  let h=`<defs><radialGradient id="wbg"><stop offset="0" stop-color="#f3eee2" stop-opacity=".95"/><stop offset=".66" stop-color="#f3eee2" stop-opacity=".8"/><stop offset="1" stop-color="#f3eee2" stop-opacity="0"/></radialGradient></defs><circle r="228" fill="url(#wbg)" style="pointer-events:none"/>`;
-  for(const o of opts){const [x,y]=pol(o.a,132),[x0,y0]=pol(o.a,36),[x1,y1]=pol(o.a,104);o.x=x;o.y=y;h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${o.c}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".8"/>`}
-  for(const o of opts)h+=wNode(o.x,o.y,21,o.c,o.i,av,o.act,o.nm,o.sd);
-  if(PW.black<4)h+=wNode(0,0,24,'#141210',WICO[FICO[PW.black+1]],av,'black',`Flick · ${FLICKN[PW.black+1]}`,['','fire two darts','fire three darts','hold to charge a homing rocket','hold to charge three rockets'][PW.black+1]);
-  if(!opts.length&&PW.black>=4)h+=`<text class="nm" y="4">Every path walked</text>`;
-  h+=`<text class="pts" y="-196">${S.jars?S.jars+(S.jars>1?' full jars to spend':' full jar to spend'):'Fill a jar to grow'}</text><g class="wx" data-close="1" transform="translate(178 -186)"><circle r="16" fill="#f3eee2" stroke="#141210" stroke-width="2"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#141210" stroke-width="2.4" stroke-linecap="round"/></g>`;
-  $('wsvg').innerHTML=h}
+function openWeb(on){webOpen=on===undefined?!webOpen:on;webSel=null;renderWeb()}
+function renderWeb(){$('web').hidden=!webOpen;$('jar').classList.toggle('ready',S.jars>0);if(!webOpen)return;const has=S.jars>0;let h=`<defs><radialGradient id="wbg"><stop offset="0" stop-color="#f3eee2" stop-opacity=".97"/><stop offset=".72" stop-color="#f3eee2" stop-opacity=".9"/><stop offset="1" stop-color="#f3eee2" stop-opacity="0"/></radialGradient></defs><circle r="236" fill="url(#wbg)" style="pointer-events:none"/>`;
+  const N=[],cap=s=>s[0].toUpperCase()+s.slice(1);
+  // the three colours: three levels each, outward
+  for(const c of['red','yellow','blue'])for(let i=0;i<3;i++){const [x,y]=pol(WANG[c],62+i*50);N.push({x,y,r:i===2?19:16,c:EL[c],i:SICON[SPI[c][i]],st:i<PW[c]?'own':i===PW[c]?'next':'lock',act:c,nm:`${cap(c)} ${i+1} · ${SPN[c][i]}`,sd:SPD[c][i].split(':')[0],req:i?`needs ${cap(c)} ${i}`:'',lvl:i})}
+  // the mixes, between their two colours: unlocked by maxing both
+  for(const [k,a,b] of MIXES)for(let i=0;i<3;i++){const [x,y]=pol(WMANG[k],88+i*48);const open=PW[a]>=3&&PW[b]>=3;N.push({x,y,r:15,c:EL[k],i:WICO[MICO[k]],st:i<PW[k]?'own':open&&i===PW[k]?'next':'lock',act:k,nm:`${MIXN[k][0]} ${i+1}`,sd:MIXN[k][i+1],req:i?`needs ${MIXN[k][0]} ${i}`:`max ${cap(a)} and ${cap(b)} to unlock`,lvl:i})}
+  // spokes
+  for(const c of['red','yellow','blue']){const [x0,y0]=pol(WANG[c],30),[x1,y1]=pol(WANG[c],162);h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${EL[c]}" stroke-width="2" opacity=".55"/>`}
+  for(const [k,a,b] of MIXES){const [x0,y0]=pol(WMANG[k],62),[x1,y1]=pol(WMANG[k],184),[pa,pb]=[pol(WANG[a],162),pol(WANG[b],162)];h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${EL[k]}" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><path d="M${pa[0]} ${pa[1]}Q${pol(WMANG[k],120).join(' ')} ${x0} ${y0}M${pb[0]} ${pb[1]}Q${pol(WMANG[k],120).join(' ')} ${x0} ${y0}" fill="none" stroke="${EL[k]}" stroke-width="1" stroke-dasharray="2 4" opacity=".35"/>`}
+  // the flick: the centre, with its levels as pips around it
+  for(let i=0;i<5;i++){const [x,y]=pol(-90+i*72,40);N.push({x,y,r:9,c:'#141210',i:WICO[FICO[i]],st:i<=PW.black?'own':i===PW.black+1?'next':'lock',act:'black',nm:`Flick ${i+1} · ${FLICKN[i]}`,sd:['one dart','fire two darts','fire three darts','hold to charge a homing rocket','hold to charge three rockets'][i],req:`needs Flick ${i}`,lvl:i,small:1})}
+  h+=`<circle r="22" fill="#141210"/><text class="ctr" y="-2">FLICK</text><text class="ctr2" y="11">${PW.black+1} of 5</text>`;
+  for(const n of N){const own=n.st==='own',nx=n.st==='next',av=nx&&has;h+=`<g class="nd ${n.st}${av?' av':''}" data-ix="${N.indexOf(n)}" transform="translate(${n.x} ${n.y})"><circle r="${n.r+8}" fill="transparent"/><circle class="ring" r="${n.r}" fill="${own?n.c:'#f3eee2'}" stroke="${n.c}" stroke-width="${nx?2.6:1.8}" opacity="${n.st==='lock'?.4:1}"/><g transform="scale(${(n.r/(n.small?14:17)).toFixed(2)})" opacity="${n.st==='lock'?.35:1}">${wIcon(n.i,own?'#f3eee2':n.c).replace(own?'stroke="#f3eee2" stroke-width="5.5"':'@@','stroke="'+n.c+'" stroke-width="5.5"')}</g></g>`}
+  const sel=webSel!=null?N[webSel]:null;
+  h+=`<text class="pts" y="-210">${has?S.jars+(S.jars>1?' full jars to spend':' full jar to spend'):'Fill a jar to spend on a path'}</text>`;
+  if(sel){const can=sel.st==='next'&&has;h+=`<g transform="translate(0 214)"><text class="nm" y="0">${sel.nm}</text><text class="sd" y="16">${sel.st==='own'?'learned · ':''}${sel.sd}${sel.st==='lock'&&sel.req?' · '+sel.req:''}</text>${can?`<g class="buy" data-act="${sel.act}" transform="translate(0 38)"><rect x="-70" y="-15" width="140" height="30" rx="8" fill="#141210"/><text class="bt" y="5">Spend a jar</text></g>`:sel.st==='next'?`<text class="sd" y="36">fill a jar to take this step</text>`:''}</g>`}
+  else h+=`<text class="sd" y="216">Tap any step to see it. Glowing steps are next.</text>`;
+  h+=`<g class="wx" data-close="1" transform="translate(186 -200)"><circle r="16" fill="#f3eee2" stroke="#141210" stroke-width="2"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#141210" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  $('wsvg').innerHTML=h;WN=N}
+let webSel=null,WN=[];
 function webBuy(a){if(S.jars<1)return;if(a==='black'){if(PW.black>=4)return;PW.black++;toast('Flick · '+FLICKN[PW.black],'')}
   else if(['red','yellow','blue'].includes(a)){if(PW[a]>=3)return;PW[a]++;toast(SPN[a][PW[a]-1],SPD[a][PW[a]-1])}else{if(PW[a]>=3)return;PW[a]++;toast(MIXN[a][0]+' '+PW[a],MIXN[a][PW[a]])}
   S.jars--;hpDirty=true;burstC(P.x,1+P.gy,P.z,a==='black'?'black':a,18);renderPowers();invSave();renderWeb()}
-$('web').addEventListener('pointerdown',e=>{e.stopPropagation();const g=e.target.closest('[data-act],[data-close]');if(!g){if(e.target.closest('svg')&&!e.target.closest('.nd'))openWeb(false);return}e.preventDefault();if(g.dataset.close)openWeb(false);else webBuy(g.dataset.act)});
-$('jar').addEventListener('click',()=>openWeb());
+$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix;webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
+$('jar').addEventListener('click',()=>openWeb());$('bPaths').onclick=()=>{toggleSat(false);openWeb()};
 
 renderPowers();applyColour(0);
 requestAnimationFrame(frame);
