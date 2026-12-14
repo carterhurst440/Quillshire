@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>The Vale in 3D</title>
 <meta name="claude:search" content="A 3D ink-on-paper sandbox of the Vale from Quillshire, built with Three.js. A small hooded drape-shaped hero walks old farmland of wheat, corn and mustard rows, wildflower meadows, windmills, marsh ponds, rolling hills, a grain silo, a cliff stair and a walled capital, and fights hopping ink creatures: drips, splotches, spitters, thistles and moles. Spawn any of the five in a blank arena or let them roam, like a top-down action sandbox.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +40,7 @@ canvas{display:block}
 #jar b{display:block;transform-origin:50% 100%;width:16px;height:22px;border:2px solid var(--ink);border-radius:3px 3px 6px 6px;position:relative;overflow:hidden;background:var(--paper)}
 #jar b i{position:absolute;left:0;right:0;bottom:0;background:var(--ink)}
 #jar{pointer-events:auto;cursor:pointer;width:max-content}
+#jar.full b{display:none}
 #jar.ready b{box-shadow:0 0 0 3px #f3eee2,0 0 10px 3px #e0ac12}
 #jtxt{display:flex;gap:3px;align-items:flex-end}#jtxt .mj{width:13px;height:17px;fill:var(--paper);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}#jtxt .mj.on{fill:var(--ink)}#jtxt.grow .mj:last-child{animation:mjg .9s cubic-bezier(.2,.9,.3,1.4)}@keyframes mjg{0%{transform:scale(0)}60%{transform:scale(1.6)}100%{transform:none}}
 #satbtn{position:fixed;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 122px);width:50px;height:50px;min-height:0;padding:7px;border-radius:50%;display:grid;place-items:center;z-index:8;box-shadow:2px 3px 0 var(--ink)}
@@ -607,7 +610,7 @@ $('chips').innerHTML=KEYS.map(k=>`<button class="chip" data-k="${k}" title="${CR
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&started){const en=spawnNear(b.dataset.k);if(en)toast(CR[b.dataset.k].n,CR[b.dataset.k].line)}});
 let toastT=0;function toast(a,b=''){$('toast').innerHTML=a+(b?`<small>${b}</small>`:'');$('toast').classList.add('on');toastT=1.8}
 const heart=f=>`<svg viewBox="0 0 30 28"><path d="M15 26C6 19 2 14 2 9a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 5-4 10-13 17z" fill="${f?'#a3161a':'none'}" stroke="#141210" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-let hpDirty=true;function hud(){if(hpDirty){hpDirty=false;$('hearts').innerHTML=Array.from({length:S.max||3},(_,i)=>heart(i<S.hp)).join('');$('jtxt').innerHTML=Array.from({length:S.cap||1},(_,i)=>`<svg class="mj${i<S.jars?' on':''}" viewBox="0 0 16 20"><path d="M4 2h8M5 2v3C2 6 2 8 2 10v6c0 2 1 3 3 3h6c2 0 3-1 3-3v-6c0-2 0-4-3-5V2"/></svg>`).join('');$('jtxt').setAttribute('aria-label',`${S.jars} of ${S.cap||1} jars full`);$('jar').classList.toggle('ready',S.jars>0);if(typeof advSync==='function')advSync()}$('jfill').style.height=Math.min(100,S.ink/1.6*100)+'%'}
+let hpDirty=true;function hud(){if(hpDirty){hpDirty=false;$('hearts').innerHTML=Array.from({length:S.max||3},(_,i)=>heart(i<S.hp)).join('');$('jtxt').innerHTML=Array.from({length:S.cap||1},(_,i)=>`<svg class="mj${i<S.jars?' on':''}" viewBox="0 0 16 20"><path d="M4 2h8M5 2v3C2 6 2 8 2 10v6c0 2 1 3 3 3h6c2 0 3-1 3-3v-6c0-2 0-4-3-5V2"/></svg>`).join('');$('jtxt').setAttribute('aria-label',`${S.jars} of ${S.cap||1} jars full`);$('jar').classList.toggle('ready',S.jars>0);if(typeof advSync==='function')advSync()}const fl=S.jars>=(S.cap||1);if(fl){S.ink=0}if($('jar').classList.contains('full')!==fl)$('jar').classList.toggle('full',fl);$('jfill').style.height=Math.min(100,S.ink/1.6*100)+'%'}
 const S={hp:3,inv:0,cd:0,ink:0,jars:0,god:false,roam:true,gulp:0,shield:0,hold0:0,charge:0};
 let mode='sand',started=false,T=0;
 function setMode(m,jump=true){mode=m;$('mSand').classList.toggle('on',m==='sand');$('mVale').classList.toggle('on',m==='vale');$('mini').hidden=m!=='vale';$('bRoam').hidden=m!=='vale';
@@ -941,7 +944,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];p.a-=dt*.05;let rad=p.r*Math.sqrt(Math.max(p.a,0));let sk=false;
     {const dx=P.x-p.x,dz=P.z-p.z,m=Math.hypot(dx,dz);const pull=p.val&&((p.pull&&T<p.pull)?18:(magU&&m<magU*1.6&&m>1)?magS:0);if(pull&&m>.5){const st=Math.min(m-.4,pull*dt);p.x+=dx/m*st;p.z+=dz/m*st;p.m.position.x=p.x;p.m.position.z=p.z;p.drops.forEach(d=>d.visible=false)}
       if(magU)rad+=magU*.35}
-    if(p.val&&P.h<.3&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;
+    if(p.val&&P.h<.3&&S.jars<S.cap&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;
       // ink lifts off the rim and streams up into the drape
       if(Math.random()<dt*28){const a=R(0,6.28),sx=p.x+Math.cos(a)*rad*.9,sz=p.z+Math.sin(a)*rad*.9,m=add(new THREE.Mesh(dotG,inkMat),sx,.06,sz);const sc=R(.05,.1);m.scale.setScalar(sc);sips.push({m,sx,sz,t:0,d:R(.28,.42),sc})}}
     shapePud(p,sk);p.drops.forEach(dm=>{dm.scale.setScalar(Math.max(0,p.a))});
@@ -951,7 +954,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   powersUpdate(dt);updStuck(dt);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)killE(enemies[i],i);
   {const c=U.uCol.value,tc=colT;if(Math.abs(c-tc)>.001){applyColour(c+(tc-c)*Math.min(1,dt*1.6))}else if(c!==tc)applyColour(tc)}
   S.gulp=Math.max(0,S.gulp-dt*2.5);$('jar').classList.toggle('soak',soaking);
-  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap the star to upgrade':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=1.6;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend ink on the upgrade web, or find another jar')}}}
+  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap the star to upgrade':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=0;hpDirty=true;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend them on an upgrade, or find a master jar')}}}
   if(S.respawn){S.respawn=false;for(const e of enemies)scene.remove(e.g,e.sh);enemies.length=0;for(const g of globs)scene.remove(g.m);globs.length=0;if(mode==='sand'){P.x=AX;P.z=AZ+8}else{P.x=0;P.z=u(NIBY)-5}snap=true}
   for(const m of mills)m.hub.rotation.z+=m.sp*dt;
   worksTick(dt);pickTick(dt);buffTick(dt);
@@ -996,7 +999,7 @@ const artURL=s=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http:
 const PICKS=[
  {id:'vq1',k:'quill',n:'Sacred Quill',x:u(-1760),z:u(-2020),lines:'Hidden among the towering wildflowers: a quill white as first snow. (+1 heart)'},
  {id:'vj1',k:'jar',cap:1,full:1,n:'Miller’s ink jar',x:u(1520),z:u(-1280),lines:'The miller left a full jar on the step. (+1 jar, already full)'},
- {id:'vj2',k:'jar',cap:3,master:1,n:'Master jar',x:u(-1400),z:u(-5300),lines:'A great three-chambered master jar, half sunk in the marsh mud. Your jar store grows by three.'},
+ {id:'vj2',k:'jar',cap:1,master:1,n:'Master jar',x:u(-1400),z:u(-5300),lines:'A great master jar, half sunk in the marsh mud. Your jar store grows by one.'},
  {id:'vp1',k:'paper',n:'Torn almanac page',x:u(1800),z:u(-6220),lines:'An almanac page caught on a hilltop bush. The back is blank.'},
  {id:'vg1',k:'pigment',pc:'vermilion',n:'Bead of Vermilion',x:u(-1120),z:u(320),lines:'A bead of fiery red, deep in the crops. Single use.'},
  {id:'vg2',k:'pigment',pc:'gamboge',n:'Lump of Gamboge',x:u(1400),z:u(-3280),lines:'A glowing yellow lump among the crops. It crackles in your hand.'},
@@ -1053,13 +1056,13 @@ function satRefresh(){if(!satOpen)return;const b=$('sbar'),sl=b.scrollLeft;b.inn
 function satDetail(){const d=$('sdet');if(!satSel||!satOpen){d.hidden=true;return}const id=satSel;let h='';
   if(id==='map')h=`<h3>Map</h3><p>The Vale, as far as anyone has walked it.</p><button data-a="map">Open the map</button>`;
   else if(id==='quill')h=`<h3>Hearts · ${S.hp} of ${S.max}</h3><p>Each sacred quill you find adds another heart.</p>${S.ward?`<p>Royal Ward: ${S.ward} hits left.</p>`:''}`;
-  else if(id==='jar')h=`<h3>Ink jars · ${S.jars} of ${S.cap} full</h3><div class="bar"><i style="width:${Math.min(100,S.ink/JARINK*100)}%"></i></div><p class="mute">Soak spilled ink to fill your jars. Each full jar is a step on the upgrade web.</p><button data-a="web" ${S.jars<1?'disabled':''}>Open the upgrade web</button>`;
+  else if(id==='jar')h=`<h3>Ink jars · ${S.jars} of ${S.cap} full</h3>${S.jars<S.cap?`<div class="bar"><i style="width:${Math.min(100,S.ink/JARINK*100)}%"></i></div>`:''}<p class="mute">Soak spilled ink to fill your jars. Each full jar is a step on the upgrade web.</p><button data-a="web" ${S.jars<1?'disabled':''}>Open the upgrade web</button>`;
   else if(id.startsWith('paper:')){const p=S.papers[+id.slice(6)];if(!p){satSel=null;d.hidden=true;return}h=`<h3>${p.img?p.n:'Blank page'}</h3>${p.img?`<img class="pv" src="${p.img}" alt="Your drawing">`:'<p>A blank page, waiting for an idea.</p>'}<button data-a="draw">${p.img?'Draw again':'Draw or write'}</button>`}
   else if(id.startsWith('pig:')){const k=id.slice(4),v=PIGS[k];h=`<h3><span class="pb">${pigI(k)}</span>${v.n} · ${v.p}</h3><p>${v.d}</p><p class="mute">Single use. ${S.pigs[k]} left.</p><button data-a="use">Use ${v.n}</button>`}
   else if(id==='test')h=`<h3>Test tools</h3><p class="mute">Shortcuts for trying things out.</p><button data-a="t_master">Drop a master jar here</button><button data-a="t_jars">+3 full jars</button><button data-a="t_pigs">One of every pigment</button><button data-a="t_quill">+1 heart, heal</button><button data-a="t_paper">+1 blank page</button><button data-a="t_reset">Empty the satchel and start over</button>`;
   d.innerHTML=h;d.hidden=false;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='map'){toggleSat(false);openMap(true)}else if(a==='web'){toggleSat(false);openWeb(true)}else if(a==='use')usePig(id.slice(4));else if(a==='draw')openDraw(+id.slice(6));
-    else if(a==='t_master'){toggleSat(false);makePick({id:'mj'+Date.now(),k:'jar',cap:3,master:1,n:'Master jar',x:P.x+(P.fx||0)*3.2,z:P.z+(P.fz||-1)*3.2,lines:'A great three-chambered master jar. Your jar store grows by three.'});return}else if(a==='t_jars'){S.cap+=3;S.jars+=3}else if(a==='t_pigs'){for(const k in PIGS)S.pigs[k]=(S.pigs[k]||0)+1}else if(a==='t_quill'){S.max++;S.hp=S.max}else if(a==='t_paper')S.papers.push({n:'Blank page',img:null});
+    else if(a==='t_master'){toggleSat(false);makePick({id:'mj'+Date.now(),k:'jar',cap:1,master:1,n:'Master jar',x:P.x+(P.fx||0)*3.2,z:P.z+(P.fz||-1)*3.2,lines:'A great master jar. Your jar store grows by one.'});return}else if(a==='t_jars'){S.cap+=3;S.jars+=3}else if(a==='t_pigs'){for(const k in PIGS)S.pigs[k]=(S.pigs[k]||0)+1}else if(a==='t_quill'){S.max++;S.hp=S.max}else if(a==='t_paper')S.papers.push({n:'Blank page',img:null});
     else if(a==='t_reset'){try{localStorage.removeItem(SAVEK)}catch(_){}location.reload();return}
     hpDirty=true;invSave();satRefresh()})}
 function toggleSat(on){satOpen=on===undefined?!satOpen:on;const p=$('satp');p.classList.toggle('open',satOpen);$('satbtn').setAttribute('aria-expanded',satOpen);if(satOpen){openWeb(false);satRefresh()}else{satSel=null;$('sdet').hidden=true}}

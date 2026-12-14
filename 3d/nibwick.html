@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>Nibwick in 3D</title>
 <meta name="claude:search" content="A walkable 3D look test of Nibwick, a walled ink-on-paper village, built with Three.js. A small hooded hero wanders cobbled lanes past a cottage, an inn, shops, a keep, a scriptorium and a manor hall, talks to the inky villagers, and walks out the north gate or down to the dock. Hatched shading, woodcut stone walls, black shingle roofs and glowing yellow windows give it a pen-and-ink illustration look, like a storybook town explorer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
