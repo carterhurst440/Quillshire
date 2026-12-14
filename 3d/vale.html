@@ -909,7 +909,7 @@ const FLICKN=['Single Shot','Twin Shot','Triple Shot','Charged Rocket','Rocket B
 const SPN={red:['Ink Spike','Meteor','Comet'],yellow:['Spark','Chain Lightning','Tempest'],blue:['Mend','Mending Ring','Deluge']};
 const SPD={red:['an arrow that hits for five flicks','a star locks on and crashes into one blot','the biggest single hit: a comet, a splash and a burning pool'],yellow:['one long-range zap','lightning jumps through up to 5 blots','a storm cloud zaps every blot under it, again and again'],blue:['one wave pushes them away in one direction: heal 1 heart','a small ring wave pushes them all back: heal 2 hearts','three small ring waves, boom boom boom: heal 3 hearts']};
 const SPCD={red:[3,5,6],yellow:[2.5,2.2,8],blue:[8,9,10]};
-const MIXN={purple:['Inkling','a little purple critter fights beside you','your Inkling fires faster and hits harder','a second Inkling joins the fight'],orange:['Magnet','soak ink from much farther away','wider pull, ink slides to you faster','huge magnet: ink from across the screen comes to you'],green:['Bramble Trail','your steps leave thorns that cut','thorns last longer and cut deeper','thorns hold monsters fast and cut twice as hard']};
+const MIXN={purple:['Inkling','a little purple critter fights beside you','your Inkling fires faster and hits harder','a second Inkling joins the fight'],orange:['Magnet','soak ink from much farther away','soak from even farther, faster','soak ink from across the screen'],green:['Bramble Trail','your steps leave thorns that cut','thorns last longer and cut deeper','thorns hold monsters fast and cut twice as hard']};
 const MIXES=[['purple','red','blue'],['orange','red','yellow'],['green','yellow','blue']];
 const PW={black:0,red:0,yellow:0,blue:0,purple:0,orange:0,green:0};const cds={red:0,yellow:0,blue:0};
 const mixOn=k=>{const m=MIXES.find(q=>q[0]===k);return PW[m[1]]>=3&&PW[m[2]]>=3};
@@ -961,7 +961,7 @@ function syncPets(){const want=mixOn('purple')?(PW.purple>=3?2:1):0;while(pets.l
 const shieldM=add(new THREE.Mesh(new THREE.SphereGeometry(1.25,24,16),new THREE.MeshBasicMaterial({color:0x6f8ff0,transparent:true,opacity:.22,depthWrite:false})),0,0,0,hero);shieldM.position.y=.9;
 const shieldR=add(new THREE.Mesh(new THREE.TorusGeometry(1.25,.05,6,32),colMat.blue),0,.9,0,hero);shieldR.rotation.x=Math.PI/2;
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.9,1,40,1,0,6.283),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.15,0,hero);chargeR.rotation.x=-Math.PI/2;
-const magR=add(new THREE.Mesh(new THREE.RingGeometry(.97,1,64),new THREE.MeshBasicMaterial({color:0xec7418,transparent:true,opacity:.5,depthWrite:false})),0,.14,0,hero);magR.rotation.x=-Math.PI/2;
+
 // colour bands on the drape, like the game's figure stripes
 const PROF=[[.5,.03],[.47,.2],[.39,.5],[.31,.8],[.26,1.04]];const profR=y=>{for(let i=0;i<PROF.length-1;i++){const [r0,y0]=PROF[i],[r1,y1]=PROF[i+1];if(y<=y1)return r0+(r1-r0)*(y-y0)/(y1-y0)}return .26};
 function bandGeo(y0,y1){const pts=[];for(let i=0;i<=4;i++){const y=y0+(y1-y0)*i/4;pts.push(new THREE.Vector2(profR(y)*1.02+.005,y))}const g=new THREE.LatheGeometry(pts,28),p=g.attributes.position;
@@ -1016,7 +1016,7 @@ function powersUpdate(dt){
   // shield, charge, magnet ring
   const sh=T<S.shield;shieldM.visible=shieldR.visible=sh;if(sh){shieldR.rotation.z+=dt*2;shieldM.scale.setScalar(1+Math.sin(T*8)*.03)}
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.material.color.set(metal()?0x9aa2aa:INK)}
-  const mg=mixOn('orange')?[0,96,140,200][PW.orange]*PX:0;magR.visible=mg>0;if(mg)magR.scale.setScalar(mg);
+  
   for(const c of['red','yellow','blue']){const b=document.querySelector(`#specs [data-c=${c}]`);if(!b)continue;const w=b.querySelector('.cdw'),p=Math.max(0,(cds[c]-T)/(SPCD[c][PW[c]-1]||1));b.classList.toggle('cd',p>0);
     if(p<=0)w.setAttribute('d','');else{const a=-1.5708+p*6.283,x=Math.cos(a)*40,y=Math.sin(a)*40;w.setAttribute('d',`M0 0L0 -40A40 40 0 ${p>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}Z`)}}}
 
@@ -1079,10 +1079,12 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   for(let i=bits.length-1;i>=0;i--){const p=bits[i],m=p.m;p.life-=dt;if(!p.land){p.vy-=22*dt;m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;if(m.position.y<=.2){p.land=1;m.position.y=.2;m.scale.set(p.s*1.6,.01,p.s*1.6)}}
     else{const k=Math.max(0,p.life/1.2);m.scale.set(p.s*1.6*k,.01,p.s*1.6*k)}if(p.life<=0){scene.remove(m);bits.splice(i,1)}}
   let soaking=false;
-  const magU=mixOn('orange')?[0,96,140,200][PW.orange]*PX:0,magS=[0,70,115,175][PW.orange]*PX;
+  const magU=mixOn('orange')?[0,96,140,200][PW.orange]*PX:0;
   for(let i=puddles.length-1;i>=0;i--){const p=puddles[i];p.a-=dt*.05;let rad=p.r*Math.sqrt(Math.max(p.a,0));let sk=false;
-    {const dx=P.x-p.x,dz=P.z-p.z,m=Math.hypot(dx,dz);const pull=p.val&&((p.pull&&T<p.pull)?18:(magU&&m<magU*1.6&&m>1)?magS:0);if(pull&&m>.5){const st=Math.min(m-.4,pull*dt);p.x+=dx/m*st;p.z+=dz/m*st;p.m.position.x=p.x;p.m.position.z=p.z;p.drops.forEach(d=>d.visible=false)}
-      if(magU)rad+=magU*.35}
+    {const dx=P.x-p.x,dz=P.z-p.z,m=Math.hypot(dx,dz);const pull=p.val&&((p.pull&&T<p.pull)?18:0);if(pull&&m>.5){const st=Math.min(m-.4,pull*dt);p.x+=dx/m*st;p.z+=dz/m*st;p.m.position.x=p.x;p.m.position.z=p.z;p.drops.forEach(d=>d.visible=false)}
+      }
+    // the Magnet doesn't move puddles: it lets the hero soak them from farther away
+    if(magU)rad+=magU*.7;
     if(p.val&&P.h<.3&&S.jars<S.cap&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;
       // ink lifts off the rim and streams up into the drape
       if(Math.random()<dt*28){const a=R(0,6.28),sx=p.x+Math.cos(a)*rad*.9,sz=p.z+Math.sin(a)*rad*.9,m=add(new THREE.Mesh(dotG,inkMat),sx,.06,sz);const sc=R(.05,.1);m.scale.setScalar(sc);sips.push({m,sx,sz,t:0,d:R(.28,.42),sc})}}
