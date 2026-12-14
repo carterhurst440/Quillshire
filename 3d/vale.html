@@ -73,8 +73,8 @@ canvas{display:block}
 #web .nm{font-family:'IM Fell English SC',serif;font-size:14px;fill:#141210}#web .sd{font-style:italic;font-size:11.5px;fill:#141210;opacity:.8}#web .pts{font-family:'IM Fell English SC',serif;font-size:17px;letter-spacing:.06em;fill:#141210}
 #web .nd.av .ring{animation:ringp 1.5s ease-in-out infinite alternate;transform-origin:center}@keyframes ringp{to{stroke-width:4.5}}
 #web .wx,#web .buy{cursor:pointer}
-#adv{position:fixed;left:70px;top:calc(max(12px,env(safe-area-inset-top)) + 122px);height:50px;min-height:0;padding:0 14px 0 8px;border-radius:25px;display:flex;align-items:center;gap:6px;z-index:8;background:var(--ink);color:var(--paper);box-shadow:2px 3px 0 #e0ac12;animation:advp 1.1s ease-in-out infinite}
-#adv[hidden]{display:none}#adv svg{width:30px;height:30px;fill:#f2c14e;stroke:var(--paper);stroke-width:1.4;animation:advs 2.2s linear infinite}@keyframes advp{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(242,193,78,.45),2px 3px 0 #e0ac12}}@keyframes advs{to{transform:rotate(72deg)}}
+#adv{width:34px;height:34px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
+#adv[hidden]{display:none}#adv svg{width:28px;height:28px;fill:#f2c14e;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;animation:advs 6s linear infinite;filter:drop-shadow(0 0 3px rgba(242,193,78,.7))}@keyframes advp{50%{transform:scale(1.12);opacity:.85}}@keyframes advs{to{transform:rotate(360deg)}}
 #settings .tg{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;font-size:18px;margin-bottom:16px}#settings .tg input{width:22px;height:22px}#settings .tg small{grid-column:2;margin:0;font-size:14px}#web .nd.lock{cursor:pointer}
 #web .ctr{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:.12em;fill:#f3eee2;stroke:none}#web .ctr2{font-style:italic;font-size:10px;fill:#f3eee2;stroke:none}#web .bt{font-family:'IM Fell English SC',serif;font-size:15px;fill:#f3eee2;stroke:none}
 #web .nd.next .ring{filter:drop-shadow(0 0 4px currentColor)}
@@ -132,9 +132,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .card small{display:block;margin-top:14px;font-size:13px;opacity:.7}
 </style>
 <div id="wash"></div><div id="vig"></div><div id="grain"></div>
-<div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span></div></div>
+<div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span><button id="adv" hidden aria-label="An upgrade is ready"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0-13L3.2-4.2L12.4-4L5.2 1.8L7.8 11L0 5.6L-7.8 11L-5.2 1.8L-12.4-4L-3.2-4.2Z"/></svg></button></div></div>
 <canvas id="mini" width="236" height="236" hidden title="Places"></canvas>
-<button id="adv" hidden aria-label="An upgrade is ready"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0-13L3.2-4.2L12.4-4L5.2 1.8L7.8 11L0 5.6L-7.8 11L-5.2 1.8L-12.4-4L-3.2-4.2Z"/></svg><span>Upgrade</span></button>
 <button id="satbtn" aria-label="Satchel" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9.5V7.5C11 5.6 12.6 4.5 16 4.5S21 5.6 21 7.5V9.5"/><rect x="5" y="9.5" width="22" height="18" rx="4"/><path d="M5 15.5H27"/><rect class="sf" x="13.5" y="13.5" width="5" height="4.5" rx="1"/></svg></button>
 <div id="satp" role="dialog" aria-label="Satchel"><div id="sbar" role="toolbar" aria-label="Satchel items"></div></div><div id="sdet" hidden></div>
 <div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
@@ -920,7 +919,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   powersUpdate(dt);updStuck(dt);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)killE(enemies[i],i);
   {const c=U.uCol.value,tc=colT;if(Math.abs(c-tc)>.001){applyColour(c+(tc-c)*Math.min(1,dt*1.6))}else if(c!==tc)applyColour(tc)}
   S.gulp=Math.max(0,S.gulp-dt*2.5);$('jar').classList.toggle('soak',soaking);
-  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'An upgrade is ready: tap the star':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=1.6;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend ink on the upgrade web, or find another jar')}}}
+  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap the star to upgrade':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=1.6;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend ink on the upgrade web, or find another jar')}}}
   if(S.respawn){S.respawn=false;for(const e of enemies)scene.remove(e.g,e.sh);enemies.length=0;for(const g of globs)scene.remove(g.m);globs.length=0;if(mode==='sand'){P.x=AX;P.z=AZ+8}else{P.x=0;P.z=u(NIBY)-5}snap=true}
   for(const m of mills)m.hub.rotation.z+=m.sp*dt;
   worksTick(dt);pickTick(dt);buffTick(dt);
@@ -1065,8 +1064,8 @@ function renderTree(){const has=S.jars>0;let h=`<defs><radialGradient id="wbg"><
   for(const n of N){const own=n.st==='own',nx=n.st==='next',av=nx&&has;h+=`<g class="nd ${n.st}${av?' av':''}" data-ix="${N.indexOf(n)}" transform="translate(${n.x} ${n.y})"><circle r="${n.r+8}" fill="transparent"/><circle class="ring" r="${n.r}" fill="${own?n.c:'#f3eee2'}" stroke="${n.c}" stroke-width="${nx?2.6:1.8}" opacity="${n.st==='lock'?.4:1}"/><g transform="scale(${(n.r/(n.small?14:17)).toFixed(2)})" opacity="${n.st==='lock'?.35:1}">${wIcon(n.i,own?'#f3eee2':n.c).replace(own?'stroke="#f3eee2" stroke-width="5.5"':'@@','stroke="'+n.c+'" stroke-width="5.5"')}</g></g>`}
   for(const n of N)n.cost=stepCost(n.act,n.act==='black'?n.lvl:n.lvl);const sel=webSel!=null?N[webSel]:null;
   h+=`<text class="pts" y="-210">${has?S.jars+(S.jars>1?' full jars to spend':' full jar to spend'):'Fill a jar to spend on a path'}</text>`;
-  if(sel){const can=sel.st==='next'&&sel.cost<=S.jars;h+=`<g transform="translate(0 214)"><text class="nm" y="0">${sel.nm}</text><text class="sd" y="16">${sel.st==='own'?'learned · ':''}${sel.sd}${sel.st==='lock'&&sel.req?' · '+sel.req:''}${sel.st!=='own'?' · '+costTxt(sel.cost):''}</text>${can?`<g class="buy" data-act="${sel.act}" transform="translate(0 38)"><rect x="-70" y="-15" width="140" height="30" rx="8" fill="#141210"/><text class="bt" y="5">Spend ${costTxt(sel.cost)}</text></g>`:sel.st==='next'?`<text class="sd" y="36">${capNote(sel)}</text>`:''}</g>`}
-  else h+=`<text class="sd" y="216">Tap any step to see it. Glowing steps are next.</text>`;
+  if(sel){const can=sel.st==='next'&&sel.cost<=S.jars;h+=`<g transform="translate(0 214)"><text class="nm" y="0">${sel.nm}</text><text class="sd" y="16">${sel.st==='own'?'learned · ':''}${sel.sd}${sel.st==='lock'&&sel.req?' · '+sel.req:''}${sel.st!=='own'?' · '+costTxt(sel.cost):''}</text>${false?`<g class="buy" data-act="${sel.act}" transform="translate(0 38)"><rect x="-70" y="-15" width="140" height="30" rx="8" fill="#141210"/><text class="bt" y="5">Spend ${costTxt(sel.cost)}</text></g>`:sel.st==='next'?``:''}</g>`}
+  else h+=`<text class="sd" y="216">Tap a glowing step to take it. Tap any other to read it.</text>`;
   h+=`<g class="wx" data-close="1" transform="translate(186 -200)"><circle r="16" fill="#f3eee2" stroke="#141210" stroke-width="2"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#141210" stroke-width="2.4" stroke-linecap="round"/></g>`;
   $('wsvg').innerHTML=h;WN=N}
 // costs: deeper steps take more jars, so a bigger jar store (found in the world) is needed to reach them
@@ -1092,17 +1091,18 @@ function renderWeb(){$('web').hidden=!webOpen;$('jar').classList.toggle('ready',
   if(!L.length)h+=`<text class="nm" y="4">Every path walked</text>`;
   h+=`<text class="pts" y="-200">${S.jars} of ${S.cap} jars full</text>`;
   const sel=webSel!=null?L[webSel]:null;
-  if(sel&&sel.cost<=S.jars)h+=`<g class="buy" data-act="${sel.act}" transform="translate(0 206)"><rect x="-80" y="-16" width="160" height="32" rx="8" fill="#141210"/><text class="bt" y="5">Spend ${costTxt(sel.cost)}</text></g>`;
-  else h+=`<text class="sd" y="206">${sel?capNote(sel):'Tap a step. The jars above each show what it costs.'}</text>`;
+  if(false)h+=`<g class="buy" data-act="${sel.act}" transform="translate(0 206)"><rect x="-80" y="-16" width="160" height="32" rx="8" fill="#141210"/><text class="bt" y="5">Spend ${costTxt(sel.cost)}</text></g>`;
+  else h+=`<text class="sd" y="206">${sel?capNote(sel):'Tap a glowing step to take it.'}</text>`;
   h+=`<g class="wx" data-close="1" transform="translate(186 -196)"><circle r="16" fill="#f3eee2" stroke="#141210" stroke-width="2"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#141210" stroke-width="2.4" stroke-linecap="round"/></g>`;
   $('wsvg').innerHTML=h;WN=L}
 
 let webSel=null,WN=[];
 function webBuy(a){const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
   if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(SPN[a][PW[a]-1],SPD[a][PW[a]-1])}else{PW[a]++;toast(MIXN[a][0]+' '+PW[a],MIXN[a][PW[a]])}
-  S.jars-=cost;hpDirty=true;burstC(P.x,1+P.gy,P.z,a==='black'?'black':a,18);renderPowers();invSave();webSel=null;renderWeb()}
-$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix;webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
-$('jar').addEventListener('click',()=>openWeb());$('adv').onclick=e=>{e.stopPropagation();toggleSat(false);openWeb(true)};
+  S.jars-=cost;hpDirty=true;burstC(P.x,1+P.gy,P.z,a==='black'?'black':a,22);ring(P.x,P.z,2.2,new THREE.Color(EL[a]||'#141210'),.6,.3+P.gy);S.shake=Math.max(S.shake||0,.35);renderPowers();invSave();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
+function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
+$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
+$('jar').addEventListener('click',()=>openWeb());$('adv').onclick=e=>{e.stopPropagation();toggleSat(false);openWeb(true)};$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bSet').onclick=()=>{$('sFull').checked=fullTree;$('settings').hidden=false};$('setDone').onclick=()=>{$('settings').hidden=true};$('sFull').onchange=e=>{fullTree=e.target.checked;try{localStorage.setItem('qs3d-fulltree',fullTree?'1':'0')}catch(_){}renderWeb()};$('bPaths').onclick=()=>{toggleSat(false);const f=fullTree;fullTree=true;openWeb(true);fullTree=f;webForce=true};
 
 renderPowers();applyColour(0);
