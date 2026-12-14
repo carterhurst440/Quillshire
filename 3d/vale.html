@@ -23,6 +23,13 @@ canvas{display:block}
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-size:256px}
 #hud{position:fixed;left:14px;top:max(12px,env(safe-area-inset-top));pointer-events:none}
 #place{font:400 28px/1 "IM Fell English SC",serif}
+#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .7s;z-index:20}#fade.on{opacity:1}
+#banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30;color:#141210}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font:400 clamp(34px,9vw,58px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.04em;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}
+#banner i{display:block;margin-top:6px;font:italic 400 18px/1.2 'IM Fell English',Georgia,serif;text-shadow:0 0 10px #f3eee2}
+#banner:before,#banner:after{content:'';display:block;height:2px;margin:8px auto;width:70%;background:#141210}
+
 #sub{font-style:italic;font-size:15px;opacity:.75}
 #hearts{display:flex;gap:5px;margin-top:8px}
 #hearts svg{width:26px;height:24px}
@@ -83,6 +90,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="hud"><div id="place">The Vale</div><div id="sub">Old farmland, gone quiet.</div><div id="hearts"></div><div id="jar"><b><i id="jfill"></i></b><span id="jtxt">0 jars</span></div></div>
 <canvas id="mini" width="236" height="236" hidden title="Places"></canvas>
 <button id="act" hidden></button>
+<div id="banner"><b></b><i></i></div><div id="fade"></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <div id="toast"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -276,7 +284,7 @@ function tower(x,z,r=1.9,h=5.4){const t=stoneT.clone();t.needsUpdate=true;t.repe
   add(box(.4,.6,.05,glowMat),x,h*.62,z+r+.02);polyShadow(circ(x,z,r),h+1.5);circles.push({x,z,r:r+.1})}
 {const nz=u(NIBY),hw=u(SVA.x1+60);wall(-hw,-3,nz);wall(3,hw,nz);tower(-4.3,nz,1.9,6.4);tower(4.3,nz,1.9,6.4);add(texBox(6.6,1.5,1.6,stoneT,2,.45),0,5,nz);add(box(6.8,.25,1.8,inkMat),0,5.85,nz);
  add(box(5,4.2,.4,inkMat),0,2.1,nz);for(let i=-2;i<=2;i++)add(box(.08,4.2,.1,paperMat),i*.9,2.1,nz-.25);solid(-3,nz-.8,3,nz+.8);
- spots.push({x:0,z:nz-2.4,r:3,name:'Nibwick Gate',lines:['Home is through here. The 3D Nibwick is its own page for now.']})}
+ spots.push({x:0,z:nz-2.4,r:3,name:'Nibwick Gate',label:'Enter · Nibwick',href:'/3d/nibwick?from=vale',lines:['Home is through here.']})}
 {const cz=u(CAPY),hw=u(SVA.x1+60);wall(-hw,-3.4,cz,4.4,1.6);wall(3.4,hw,cz,4.4,1.6);for(let x=-2800;x<=2800;x+=700)if(Math.abs(x)>300)tower(u(x),cz+.3,2.1,7);
  tower(-4.8,cz,2.4,8.5);tower(4.8,cz,2.4,8.5);add(texBox(7.4,2,2,stoneT,2.2,.6),0,6.4,cz);add(box(7.6,.3,2.2,inkMat),0,7.5,cz);add(box(5.6,5.4,.5,inkMat),0,2.7,cz);
  for(let i=-3;i<=3;i++)add(box(.09,5.4,.1,paperMat),i*.75,2.7,cz+.3);for(let j=1;j<6;j++)add(box(5.6,.09,.1,paperMat),0,j*.9,cz+.3);solid(-3.4,cz-1,3.4,cz+1);
@@ -409,13 +417,16 @@ $('mSand').onclick=()=>setMode('sand');$('mVale').onclick=()=>setMode('vale');
 $('bGod').onclick=()=>{S.god=!S.god;$('bGod').classList.toggle('on',S.god)};
 $('bRoam').onclick=()=>{S.roam=!S.roam;$('bRoam').classList.toggle('on',S.roam)};$('bRoam').classList.add('on');
 $('bClear').onclick=()=>{for(const e of enemies)scene.remove(e.g,e.sh);enemies.length=0;for(const g of globs)scene.remove(g.m);globs.length=0};
-$('goSand').onclick=()=>{$('start').hidden=true;started=true;setMode('sand')};$('goVale').onclick=()=>{$('start').hidden=true;started=true;setMode('vale')};
+const FROM=new URLSearchParams(location.search).get('from');
+function showBanner(t,s){const b=document.getElementById('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
+$('goSand').onclick=()=>{$('start').hidden=true;started=true;setMode('sand')};$('goVale').onclick=()=>{$('start').hidden=true;started=true;setMode('vale');showBanner('The Vale','old farmland, gone quiet')};
+if(FROM==='nibwick'){$('fade').classList.add('on');setTimeout(()=>{$('start').hidden=true;started=true;setMode('vale');setTimeout(()=>{$('fade').classList.remove('on');showBanner('The Vale','old farmland, gone quiet')},300)},0)}
 const PLACES=[['Nibwick Gate',0,u(NIBY)-5],['Wildflower Meadows',u((ZONES.flowers.x0+ZONES.flowers.x1)/2),u((ZONES.flowers.y0+ZONES.flowers.y1)/2)],['Windmill Row',u(1760),u(-1300)],['The Crossroads',4,u(ROADE[0][1])],
  ['The Marshes',u(-2300),u(-6000)],['The Rolling Hills',u(1500),u(-6500)],['Capital Gate',0,u(CAPY)+6],['Fontman Stair',u(CLIFFX-150)-3,u(ROADE[ROADE.length-1][1])],['The Grain Silo',u(SILO.x)-5,u(SILO.y)+7]];
 $('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 $('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PLACES[+b.dataset.i];P.x=p[1];P.z=p[2];snap=true;for(const en of enemies.slice())scene.remove(en.g,en.sh);enemies.length=0;$('places').hidden=true;toast(p[0])};
 $('mini').onclick=()=>{$('places').hidden=false};$('pclose').onclick=()=>{$('places').hidden=true};
-let near=null,dlgI=-1;$('act').onclick=()=>{if(!near)return;dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
+let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
 const keys={};let flickHeld=false,jumpQ=false;addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='e')$('act').click();if(k===' '){e.preventDefault();jumpQ=true}});
 for(const [id,dn,up] of[['bFlick',()=>{flickHeld=true},()=>{flickHeld=false}]]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');dn()});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');up()})}addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
@@ -725,7 +736,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   for(const m of mills)m.hub.rotation.z+=m.sp*dt;
   // spots and labels
   near=null;for(const s of spots)if(Math.hypot(P.x-s.x,P.z-s.z)<s.r){near=s;break}
-  const lab=near?near.name:'';if($('act').textContent!==lab){$('act').textContent=lab;$('act').hidden=!lab;dlgI=-1}
+  const lab=leaving?'':near?(near.label||near.name):'';if($('act').textContent!==lab){$('act').textContent=lab;$('act').hidden=!lab;dlgI=-1}
   if(mode==='vale'&&frameN%10===0){let pl='The Vale';const inZ=(Z)=>inRect(Z,P.x/SC,P.z/SC);if(inZ(ZONES.flowers))pl='Wildflower Meadows';else if(inZ(ZONES.mills))pl='Windmill Row';else if(inZ(ZONES.marsh))pl='The Marshes';else if(inZ(ZONES.hills))pl='The Rolling Hills';else if(inZ(ZONES.silo))pl='The Grain Silo';else if(P.x>u(SVB.x0))pl='The East Road';
     if($('place').textContent!==pl)$('place').textContent=pl;drawMini()}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}

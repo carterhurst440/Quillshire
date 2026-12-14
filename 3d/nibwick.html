@@ -44,7 +44,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #dlg.f-led p{font:26px/1.05 VT323,monospace;text-shadow:0 0 6px #6ff,0 0 14px rgba(102,255,255,.6)}#dlg.f-led p::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
 #dlg.f-led b{font:20px VT323,monospace;color:#bff;letter-spacing:.12em;text-shadow:0 0 6px #6ff}#dlg.f-led small{font:16px VT323,monospace;font-style:normal;color:#6ff;opacity:.7}
 @keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){#dlg.f-led p::after{animation:none}}
-#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
+#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+#fade.slow{transition:opacity .7s}
+#banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30;color:#141210}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font:400 clamp(34px,9vw,58px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.04em;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}
+#banner i{display:block;margin-top:6px;font:italic 400 18px/1.2 'IM Fell English',Georgia,serif;text-shadow:0 0 10px #f3eee2}
+#banner:before,#banner:after{content:'';display:block;height:2px;margin:8px auto;width:70%;background:#141210}
+#fade.on{opacity:1}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
 .card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(243,238,226,.6)}
@@ -62,6 +69,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <button id="act" hidden></button>
 <button id="colbtn" hidden aria-pressed="false">Colour</button>
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
+<div id="banner"><b></b><i></i></div>
 <div id="fade"></div>
 <div id="stick"><div id="knob"></div></div>
 <div class="card" id="start"><div>
@@ -392,6 +400,7 @@ function texBoxMat(){const t=stoneT.clone();t.needsUpdate=true;t.repeat.set(.3,.
 const onBridge=(x,z)=>{const g=BRIDGE.g,c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),dx=x-g.position.x,dz=z-g.position.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<2.9&&Math.abs(lz)<.95?g.position.y+BRIDGE.top(lx)+.02:null};
 
 // ---------- walls along the north and west, towers, the gatehouse ----------
+const GATE=[];let gateOpen=0;
 const segs=[];function segCol(ax,az,bx,bz,r){segs.push({ax,az,bx,bz,r})}
 function wallRun(pts,h,th,gate){for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1];if(gate&&gate(ax,bx))continue;const len=Math.hypot(bx-ax,bz-az),ang=-Math.atan2(bz-az,bx-ax),cx=(ax+bx)/2,cz=(az+bz)/2,y0=Math.min(H(ax,az),H(bx,bz),H(cx,cz))-1.2;
   const m=add(texBox(len+.3,h+1.2,th,stoneT,len/3.4,(h+1.2)/3.4),cx,y0+(h+1.2)/2,cz);m.rotation.y=ang;const cap=add(box(len+.5,.22,th+.2,inkMat),cx,y0+h+1.2,cz);cap.rotation.y=ang;
@@ -406,7 +415,11 @@ function tower(x,z,r=1.9,h=5.4){const y=H(x,z)-1;const t=stoneT.clone();t.needsU
  // the gatehouse
  tower(-4.6,northWallZ(-4.6),2.1,7.2);tower(4.6,northWallZ(4.6),2.1,7.2);const gy=H(0,gz);add(texBox(7,1.6,1.8,stoneT,2.1,.47),0,gy+5.6,gz);add(box(7.2,.25,2,inkMat),0,gy+6.45,gz);
  const s=new THREE.Shape();s.moveTo(-2.6,0);s.lineTo(2.6,0);s.lineTo(2.6,.8);s.absarc(0,-1.6,3.1,Math.atan2(2.4,2.6),Math.PI-Math.atan2(2.4,2.6),false);s.lineTo(-2.6,.8);s.closePath();
- add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),0,gy+4.8,gz+.92);for(let i=-3;i<=3;i++)add(box(.09,1.1,.1,inkMat),i*.75,gy+5.4,gz+.3);
+ add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),0,gy+4.8,gz+.92);
+ for(const sd of[-1,1]){const pv=add(new THREE.Group(),sd*2.55,gy,gz+.4);const lf=add(new THREE.Group(),-sd*1.27,0,0,pv);add(box(2.54,4.5,.24,hatchMat),0,2.25,0,lf);add(box(2.62,4.56,.3,outMat),0,2.25,0,lf);
+   for(let k=-2;k<=2;k++)add(box(.05,4.4,.04,inkMat),k*.5,2.25,.14,lf);for(const yy of[.8,2.3,3.8])add(box(2.5,.16,.05,inkMat),0,yy,.15,lf);add(new THREE.Mesh(new THREE.TorusGeometry(.18,.04,6,14),inkMat),sd*-1.0,2.1,.18,lf);
+   lf.userData.wash=new THREE.Color('#9a6a42');GATE.push({pv,sd})}
+ spots.push({x:0,z:gz+2.8,r:2.6,kind:'exit',name:'The Vale',href:'/3d/vale?from=nibwick'});for(let i=-3;i<=3;i++)add(box(.09,1.1,.1,inkMat),i*.75,gy+5.4,gz+.3);
  const WW=[];for(let z=northWallZ(-58);z<=beachZ(-58)-1;z+=6)WW.push([westWallX(z),z]);WW.push([westWallX(beachZ(-58)-1),beachZ(-58)-1]);wallRun(WW,3.8,1.4);for(let i=1;i<WW.length;i+=2)tower(WW[i][0],WW[i][1],1.7,5.4);tower(WW[WW.length-1][0],WW[WW.length-1][1],1.8,5)}
 // the brook passes under the west wall through a grate
 {const z=-26.5,x=westWallX(z),y=H0(x+2,z)-.8;add(new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),inkMat),x+.75,y+.4,z).rotation.y=Math.PI/2;for(let k=-2;k<=2;k++)add(box(.06,1.2,.06,paperMat),x+.8,y+.4,z+k*.45)}
@@ -819,7 +832,9 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;i
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false};
+function showBanner(t,s){const b=document.getElementById('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false;showBanner('Nibwick','a hill village by the sea')};
+const FROM=new URLSearchParams(location.search).get('from');
 const colShaders=[],tints=[];let colWant=0,colNow=0;
 {const washOf=o=>{for(let p=o;p;p=p.parent)if(p.userData.wash)return p.userData;return null};const tint=(m,c)=>{if(!m.__t){m.__t=new THREE.Color(c);tints.push(m)}};
  scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const m=o.material,w=washOf(o);
@@ -839,6 +854,7 @@ $('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pres
 let near=null,dlg=null,room=null,snap=false,busy=false;
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;
+  if(near.kind==='exit'){const sp=near;busy=true;$('act').hidden=true;joy=null;stick.style.display='none';gateOpen=1;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   if(near.kind==='enter'||near.kind==='leave'){const sp=near;$('fade').classList.add('on');$('act').hidden=true;joy=null;stick.style.display='none';busy=true;
     setTimeout(()=>{if(sp.kind==='enter'){const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1}else{room=null;const d=spots.find(q=>q.kind==='enter'&&q.room===sp.room);P.x=d.outX!=null?d.outX:d.x;P.z=d.outZ!=null?d.outZ:d.z+.6;P.fx=Math.sin(d.outA||0);P.fz=Math.cos(d.outA||0)}
       snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260);return}
@@ -860,7 +876,7 @@ function collide(o,rad){const ox=o.x,oz=o.z;
   if(room)return;
   for(const s of segs){const vx=s.bx-s.ax,vz=s.bz-s.az,u=Math.max(0,Math.min(1,((o.x-s.ax)*vx+(o.z-s.az)*vz)/(vx*vx+vz*vz))),cx=s.ax+vx*u,cz=s.az+vz*u,dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz),m=rad+s.r;if(d<m&&d>1e-4){o.x=cx+dx/d*m;o.z=cz+dz/d*m}}
   const onPierNow=Math.abs(o.x-PX)<1.15&&o.z>PIER0-.3&&o.z<PIER1-.3&&(P.onPier||o.z<PIER0+.8);P.onPier=onPierNow;if(onPierNow){o.x=Math.max(PX-1.05,Math.min(PX+1.05,o.x));return}
-  const bad=(x,z)=>{if(x>40&&cliffSD(x,z)>-.6)return true;if(x<westWallX(z)+1.1)return true;if(z<northWallZ(x)+1&&Math.abs(x)>3.1&&z>northWallZ(x)-2)return true;if(x<-10&&pondE(x,z)<.82)return true;const h=H(x,z);if(h>1.3)return true;if(SEAY-h>.95)return true;if(z<beachZ(x)+1&&brookD(x,z)<1.25&&onBridge(x,z)==null)return true;if(z>PIER0-.3&&Math.abs(x-PX)<1.6)return true;return false};
+  const bad=(x,z)=>{if(x>40&&cliffSD(x,z)>-.6)return true;if(x<westWallX(z)+1.1)return true;if(z<northWallZ(x)+1.2)return true;if(x<-10&&pondE(x,z)<.82)return true;const h=H(x,z);if(h>1.3)return true;if(SEAY-h>.95)return true;if(z<beachZ(x)+1&&brookD(x,z)<1.25&&onBridge(x,z)==null)return true;if(z>PIER0-.3&&Math.abs(x-PX)<1.6)return true;return false};
   if(bad(o.x,o.z)){if(!bad(o.x,oz))o.z=oz;else if(!bad(ox,o.z))o.x=ox;else{o.x=ox;o.z=oz}}}
 const P={x:0,z:1.6,fx:0,fz:-1,onPier:false,gy:0};let stepT=0,printI=0,splT=0,wasIn=false;const fxs=[];
 const ringG=new THREE.RingGeometry(.86,1,40),dropG=new THREE.SphereGeometry(.07,6,4);
@@ -892,6 +908,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;
     let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);
     n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06;if(n.led)n.led.visible=Math.sin(t*23+n.ph)>-.85}
+  for(const q of GATE){const want=gateOpen*1.25*q.sd*-1;q.pv.rotation.y+=(want-q.pv.rotation.y)*Math.min(1,dt*3.2)}
   uHero.value.set(P.x,P.z);
   for(const a of animals){const g=a.g,dx=a.tx-g.position.x,dz=a.tz-g.position.z,d=Math.hypot(dx,dz),ph=Math.hypot(P.x-g.position.x,P.z-g.position.z);
     if(ph<1.6&&a.kind==='hen'&&a.wait<=0){a.tx=Math.max(a.b.x0,Math.min(a.b.x1,g.position.x-(P.x-g.position.x)*1.5));a.tz=Math.max(a.b.z0,Math.min(a.b.z1,g.position.z-(P.z-g.position.z)*1.5))}
@@ -906,7 +923,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   for(const f of prints)if(f.visible){const a=t-f.userData.t;f.material.opacity=Math.max(0,.7-a*.12);if(a>6)f.visible=false}
   // nearest spot
   let best=null,bd=1e9;for(const s of spots){const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
-  near=started?best:null;const label=near&&!dlg&&!busy?(near.kind==='npc'?'Talk · '+near.name.split(',')[0]:near.kind==='enter'?'Enter · '+near.name:near.kind==='leave'?'Leave':near.name):'';
+  near=started?best:null;const label=near&&!dlg&&!busy?(near.kind==='npc'?'Talk · '+near.name.split(',')[0]:near.kind==='exit'?'Open the gate · '+near.name:near.kind==='enter'?'Enter · '+near.name:near.kind==='leave'?'Leave':near.name):'';
   if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
   if(dlg&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
   const where=room?[RM[room].n,'inside']:P.z<northWallZ(P.x)-1?['The Vale road','through the hills, north']:P.z>beachZ(P.x)?['The shore','sand, sea and the Penman']:['Nibwick','a hill village by the sea'];
@@ -920,6 +937,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow)}
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
+if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=false;P.x=0;P.z=northWallZ(0)+3.6;P.fx=0;P.fz=1;snap=true;setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Nibwick','a hill village by the sea')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={P,spots,act,BR,PILES,POND,cliffSD,H,brookD,onBridge,circles,segs,col:()=>$('colbtn').click(),get near(){return near}};
 }
 </script>
