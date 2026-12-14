@@ -70,7 +70,7 @@ button.on{background:var(--ink);color:var(--paper)}
 </div></div>
 <div id="start"><div><h1>The Origin Well</h1><h2>a stone circle, an ink well, a crystal pen</h2><p>Drag (or WASD) to walk. Tap (or Space) to jump. Hold Flick (or J) to flick ink; the coloured blots (or 1, 2, 3) are your powers. Walk up to the well to draw a creature or write one in words. Wild ones will fight you.</p><button id="go">Step into the circle</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/js/config.js"></script><script src="/js/cloud.js"></script>
+<script src="/js/powers3d.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);const R=(a,b)=>a+Math.random()*(b-a);
@@ -231,7 +231,7 @@ function spawnCre(c,o,m){scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6))
   const cr={...c,kind:o.kind,x:c.g.position.x,z:c.g.position.z,y:-c.h,mode:m,born:T,ang:R(0,6),face:1,yaw:R(0,6),tx:0,tz:0,wait:0,
     spd:1.6+num(o.speed,2,1,3)*.9,temper,gaitK:GAITS.includes(o.gait)?o.gait:'walk',gait:0,v:0,hop:R(.25,.5),name:o.name,
     hp:num(o.hp,5,3,14),max:num(o.hp,5,3,14),atks:attacksOf(o),cd:0,st:'move',stT:0,atkP:0,kx:0,kz:0,hitT:-9,lean:0,dead:false,ready:false};
-  cr.rad=c.rad||clamp(c.w*.35,.45,1.6);cr.sh=shadow(0,0,Math.max(.8,cr.rad*1.6),Math.max(1,cr.rad*1.9));
+  cr.rad=c.rad||clamp(c.w*.35,.45,1.6);cr.r=cr.rad;cr.sh=shadow(0,0,Math.max(.8,cr.rad*1.6),Math.max(1,cr.rad*1.9));
   // a small ink bar over a wild creature's head, shown once it's been hit
   if(m==='foe'){const bar=new THREE.Group();add(new THREE.Mesh(new THREE.PlaneGeometry(1.08,.17),inkMat),0,0,0,bar);add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),paperMat),0,0,.002,bar);const f=add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),inkMat),0,0,.004,bar);f.geometry.translate(.5,0,0);f.position.x=-.5;cr.bar=bar;cr.barF=f;bar.visible=false;scene.add(bar)}
   cr.ranged=cr.atks.every(a=>a.reach>4.6);cr.heavy=cr.max>=10||cr.atks.some(a=>a.kind==='charge'||a.kind==='slam');CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
@@ -351,31 +351,13 @@ const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);const FLICKN=[
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a);P.faceT=T+.35}return{a,tg}}
 function flickNow(){S.cd=.26;const {a:a0}=aimDir(15),n=Math.min(2,PW.black|0)+1;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.h,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.6,d:1})}}
 function rocket(a,tg,d,col){const m=add(new THREE.Group(),P.x,1.1+P.h,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),col||inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:col?0:1.8,trail:col?'red':'ink'})}
-const SPN={red:['Ink Spike','Meteor','Comet'],yellow:['Spark','Chain Lightning','Tempest'],blue:['Mend','Mending Ring','Deluge']},SPCD={red:[3,5,6],yellow:[2.5,2.2,8],blue:[8,9,10]},cds={red:0,yellow:0,blue:0},ELC={red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'};
-const lv=c=>clamp(PW[c]|0,1,3);let storm=null;
-function bolt(a,b){const pts=[];for(let i=0;i<=8;i++){const f=i/8,j=i&&i<8?1:0;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*f+R(-.45,.45)*j,a.y+(b.y-a.y)*f+R(-.3,.3)*j,a.z+(b.z-a.z)*f+R(-.45,.45)*j))}
-  const m=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.07,5),COL.yellow));const w=add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.025,4),paperMat));const t0=T;FX.push({u:()=>{if(T-t0>.22){scene.remove(m,w);return true}}})}
-function colRing(x,z,r,col,dur){const m=add(new THREE.Mesh(new THREE.RingGeometry(.82,1,56),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,depthWrite:false})),x,.12,z);m.rotation.x=-Math.PI/2;const t0=T;FX.push({u:()=>{const f=(T-t0)/dur;m.scale.setScalar(.2+f*r);m.material.opacity=1-f*f;if(f>=1){scene.remove(m);return true}}})}
-function sparks(x,y,z,mat,n,s=1){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(new THREE.OctahedronGeometry(R(.05,.12)*s),mat),x,y,z);const a=R(0,6.28),v=R(1,4)*s;let vy=R(1,5);FX.push({u:dt=>{vy-=10*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vy*dt;m.rotation.y+=dt*8;if(m.position.y<.05){scene.remove(m);return true}}})}}
-function push(r,cone,dmg){for(const c of[...CRE]){if(c.mode!=='foe'||!c.ready||c.dead)continue;const dx=c.x-P.x,dz=c.z-P.z,d=Math.hypot(dx,dz);if(d>r)continue;if(cone&&Math.abs(wrapA(Math.atan2(dx,dz)-Math.atan2(P.fx,P.fz)))>.9)continue;const k=(c.heavy?9:16)*(1-d/r*.5);c.kx+=dx/(d||1)*k;c.kz+=dz/(d||1)*k;if(c.st==='wind'){c.st='recover';c.stT=.6;c.atkP=0;dropMark(c)}hurtCre(c,dmg,P)}}
-function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts();sparks(P.x,1.2,P.z,COL.blue,14);for(let i=0;i<n;i++)setTimeout(()=>colRing(P.x,P.z,1.4,0x2846c8,.5),i*150)}
-function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);
-  if(c==='red'){const tg=nearestFoe(P.x,P.z,18);if(!tg){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);return}
-    if(L===1){rocket(Math.atan2(tg.x-P.x,tg.z-P.z),tg,5,COL.red)}
-    else{const big=L===3,ret=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),COL.red),tg.x,.1,tg.z);ret.rotation.x=-Math.PI/2;const ball=add(new THREE.Group(),0,0,0);add(new THREE.Mesh(new THREE.SphereGeometry(big?.75:.5,14,10),COL.red),0,0,0,ball);add(new THREE.Mesh(new THREE.SphereGeometry(big?.75:.5,14,10),outMat),0,0,0,ball).scale.setScalar(1.12);
-      const t0=T,dur=.65;let x=tg.x,z=tg.z;FX.push({u:dt=>{if(!tg.dead){x+=(tg.x-x)*Math.min(1,dt*6);z+=(tg.z-z)*Math.min(1,dt*6)}const q=Math.min(1,(T-t0)/dur);ball.position.set(x+(1-q)*7,.6+(1-q*q)*15,z-(1-q)*4);ret.position.set(x,.1,z);ret.scale.setScalar(1.8-q*.8);ret.rotation.z=q*3;
-        if(Math.random()<.7)sparks(ball.position.x,ball.position.y,ball.position.z,Math.random()<.5?COL.red:inkMat,1,.6);
-        if(q>=1){scene.remove(ball,ret);const r=big?3.4:2.2;if(!tg.dead)hurtCre(tg,big?12:7,{x:x+1,z:z+1});for(const o of[...CRE])if(o!==tg&&o.mode==='foe'&&Math.hypot(o.x-x,o.z-z)<r+o.rad*.5)hurtCre(o,big?5:3,{x,z});
-          S.shake=Math.max(S.shake,big?.9:.5);colRing(x,z,r*1.5,0xd93a2b,.5);ripple1(x,z,r);sparks(x,.5,z,COL.red,big?40:22,1.4);inkBurst(x,.5,z,big?24:12);
-          if(big){const pool=add(new THREE.Mesh(new THREE.CircleGeometry(2.4,30),new THREE.MeshBasicMaterial({color:0x7a1a12,transparent:true,opacity:.85,depthWrite:false})),x,.05,z);pool.rotation.x=-Math.PI/2;const p0=T;let tk=0;
-            FX.push({u:dt=>{const f=(T-p0)/3.2;tk-=dt;if(tk<=0){tk=.5;for(const o of[...CRE])if(o.mode==='foe'&&Math.hypot(o.x-x,o.z-z)<2.4)hurtCre(o,1,{x:o.x,z:o.z-.1});sparks(x+R(-2,2),.2,z+R(-2,2),COL.red,2,.6)}pool.material.opacity=.85*(1-Math.max(0,f-.7)/.3);if(f>=1){scene.remove(pool);return true}}})}
-          return true}}})}}
-  else if(c==='yellow'){if(L<3){const tg=nearestFoe(P.x,P.z,16);if(!tg){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);return}
-      let from={x:P.x,y:1.3+P.h,z:P.z},cur=tg;const hit=new Set();for(let k=0;k<(L===2?5:1)&&cur;k++){hit.add(cur);bolt(from,{x:cur.x,y:cur.h*.5,z:cur.z});sparks(cur.x,cur.h*.5,cur.z,COL.yellow,6);hurtCre(cur,3,from);from={x:cur.x,y:cur.h*.5,z:cur.z};let nx=null,nd=7;for(const o of CRE)if(o.mode==='foe'&&o.ready&&!o.dead&&!hit.has(o)){const d=Math.hypot(o.x-from.x,o.z-from.z);if(d<nd){nd=d;nx=o}}cur=nx}}
-    else{if(storm){scene.remove(storm.g)}const g=add(new THREE.Group(),P.x,6.5,P.z);for(let i=0;i<9;i++){const r=R(.8,1.5);const m=add(hatchOut(new THREE.SphereGeometry(r,12,8),1.06,rigHatch),R(-2,2),R(-.4,.4),R(-1.2,1.2),g);m.scale.y=.6}storm={g,t:T,tk:0};}}
-  else if(c==='blue'){heal(L);if(L===1){push(7,true,1);const m=add(new THREE.Mesh(new THREE.RingGeometry(.85,1,40,1,-.9,1.8),new THREE.MeshBasicMaterial({color:0x2846c8,transparent:true,side:THREE.DoubleSide})),P.x,.15,P.z);m.rotation.set(-Math.PI/2,0,Math.atan2(P.fz,P.fx)*-1+0);const t0=T;FX.push({u:()=>{const f=(T-t0)/.45;m.scale.setScalar(.5+f*7);m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}
-    else{const n=L===3?3:1;for(let k=0;k<n;k++)setTimeout(()=>{push(L===3?8:7,false,1);colRing(P.x,P.z,8,0x2846c8,.55);ripple1(P.x,P.z,6)},k*350)}}
-  cds[c]=T+SPCD[c][L-1]}
+const ELC={red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'},cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
+function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
+// the colour powers come from js/powers3d.js, the same ones the Vale uses
+let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:rigHatch,hatchOut,T:()=>T,enemies:()=>CRE,alive:c=>c.mode==='foe'&&c.ready&&!c.dead,
+  damage:(e,d)=>hurtCre(e,d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast:(a,b)=>{stage(a+(b?' · '+b:''));clearTimeout(stageT);stageT=setTimeout(()=>stage(''),1400)},heal}));
+const SPN=pow().SPN,SPCD=pow().SPCD;
+function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);cds[c]=T+.3;return}cds[c]=T+SPCD[c][L-1]}
 function quillTick(dt){
   S.cd-=dt;const held=started&&!busy&&!S.dead&&(flickHeld||keys.j);
   if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
@@ -392,9 +374,7 @@ function quillTick(dt){
     if(done){inkBurst(p.x,p.y,p.z,8);scene.remove(g.m);GLOBS.splice(i,1);if(g.web){const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.8,depthWrite:false})),p.x,.04,p.z);pd.rotation.x=-Math.PI/2;pd.scale.setScalar(1.7*g.r/.38);
       for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.05,1),paperMat),0,0,.001,pd);s.rotation.z=k*.52}PUDS.push({m:pd,x:p.x,z:p.z,r:1.7*g.r/.38,t:T,foe:g.foe})}}}
   for(let i=PUDS.length-1;i>=0;i--){const q=PUDS[i],f=(T-q.t)/4.5;if(q.foe){if(Math.hypot(P.x-q.x,P.z-q.z)<q.r&&P.h<.3)S.slowT=Math.max(S.slowT||0,T+.3)}else for(const c of CRE)if(c.mode==='foe'&&Math.hypot(c.x-q.x,c.z-q.z)<q.r)c.slowT=T+.3;q.m.material.opacity=.8*(f>.75?(1-f)*4:1);if(f>=1){scene.remove(q.m);PUDS.splice(i,1)}}
-  if(storm){const f=(T-storm.t)/5;storm.g.position.x+=(P.x-storm.g.position.x)*Math.min(1,dt*3);storm.g.position.z+=(P.z-storm.g.position.z)*Math.min(1,dt*3);storm.g.rotation.y+=dt*.6;storm.tk-=dt;
-    if(storm.tk<=0){storm.tk=.42;const fs=CRE.filter(c=>c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-P.x,c.z-P.z)<9);if(fs.length){const c=fs[(Math.random()*fs.length)|0];bolt({x:storm.g.position.x+R(-1,1),y:6,z:storm.g.position.z},{x:c.x,y:c.h*.4,z:c.z});sparks(c.x,c.h*.4,c.z,COL.yellow,5);hurtCre(c,2,{x:c.x,z:c.z-.1})}}
-    storm.g.scale.setScalar(f<.1?f*10:f>.9?(1-f)*10:1);if(f>=1){scene.remove(storm.g);storm=null}}
+  if(POW)POW.update(dt);
   for(const c of['red','yellow','blue']){const b=document.querySelector(`#specs [data-c=${c}]`);if(!b)continue;const w=b.querySelector('.cdw'),p=Math.max(0,(cds[c]-T)/SPCD[c][lv(c)-1]);b.classList.toggle('cd',p>0);
     if(p<=0)w.setAttribute('d','');else{const a=-1.5708+p*6.283,x=Math.cos(a)*40,y=Math.sin(a)*40;w.setAttribute('d',`M0 0L0 -40A40 40 0 ${p>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}Z`)}}}
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
