@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vale creatures · 2D sketches · Quillshire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141210;--paper:#f3eee2}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'IM Fell English',Georgia,serif}
+header{padding:22px 18px 6px;max-width:760px;margin:auto}
+h1{font:400 30px 'IM Fell English SC',Georgia,serif;margin:0 0 4px;letter-spacing:.02em}
+header p{margin:0;font-style:italic;font-size:16px;opacity:.8}
+.card{max-width:760px;margin:14px auto 26px;padding:0 12px}
+.card h2{font:400 24px 'IM Fell English SC',Georgia,serif;margin:0 6px 2px;display:flex;align-items:baseline;gap:10px}
+.card h2 small{font:italic 15px 'IM Fell English',serif;opacity:.7}
+.card ul{margin:4px 6px 8px;padding-left:18px;font-size:15.5px;line-height:1.35}
+canvas{display:block;width:100%;height:300px;border:2px solid var(--ink);border-radius:6px;background:var(--paper)}
+.beat{font:italic 14px 'IM Fell English',serif;margin:6px 8px 0;min-height:18px;opacity:.75}
+</style>
+</head>
+<body>
+<header><h1>Three Vale creatures</h1><p>Drawn in the 2D game's ink first. Each one plays its whole fight on a loop, against a stand-in hero. Once these look right, they go into 3D to match.</p></header>
+
+<section class="card"><h2>Inkmites <small>easy</small></h2>
+<ul><li>Tiny ink beetles that come in threes.</li><li>Scurry in short bursts, freeze, scurry again. Each one nips once.</li><li>One flick each. Annoying in a crowd, harmless alone.</li></ul>
+<canvas id="cMite"></canvas><div class="beat" id="bMite"></div></section>
+
+<section class="card"><h2>Quillback <small>medium</small></h2>
+<ul><li>A round ink hedgehog with a fan of quills.</li><li>Curls into a spiked ball, marks a lane on the ground, then rolls down it fast. Jump it or step aside.</li><li>If it slams into a wall it lies dazed with its quills down, and takes double damage.</li></ul>
+<canvas id="cQuill"></canvas><div class="beat" id="bQuill"></div></section>
+
+<section class="card"><h2>Smudge Wraith <small>hard</small></h2>
+<ul><li>A tall hooded smear of ink with a dripping, tattered hem and a scythe.</li><li>Keeps its distance and sends slow wisps that curl after you.</li><li>Fades to a faint scribble (can't be hit), reappears behind you, raises the scythe and sweeps. Move when you see the arc.</li></ul>
+<canvas id="cWraith"></canvas><div class="beat" id="bWraith"></div></section>
+
+<script>
+const INK='#141210',PAPER='#f3eee2',DPR=Math.min(2,window.devicePixelRatio||1);
+const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+// ---- the 2D game's drawing vocabulary: wobbly ink shapes with a paper rim, tapered strokes, paper eyes ----
+function wob(X,cx,cy,rx,ry,sd,t,rot=0,amp=1){X.beginPath();const c=Math.cos(rot),s=Math.sin(rot);for(let i=0;i<=24;i++){const a=i/24*TAU,k=1+amp*(.05*Math.sin(a*3+t*4+sd)+.025*Math.sin(a*5-t*3+sd));const px=Math.cos(a)*rx*k,py=Math.sin(a)*ry*k;const x=cx+px*c-py*s,y=cy+px*s+py*c;i?X.lineTo(x,y):X.moveTo(x,y)}X.closePath()}
+function inkRim(X,lw=3,flash=false){X.lineWidth=lw;X.lineJoin='round';X.strokeStyle=flash?INK:PAPER;X.stroke();X.fillStyle=flash?PAPER:INK;X.fill()}
+function taper(X,pts,w0,w1){if(pts.length<2)return;const L=[],Rr=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1,w=(w0+(w1-w0)*i/(pts.length-1))/2;L.push([pts[i][0]-dy/m*w,pts[i][1]+dx/m*w]);Rr.push([pts[i][0]+dy/m*w,pts[i][1]-dx/m*w])}
+  X.beginPath();X.moveTo(L[0][0],L[0][1]);for(const p of L.slice(1))X.lineTo(p[0],p[1]);const e=pts[pts.length-1];X.arc(e[0],e[1],Math.max(.4,w1/2),0,TAU);for(const p of Rr.reverse())X.lineTo(p[0],p[1]);X.closePath()}
+const quad=(a,c,b,n=10)=>{const o=[];for(let i=0;i<=n;i++){const f=i/n,u=1-f;o.push([u*u*a[0]+2*u*f*c[0]+f*f*b[0],u*u*a[1]+2*u*f*c[1]+f*f*b[1]])}return o};
+function eye(X,x,y,r,lx,ly,shut=0){if(shut>.9){X.strokeStyle=PAPER;X.lineWidth=Math.max(1.2,r*.35);X.beginPath();X.moveTo(x-r,y);X.quadraticCurveTo(x,y+r*.6,x+r,y);X.stroke();return}
+  X.fillStyle=PAPER;X.beginPath();X.ellipse(x,y,r,r*(1.15-shut),0,0,TAU);X.fill();X.fillStyle=INK;X.beginPath();X.arc(x+lx*r*.35,y+ly*r*.3,r*.5,0,TAU);X.fill();X.fillStyle=PAPER;X.beginPath();X.arc(x+lx*r*.35+r*.18,y+ly*r*.3-r*.2,r*.15,0,TAU);X.fill()}
+function shadow(X,x,y,w,a=.2){X.fillStyle=INK;X.globalAlpha=a;X.beginPath();X.ellipse(x,y+1,w,w*.22,0,0,TAU);X.fill();X.globalAlpha=1}
+function ground(X,W,gy,t){X.strokeStyle=INK;X.lineWidth=1.6;X.beginPath();X.moveTo(0,gy);for(let x=0;x<=W;x+=14)X.lineTo(x,gy+Math.sin(x*.07)*.8);X.stroke();
+  X.lineWidth=1;for(let x=18;x<W;x+=53){const h=4+((x*7)%5);X.beginPath();X.moveTo(x,gy);X.lineTo(x-2,gy-h);X.moveTo(x+3,gy);X.lineTo(x+4,gy-h+1);X.stroke()}}
+// splats and specks that fall and lie on the ground
+function Fx(){this.bits=[];this.marks=[]}
+Fx.prototype.splat=function(x,y,n,s=1,gy){for(let i=0;i<n;i++){const a=R(-Math.PI,0),v=R(40,150)*s;this.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,r:R(1.2,3.4)*s,gy,l:1.4})}};
+Fx.prototype.draw=function(X,dt){X.fillStyle=INK;for(let i=this.bits.length-1;i>=0;i--){const b=this.bits[i];b.l-=dt;if(b.y<b.gy){b.vy+=500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>=b.gy){b.y=b.gy}}X.globalAlpha=Math.min(1,b.l*2);X.beginPath();if(b.y>=b.gy)X.ellipse(b.x,b.y,b.r*1.6,b.r*.5,0,0,TAU);else X.arc(b.x,b.y,b.r,0,TAU);X.fill();if(b.l<=0)this.bits.splice(i,1)}X.globalAlpha=1};
+// the stand-in hero: the hooded ink drape with its quill
+function hero(X,x,gy,t,o={}){const h=o.hop||0,y=gy-h,fl=o.flash;shadow(X,x,gy,15,.18/(1+h*.03));X.save();X.translate(x,y);if(o.face<0)X.scale(-1,1);
+  X.beginPath();X.moveTo(-13,0);X.quadraticCurveTo(-15,-22,-6,-34);X.quadraticCurveTo(-1,-46,3,-50);X.quadraticCurveTo(6,-40,10,-33);X.quadraticCurveTo(17,-20,13,0);X.quadraticCurveTo(0,3,-13,0);X.closePath();inkRim(X,3,fl);
+  X.fillStyle=fl?INK:PAPER;X.beginPath();X.ellipse(5,-30,4.2,5.2,0,0,TAU);X.fill();X.fillStyle=fl?PAPER:INK;X.beginPath();X.arc(6.4,-30,1.7,0,TAU);X.fill();
+  X.strokeStyle=fl?PAPER:INK;X.lineWidth=2;X.beginPath();X.moveTo(11,-20);X.lineTo(22,-30);X.stroke();X.fillStyle=X.strokeStyle;X.beginPath();X.moveTo(22,-30);X.lineTo(25,-35);X.lineTo(20,-31);X.fill();X.restore()}
+function dart(X,x,y,a){X.save();X.translate(x,y);X.rotate(a);taper(X,[[-12,0],[0,0]],.6,3.6);X.fillStyle=INK;X.fill();X.restore()}
+function dashLine(X,x0,y0,x1,y1,a){X.save();X.strokeStyle=INK;X.globalAlpha=a;X.lineWidth=2;X.setLineDash([6,7]);X.beginPath();X.moveTo(x0,y0);X.lineTo(x1,y1);X.stroke();X.restore()}
+function label(X,x,y,txt,a=1){X.save();X.globalAlpha=a;X.font="italic 15px 'IM Fell English',Georgia,serif";X.textAlign='center';X.lineWidth=5;X.strokeStyle=PAPER;X.strokeText(txt,x,y);X.fillStyle=INK;X.fillText(txt,x,y);X.restore()}
+// ---- a canvas per creature, each running its own little loop ----
+function panel(id,beatId,run){const cv=document.getElementById(id),X=cv.getContext('2d'),st={t:0,fx:new Fx()};let last=performance.now();
+  function size(){const r=cv.getBoundingClientRect();cv.width=r.width*DPR;cv.height=r.height*DPR;st.W=r.width;st.H=r.height}size();addEventListener('resize',size);
+  st.beat=s=>{const b=document.getElementById(beatId);if(b.textContent!==s)b.textContent=s};
+  (function f(now){requestAnimationFrame(f);const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle=PAPER;X.fillRect(0,0,st.W,st.H);
+    // draw big: the scene is laid out in a narrower world, scaled up to fill the card
+    const k=clamp(st.W/250,1.2,2.4);X.setTransform(DPR*k,0,0,DPR*k,0,0);const keep={W:st.W,H:st.H};st.W=keep.W/k;st.H=keep.H/k;run(X,st,dt);st.W=keep.W;st.H=keep.H})(last)}
+
+// =============== INKMITES ===============
+function mite(X,x,gy,t,o){const s=o.s||1,run=o.run,dir=o.dir||1,sd=o.sd||0,fl=o.flash;shadow(X,x,gy,11*s,.18);X.save();X.translate(x,gy);X.scale(dir*s,s);
+  const bob=run?Math.abs(Math.sin(t*38+sd))*1.4:0;X.translate(0,-bob);
+  // legs: three on the near side, three behind, scissoring while it runs
+  for(const back of[1,0])for(let k=0;k<3;k++){const ph=run?Math.sin(t*38+k*2.1+back*Math.PI+sd):0,hx=-5+k*5,kx=hx+(k-1)*3+ph*2.5,fx=hx+(k-1)*5.5+ph*4.5;X.globalAlpha=back?.75:1;taper(X,[[hx,-6],[kx,-10+Math.abs(ph)],[fx,bob*.9]],2.4,1.1);X.fillStyle=INK;X.fill()}X.globalAlpha=1;
+  // antennae
+  for(const k of[0,1]){const w=Math.sin(t*(run?22:6)+k*1.7+sd)*2.5;taper(X,quad([12,-10],[18+k*2,-20+w],[24+k*3,-17+w*1.4],8),1.6,.7);X.fillStyle=INK;X.fill();X.beginPath();X.arc(24+k*3,-17+w*1.4,1.5,0,TAU);X.fill()}
+  // shell, with the seam where it splits, and the head
+  wob(X,0,-10,12,7.5,sd,t,0,.6);inkRim(X,2.4,fl);X.strokeStyle=fl?INK:PAPER;X.lineWidth=1;X.beginPath();X.moveTo(9,-16);X.quadraticCurveTo(0,-19,-11,-11);X.stroke();
+  X.beginPath();for(let k=0;k<3;k++){X.moveTo(-4+k*4,-14.6+k*.3);X.lineTo(-3+k*4,-13.4+k*.3)}X.stroke();
+  wob(X,12,-9,5.5,5,sd+3,t,0,.5);inkRim(X,2,fl);eye(X,14,-11,2.4,1,.3);if(o.nip)eye(X,14,-11,2.6,1,.3);
+  if(o.nip){X.strokeStyle=fl?INK:PAPER;X.lineWidth=1.2;X.beginPath();X.moveTo(16,-6);X.lineTo(19,-7.5);X.moveTo(16,-6);X.lineTo(19,-4.5);X.stroke()}
+  X.restore()}
+panel('cMite','bMite',(X,st,dt)=>{const W=st.W,gy=st.H*.74,t=st.t,fx=st.fx;ground(X,W,gy,t);
+  if(!st.m){st.loop=0}
+  if(!st.m||st.reset){st.reset=false;st.m=[0,1,2].map(i=>({x:-30-i*34,run:false,until:0,sd:i*7,alive:true,nip:0,y:0,phase:R(0,.2)}));st.hx=W*.74;st.darts=[];st.stage='scurry';st.st0=t;st.hit=-9}
+  const HX=st.hx;let beat='';
+  if(st.stage==='scurry'){beat='They scurry in bursts…';for(const m of st.m){if(t>m.until){m.run=!m.run;m.until=t+(m.run?R(.28,.42):R(.16,.34))}const goal=HX-38-st.m.indexOf(m)*20;if(m.run&&m.x<goal){m.x+=180*dt;if(Math.random()<dt*8)fx.splat(m.x-8,gy-3,1,.4,gy)}}
+    if(st.m.every(m=>m.x>=HX-38-st.m.indexOf(m)*20-2)){st.stage='nip';st.st0=t}}
+  else if(st.stage==='nip'){beat='…and each one nips.';const k=Math.floor((t-st.st0)/.35);st.m.forEach((m,i)=>{m.nip=k===i?1:0;m.run=k===i});if(k<3&&t-st.hit>.34){st.hit=t}if(k>=3){st.stage='flick';st.st0=t;st.fi=0}}
+  else if(st.stage==='flick'){beat='One flick each.';if(st.fi<3&&t-st.st0>st.fi*.32){const m=st.m[2-st.fi];st.darts.push({x:HX-6,y:gy-22,tx:m.x+4,ty:gy-10,m});st.fi++}
+    if(st.fi>=3&&!st.darts.length&&t-st.st0>1.8){st.reset=true}}
+  for(let i=st.darts.length-1;i>=0;i--){const d=st.darts[i],a=Math.atan2(d.ty-d.y,d.tx-d.x);d.x+=Math.cos(a)*520*dt;d.y+=Math.sin(a)*520*dt;dart(X,d.x,d.y,a);if(Math.hypot(d.tx-d.x,d.ty-d.y)<8){d.m.alive=false;fx.splat(d.m.x,gy-8,14,.8,gy);st.darts.splice(i,1)}}
+  hero(X,HX,gy,t,{face:-1,flash:t-st.hit<.12&&st.stage==='nip'});
+  for(const m of st.m)if(m.alive)mite(X,m.x,gy,t,{run:m.run,dir:1,sd:m.sd,nip:m.nip,s:1.5});
+  fx.draw(X,dt);st.beat(beat)});
+
+// =============== QUILLBACK ===============
+function quillback(X,x,gy,t,o){const st=o.state,fl=o.flash,sd=3;X.save();X.translate(x,gy);
+  const curl=o.curl||0,daze=st==='daze',R0=22;shadow(X,0,0,26,.2);
+  const cy=-19-curl*1;const spin=o.spin||0;
+  // quills: a fan over the back that becomes a full ring when it curls
+  const N=17;for(let pass=0;pass<2;pass++){for(let k=0;k<N;k++){const f=k/(N-1);let a0=-Math.PI*1.02+f*Math.PI*.98,aR=f*TAU-Math.PI/2+spin;let a=a0+(aR-a0)*curl;if(daze)a=a0+(.45+.25*Math.sin(f*9))*(f-.5)*.9+.25;
+      const len=(daze?11:16+5*Math.sin(f*Math.PI))*(1+curl*.15)+(pass?0:0),bx=Math.cos(a)*(R0*.82),by=cy+Math.sin(a)*(R0*.72+curl*R0*.1),tx=bx+Math.cos(a)*len,ty=by+Math.sin(a)*len+(daze?6:0);
+      taper(X,[[bx,by],[tx,ty]],pass?4.6:7.4,pass?.6:1.6);if(pass){X.fillStyle=fl?PAPER:INK;X.fill()}else{X.fillStyle=fl?INK:PAPER;X.fill()}}}
+  // body
+  if(curl>.6){wob(X,0,cy,R0*.95,R0*.95,sd,t,spin,.4);inkRim(X,3,fl);X.strokeStyle=PAPER;X.lineWidth=1.2;X.beginPath();X.arc(0,cy,R0*.55,spin,spin+2.2);X.stroke();X.beginPath();X.arc(0,cy,R0*.3,spin+3,spin+4.6);X.stroke()}
+  else{const sq=daze?.82:1;
+    for(const k of[-1,1]){const ph=o.walk?Math.sin(t*10+(k>0?0:Math.PI))*3:0;wob(X,k*11+ph,-5,6,5.5,sd+k,t,0,.4);inkRim(X,2,fl)}
+    wob(X,0,cy*sq+ (daze?3:0),R0*1.05,R0*.78*sq,sd,t,0,.5);inkRim(X,3,fl);
+    // snout and nose
+    wob(X,R0*.95,cy+6,9,6.5,sd+5,t,.15,.4);inkRim(X,2.4,fl);X.fillStyle=PAPER;X.beginPath();X.arc(R0*.95+8,cy+5,2.3,0,TAU);X.fill();
+    if(daze){X.strokeStyle=PAPER;X.lineWidth=1.3;for(const ex of[R0*.45]){X.beginPath();for(let i=0;i<=22;i++){const a=i*.55+t*8,r=.2+i*.17;X.lineTo(ex+Math.cos(a)*r,cy-6+Math.sin(a)*r)}X.stroke()}}
+    else eye(X,R0*.48,cy-6,3.6,1,.2,o.shut||0);
+    X.strokeStyle=fl?INK:PAPER;X.lineWidth=1;X.beginPath();for(let k=0;k<4;k++){X.moveTo(-6+k*6,cy+4+(k%2));X.lineTo(-4+k*6,cy+8+(k%2))}X.stroke()}
+  if(daze){for(let k=0;k<3;k++){const a=t*4+k*2.09,sx=Math.cos(a)*16,sy=cy-34+Math.sin(a)*5;X.save();X.translate(sx,sy);X.rotate(t*5);X.fillStyle=INK;X.beginPath();for(let i=0;i<10;i++){const r=i%2?2:5.5,b=i/10*TAU;X.lineTo(Math.cos(b)*r,Math.sin(b)*r)}X.closePath();X.fill();X.restore()}
+    label(X,0,cy-50,'× 2',.85)}
+  X.restore()}
+panel('cQuill','bQuill',(X,st,dt)=>{const W=st.W,gy=st.H*.76,t=st.t,fx=st.fx;
+  if(!st.s||st.reset){st.reset=false;st.s='walk';st.x=-40;st.st0=t;st.curl=0;st.spin=0;st.heroHop=0;st.hits=0;st.darts=[]}
+  const wallX=W-26,HX=W*.6;ground(X,W,gy,t);
+  // the wall it hits
+  X.fillStyle=INK;X.fillRect(wallX,gy-74,18,74);X.strokeStyle=PAPER;X.lineWidth=1;for(let y=gy-70;y<gy;y+=12){X.beginPath();X.moveTo(wallX,y);X.lineTo(wallX+18,y);X.stroke();const o=((y/12)|0)%2?6:12;X.beginPath();X.moveTo(wallX+o,y);X.lineTo(wallX+o,y+12);X.stroke()}
+  let beat='',lane=0,hop=0;
+  if(st.s==='walk'){beat='It trundles toward you…';st.x+=60*dt;if(st.x>W*.2){st.s='curl';st.st0=t}}
+  else if(st.s==='curl'){const f=(t-st.st0)/.8;beat='…curls into a spiked ball and marks its lane…';st.curl=ease(clamp(f,0,1));lane=clamp(f*1.4,0,1);if(f>1.1){st.s='roll';st.st0=t;fx.splat(st.x-14,gy-4,10,.8,gy)}}
+  else if(st.s==='roll'){beat='…and rolls. Jump it.';st.x+=430*dt;st.spin+=dt*16;if(Math.random()<dt*30)fx.splat(st.x-16,gy-3,1,.5,gy);
+    const d=st.x-HX;if(d>-70&&d<40)hop=Math.sin(clamp((d+70)/110,0,1)*Math.PI)*56;
+    if(st.x>wallX-24){st.x=wallX-24;st.s='daze';st.st0=t;fx.splat(wallX-4,gy-30,26,1.3,gy);st.shake=.3}}
+  else if(st.s==='daze'){beat='Slammed into the wall: dazed, quills down, double damage.';st.curl=Math.max(0,st.curl-dt*5);const f=t-st.st0;
+    if(f>.4&&st.hits<4&&f>.4+st.hits*.32){st.darts.push({x:HX+10,y:gy-24,tx:st.x-4,ty:gy-22});st.hits++}if(f>3.4){st.reset=true}}
+  st.shake=Math.max(0,(st.shake||0)-dt);X.save();if(st.shake)X.translate(R(-3,3)*st.shake*3,R(-2,2)*st.shake*3);
+  if(lane){dashLine(X,st.x+26,gy-3,st.x+26+(wallX-st.x-30)*lane,gy-3,.6);X.fillStyle=INK;X.globalAlpha=.12*lane;X.fillRect(st.x+20,gy-12,(wallX-st.x-24)*lane,10);X.globalAlpha=1}
+  hero(X,HX,gy,t,{face:-1,hop});
+  for(let i=st.darts.length-1;i>=0;i--){const d=st.darts[i],a=Math.atan2(d.ty-d.y,d.tx-d.x);d.x+=Math.cos(a)*560*dt;d.y+=Math.sin(a)*560*dt;dart(X,d.x,d.y,a);if(Math.hypot(d.tx-d.x,d.ty-d.y)<10){st.darts.splice(i,1);st.flash=t;fx.splat(d.tx,d.ty,6,.7,gy)}}
+  quillback(X,st.x,gy,t,{state:st.s,curl:st.curl,spin:st.spin,walk:st.s==='walk',flash:t-(st.flash||-9)<.1,shut:st.s==='curl'?st.curl:0});
+  X.restore();fx.draw(X,dt);st.beat(beat)});
+
+// =============== SMUDGE WRAITH ===============
+function wraith(X,x,gy,t,o){const fade=o.fade||0,fl=o.flash,hov=28+Math.sin(t*1.8)*4,face=o.face||1;X.save();X.translate(x,gy);shadow(X,0,0,20,.16*(1-fade));X.translate(0,-hov);X.scale(face,1);X.globalAlpha=1-fade*.85;
+  // the hem: tattered points that drip
+  const hem=[];const n=9;for(let i=0;i<=n;i++){const f=i/n,xx=-22+f*44,yy=(i%2?-3:6)+Math.sin(t*3+i*1.7)*3;hem.push([xx,yy])}
+  X.beginPath();X.moveTo(hem[0][0],hem[0][1]);X.bezierCurveTo(-26,-30,-24,-62,-14,-80);X.quadraticCurveTo(-4,-100,8,-96);X.quadraticCurveTo(20,-90,20,-72);X.bezierCurveTo(26,-50,24,-20,hem[n][0],hem[n][1]);for(let i=n-1;i>=0;i--){const p=hem[i],q=hem[i+1];X.quadraticCurveTo((p[0]+q[0])/2,Math.max(p[1],q[1])+2,p[0],p[1])}X.closePath();inkRim(X,3,fl);
+  // the hood: a paper edge around a dark hollow, two slit eyes
+  X.strokeStyle=fl?INK:PAPER;X.lineWidth=1.6;X.beginPath();X.moveTo(-4,-62);X.quadraticCurveTo(-6,-84,8,-88);X.quadraticCurveTo(20,-82,18,-64);X.stroke();
+  const glow=.75+.25*Math.sin(t*6);X.fillStyle=PAPER;X.globalAlpha*=glow;for(const ex of[4,12]){X.beginPath();X.ellipse(ex,-74,1.8,4.4,.15,0,TAU);X.fill()}X.globalAlpha=1-fade*.85;
+  // cloth folds
+  X.strokeStyle=fl?INK:PAPER;X.lineWidth=1;X.beginPath();X.moveTo(-10,-50);X.quadraticCurveTo(-13,-25,-9,-2);X.moveTo(2,-48);X.quadraticCurveTo(0,-20,4,0);X.stroke();
+  // arm and scythe
+  const raise=o.raise||0,swing=o.swing||0;X.save();X.translate(14,-60);const ang=-.6-raise*1.6+swing*3.2;X.rotate(ang);taper(X,quad([0,0],[14,4],[26,8],8),6,3);X.fillStyle=fl?PAPER:INK;X.fill();
+  X.translate(26,8);X.rotate(-ang*.35-.4);X.lineWidth=2.6;X.strokeStyle=fl?PAPER:INK;X.beginPath();X.moveTo(-10,24);X.lineTo(6,-42);X.stroke();
+  X.beginPath();X.moveTo(6,-42);X.quadraticCurveTo(34,-48,44,-20);X.quadraticCurveTo(30,-36,8,-34);X.closePath();X.lineWidth=2.4;X.strokeStyle=PAPER;X.stroke();X.fillStyle=fl?PAPER:INK;X.fill();X.strokeStyle=PAPER;X.lineWidth=1;X.beginPath();X.moveTo(10,-38);X.quadraticCurveTo(30,-42,40,-24);X.stroke();X.restore();
+  X.restore();
+  // when it fades: only a faint scribble of where it was
+  if(fade>.05){X.save();X.translate(x,gy-hov);X.strokeStyle=INK;X.globalAlpha=fade*.5;X.lineWidth=1;X.beginPath();for(let i=0;i<14;i++){const yy=-90+i*6.5,w=14+Math.sin(i)*6;X.moveTo(-w+Math.sin(t*20+i)*2,yy);X.lineTo(w,yy+4)}X.stroke();X.restore()}}
+function wisp(X,w){X.fillStyle=INK;for(let i=0;i<w.trail.length;i++){const p=w.trail[i],f=i/w.trail.length;X.globalAlpha=f*.6;X.beginPath();X.arc(p[0],p[1],1+f*4,0,TAU);X.fill()}X.globalAlpha=1;X.beginPath();X.arc(w.x,w.y,6,0,TAU);X.lineWidth=2;X.strokeStyle=PAPER;X.stroke();X.fill();X.fillStyle=PAPER;X.beginPath();X.arc(w.x+1.5,w.y-1.5,1.6,0,TAU);X.fill()}
+panel('cWraith','bWraith',(X,st,dt)=>{const W=st.W,gy=st.H*.8,t=st.t,fx=st.fx;
+  if(!st.s||st.reset){st.reset=false;st.s='drift';st.x=W*.18;st.st0=t;st.hx=W*.62;st.hface=-1;st.w=[];st.fade=0;st.face=1;st.cast=0;st.hit=-9}
+  ground(X,W,gy,t);let beat='',raise=0,swing=0,arc=0;
+  // drips falling from its hem
+  if(Math.random()<dt*6&&st.fade<.5)fx.splat(st.x+R(-18,18),gy-28,1,.35,gy);
+  if(st.s==='drift'){beat='It keeps its distance and sends wisps after you…';st.x+=Math.sin(t*1.2)*14*dt;const f=t-st.st0;
+    if(st.cast<3&&f>.5+st.cast*.35){const a=-.5+st.cast*.5;st.w.push({x:st.x+20,y:gy-80,vx:Math.cos(a)*70,vy:Math.sin(a)*70-30,trail:[],life:3.2});st.cast++}
+    st.hx+=Math.sin(t*2.2)*40*dt;if(f>4){st.s='fade';st.st0=t}}
+  else if(st.s==='fade'){beat='…fades to a scribble (you can’t hit it now)…';st.fade=clamp((t-st.st0)/.6,0,1);if(t-st.st0>1.1){st.s='appear';st.st0=t;st.x=st.hx+64;st.face=-1}}
+  else if(st.s==='appear'){beat='…reappears behind you and raises the scythe.';st.fade=Math.max(0,1-(t-st.st0)/.3);raise=clamp((t-st.st0-.2)/.5,0,1);arc=raise;if(t-st.st0>.95){st.s='swing';st.st0=t;st.hop=t}}
+  else if(st.s==='swing'){beat='Move when you see the arc.';raise=1;swing=clamp((t-st.st0)/.22,0,1);if(swing>=1&&t-st.st0>1.2){st.s='back';st.st0=t}}
+  else if(st.s==='back'){beat='';st.fade=clamp((t-st.st0)/.4,0,1);if(t-st.st0>.6){st.reset=true}}
+  // the hero sees the arc and hops clear
+  let hop=0;if(st.s==='swing'){const f=(t-st.st0)/.55;hop=f<1?Math.sin(f*Math.PI)*52:0;st.hx-=dt*(f<1?120:0)}
+  if(arc){X.save();X.strokeStyle=INK;X.globalAlpha=.25+.35*arc*(.6+.4*Math.sin(t*28));X.lineWidth=10;X.beginPath();X.arc(st.x-10,gy-40,70,Math.PI*.55,Math.PI*1.45);X.stroke();X.restore();label(X,st.x-10,gy-122,'Scything Sweep',arc)}
+  if(st.s==='swing'&&swing<1||st.s==='swing'&&t-st.st0<.45){X.save();X.strokeStyle=INK;X.globalAlpha=.5*(1-clamp((t-st.st0-.22)/.3,0,1));X.lineWidth=16;X.lineCap='round';X.beginPath();X.arc(st.x-10,gy-40,64,Math.PI*1.4-swing*.9,Math.PI*1.4);X.stroke();X.restore()}
+  for(let i=st.w.length-1;i>=0;i--){const w=st.w[i];w.life-=dt;const dx=st.hx-w.x,dy=gy-26-w.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*1.3);w.vx+=(dx/l*80-w.vx)*k;w.vy+=(dy/l*80-w.vy)*k;w.x+=w.vx*dt;w.y+=w.vy*dt;w.trail.push([w.x,w.y]);if(w.trail.length>16)w.trail.shift();wisp(X,w);
+    if(l<14||w.life<=0){if(l<14)st.hit=t;fx.splat(w.x,w.y,8,.6,gy);st.w.splice(i,1)}}
+  hero(X,st.hx,gy,t,{face:st.s==='appear'||st.s==='swing'?1:-1,hop,flash:t-st.hit<.12});
+  wraith(X,st.x,gy,t,{fade:st.fade,face:st.face,raise,swing});
+  fx.draw(X,dt);st.beat(beat)});
+</script>
+</body>
+</html>
