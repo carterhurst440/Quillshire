@@ -1282,9 +1282,9 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  end(){this.ended=true;ARC.over=true;started=false;const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const place=L.findIndex(q=>q[0]==='You')+1;try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(this.score.You>(o.brawl|0)){o.brawl=this.score.You;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o))}}catch(_){}
    $('arcover').querySelector('h1').textContent=place===1?'Last ink standing':'The brawl is over';$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`You placed <b>${place}</b> of ${L.length} · <b>${this.score.You}</b> KOs · blotted ${this.deaths}×<br><i>${L.map(([n,v])=>(n==='You'?'<b>you</b>':n)+' '+v).join(' · ')}</i>`}};
  for(const I of RIV)BRW.score[I.name]=0;
- // six ink bushes to hide in
- const bg=new THREE.ConeGeometry(.12,1,4);bg.translate(0,.5,0);for(const [an,r] of[[.6,26],[1.9,18],[2.9,27],[3.9,10],[4.8,24],[5.7,15],[.0,17]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r,br=R(2.3,3);if(coverAt(x,z))continue;BUSH.push({x,z,r:br});
-   const im=new THREE.InstancedMesh(bg,inkMat,70),M=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler();for(let k=0;k<70;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,h=R(.9,1.7)*(1-d/br*.4);E.set(R(-.3,.3),0,R(-.3,.3));q.setFromEuler(E);M.compose(new THREE.Vector3(px,H(px,pz)-.05,pz),q,new THREE.Vector3(1,h,1));im.setMatrixAt(k,M)}scene.add(im)}
+ // tall-grass patches to hide in — the same wind-swept prairie grass, grown thick and over your head
+ for(const [an,r] of[[.6,26],[1.9,18],[2.9,27],[3.9,10],[4.8,24],[5.7,15],[.0,17]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r,br=R(2.8,3.6);if(coverAt(x,z))continue;BUSH.push({x,z,r:br});
+   const N=400,im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.6);D2.scale.set(w,R(1.6,2.4)*(1-edge*edge*.55),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
  // your darts are stopped by trees too, and firing gives away a bush
  RIV.forEach((I,k)=>setTimeout(()=>toast(I.name,I.line),1800+k*2600));
 }
