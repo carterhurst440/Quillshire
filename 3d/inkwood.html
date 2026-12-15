@@ -316,8 +316,8 @@ for(const path of PATHS)for(const [px,pz] of path){const ix=Math.round(px-X0),iz
 const gridAt=(G,x,z)=>{const fx=Math.max(0,Math.min(GW-1.001,x-X0)),fz=Math.max(0,Math.min(GD-1.001,z-Z0)),ix=fx|0,iz=fz|0,u=fx-ix,v=fz-iz,k=iz*GW+ix;return(G[k]*(1-u)+G[k+1]*u)*(1-v)+(G[k+GW]*(1-u)+G[k+GW+1]*u)*v};
 const trailD=(x,z)=>gridAt(TD,x,z),mainD=(x,z)=>gridAt(TDM,x,z);
 const THK=[{x:-136,z:-56,r:14,n:'The Briar Hollow',gap:0},{x:-96,z:-142,r:13,n:'The Thornrows',gap:.8},{x:-140,z:4,r:11,n:'The Snarl',gap:-.4}];
-const PVPA=/[?&]arcade=1/.test(location.search)&&/[?&]pvp=1/.test(location.search);const ARENA={x:222,z:-76,r:PVPA?74:46};
-function hRaw(x,z){if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);return .6+.25*Math.sin(x*.07)*Math.cos(z*.06)+5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
+const ARCA=/[?&]arcade=1/.test(location.search),PVPA=ARCA&&/[?&]pvp=1/.test(location.search);const ARENA={x:222,z:-76,r:PVPA?74:46};
+function hRaw(x,z){if(ARCA&&!PVPA)return .6;if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);return .6+.25*Math.sin(x*.07)*Math.cos(z*.06)+5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
   // the prairie rolls in long, low swells; the meadows are gentler than the woods
   {const p=sstep(140,168,x);h=h*(1-p*.75)+p*(1.2+1.6*Math.sin(x*.025+1)*Math.sin(z*.03)+.5*Math.sin(x*.07-z*.05));const ar=Math.hypot(x-ARENA.x,z-ARENA.z);h=h*sstep(ARENA.r*.5,ARENA.r,ar)+.6*(1-sstep(ARENA.r*.5,ARENA.r,ar));if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);h+=5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}}
   h=h*(.35+.65*sstep(2,7.5,trailD(x,z)));
@@ -531,7 +531,7 @@ function sycamore(x,z,s=1){const y=H(x,z)-.2,h=RS(15,21)*s,rb=RS(.45,.62)*s;D.po
 // arcade: the prairie ring becomes a sycamore glade — a wall of tall trees round the edge, a few to dodge round inside
 var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?64:22;
 if(ARCQ){if(PVPQ)for(let k=0;k<74;k++){const an=k/74*6.283+RS(-.05,.05),r=RS(ARR+11,ARR+19);if(Math.cos(an)>.35)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.1,1.4))}
-for(let k=0;k<(PVPQ?58:26);k++){const an=k/(PVPQ?58:26)*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
+if(PVPQ)for(let k=0;k<58;k++){const an=k/58*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
  if(PVPQ){for(const [an,r] of[[1.2,29],[2.3,21],[3.4,31],[4.4,18],[5.4,27],[.2,12],[2.8,39],[5.0,39],[3.9,40]]){if(Math.cos(an)*r>6)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1,1.2))}
   // boulders to duck behind
   for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-4,48,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95,{top:s*1.15})}
@@ -648,7 +648,8 @@ function home(name,x,z,rot,w,d,h,o={}){const st=o.style||'cottage',boards=st==='
     // a few stems so they stand up a little
     setTimeout(()=>{const im=new THREE.InstancedMesh(tgGeo,tgMat,n),D2=new THREE.Object3D();ok.forEach(([x,z],i)=>{D2.position.set(x,H(x,z)-.05,z);D2.rotation.set(R(-.1,.1),R(0,6),R(-.1,.1));D2.scale.set(.8,.4,.8);D2.updateMatrix();im.setMatrixAt(i,D2.matrix)});scene.add(im);
       const n2=70,rd=new THREE.InstancedMesh(tgGeo,tgMat,n2);for(let k=0;k<n2;k++){const a=R(0,6.283),kk=pk(a)*R(1,1.12),px=PX+Math.sin(a)*RX*kk,pz=PZ+Math.cos(a)*RZ*kk;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.2,.2),R(0,6),R(-.2,.2));D2.scale.set(1.3,R(.9,1.7),1.3);D2.updateMatrix();rd.setMatrixAt(k,D2.matrix)}scene.add(rd)},0)}}}
- else for(const an of[1.6,3.14,4.7]){sycamore(ARENA.x+Math.sin(an)*12,ARENA.z+Math.cos(an)*12,RS(1,1.2))}}
+ else{for(const [an,r,sz] of[[1.6,12,1.3],[3.3,15,1.1],[4.8,11,1.2],[.4,17,.9],[5.6,18,1]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;boulder(x,z,sz,.8,RS(0,6));circl(x,z,sz*.95,{top:sz*1.15})}
+  for(let k=0;k<90;k++){const an=k/90*6.283,r=ARR+1.6+RS(-.2,.2),x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;boulder(x,z,RS(.4,.6),.6,RS(0,6))}}}
 {let n=0;for(let i=0;i<20000&&n<55;i++){const x=RS(-60,60),z=RS(-178,24);if(areaAt(x,z).k!=='meadow'||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,15))continue;sycamore(x,z,RS(.9,1.15));n++}
  n=0;for(let i=0;i<8000&&n<22;i++){const x=RS(165,X1-10),z=RS(Z0+10,BZ-12);if(areaAt(x,z).k!=='prairie')continue;if(Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r+8||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,30))continue;sycamore(x,z,RS(1,1.25));n++}}
 for(let i=0,m=0;i<16000&&m<560;i++){const x=RS(X0,X1),z=RS(-180,BZ),A=areaAt(x,z);if(A.k!=='thick'&&A.k!=='eaves')continue;if(A.k==='eaves'&&rnd()<.6)continue;const td=trailD(x,z);if(td<2||streamD(x,z)<2.5||mireE(x,z)<1.1||inThicket(x,z))continue;if(!freeAt(x,z,.6))continue;fern(x,z,RS(.7,A.k==='thick'?1.6:1.2));m++}
@@ -687,7 +688,7 @@ const tgMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:{value:ne
  fragmentShader:`uniform vec3 uInk;uniform float uCol;varying float vH;void main(){gl_FragColor=vec4(mix(uInk,mix(vec3(.42,.5,.22),vec3(.86,.78,.42),vH),uCol),1.);}`});
 const tgMesh=new THREE.InstancedMesh(tgGeo,tgMat,TGN);tgMesh.count=0;tgMesh.frustumCulled=false;scene.add(tgMesh);
 const hash2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
-const tgOK=(x,z)=>{if(PVPA)return false;if(ARCQ&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR+3)return false;const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return false;if(trailD(x,z)<1.7||streamD(x,z)<2.2||mireE(x,z)<1.1)return false;const n=Math.sin(x*.07+1)*Math.sin(z*.06)+.5*Math.sin(x*.19-z*.13);return n>(k==='prairie'?-.75:-.35)};
+const tgOK=(x,z)=>{if(ARCA)return false;if(ARCQ&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR+3)return false;const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return false;if(trailD(x,z)<1.7||streamD(x,z)<2.2||mireE(x,z)<1.1)return false;const n=Math.sin(x*.07+1)*Math.sin(z*.06)+.5*Math.sin(x*.19-z*.13);return n>(k==='prairie'?-.75:-.35)};
 let tgCX=1e9,tgCZ=1e9;
 function tallGrassTick(){if(Math.hypot(P.x-tgCX,P.z-tgCZ)<3)return;tgCX=P.x;tgCZ=P.z;let n=0;const R0=31,cx=Math.round(P.x),cz=Math.round(P.z);
   for(let iz=-R0;iz<=R0;iz++)for(let ix=-R0;ix<=R0;ix++){if(ix*ix+iz*iz>R0*R0)continue;const gx=cx+ix,gz=cz+iz;if(!tgOK(gx,gz))continue;
@@ -707,7 +708,7 @@ inst(shG,shadowMat,shM,1);
 {const g=new THREE.CylinderGeometry(.7,1,1,10);g.translate(0,.5,0);inst(g,sycM,sycTrunkM);const lg=new THREE.CylinderGeometry(.5,1,1,7);lg.translate(0,.5,0);inst(lg,sycM,sycLimbM)}
 
 // the brawl is its own walled-in ground: clear away every bit of the forest outside the ring
-if(PVPA){const keep=new Set();const A=ARENA,lim=ARR+18;const v=new THREE.Vector3(),M4=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);
+if(ARCA){const keep=new Set();const A=ARENA,lim=ARR+18;const v=new THREE.Vector3(),M4=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);
  for(const o of [...scene.children]){if(o.userData.keep||o.isLight||o.isCamera)continue;if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);v.setFromMatrixPosition(M4);if(Math.hypot(v.x-A.x,v.z-A.z)>lim)o.setMatrixAt(i,Z)}o.instanceMatrix.needsUpdate=true;continue}
   const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(v),sz=b.getSize(new THREE.Vector3());if(sz.x>400)continue;/* the ground itself */if(Math.hypot(c.x-A.x,c.z-A.z)>lim||Math.max(sz.x,sz.z)>A.r*2.6)o.visible=false}}
 // ---------- hero ----------
@@ -1561,7 +1562,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
-if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=!!BRW;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud();showBanner('Ink Brawl','first to 15 · three minutes')}else ARC.hud();
+if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud();showBanner('Ink Brawl','first to 15 · three minutes')}else ARC.hud();
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
 else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
