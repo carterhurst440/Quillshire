@@ -7,7 +7,7 @@
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <meta name="theme-color" content="#f3eee2">
 <title>Illumina in 3D</title>
-<meta name="claude:search" content="A walkable 3D look test of Illumina, the walled capital of the calligraphic Order in Quillshire, built with Three.js. A small hooded hero walks letter-tile avenues through five wards, the Margins camps by the South Gate, the Well Plaza, guild lodges and shops with interiors, Lord Rubric's red tower, and the Great Codex, a cathedral built like an open book with linked chambers inside.">
+<meta name="claude:search" content="A walkable 3D look test of Illumina, the walled capital of the calligraphic Order in Quillshire, built with Three.js. A small hooded hero walks letter-tile avenues through the three primary wards (Ochre, Ultramarine, Vermilion), the Margins camps by the South Gate, the Well Plaza, guild lodges and shops with interiors, Lord Rubric's red tower, and the Great Codex, a cathedral built like an open book with linked chambers inside.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pinyon+Script&family=Special+Elite&family=VT323&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
@@ -287,11 +287,11 @@ function emblem(x,d,cx,cy,s,ink,pap){x.save();x.translate(cx,cy);x.scale(s,s);x.
   else if(d==='purple'){x.beginPath();x.moveTo(-10,6);x.lineTo(-10,-6);x.lineTo(-5,0);x.lineTo(0,-9);x.lineTo(5,0);x.lineTo(10,-6);x.lineTo(10,6);x.closePath();x.fill()}
   else{x.lineWidth=1.8;x.beginPath();for(let a=0;a<6.283*2.6;a+=.15){const r=1+a*1.05;a?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(r,0)}x.stroke();x.beginPath();x.arc(0,0,12,0,6.283);x.stroke()}
   x.restore()}
-const EMB={};for(const d of['yellow','red','blue','green','purple','order']){
+const EMB={};for(const d of['yellow','red','blue','order']){
   const t=tex(128,192,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.lineWidth=2;x.strokeRect(16,16,w-32,h-32);
     emblem(x,d,w/2,h*.44,3.4,'#141210','#f3eee2');x.fillStyle='#141210';x.beginPath();x.moveTo(16,h-16);x.lineTo(w/2,h-44);x.lineTo(w-16,h-16);x.fill()});
   t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;EMB[d]=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})}
-for(const d in EMB)TINT.push([EMB[d],{yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',green:'#3fa86a',purple:'#9a5bd6',order:'#e8b84a'}[d]]);
+for(const d in EMB)TINT.push([EMB[d],{yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',order:'#e8b84a'}[d]]);
 
 // ---------- paving: one sett grid in world space, so every crossing lines up ----------
 const paveT=tex(256,256,(x,w,h)=>{x.fillStyle='#ebe5d6';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineCap='round';
@@ -330,9 +330,9 @@ function archDoor(g,x,z){add(new THREE.Mesh(DOOR_F,paperMat),x,0,z-.01,g);add(ne
 
 // ---------- buildings ----------
 const BLD=[];
-const WPAL={yellow:['#f4d06f','#f7e2a1','#f2b950','#fbe8b8'],red:['#f08a6c','#f6b59a','#e9674d','#fbcbb6'],blue:['#8fb4e8','#b9d0f2','#6b95d8','#cfe0f7'],green:['#93cf9a','#bfe3c0','#6fb87d','#d6eed2'],purple:['#c3a0e6','#dcc6f2','#a77fd6','#ead9f7']};
+const WPAL={yellow:['#f4d06f','#f7e2a1','#f2b950','#fbe8b8'],red:['#f08a6c','#f6b59a','#e9674d','#fbcbb6'],blue:['#8fb4e8','#b9d0f2','#6b95d8','#cfe0f7']};
 const FLOWERS=['#ff8fc0','#c08ff0','#ff6fa8','#f5f0ff'].map(c=>new THREE.Color(c));
-const WCOL={yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',green:'#3fa86a',purple:'#9a5bd6',order:'#e8b84a'};
+const WCOL={yellow:'#f2b630',red:'#e2553b',blue:'#4c7fd6',order:'#e8b84a'};
 function capBld(o){const {cx,W,D,H,st}=o,cz=o.front-D/2,g=add(new THREE.Group(),cx,0,cz);{const pal=WPAL[o.ward||capDist(cx*20/K,o.front*20/K)];g.userData.wash=new THREE.Color(pal[o.s%pal.length])}
   if(o.stone)add(texBox(W,H,D,stoneT,W/3.4,H/3.4),0,H/2,0,g);
   else{add(box(W,H,D,plankMat),0,H/2,0,g);add(box(W+.2,H+.08,D+.2,outMat),0,H/2,0,g);for(const sx of[-1,1])for(const sz of[-1,1])add(box(.24,H,.24,inkMat),sx*(W/2-.05),H/2,sz*(D/2-.05),g)}
@@ -402,7 +402,7 @@ const TITLE=s=>s.charAt(0)+s.slice(1).toLowerCase();
 const CAMPS=[];
 {const j=rng(4401);const si={};
  CAPYS.forEach((Y,row)=>{const base=Y-48;
-  for(const L of LODGES)if(L.row===row){const key='lodge_'+L.d;capRoom(key,L.n,'lodge',{x:0,y:-50,n:L.m,look:L.d==='red'?'hood':'cap',sash:L.d==='purple'?'gold':'ward',lines:L.lines},[{x:-90,y:30,n:'A lodge member',look:'cap',sash:'ward',lines:['The '+DIST[L.d].n+' looks after its own.']}]);RM[key].ward=L.d;
+  for(const L of LODGES)if(L.row===row){const key='lodge_'+L.d;capRoom(key,L.n,'lodge',{x:0,y:-50,n:L.m,look:L.d==='red'?'hood':'cap',sash:'ward',lines:L.lines},[{x:-90,y:30,n:'A lodge member',look:'cap',sash:'ward',lines:['The '+DIST[L.d].n+' looks after its own.']}]);RM[key].ward=L.d;
     j();capBld({cx:q(L.x),front:q(base),W:10,D:7,H:6.6,st:1,stone:1,gild:1,orn:1,lodge:1,s:2,ward:L.d,room:key,name:L.n});lodgeFront(q(L.x),q(base),L.d)}
   const segs=[[-1080,-615],[-505,-110],[110,505],[615,1080]];
   for(const [a,b] of segs){let x=a+8;while(x<b-60){const w=[48,56,64,72][(j()*4)|0];if(x+w*2>b)break;const cx=x+w;x+=w*2+16;
@@ -728,7 +728,7 @@ const CATH=[
   objs:[{x:-120,y:80,n:'The First Scribe’s tomb',lines:['“Here rests the hand that wrote the first word.” The carving of the quill is worn smooth by fingers.']},{x:110,y:80,n:'A sister of the Order',talk:1,look:'hood',sash:'gold',lines:['The crypt stair is behind me. Mind the dark, and mind the dead.']}],
   links:[{s:'e',p:0,to:'cath_nave'},{s:'s',p:-110,to:'cath_crypt',label:'Stair down: the Crypt',stair:'down'}]},
  {k:'cath_vestry',n:'The Vestry',w:440,h:360,items:[['table',0,-20],['chest',-140,70],['chest',140,70],['stool',50,-10]],wall:[['rack',-110],['banner',0],['rack',110]],
-  objs:[{x:-110,y:-100,n:'A rack of sashes',lines:['Gold, blue, green, purple, ochre… One hook is empty, labelled in red: “R.”']},{x:120,y:-10,n:'The deacon',talk:1,look:'cap',sash:'gold',lines:['Robes for the ceremony. The Seven have not met in years.']}],
+  objs:[{x:-110,y:-100,n:'A rack of sashes',lines:['Ochre, ultramarine, vermilion, and a few gold ones for those back from the monastery. One hook is empty, labelled in red: “R.”']},{x:120,y:-10,n:'The deacon',talk:1,look:'cap',sash:'gold',lines:['Robes for the ceremony. The Seven have not met in years.']}],
   links:[{s:'w',p:0,to:'cath_nave'},{s:'s',p:110,to:'cath_bell',label:'Stair up: the Bell Tower',stair:'up'}]},
  {k:'cath_script',n:'The Scriptorium',w:460,h:360,items:[['desk',-120,-60],['desk',0,-60],['desk',120,-60],['stool',-120,-30],['stool',0,-30],['stool',120,-30],['desk',-60,50],['desk',60,50],['lectern',0,140],['lectern',40,-150],['chest',180,-150]],wall:[['window',-195],['shelves',0],['shelves',140]],
   objs:[{x:-120,y:-10,n:'A monk copying',talk:1,look:'monk',lines:['(he does not look up) “…and the seventh was not written down…” Hm? Oh. Don’t read over my shoulder.']},{x:120,y:-140,n:'The Reading Gallery',lines:['Books too fragile for the desks below. One lies open: a map of Parchmonte, with the Monastery of the First Quill circled in ink.']},{x:60,y:20,n:'A half-copied page',lines:['“Before the first word there was a wondering.” The copy stops mid-line.']}],
