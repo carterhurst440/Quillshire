@@ -95,6 +95,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #quest{margin-top:6px;font:italic 15px 'IM Fell English',serif;background:rgba(243,238,226,.85);border:1.5px solid var(--ink);border-radius:3px 8px 4px 7px;padding:2px 8px;display:inline-block}#quest[hidden]{display:none}
 #beasts button.lock{opacity:.45}
 #arc{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;background:rgba(243,238,226,.88);border:2px solid var(--ink);border-radius:3px 10px 4px 9px;padding:2px 14px 4px;box-shadow:3px 3px 0 var(--ink)}#arc[hidden]{display:none}
+#bset{z-index:40;background:rgba(243,238,226,.88)!important}#bset .bwrap{max-width:360px;margin:auto;text-align:left;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px 14px 6px 12px;padding:16px 18px;box-shadow:4px 5px 0 var(--ink)}#bset h1{text-align:center;margin-bottom:0}#bset .sub{text-align:center;font-style:italic;opacity:.7;margin:2px 0 14px}
+#bset .row{margin:10px 0}#bset .row>b{display:block;font:400 15px "IM Fell English SC",serif;margin-bottom:5px}#bset .seg{display:flex;gap:6px;flex-wrap:wrap}
+#bset button{font:16px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;padding:5px 11px;cursor:pointer}#bset button.on{background:var(--ink);color:var(--paper)}
+#bset .plist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#bset .pl{border:2px solid var(--c,var(--ink));border-radius:12px;padding:2px 10px;font-size:15px}#bset .pl i{opacity:.55;font-size:12px}#bset .pl.you{background:var(--ink);color:var(--paper)}
+#bset .step button{padding:2px 10px;margin-left:2px}#bset .inv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#bset .code{font:700 22px Georgia,serif;letter-spacing:.2em;border:2px dashed var(--ink);padding:2px 10px}#bset .inv small{width:100%;opacity:.6;font-style:italic}
+#bset .go{display:block;width:100%;margin-top:16px;background:var(--ink);color:var(--paper);font-size:21px;padding:10px}
 #hidtag{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);font:italic 14px 'IM Fell English',serif;color:var(--ink);opacity:.6;pointer-events:none;text-shadow:0 0 4px var(--paper)}#hidtag[hidden]{display:none}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
 #arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
@@ -124,7 +130,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
 <div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
 <div id="toast"></div>
-<div id="arc" hidden></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
+<div id="arc" hidden></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
@@ -1373,7 +1379,9 @@ function rootBurst(x,z,r){if(!ARC||ARC.over)return;S.shake=Math.max(S.shake||0,.
 // ================= INK BRAWL (?arcade=1&pvp=1): you against three rivals, each with a way of fighting =================
 const RIV=[{name:'Serif',type:'sniper',col:'#2846c8',hp:3,sp:6.4,range:[9,13],line:'keeps far back · long aimed shots'},
            {name:'Blot',type:'rusher',col:'#d93a2b',hp:9,sp:6.4,range:[3,6],line:'dashes in · close-range spread'},
-           {name:'Gloam',type:'trickster',col:'#7a3cb8',hp:6,sp:5,range:[6,10],line:'lays red-ring traps · blinks away when hit'}];
+           {name:'Gloam',type:'trickster',col:'#7a3cb8',hp:6,sp:5,range:[6,10],line:''},
+           {name:'Nib',type:'rusher',col:'#e0ac12',hp:3,sp:6.4,range:[4,8],line:''},
+           {name:'Smudge',type:'sniper',col:'#2b8f52',hp:3,sp:6.4,range:[8,12],line:''}];
 const RP=[];const rdartG=new THREE.SphereGeometry(.13,8,6);rdartG.scale(1,1,2.2);
 function rdart(e,a,sp,life=1.1,lock){const m=add(new THREE.Mesh(rdartG,inkMat),e.x,1+H(e.x,e.z),e.z);m.rotation.y=a;const r=new THREE.Mesh(rdartG,new THREE.MeshBasicMaterial({color:e.col,side:THREE.BackSide}));r.scale.setScalar(1.6);m.add(r);RP.push({m,x:e.x,z:e.z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,sp,life,own:e,lock})}
 function rtag(name,col){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.font='40px "IM Fell English SC", Georgia, serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#f3eee2';g.strokeText(name,128,46);g.fillStyle=col;g.fillText(name,128,46);
@@ -1436,8 +1444,8 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
    this.slot[e.slot]=null;this.respawnT[e.slot]=T+3.5;this.hud()},
  pdie(){S.dead=true;joy=null;stick.style.display='none';hero.visible=false;this.deaths++;const spill=S.jars;for(const k of['black','red','yellow','blue'])PW[k]=0;ARC.hb=0;S.max=3;S.jars=0;S.ink=0;renderSpecs();renderJars();if(typeof renderUp==='function')renderUp();if(spill>0)inkPool(P.x+1.2,P.z,Math.min(3,spill*.8));const by=S.lastBy||'the wood';if(by!=='the wood')this.score[by]=(this.score[by]|0)+1;inkBurst(P.x,1+P.gy,P.z,30,true);inkPool(P.x,P.z,1.6);
    toast('Blotted by '+by,'your powers are wiped · back in a moment');this.hud();setTimeout(()=>{if(this.ended)return;let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(0,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&CRE.every(o=>Math.hypot(o.x-x,o.z-z)>10))break}P.x=x;P.z=z;snap=true;S.hp=S.max;S.dead=false;S.inv=2.2;hero.visible=true;renderHearts();S.jars=2;S.ink=0;renderJars();renderUp();ringFx(x,z,2.4,.5)},2600)},
- hud(){const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const m=Math.max(0,Math.ceil(this.t));$('arc').innerHTML=`<b>${(m/60|0)}:${String(m%60).padStart(2,'0')} · first to ${this.goal}</b><span>${this.score.You} KO</span><i>${L.map(([n,v])=>n==='You'?`<u>you ${v}</u>`:`${n} ${v}`).join(' · ')}</i>`},
- tick(dt){if(this.ended)return;this.t-=dt;rustleTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h;if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
+ hud(){const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const m=Math.max(0,Math.ceil(this.mode==='time'?this.t:this.el||0));$('arc').innerHTML=`<b>${(m/60|0)}:${String(m%60).padStart(2,'0')}${this.mode==='time'?' left':' · first to '+this.goal}</b><span>${this.score.You} KO</span><i>${L.map(([n,v])=>n==='You'?`<u>you ${v}</u>`:`${n} ${v}`).join(' · ')}</i>`},
+ tick(dt){if(this.ended||!this.ready)return;this.t-=dt;this.el=(this.el||0)+dt;rustleTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h;if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
    for(let i=0;i<RIV.length;i++)if(!this.slot[i]&&T>(this.respawnT[i]||0))this.spawnRival(i);
    if(CRE.filter(o=>o.k!=='rival').length<4&&Math.random()<dt*.5){const k=['thornling','moth','sporecap','quillhog'][(Math.random()*4)|0];const a=R(0,6.283),r=R(10,ARR-3),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-P.x,z-P.z)>8)for(let i=0;i<(k==='moth'?3:1);i++){const c=spawn(k,x+R(-1,1)*(i?1:0),z+R(-1,1)*(i?1:0));c.aggroT=0}}
    for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
@@ -1482,7 +1490,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  // who's rustling: you and anything moving inside a patch
  var rustleTick=()=>{let i=0;const put=(x,z,v)=>{if(i<4){RUST[i].set(x,z,v);i++}};if(!S.dead&&inBush(P.x,P.z))put(P.x,P.z,Math.min(1,.25+Math.hypot(P.mx||0,P.mz||0)));for(const o of CRE)if(!o.dead&&inBush(o.x,o.z))put(o.x,o.z,Math.min(1,(o.v||0)/4));for(;i<4;i++)RUST[i].set(0,0,0)};
  // your darts are stopped by trees too, and firing gives away a bush
- setTimeout(()=>toast('Three rivals, your rules','they soak ink, buy upgrades and slide just like you'),1800);
+ 
 }
 const IWELLS=[];function wellsTick(){}
 // ---- ink jars: every so often one turns up somewhere on the ground; walk over it for a full jar (rivals can grab them too) ----
@@ -1497,6 +1505,22 @@ function jarsTick(dt){if(!ARC||ARC.over)return;jarT-=dt;if(jarT<=0){jarT=R(16,28
   for(let i=IJARS.length-1;i>=0;i--){const j=IJARS[i];j.jar.position.y=.9+Math.sin(T*2.4+j.x)*.12;j.jar.rotation.y+=dt*1.2;j.ring.scale.setScalar(1+Math.sin(T*3)*.08);let who=null;
     if(!S.dead&&Math.hypot(P.x-j.x,P.z-j.z)<1.2&&S.jars<S.cap)who=P;if(!who&&BRW)for(const o of CRE)if(o.k==='rival'&&!o.dead&&o.jars<3&&Math.hypot(o.x-j.x,o.z-j.z)<1.2){who=o;break}
     if(who){if(who===P){S.jars++;renderJars();renderUp();toast('A jar of ink','')}else who.jars++;inkBurst(j.x,1,j.z,12);scene.remove(j.g);IJARS.splice(i,1)}}}
+// ---- the brawl's waiting room: choose the rules, see who's in, invite friends, then start ----
+if(BRW){BRW.ready=false;const C={mode:'ko',ko:10,min:3,bots:3};const code=(()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=L[(Math.random()*L.length)|0];return new URLSearchParams(location.search).get('room')||s})();
+ const el=$('bset');el.hidden=false;
+ const draw=()=>{const seg=(k,opts)=>opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${C[k]==v?'on':''}">${l}</button>`).join('');
+  el.querySelector('.bwrap').innerHTML=`<h1>Ink Brawl</h1><p class="sub">every hood for itself · same rules for everyone</p>
+   <div class="row"><b>Win by</b><div class="seg">${seg('mode',[['ko','First to KOs'],['time','Most KOs in time']])}</div></div>
+   ${C.mode==='ko'?`<div class="row"><b>KOs to win</b><div class="seg">${seg('ko',[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}</div></div>`:`<div class="row"><b>Time</b><div class="seg">${seg('min',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[8,'8 min']])}</div></div>`}
+   <div class="row"><b>Players</b><div class="plist"><span class="pl you">you</span>${RIV.slice(0,C.bots).map(I=>`<span class="pl" style="--c:${I.col}">${I.name} <i>bot</i></span>`).join('')}<span class="step"><button data-b="-1">−</button><button data-b="1">+</button></span></div></div>
+   <div class="row"><b>Invite</b><div class="inv"><span class="code">${code}</span><button data-inv>Copy invite link</button><small>friends who open the link join this room</small></div></div>
+   <button class="go" data-go>Start the brawl</button>`};
+ draw();
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){C[b.dataset.k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;draw();return}
+  if(b.dataset.b){C.bots=Math.max(1,Math.min(RIV.length,C.bots+(+b.dataset.b)));draw();return}
+  if(b.hasAttribute('data-inv')){const url=location.origin+'/3d/inkwood?arcade=1&pvp=1&room='+code;(navigator.share?navigator.share({title:'Ink Brawl',text:'Join my Ink Brawl · room '+code,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}).catch(()=>{b.textContent=url}));return}
+  if(b.hasAttribute('data-go')){RIV.length=C.bots;BRW.score={You:0};for(const I of RIV)BRW.score[I.name]=0;BRW.mode=C.mode;BRW.goal=C.mode==='ko'?C.ko:Infinity;BRW.t=C.mode==='time'?C.min*60:Infinity;BRW.el=0;BRW.ready=true;el.hidden=true;BRW.hud();
+   showBanner('Ink Brawl',C.mode==='ko'?'first to '+C.ko+' KOs':C.min+' minutes · most KOs wins');setTimeout(()=>toast('Same rules for everyone','soak ink, buy upgrades, slide'),1800)}})}
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*(ARR+1),z=ARENA.z+Math.cos(a)*(ARR+1);pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
 function renderUp(){advSync()}
 // ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
@@ -1600,7 +1624,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
-if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud();showBanner('Ink Brawl','first to 15 · three minutes')}else ARC.hud();
+if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud()}else ARC.hud();
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
 else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
