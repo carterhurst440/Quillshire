@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
+<title>Inkwood in 3D</title>
+<meta name="claude:search" content="A walkable 3D ink-on-paper forest from Quillshire, built with Three.js. Inkwood lies behind the capital Illumina: an old Order trail with lanterns winds from the capital's back gate past a woodcutter's camp, a waystone, a bridge over the Inkrun stream and a Fontman survey post to the Fontman Academy's rear gate, with dangerous bramble thickets, a mushroom ring and the Hollow Oak off the trail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pinyon+Script&family=Special+Elite&family=VT323&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f3eee2;--ink:#141210;--glow:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.4 "IM Fell English",Georgia,serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(70,52,30,.32) 100%);mix-blend-mode:multiply}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-size:256px}
+#place{position:fixed;left:16px;top:max(14px,env(safe-area-inset-top));pointer-events:none}
+#place b{display:block;font:400 30px/1 "IM Fell English SC",serif}
+#place i{font-size:15px;opacity:.75}
+#act{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:11px 26px;min-height:48px;border-radius:3px 10px 4px 9px;white-space:nowrap;cursor:pointer}
+#act[hidden]{display:none}
+#colbtn{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));min-width:104px;min-height:42px;font:18px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#colbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}#colbtn[hidden]{display:none}
+#act:focus-visible,.card button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+#dlg{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border:2.5px solid var(--ink);border-radius:4px 12px 5px 10px;padding:14px 18px 12px;box-shadow:5px 6px 0 var(--ink);cursor:pointer}
+#dlg[hidden]{display:none}
+#dlg b{display:block;font:400 19px "IM Fell English SC",serif;margin-bottom:4px}
+#dlg p{margin:0;font-size:17px;min-height:2.8em}
+#dlg small{display:block;text-align:right;font-style:italic;font-size:13px;opacity:.65;margin-top:4px}
+#dlg{position:fixed}
+#dlg.f-ink{border-radius:14px 6px 16px 8px/8px 14px 6px 16px;border-width:2.4px}
+#dlg.f-ink p{font:500 25px/1.2 Caveat,"IM Fell English",cursive}#dlg.f-ink b{font:700 21px Caveat,cursive;letter-spacing:.02em}
+#dlg.f-zealot{background:#f3efe2;border:3px double #8a6a1f;box-shadow:0 0 0 5px #f3efe2,0 0 0 7px #8a6a1f,6px 6px 0 7px rgba(20,20,20,.35);padding:18px 26px 14px}
+#dlg.f-zealot::before,#dlg.f-zealot::after{content:"❦";position:absolute;top:2px;font-size:20px;color:#8a6a1f}#dlg.f-zealot::before{left:8px;transform:scaleX(-1)}#dlg.f-zealot::after{right:8px}
+#dlg.f-zealot p{font:30px/1.15 "Pinyon Script",cursive;color:#1a1408}#dlg.f-zealot b{font:600 13px "IM Fell English SC",serif;letter-spacing:.3em;color:#8a6a1f;text-align:center;text-transform:uppercase}#dlg.f-zealot small{color:#8a6a1f}
+#dlg.f-print{background:#fbfaf6;border-radius:2px;border:1.6px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background-image:repeating-linear-gradient(transparent 0 25px,rgba(40,70,200,.12) 25px 26px)}
+#dlg.f-print p{font:17px/26px "Special Elite","Courier New",monospace}#dlg.f-print b{font:15px "Special Elite",monospace;letter-spacing:.14em;border-bottom:1.5px solid var(--ink);display:inline-block;padding-bottom:2px;text-transform:uppercase}#dlg.f-print small{font:12px "Special Elite",monospace;font-style:normal}
+#dlg.f-led{background:#0b0f14;color:#6ff;border:2px solid #2a3a44;border-radius:10px;box-shadow:0 0 18px rgba(102,255,255,.35),4px 4px 0 #000;background-image:repeating-linear-gradient(rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+#dlg.f-led p{font:26px/1.05 VT323,monospace;text-shadow:0 0 6px #6ff,0 0 14px rgba(102,255,255,.6)}#dlg.f-led p::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
+#dlg.f-led b{font:20px VT323,monospace;color:#bff;letter-spacing:.12em;text-shadow:0 0 6px #6ff}#dlg.f-led small{font:16px VT323,monospace;font-style:normal;color:#6ff;opacity:.7}
+@keyframes blink{50%{opacity:0}}@media (prefers-reduced-motion:reduce){#dlg.f-led p::after{animation:none}}
+#fade{position:fixed;inset:0;background:#141210;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+#fade.slow{transition:opacity .7s}
+#banner{position:fixed;left:50%;top:18%;transform:translate(-50%,-8px);text-align:center;pointer-events:none;opacity:0;transition:opacity .8s,transform .8s;z-index:30;color:#141210}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner b{display:block;font:400 clamp(34px,9vw,58px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.04em;text-shadow:0 0 14px #f3eee2,0 0 4px #f3eee2}
+#banner i{display:block;margin-top:6px;font:italic 400 18px/1.2 'IM Fell English',Georgia,serif;text-shadow:0 0 10px #f3eee2}
+#banner:before,#banner:after{content:'';display:block;height:2px;margin:8px auto;width:70%;background:#141210}
+#fade.on{opacity:1}
+#stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px dashed rgba(20,18,16,.45);border-radius:50%;display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--ink);opacity:.8}
+.card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:rgba(243,238,226,.6)}
+.card[hidden]{display:none}
+.card div{max-width:420px;text-align:center}
+.card h1{font:400 clamp(44px,12vw,64px)/1.02 "IM Fell English SC",serif;margin:0}
+.card h2{font-style:italic;font-weight:400;font-size:20px;margin:6px 0 18px}
+.card p{margin:0 0 20px;font-size:16.5px}
+.card button{font:22px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:12px 34px;border-radius:3px 9px 4px 10px;min-height:48px;cursor:pointer}
+.card small{display:block;margin-top:16px;font-size:13px;opacity:.7}
+#mini{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:118px;height:118px;border:2px solid var(--ink);border-radius:4px 10px 5px 9px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#mini[hidden]{display:none}
+#places{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(243,238,226,.7)}
+#places[hidden]{display:none}
+#places>div{background:var(--paper);border:2.5px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:4px 12px 5px 10px;padding:14px;display:grid;gap:8px;width:min(380px,100%);max-height:calc(100% - 20px);overflow:auto}
+#places h3{margin:0 0 4px;font:400 24px "IM Fell English SC",serif}
+#bigmap{width:100%;aspect-ratio:1;border:2px solid var(--ink);border-radius:3px 9px 4px 8px;background:var(--paper);touch-action:manipulation}
+#phint{font:italic 15px Georgia,serif;text-align:center;opacity:.8}
+#places button{font:17px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;min-height:44px;padding:4px 12px;cursor:pointer;text-align:left}
+#mini{left:auto!important;bottom:auto!important}
+#bigmap{position:static!important;inset:auto!important;height:auto!important}
+#colbtn{top:calc(max(12px,env(safe-area-inset-top)) + 128px)!important}
+</style>
+<div id="vig"></div>
+<div id="grain"></div>
+<div id="place"><b>Inkwood</b><i>the old trail</i></div>
+<canvas id="mini" hidden width="236" height="236" aria-label="Map of Inkwood. Tap to open the big map."></canvas>
+<div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
+<button id="act" hidden></button>
+<button id="colbtn" hidden aria-pressed="false">Colour</button>
+<div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
+<div id="banner"><b></b><i></i></div>
+<div id="fade"></div>
+<div id="stick"><div id="knob"></div></div>
+<div class="card" id="start"><div>
+  <h1>Inkwood</h1>
+  <h2>The old forest behind the capital</h2>
+  <p>Drag anywhere (or WASD) to walk. Tap (or Space) to jump. Follow the Order's lantern trail from Illumina's back gate to the Fontman Academy, or leave it for the thickets, the mushroom ring and the Hollow Oak. Tap the map in the corner for the whole wood.</p>
+  <button id="go">Walk in</button>
+  <small>3D look test built with Three.js. Not the live game.</small>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script>
+<script>
+{
+const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
+const pr=Math.min(devicePixelRatio||1,2);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(pr);renderer.setClearColor(PAPER);
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.1,220);
+const R=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- materials ----------
+const L=new THREE.Vector3(-.6,.7,.45).normalize();
+const SD=new THREE.Vector2(-L.x,-L.z).normalize();
+const U={uL:{value:L},uPR:{value:pr},uPaper:{value:new THREE.Color(PAPER)},uInk:{value:new THREE.Color(INK)},uT:{value:0},uCol:{value:0},uWash:{value:new THREE.Color('#f6e8c8')}};
+const instV=`
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif`;
+const hatchMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
+vertexShader:`varying vec3 vN;void main(){vec4 p=vec4(position,1.);vec3 n=normal;${instV}
+vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*modelViewMatrix*p;}`,
+fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;uniform vec3 uWash;uniform float uCol;varying vec3 vN;
+float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=0.;
+if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
+if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
+if(l<.28)k=max(k,h(p.x,3.5,.2));
+if(l<.1)k=1.;
+gl_FragColor=vec4(mix(mix(uPaper,uWash,uCol),mix(uInk,uWash*.3,uCol*.7),k),1.);}`});
+const shadowMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:6,polygonOffsetUnits:6,
+vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 p=vec4(position,1.);vec3 n=normal;${instV}
+gl_Position=projectionMatrix*modelViewMatrix*p;}`,
+fragmentShader:`uniform float uPR;uniform vec3 uInk;varying vec2 vUv;
+void main(){vec2 p=gl_FragCoord.xy/uPR;float d=length(vUv-.5)*2.;if(d>1.)discard;
+float hh=step(abs(fract((p.x-p.y)/4.)-.5),.2);if(d>.55&&hh<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
+const seaMat=new THREE.ShaderMaterial({uniforms:U,
+vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform float uT;uniform float uCol;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;
+float sb(float x){return 38.+3.*sin(x*.05+.5)+1.5*sin(x*.13);}
+void main(){float z=vW.z-sb(vW.x);float shore=.9*sin(uT*.55+vW.x*.035)+.45*sin(uT*.21);if(z<shore-.08)discard;float fz=z-shore;
+float wv=vW.z+sin(vW.x*.3+uT*1.1)*.45+sin(vW.x*.09-uT*.5)*.7;
+float ln=step(abs(fract(wv/2.6)-.5),.009+clamp(fz*.0006,0.,.008))*step(.55,fract(vW.x/5.5+floor(wv/2.6)*.37+uT*.03))*step(1.4,fz);
+float edge=step(abs(fz),.035);
+float swash=step(abs(fz-.55-.3*sin(uT*.9+vW.x*.25)),.022)*step(.35,fract(vW.x*.55+sin(vW.x*.13)*1.7));
+float foam2=step(abs(fz-1.15-.2*sin(uT*.7-vW.x*.18)),.016)*step(.6,fract(vW.x*.33+uT*.05));
+float bub=step(.985,fract(sin(dot(floor(vW.xz*4.),vec2(12.9,78.2)))*43758.5))*step(fz,.9);
+float k=max(max(ln,edge),max(max(swash,foam2),bub));vec3 wat=mix(vec3(.55,.8,.92),vec3(.32,.6,.84),clamp(fz*.06,0.,1.));gl_FragColor=vec4(mix(mix(uPaper,wat,uCol),mix(uInk,mix(vec3(.12,.25,.5),vec3(1.),edge+swash),uCol),k),1.);}`});
+const plankMat=new THREE.ShaderMaterial({uniforms:U,
+vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uPaper;uniform vec3 uInk;uniform vec3 uWash;uniform float uCol;varying vec3 vN;varying vec3 vW;
+float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
+void main(){vec3 n=normalize(vN);float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;
+float along=abs(n.z)>.5?vW.x:vW.z;float row=floor(vW.y/.42);
+float k=step(fract(vW.y/.42),.07);
+k=max(k,step(abs(fract((along+row*.37)/1.7)-.5),.012)*step(.5,fract(row*.53+.2)));
+float grain=step(abs(fract(vW.y*9.+sin(along*2.3+row)*.6)-.5),.04)*step(.75,fract(along*.9+row*.31));k=max(k,grain*.8);
+if(l<.66)k=max(k,h(p.x+p.y,6.,.13));
+if(l<.46)k=max(k,h(p.x-p.y,6.,.13));
+if(l<.28)k=max(k,h(p.x,3.5,.2));
+gl_FragColor=vec4(mix(mix(uPaper,uWash,uCol),mix(uInk,uWash*.3,uCol*.7),k),1.);}`});
+const polyMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float uPR;uniform vec3 uInk;void main(){vec2 p=gl_FragCoord.xy/uPR;if(step(abs(fract((p.x-p.y)/4.)-.5),.2)<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
+const inkMat=new THREE.MeshBasicMaterial({color:INK});
+const paperMat=new THREE.MeshBasicMaterial({color:PAPER});
+const glowMat=new THREE.MeshBasicMaterial({color:GLOW});
+const outMat=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
+
+// ---------- canvas textures ----------
+function tex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()};
+// woodcut stone: black stones, pale mortar, carved grain
+const stoneT=tex(256,128,(x,w,h)=>{x.fillStyle='#d6cdb9';x.fillRect(0,0,w,h);
+  for(let row=0;row<4;row++){let px=row%2?-30:0;while(px<w){const sw=R(44,70);x.fillStyle='#191613';rr(x,px+3,row*32+3,sw-6,26,7);
+    x.strokeStyle='rgba(243,238,226,.28)';x.lineWidth=1;for(let g=0;g<3;g++){const gy=row*32+8+g*6+R(-1,1);x.beginPath();x.moveTo(px+9,gy);x.quadraticCurveTo(px+sw/2,gy+R(-3,3),px+sw-9,gy+R(-1,1));x.stroke()}
+    x.fillStyle='rgba(243,238,226,.5)';x.fillRect(px+R(8,sw-14),row*32+R(6,22),2,2);px+=sw}}
+  for(let i=0;i<1500;i++){x.fillStyle=`rgba(20,18,16,${R(0,.25)})`;x.fillRect(R(0,w),R(0,h),1,1)}});
+const roofT=tex(128,128,(x,w,h)=>{x.fillStyle='#141210';x.fillRect(0,0,w,h);x.strokeStyle='rgba(243,238,226,.55)';x.lineWidth=1.4;
+  for(let r=0;r<8;r++){const y=r*16+15;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();for(let c=0;c<5;c++){const cx=c*32+(r%2?16:0)+R(-2,2);x.beginPath();x.moveTo(cx,y-15);x.lineTo(cx,y);x.stroke()}}});
+const cobT=tex(128,128,(x,w,h)=>{x.fillStyle='#ece5d4';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=1.3;
+  for(let r=0;r<8;r++)for(let c=0;c<6;c++){x.beginPath();x.ellipse(c*22+(r%2?11:0)+R(-2,2),r*16+8,R(8,10),R(5,6.5),R(-.2,.2),0,7);x.stroke();if(Math.random()<.35){x.beginPath();x.moveTo(c*22+(r%2?11:0)-3,r*16+10);x.lineTo(c*22+(r%2?11:0)+4,r*16+10);x.stroke()}}});
+const sandT=tex(128,128,(x,w,h)=>{x.fillStyle='#efe7d4';x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=`rgba(20,18,16,${R(.15,.6)})`;x.beginPath();x.arc(R(0,w),R(0,h),R(.4,1.1),0,7);x.fill()}});
+const groundT=tex(512,512,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);
+  for(let i=0;i<5000;i++){x.fillStyle=`rgba(60,45,25,${R(0,.12)})`;x.fillRect(R(0,w),R(0,h),1.2,1.2)}
+  x.strokeStyle='rgba(20,18,16,.5)';x.lineCap='round';for(let i=0;i<22;i++){const a=R(0,6.28),cx=R(0,w),cy=R(0,h),l=R(5,13);x.lineWidth=R(1,2);x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);x.stroke()}},26,26);
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),d=x.createImageData(256,256);
+ for(let i=0;i<d.data.length;i+=4){const v=205+Math.random()*50;d.data[i]=v;d.data[i+1]=v-6;d.data[i+2]=v-16;d.data[i+3]=255}
+ x.putImageData(d,0,0);document.getElementById('grain').style.backgroundImage=`url(${c.toDataURL()})`}
+
+// ---------- world helpers ----------
+const solids=[],circles=[],stat=[];
+const D=new THREE.Object3D();
+const shM=[],bladeM=[],merlonM=[],fenceM=[],postM=[];
+function push(arr){D.updateMatrix();arr.push(D.matrix.clone())}
+function shadowAt(x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);D.position.set(x+SD.x*len*.36,.07+H(x+SD.x*len*.36,z+SD.y*len*.36),z+SD.y*len*.36);D.rotation.set(-Math.PI/2,0,a,'XYZ');D.scale.set(w,len,1);push(shM)}
+function hull(pts){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function polyShadow(foot,h,y0=0){const k=.5*h,pts=[];for(const [x,z] of foot)pts.push([x,z],[x+SD.x*k,z+SD.y*k]);
+  const s=new THREE.Shape();hull(pts).forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),polyMat);m.rotation.x=-Math.PI/2;m.position.y=.06+y0;m.renderOrder=1;scene.add(m)}
+const rect=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const circ=(x,z,r)=>Array.from({length:12},(_,i)=>[x+Math.cos(i/12*6.283)*r,z+Math.sin(i/12*6.283)*r]);
+function add(m,x=0,y=0,z=0,parent=scene){m.position.set(x,y,z);parent.add(m);return m}
+function box(w,h,d,mat){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat)}
+function hbox(w,h,d,parent,x,y,z){const g=new THREE.Group();g.add(box(w,h,d,hatchMat));g.add(box(w+.12,h+.12,d+.12,outMat));return add(g,x,y,z,parent)}
+function texBox(w,h,d,t,rx,ry){const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(rx,ry);return box(w,h,d,new THREE.MeshBasicMaterial({map:tt}))}
+function solid(x0,z0,x1,z1){solids.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1)})}
+function roof(w,d,rh,parent,y){const s=new THREE.Shape();s.moveTo(-w/2-.45,0);s.lineTo(w/2+.45,0);s.lineTo(0,rh);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:d+.7,bevelEnabled:false});g.translate(0,0,-(d+.7)/2);
+  const t=roofT.clone();t.needsUpdate=true;t.repeat.set(.45,.45);return add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t})),0,y,0,parent)}
+function windowAt(parent,x,y,z,w=.62,h=.78){add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),glowMat),x,y,z,parent);
+  add(box(w+.16,.09,.06,inkMat),x,y,z+.02,parent);add(box(.07,h,.06,inkMat),x,y,z+.02,parent);
+  add(box(w+.24,.12,.16,inkMat),x,y-h/2-.06,z+.04,parent);add(box(w+.16,h+.16,.03,inkMat),x,y,z-.02,parent)}
+function doorAt(parent,x,z,w=.95,h=1.65){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI,false);s.closePath();
+  add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),x,0,z,parent)}
+const signs=[];
+function sign(parent,x,y,z,text){const g=new THREE.Group();add(box(.06,.06,1,inkMat),0,0,-.5,g);
+  const board=add(new THREE.Mesh(new THREE.PlaneGeometry(1.7,.7),paperMat.clone()),0,-.5,.02,g);
+  add(box(1.8,.8,.04,inkMat),0,-.5,0,g);add(box(.03,.25,.03,inkMat),-.6,-.15,.02,g);add(box(.03,.25,.03,inkMat),.6,-.15,.02,g);
+  g.rotation.y=Math.PI/2;signs.push({board,text});return add(g,x,y,z,parent)}
+function drawSigns(){for(const s of signs){const t=tex(340,140,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16);
+  x.fillStyle='#141210';x.textAlign='center';x.textBaseline='middle';let fs=52;x.font=`${fs}px "IM Fell English SC",Georgia,serif`;while(x.measureText(s.text).width>w-40){fs-=2;x.font=`${fs}px "IM Fell English SC",Georgia,serif`}x.fillText(s.text,w/2,h/2+3)});
+  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;s.board.material.map=t;s.board.material.color.set(0xffffff);s.board.material.needsUpdate=true}}
+
+const spots=[];
+const hatchOut0=null;
+const rockG=new THREE.DodecahedronGeometry(1,1);{const p=rockG.attributes.position;for(let i=0;i<p.count;i++){const k=.85+((Math.sin(p.getX(i)*7.1+p.getY(i)*3.3+p.getZ(i)*5.7)+1)*.12);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}rockG.computeVertexNormals()}
+function boulder(x,z,s,sy=.75,ry=0,y0=H(x,z),mat=hatchMat){const g=add(new THREE.Group(),x,y0,z);g.userData.wash=new THREE.Color('#cdbfa6');const r=add(new THREE.Mesh(rockG,mat),0,s*sy*.45,0,g);r.scale.set(s,s*sy,s*.85);r.rotation.y=ry;const o=add(new THREE.Mesh(rockG,outMat),0,s*sy*.45,0,g);o.scale.set(s*1.05,s*sy*1.05,s*.9);o.rotation.y=ry;
+  for(let k=0;k<3;k++){const c=add(box(s*.5,.03,.03,inkMat),R(-s*.3,s*.3),s*sy*(.7+k*.18),s*.6,g);c.rotation.z=R(-.6,.6)}return g}
+const shG=new THREE.PlaneGeometry(1,1);
+function placeShadow(m,x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);const px=x+SD.x*len*.36,pz=z+SD.y*len*.36;m.position.set(px,.07+H(px,pz),pz);m.rotation.set(-Math.PI/2,0,a);m.scale.set(w,len,1)}
+// ================= INKWOOD =================
+// the old forest behind Illumina, between the capital's back gate (south-west) and the Fontman Academy's rear gate (south-east)
+const X0=-122,X1=122,Z0=-102,Z1=70,BZ=63.4; // world box; BZ = how far south you can walk (the walls stand at z=66)
+const CGX=-95,AGX=96,WALLZ=66;
+const hatchOut=(geo,s=1.08)=>{const g=new THREE.Group();g.add(new THREE.Mesh(geo,hatchMat));const o=new THREE.Mesh(geo,outMat);o.scale.setScalar(s);g.add(o);return g};
+const sstep=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};const RS=(a,b)=>a+rnd()*(b-a);
+
+// ---------- the trail ----------
+const TRAIL=[[-95,64],[-95,52],[-92,36],[-84,22],[-70,9],[-52,-1],[-34,-13],[-15,-21],[5,-21],[24,-27],[44,-31],[62,-21],[76,-4],[86,16],[93,36],[96,52],[96,64]];
+const TP=[];{const C=TRAIL,cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+ for(let i=0;i<C.length-1;i++){const a=C[Math.max(0,i-1)],b=C[i],c=C[i+1],d=C[Math.min(C.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/.5);
+  for(let k=0;k<n;k++){const t=k/n;TP.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}TP.push(C[C.length-1])}
+// ---------- the Inkrun: a stream running north to south through the middle ----------
+const sx=z=>10+6*Math.sin(z*.05)+3*Math.sin(z*.13+.6);
+const streamD=(x,z)=>Math.abs(x-sx(z));
+const WATERY=-.38;
+// ---------- grids: distance to the trail, and the height field ----------
+const GW=X1-X0+1,GD=Z1-Z0+1,TD=new Float32Array(GW*GD).fill(99);
+for(const [px,pz] of TP){const ix=Math.round(px-X0),iz=Math.round(pz-Z0);for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const x=ix+a,z=iz+b;if(x<0||z<0||x>=GW||z>=GD)continue;const d=Math.hypot(x+X0-px,z+Z0-pz),k=z*GW+x;if(d<TD[k])TD[k]=d}}
+const gridAt=(G,x,z)=>{const fx=Math.max(0,Math.min(GW-1.001,x-X0)),fz=Math.max(0,Math.min(GD-1.001,z-Z0)),ix=fx|0,iz=fz|0,u=fx-ix,v=fz-iz,k=iz*GW+ix;return(G[k]*(1-u)+G[k+1]*u)*(1-v)+(G[k+GW]*(1-u)+G[k+GW+1]*u)*v};
+const trailD=(x,z)=>gridAt(TD,x,z);
+const THK=[{x:-42,z:-58,r:14,n:'The Briar Hollow',gap:-.3},{x:44,z:-66,r:13,n:'The Thornrows',gap:2.2},{x:62,z:28,r:11,n:'The Snarl',gap:3.0}];
+function hRaw(x,z){let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
+  h=h*(.35+.65*sstep(2,7.5,trailD(x,z)));
+  for(const g of[CGX,AGX]){const d=Math.hypot(x-g,(z-60)*.8);h=h*sstep(5,14,d)+.35*(1-sstep(5,14,d))}
+  for(const t of THK){const d=Math.hypot(x-t.x,z-t.z)/t.r;if(d<.6)h=h*sstep(.2,.6,d)+.5*(1-sstep(.2,.6,d))}
+  const c=sstep(4.6,1.1,streamD(x,z));return h*(1-c)-1.05*c}
+const HG=new Float32Array(GW*GD);for(let z=0;z<GD;z++)for(let x=0;x<GW;x++)HG[z*GW+x]=hRaw(x+X0,z+Z0);
+const H0=(x,z)=>gridAt(HG,x,z);
+// the bridge where the trail crosses the Inkrun
+const BR=(()=>{let bi=0,bd=1e9;TP.forEach((p,i)=>{const d=streamD(p[0],p[1]);if(d<bd){bd=d;bi=i}});const a=TP[Math.max(0,bi-6)],b=TP[Math.min(TP.length-1,bi+6)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const o={x:TP[bi][0],z:TP[bi][1],dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,L:4.6,W:1.35};o.y=Math.max(H0(o.x-o.dx*o.L,o.z-o.dz*o.L),H0(o.x+o.dx*o.L,o.z+o.dz*o.L))+.32;return o})();
+function onBridge(x,z){const rx=x-BR.x,rz=z-BR.z,u=rx*BR.dx+rz*BR.dz,v=-rx*BR.dz+rz*BR.dx;if(Math.abs(u)>BR.L||Math.abs(v)>BR.W)return null;const e=sstep(BR.L,BR.L-1.2,Math.abs(u));return H0(x,z)*(1-e)+BR.y*e}
+const H=(x,z)=>H0(x,z);
+
+// ---------- cutaway: anything standing between the camera and the hero thins to a dither ----------
+const uHS={value:new THREE.Vector4(-999,-999,0,90)}; // hero screen x,y (device px), hero z, radius (device px)
+const CUT=`uniform vec4 uHS;uniform float uPR;varying vec3 vW;
+bool cut(){vec2 d=gl_FragCoord.xy-uHS.xy;float r=length(d)/uHS.w;if(vW.z<uHS.z+.9||r>1.)return false;vec2 p=floor(gl_FragCoord.xy/uPR);return mod(p.x+p.y,2.)<1.||r<.55;}`;
+const instW=`vec4 p=vec4(position,1.);vec3 n=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+vec4 w=modelMatrix*p;vW=w.xyz;`;
+const UC=Object.assign({},U,{uHS});
+const folMat=wash=>new THREE.ShaderMaterial({uniforms:Object.assign({},UC,{uWash:{value:new THREE.Color(wash)}}),side:THREE.DoubleSide,
+ vertexShader:`varying vec3 vN;varying vec3 vW;void main(){${instW}vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uL;uniform vec3 uPaper;uniform vec3 uInk;uniform vec3 uWash;uniform float uCol;varying vec3 vN;${CUT}
+ float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
+ void main(){if(cut())discard;vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=0.;
+ if(l<.66)k=max(k,h(p.x+p.y,6.,.13));if(l<.46)k=max(k,h(p.x-p.y,6.,.13));if(l<.28)k=max(k,h(p.x,3.5,.2));if(l<.1)k=1.;
+ gl_FragColor=vec4(mix(mix(uPaper,uWash,uCol),mix(uInk,uWash*.3,uCol*.7),k),1.);}`});
+const solidCut=(col,back,colC)=>new THREE.ShaderMaterial({uniforms:Object.assign({},UC,{uC:{value:new THREE.Color(col)},uCC:{value:new THREE.Color(colC||col)}}),side:back?THREE.BackSide:THREE.FrontSide,
+ vertexShader:`varying vec3 vW;void main(){vec3 vN;${instW}gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uC;uniform vec3 uCC;uniform float uCol;${CUT}void main(){if(cut())discard;gl_FragColor=vec4(mix(uC,uCC,uCol),1.);}`});
+const leafMat=folMat('#7fbf5e'),pineMat=folMat('#4f8f5a'),barkMat=solidCut(INK,false,'#4a3526'),outCut=solidCut(INK,true,'#1f3a22'),thornMat=solidCut(INK,false,'#3b2a3f');
+const wallFade=[];
+
+// ---------- world helpers (instanced) ----------
+const M4=()=>{D.updateMatrix();return D.matrix.clone()};
+const trunkM=[],branchM=[],puffM=[],puffOM=[],pineM=[],pineOM=[],thornM=[],spikeM=[],capM=[],stalkM=[],fernM=[];
+// collision: a grid of circles so a dense wood stays cheap
+const CG=new Map(),cgk=(x,z)=>((x/4)|0)+','+((z/4)|0);
+function circl(x,z,r,extra){const c=Object.assign({x,z,r},extra||{});circles.push(c);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(((x/4)|0)+a)+','+(((z/4)|0)+b);let L=CG.get(k);if(!L)CG.set(k,L=[]);L.push(c)}return c}
+const clear=[];const clr=(x,z,r)=>clear.push({x,z,r});
+function freeAt(x,z,r){const L=CG.get(cgk(x,z));if(L)for(const c of L)if(Math.hypot(c.x-x,c.z-z)<c.r+r)return false;for(const c of clear)if(Math.hypot(c.x-x,c.z-z)<c.r+r)return false;return true}
+function lineTree(x,z,s=1){const y=H(x,z)-.2,h=RS(7,12)*s,rb=RS(.13,.2)*s;D.position.set(x,y,z);D.rotation.set(0,RS(0,6),0);D.scale.set(rb,h,rb);trunkM.push(M4());
+  for(let i=0,n=3+(rnd()*4|0);i<n;i++){const len=RS(1,2.8)*s;D.position.set(x,y+RS(.4,.92)*h,z);D.rotation.set(0,RS(0,6.28),RS(.4,1)*(rnd()<.5?-1:1),'YXZ');D.scale.set(.05*s,len,.05*s);branchM.push(M4())}
+  shadowAt(x,z,.3,h*.55);circl(x,z,.35)}
+function puffTree(x,z,s=1){const y=H(x,z),h=2.6*s;D.position.set(x,y-.3,z);D.rotation.set(0,0,0);D.scale.set(.2*s,h+.6,.2*s);trunkM.push(M4());
+  for(let i=0;i<3;i++){const r=RS(.9,1.35)*s,a=RS(0,6.28),o=i?RS(.5,.95)*s:0;D.position.set(x+Math.cos(a)*o,y+h+RS(.3,1.1)*s,z+Math.sin(a)*o);D.rotation.set(0,RS(0,6),0);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.07);puffOM.push(M4())}
+  shadowAt(x,z,2.6*s,3.1*s);circl(x,z,.45)}
+function pine(x,z,s=1){const y=H(x,z),h=RS(5,7.5)*s;D.position.set(x,y-.2,z);D.rotation.set(0,0,0);D.scale.set(.16*s,h*.5,.16*s);trunkM.push(M4());
+  for(let i=0;i<3;i++){const r=(1.7-i*.42)*s,ch=(2.4-i*.4)*s;D.position.set(x,y+h*.3+i*h*.22+ch/2,z);D.rotation.set(0,RS(0,6),0);D.scale.set(r,ch,r);pineM.push(M4());D.scale.set(r*1.07,ch*1.05,r*1.07);pineOM.push(M4())}
+  shadowAt(x,z,2.4*s,h*.7);circl(x,z,.42)}
+function bramble(x,z,s=1,block=true){const y=H(x,z);for(let i=0;i<9;i++){D.position.set(x+RS(-.6,.6)*s,y+RS(.1,.7)*s,z+RS(-.5,.5)*s);D.rotation.set(RS(-.9,.9),RS(0,6.28),RS(-.5,.5));D.scale.setScalar(RS(.5,.95)*s);thornM.push(M4())}
+  for(let i=0;i<16;i++){const a=RS(0,6.28),r=RS(.3,1)*s;D.position.set(x+Math.cos(a)*r,y+RS(.2,1.3)*s,z+Math.sin(a)*r);D.rotation.set(RS(-1.4,1.4),RS(0,6),RS(-1.4,1.4));D.scale.setScalar(RS(.7,1.2));spikeM.push(M4())}
+  if(block)circl(x,z,.75*s)}
+function mushroom(x,z,s=1){const y=H(x,z);D.position.set(x,y,z);D.rotation.set(0,0,RS(-.15,.15));D.scale.set(s,s,s);stalkM.push(M4());D.position.set(x,y+.42*s,z);D.rotation.set(0,RS(0,6),0);capM.push(M4())}
+function fern(x,z,s=1){const y=H(x,z);for(let i=0;i<7;i++){D.position.set(x,y,z);D.rotation.set(RS(.55,1.05),i*.9+RS(-.2,.2),0,'YXZ');D.scale.set(s,s*RS(.8,1.2),s);fernM.push(M4())}}
+
+// ---------- terrain ----------
+const terrMat=new THREE.MeshBasicMaterial({map:(()=>{const t=groundT.clone();t.needsUpdate=true;return t})()});
+{const W=X1-X0,Dd=Z1-Z0,g=new THREE.PlaneGeometry(W,Dd,180,130);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){const x=p.getX(i)+(X0+X1)/2,z=p.getZ(i)+(Z0+Z1)/2;p.setXYZ(i,x,H(x,z),z);uv.setXY(i,x/10,-z/10)}g.computeVertexNormals();add(new THREE.Mesh(g,terrMat));
+ // hatching where the ground slopes, as in Nibwick
+ const g2=g.clone(),m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:`varying vec3 vN;varying float vY;void main(){vN=normal;vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 uL;uniform float uPR;uniform vec3 uInk;varying vec3 vN;varying float vY;float h(float v,float s,float w){return step(abs(fract(v/s)-.5),w);}
+  void main(){vec3 n=normalize(vN);float slope=1.-n.y;if(slope<.06)discard;float l=dot(n,uL)*.5+.5;vec2 p=gl_FragCoord.xy/uPR;float k=0.;if(l<.62)k=h(p.x+p.y,6.,.12);if(l<.5)k=max(k,h(p.x-p.y,6.,.12));if(l<.36)k=max(k,h(p.x,3.5,.18));
+   if(k<.5)discard;gl_FragColor=vec4(uInk,min(1.,slope*3.));}`});
+ const p2=g2.attributes.position;for(let i=0;i<p2.count;i++)p2.setY(i,p2.getY(i)+.02);add(new THREE.Mesh(g2,m)).renderOrder=1}
+// ribbon along a polyline, draped on the ground
+function ribbon(pts,w,mat,yf,vScale=4){const n=pts.length,pos=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];let acc=0;
+  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,[x,z]=pts[i];if(i)acc+=Math.hypot(x-pts[i-1][0],z-pts[i-1][1]);
+   for(let s=0;s<2;s++){const sd=s?1:-1,px=x+nx*w/2*sd,pz=z+nz*w/2*sd;pos.set([px,yf(px,pz),pz],(i*2+s)*3);uv.set([s,acc/vScale],(i*2+s)*2)}
+   if(i<n-1)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);return add(new THREE.Mesh(g,mat))}
+const trailT=tex(128,256,(x,w,h)=>{x.fillStyle='#ece3cf';x.fillRect(0,0,w,h);for(let i=0;i<700;i++){x.fillStyle=`rgba(20,18,16,${R(.08,.45)})`;x.beginPath();x.arc(R(14,w-14),R(0,h),R(.4,1.4),0,7);x.fill()}
+  x.strokeStyle='#141210';x.lineCap='round';for(const s of[0,1]){let y=0;while(y<h){const l=R(10,30);x.lineWidth=R(1.6,3);x.beginPath();const ex=s?w-R(3,9):R(3,9);x.moveTo(ex,y);x.lineTo(ex+R(-2,2),y+l);x.stroke();y+=l+R(4,14)}}
+  for(let i=0;i<10;i++){const cx=R(20,w-20),cy=R(0,h);x.lineWidth=1.2;x.beginPath();x.moveTo(cx-4,cy);x.quadraticCurveTo(cx,cy-3,cx+4,cy);x.stroke()}});
+trailT.wrapS=THREE.ClampToEdgeWrapping;
+ribbon(TP,3.4,new THREE.MeshBasicMaterial({map:trailT}),(x,z)=>(onBridge(x,z)!=null&&streamD(x,z)<2.4?-9:H(x,z))+.05);
+// the stream: moving ink lines, blue in colour
+{const pts=[];for(let z=Z0;z<=Z1;z+=1)pts.push([sx(z),z]);
+ const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,vertexShader:`varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uT;uniform float uCol;uniform vec3 uPaper;uniform vec3 uInk;varying vec2 vU;varying vec3 vW;
+  void main(){float e=abs(vU.x-.5)*2.;float edge=step(.9,e);float fl=vW.z-uT*1.8+sin(vW.x*1.7)*.6;float ln=step(abs(fract(fl/1.6+vU.x*.7)-.5),.05)*step(.55,fract(vU.x*3.1+floor(fl/1.6)*.37))*step(e,.8);
+  float k=max(edge,ln);vec3 wat=mix(vec3(.62,.82,.9),vec3(.4,.66,.86),1.-e);gl_FragColor=vec4(mix(mix(uPaper,wat,uCol),mix(uInk,vec3(.1,.25,.5),uCol),k),1.);}`});
+ ribbon(pts,3.3,m,()=>WATERY,3.3).renderOrder=1;
+ for(let z=Z0+2;z<Z1;z+=R(1.2,2.6))for(const sd of[-1,1]){if(rnd()<.45)continue;const x=sx(z)+sd*R(1.9,2.5);if(Math.abs(z-BR.z)<5)continue;boulder(x,z,R(.25,.55),.6,R(0,6))}}
+// the bridge: planks, posts and rails
+{const g=add(new THREE.Group(),BR.x,BR.y,BR.z);g.rotation.y=Math.atan2(BR.dx,BR.dz);
+ for(let u=-BR.L+.3;u<BR.L-.2;u+=.42){const e=sstep(BR.L,BR.L-1.2,Math.abs(u)),y=(H0(BR.x+BR.dx*u,BR.z+BR.dz*u)*(1-e)+BR.y*e)-BR.y;const p=add(new THREE.Mesh(new THREE.BoxGeometry(BR.W*2+.3,.12,.36),plankMat),0,y,u,g);if(Math.abs(u)>BR.L-1.4)p.rotation.x=-Math.sign(u)*.18}
+ for(const sd of[-1,1]){for(const u of[-2.4,-.8,.8,2.4]){add(box(.12,1.2,.12,inkMat),sd*(BR.W+.1),.55,u,g)}add(box(.1,.1,5.2,inkMat),sd*(BR.W+.1),1.12,0,g);add(box(.07,.07,5.2,inkMat),sd*(BR.W+.1),.62,0,g)}
+ for(const sd of[-1,1])add(box(.22,1.6,.22,inkMat),sd*(BR.W-.2),-.6,sd*.0,g)}
+
+// ---------- the walls at the south edge: Illumina's back gate (west), the Academy's rear gate (east) ----------
+const GATES=[];
+function fadeMat(m){m.transparent=true;wallFade.push(m);return m}
+function wallRun(x0,x1,h,mat){const w=x1-x0;add(new THREE.Mesh(new THREE.BoxGeometry(w,h,1.4),mat),(x0+x1)/2,h/2,WALLZ);add(new THREE.Mesh(new THREE.BoxGeometry(w+.1,.22,1.6),fadeMat(new THREE.MeshBasicMaterial({color:INK}))),(x0+x1)/2,h+.1,WALLZ);
+  for(let x=x0+.6;x<x1;x+=1.4)add(new THREE.Mesh(new THREE.BoxGeometry(.7,.6,1.4),mat),x,h+.5,WALLZ)}
+function gateLeaves(gx,mat,w=3.6,h=3.4){for(const sd of[-1,1]){const pv=add(new THREE.Group(),gx+sd*w/2,0,WALLZ-.75);const lf=add(new THREE.Mesh(new THREE.BoxGeometry(w/2,h,.18),mat),-sd*w/4,h/2,0,pv);
+  for(const y of[.7,1.7,2.7])add(new THREE.Mesh(new THREE.BoxGeometry(w/2,.1,.22),fadeMat(new THREE.MeshBasicMaterial({color:INK}))),-sd*w/4,y,0,pv);GATES.push({pv,sd,gx,open:0})}}
+{// Illumina's stone wall and the Inkwood Gate, seen from outside
+ const st=stoneT.clone();st.needsUpdate=true;st.repeat.set(14,1.3);const sm=fadeMat(new THREE.MeshBasicMaterial({map:st}));
+ wallRun(X0-4,CGX-3.2,4.8,sm);wallRun(CGX+3.2,-46,4.8,sm);
+ for(const x of[CGX-3.9,CGX+3.9]){add(new THREE.Mesh(new THREE.BoxGeometry(2.4,7.2,2.4),sm),x,3.6,WALLZ);add(new THREE.Mesh(new THREE.ConeGeometry(2,2.4,4),fadeMat(new THREE.MeshBasicMaterial({color:INK}))),x,8.4,WALLZ).rotation.y=Math.PI/4}
+ add(new THREE.Mesh(new THREE.BoxGeometry(5.6,1.5,1.4),sm),CGX,5.95,WALLZ);
+ for(const x of[-110,-72,-56]){add(new THREE.Mesh(new THREE.BoxGeometry(2.2,6.4,2.2),sm),x,3.2,WALLZ)}
+ gateLeaves(CGX,fadeMat(new THREE.MeshBasicMaterial({map:(()=>{const t=roofT.clone();t.needsUpdate=true;t.repeat.set(.6,.6);return t})()})));
+ // the Order's banner over the gate
+ const bt=tex(128,256,(x,w,h)=>{x.fillStyle='#f3eee2';x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h-30);x.lineTo(w/2,h);x.lineTo(0,h-30);x.closePath();x.fill();x.strokeStyle='#141210';x.lineWidth=6;x.stroke();
+   x.fillStyle='#141210';x.beginPath();x.moveTo(w/2,40);x.quadraticCurveTo(w/2+30,90,w/2,170);x.quadraticCurveTo(w/2-14,110,w/2,40);x.fill();x.fillRect(w/2-2,165,4,30)});bt.wrapS=bt.wrapT=THREE.ClampToEdgeWrapping;
+ for(const sd of[-1,1])add(new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.6),fadeMat(new THREE.MeshBasicMaterial({map:bt,transparent:true,side:THREE.DoubleSide}))),CGX+sd*3.9,4.6,WALLZ-1.25)}
+{// the Academy's rear wall: ivory stone, a wrought gate, a typeset plaque
+ const iv=fadeMat(new THREE.MeshBasicMaterial({color:0xeee6d2}));wallRun(58,AGX-3.2,4.2,iv);wallRun(AGX+3.2,X1+4,4.2,iv);
+ for(let x=60;x<X1;x+=7)if(Math.abs(x-AGX)>5){add(new THREE.Mesh(new THREE.BoxGeometry(.8,5,1.7),iv),x,2.5,WALLZ);add(new THREE.Mesh(new THREE.ConeGeometry(.55,1.6,4),fadeMat(new THREE.MeshBasicMaterial({color:INK}))),x,5.8,WALLZ).rotation.y=Math.PI/4}
+ for(const sd of[-1,1]){add(new THREE.Mesh(new THREE.BoxGeometry(1.3,6.4,1.9),iv),AGX+sd*2.6,3.2,WALLZ);add(new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),iv),AGX+sd*2.6,6.9,WALLZ)}
+ const pt=tex(256,80,(x,w,h)=>{x.fillStyle='#f3eee2';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=5;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#141210';x.textAlign='center';x.font='bold 26px Helvetica,Arial,sans-serif';x.fillText('FONTMAN ACADEMY',w/2,38);x.font='italic 18px Georgia,serif';x.fillText('rear gate · members only',w/2,62)});pt.wrapS=pt.wrapT=THREE.ClampToEdgeWrapping;
+ add(new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.05),fadeMat(new THREE.MeshBasicMaterial({map:pt}))),AGX,5.3,WALLZ-.96);
+ const bar=fadeMat(new THREE.MeshBasicMaterial({color:INK}));gateLeaves(AGX,bar,3.9,3.8);
+ for(const g of GATES.slice(-2)){const lf=g.pv.children[0];lf.material=fadeMat(new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.0}));for(let k=-3;k<=3;k++)add(new THREE.Mesh(new THREE.BoxGeometry(.08,3.6,.08),bar),-g.sd*.98+k*.26,1.85,0,g.pv);for(let k=-3;k<=3;k++)add(new THREE.Mesh(new THREE.ConeGeometry(.08,.3,4),bar),-g.sd*.98+k*.26,3.8,0,g.pv)}}
+
+// ---------- landmarks ----------
+const npcs=[],LMK=[];
+function person(name,x,z,look,lines,f='ink'){const g=add(new THREE.Group(),x,H(x,z),z),b=add(new THREE.Group(),0,0,0,g);
+  add(new THREE.Mesh(new THREE.ConeGeometry(.42,1.1,12),inkMat),0,.55,0,b);add(new THREE.Mesh(new THREE.SphereGeometry(.31,14,10),inkMat),0,1.25,0,b);for(const s of[-1,1])add(new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),paperMat),.11*s,1.28,.27,b);
+  if(look==='cap')add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.36,.12,12),inkMat),0,1.5,0,b);
+  if(look==='goggles'){for(const s of[-1,1])add(new THREE.Mesh(new THREE.TorusGeometry(.09,.03,6,12),paperMat),.12*s,1.3,.28,b);add(box(.5,.04,.6,inkMat),0,1.56,0,b);add(box(.36,.22,.36,inkMat),0,1.68,0,b)}
+  if(look==='beard')add(new THREE.Mesh(new THREE.ConeGeometry(.2,.4,8),hatchMat),0,1.0,.22,b).rotation.x=Math.PI;
+  const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);placeShadow(sh,x,z,.75,1.15);circl(x,z,.45);const n={g,b,name,lines,x,z,ph:R(0,6)};npcs.push(n);
+  spots.push({x,z,r:2.2,kind:'npc',name,lines,npc:n,f});clr(x,z,2.4);return n}
+// the woodcutter's camp: a lean-to, a chopping stump, a log pile and a fire
+const flames=[];
+{const cx=-63,cz=-15;LMK.push({x:cx,z:cz,n:'Woodcutter’s Camp',al:'b'});clr(cx,cz,7.5);const y=H(cx,cz);
+ const g=add(new THREE.Group(),cx-2.2,H(cx-2.2,cz-2.4),cz-2.4);g.rotation.y=.3;{const s=new THREE.Shape();s.moveTo(-1.7,0);s.lineTo(1.7,0);s.lineTo(0,2.3);s.closePath();const rg=new THREE.ExtrudeGeometry(s,{depth:3,bevelEnabled:false});rg.translate(0,0,-1.5);add(new THREE.Mesh(rg,plankMat),0,0,0,g);add(new THREE.Mesh(new THREE.ShapeGeometry((()=>{const q=new THREE.Shape();q.moveTo(-.9,0);q.lineTo(.9,0);q.lineTo(0,1.3);q.closePath();return q})()),inkMat),0,0,1.52,g)}
+ solid(cx-4.1,cz-4.3,cx-.4,cz-.6);
+ // stump with an axe in it
+ add(hatchOut(new THREE.CylinderGeometry(.55,.65,.7,12),1.08),cx+1.6,H(cx+1.6,cz+.4)+.35,cz+.4);add(box(.06,.9,.06,inkMat),cx+1.7,H(cx+1.6,cz+.4)+1.05,cz+.4).rotation.z=-.5;add(box(.36,.22,.05,inkMat),cx+1.5,H(cx+1.6,cz+.4)+.72,cz+.4);circl(cx+1.6,cz+.4,.6);
+ // log pile
+ for(let r=0;r<3;r++)for(let i=0;i<4-r;i++){const l=add(hatchOut(new THREE.CylinderGeometry(.28,.28,2.6,10),1.07),cx+2.6+i*.56+r*.28,H(cx+3,cz-3)+.28+r*.48,cz-3.2);l.rotation.x=Math.PI/2}solid(cx+2.2,cz-4.6,cx+4.9,cz-1.8);
+ // the fire
+ {const fx=cx-.4,fz=cz+1.4,fy=H(fx,fz);for(let i=0;i<7;i++){const a=i/7*6.283;add(hatchOut(new THREE.DodecahedronGeometry(.2,0),1.1),fx+Math.cos(a)*.6,fy+.12,fz+Math.sin(a)*.6)}
+  for(let i=0;i<3;i++){const l=add(box(.12,.12,1.1,inkMat),fx,fy+.16,fz);l.rotation.y=i*1.05}for(let i=0;i<3;i++){const f=add(new THREE.Mesh(new THREE.ConeGeometry(.22-i*.05,.8-i*.15,6),glowMat),fx+(i-1)*.12,fy+.5,fz+(i%2)*.1);f.id=i*1.7;flames.push(f)}circl(fx,fz,.75)}
+ person('Ode, the woodcutter',cx+.6,cz-1.2,'beard',['Mind yourself. The trail’s safe; the Order lit it and nobody’s cut it since.','Off the trail, the thickets have gone loud. Something nests in the briars now. You hear it before you see it.','I cut the edges, never the middle. Some trees in here are older than the Codex.']);
+}
+// the waystone of the Order, beside the trail
+{const x=-15,z=-27.5;LMK.push({x,z,n:'The Waystone',al:'a'});clr(x,z,2.6);const y=H(x,z);add(texBox(1.1,2.6,.7,stoneT,.5,.9),x,y+1.2,z);add(box(1.2,.14,.8,inkMat),x,y+2.55,z);
+ add(new THREE.Mesh(new THREE.PlaneGeometry(.5,1.4),new THREE.MeshBasicMaterial({map:tex(64,160,(c,w,h)=>{c.fillStyle='#f3eee2';c.fillRect(0,0,w,h);c.fillStyle='#141210';c.beginPath();c.moveTo(32,14);c.quadraticCurveTo(50,60,32,120);c.quadraticCurveTo(22,70,32,14);c.fill();c.fillRect(30,118,4,30)})})),x,y+1.4,z+.36);circl(x,z,.7);
+ spots.push({x,z:z+1,r:2,name:'The Waystone',lines:['A standing stone of the Order, carved with a single quill. “The road of the Seven, from the Codex to the Font.”','Somebody has scratched a straight line through the word “Font”.']})}
+// the Fontman survey post: stakes in a dead-straight line, a tripod, a typewriter on a stump
+{const x=52,z=-39;LMK.push({x,z,n:'Survey Post'});clr(x,z,4.5);const y=H(x,z);
+ for(const s of[-1,1,0]){const l=add(box(.05,1.7,.05,inkMat),x+2+s*.35,y+.8,z-.3+Math.abs(s)*.25);l.rotation.z=s*.22;l.rotation.x=s?0:-.22}add(box(.4,.24,.24,inkMat),x+2,y+1.72,z-.3);
+ add(hatchOut(new THREE.CylinderGeometry(.55,.65,.8,12),1.08),x-.6,y+.4,z);add(box(.7,.25,.55,inkMat),x-.6,y+.93,z);add(box(.6,.32,.05,paperMat),x-.6,y+1.15,z-.2);circl(x-.6,z,.65);circl(x+2,z-.3,.4);
+ const st=tex(96,128,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.strokeStyle='#141210';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#141210';c.textAlign='center';c.font='bold 64px Helvetica,Arial,sans-serif';c.fillText('A',w/2,86)});
+ const L0=[[x-9,z+16],[x+14,z-23]];for(let i=0;i<=8;i++){const f=i/8,px=L0[0][0]+(L0[1][0]-L0[0][0])*f,pz=L0[0][1]+(L0[1][1]-L0[0][1])*f;if(streamD(px,pz)<3)continue;add(box(.07,1.3,.07,inkMat),px,H(px,pz)+.6,pz);const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),new THREE.MeshBasicMaterial({map:i===4?st:paperMat.map,color:i===4?0xffffff:0xfbfaf6})),px,H(px,pz)+1.1,pz+.05);clr(px,pz,1)}
+ spots.push({x:x-.6,z:z+.9,r:1.8,name:'A typed notice',f:'print',lines:['PROPERTY OF THE FONTMAN ACADEMY. SURVEY OF THE EASTERN WOOD, LINE A. DO NOT MOVE THE STAKES.','Beneath, smaller: “A straight road from the Academy to the capital will save eleven hours. The trees are not a concern.”']});
+ person('A Fontman surveyor',x+3.2,z+1.6,'goggles',['Mind the stakes! Every one is exactly forty paces from the last.','A road. A proper one, ruled straight. These crooked trails are a Calligrapher habit.','The thickets? We go around them. For now.'],'print')}
+// the Hollow Oak: an enormous old tree off the trail, with something glowing in its hollow
+const RELICS=[];
+{const x=17,z=-79;LMK.push({x,z,n:'The Hollow Oak'});clr(x,z,6);const y=H(x,z);
+ const g=add(new THREE.Group(),x,y-.3,z);add(hatchOut(new THREE.CylinderGeometry(1.4,2.4,9,14),1.04),0,4.5,0,g);
+ for(let i=0;i<6;i++){const a=i/6*6.283+.3,r=add(hatchOut(new THREE.CylinderGeometry(.18,.5,3.2,6),1.08),Math.cos(a)*2.4,.6,Math.sin(a)*2.4,g);r.rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1)}
+ for(let i=0;i<6;i++){const a=i/6*6.283,l=add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.3,4.5,6),inkMat),Math.cos(a)*1.8,9.4,Math.sin(a)*1.8,g);l.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9)}
+ for(let i=0;i<5;i++){const s=add(hatchOut(new THREE.SphereGeometry(R(2,2.8),12,8),1.05),R(-2.5,2.5),R(10.5,12.5),R(-2.5,2.5),g)}
+ {const s=new THREE.Shape();s.moveTo(-.85,0);s.lineTo(.85,0);s.lineTo(.85,1.6);s.absarc(0,1.6,.85,0,Math.PI,false);s.closePath();add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),0,.3,2.05,g).rotation.x=-.12}
+ shadowAt(x,z,6,9);circl(x,z,2.3);
+ // a master jar, glowing: the one thing in here with colour
+ const jg=add(new THREE.Group(),x,y+.55,z+2.35);add(new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.5,14),new THREE.MeshBasicMaterial({color:0x2f6fd6})),0,0,0,jg);add(new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.5,14,1,true),new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide})),0,0,0,jg).scale.set(1.12,1.02,1.12);
+ add(new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.12,10),inkMat),0,.31,0,jg);const glo=add(new THREE.Mesh(new THREE.CircleGeometry(.75,24),new THREE.MeshBasicMaterial({color:0x6fa8ff,transparent:true,opacity:.35,depthWrite:false})),0,.05,.05,jg);
+ RELICS.push({g:jg,glo,key:'oakjar'});
+ spots.push({x,z:z+3.6,r:2,kind:'item',key:'oakjar',name:'A master jar',lines:['A master jar, sealed, still holding a swirl of blue pigment from before the Draining.','It will hold one more full jar of ink. (It’s yours. The Vale’s jar store will use it in a later update.)']});
+ spots.push({x:x+2.6,z:z+3,r:1.6,name:'The Hollow Oak',lines:['The oldest tree in Inkwood. Its trunk is hollow enough to stand in. The bark is carved with initials going back centuries.']})}
+// a ring of mushrooms in a clearing to the north-west
+{const x=-84,z=-52;LMK.push({x,z,n:'Mushroom Ring',al:'b'});clr(x,z,5.4);for(let i=0;i<13;i++){const a=i/13*6.283;mushroom(x+Math.cos(a)*3.4,z+Math.sin(a)*3.4,R(.8,1.25))}for(let i=0;i<5;i++)mushroom(x+R(-6,6),z+R(-6,6),R(.5,.9));
+ spots.push({x,z,r:2.6,name:'A ring of mushrooms',lines:['A perfect ring. Inside it the birdsong stops.','Grandma says the first inkies danced in rings like this, before anybody wrote anything down.']})}
+// signposts on the trail
+const signTxt=[];function post(x,z,ry,a,b){const y=H(x,z);add(box(.12,2.4,.12,inkMat),x,y+1.2,z);const s1=sign2(a),s2=sign2(b);const g=add(new THREE.Group(),x,y+1.9,z);g.rotation.y=ry;add(new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),s1),.95,0,.07,g);add(new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),s2),-.95,-.6,.07,g);circl(x,z,.25)}
+function sign2(t){const tt=tex(256,64,(c,w,h)=>{c.fillStyle='#f3eee2';c.fillRect(0,0,w,h);c.strokeStyle='#141210';c.lineWidth=5;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#141210';c.font='30px "IM Fell English SC",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,w/2,h/2+2)});tt.wrapS=tt.wrapT=THREE.ClampToEdgeWrapping;signTxt.push([tt,t]);return new THREE.MeshBasicMaterial({map:tt,side:THREE.DoubleSide})}
+post(-89,30,0,'Academy →','← Illumina');post(80,6,0,'Academy ↓','Illumina ←');
+// thickets: rings of bramble round a clearing, one gap, eyes in the dark
+const EYES=[];
+for(const t of THK){LMK.push({x:t.x,z:t.z,n:t.n,thk:1});
+  for(let a=0;a<6.283;a+=.22){let dg=Math.atan2(Math.sin(a-t.gap),Math.cos(a-t.gap));if(Math.abs(dg)<.32)continue;for(const k of[.78,.92,1.05]){const r=t.r*k+R(-.6,.6),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;if(streamD(x,z)<3)continue;bramble(x,z,R(1.2,1.7))}}
+  {const gg=new THREE.RingGeometry(.01,t.r*1.02,40,14),pp=gg.attributes.position;gg.rotateX(-Math.PI/2);for(let i=0;i<pp.count;i++){const x=pp.getX(i)+t.x,z=pp.getZ(i)+t.z;pp.setXYZ(i,x,H(x,z)+.06,z)}const m=add(new THREE.Mesh(gg,polyMat));m.renderOrder=1}
+  for(let i=0;i<14;i++){const a=R(0,6.283),r=R(.2,.6)*t.r;bramble(t.x+Math.cos(a)*r,t.z+Math.sin(a)*r,R(.5,.8),false)}
+  for(let i=0;i<6;i++){const a=R(0,6.283),r=t.r*R(.75,.95),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r,y=H(x,z)+R(.4,.9),g=add(new THREE.Group(),x,y,z);add(new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),inkMat),0,0,-.1,g).scale.set(1,.6,.5);for(const s of[-1,1]){add(new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),paperMat),s*.17,0,.08,g);add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),inkMat),s*.17,0,.19,g)}EYES.push({g,ph:R(0,20),t})}
+  // a scrawled warning at the mouth
+  {const gx=t.x+Math.cos(t.gap)*(t.r+1.8),gz=t.z+Math.sin(t.gap)*(t.r+1.8),y=H(gx,gz);add(box(.1,1.4,.1,inkMat),gx,y+.7,gz);const tt=tex(128,64,(c,w,h)=>{c.fillStyle='#f3eee2';c.fillRect(0,0,w,h);c.strokeStyle='#141210';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#141210';c.font='700 30px Caveat,cursive';c.textAlign='center';c.textBaseline='middle';c.fillText('turn back',w/2,h/2)});
+   add(new THREE.Mesh(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshBasicMaterial({map:tt,side:THREE.DoubleSide})),gx,y+1.4,gz+.06).rotation.z=.12;circl(gx,gz,.2);clr(gx,gz,1.2)}
+  for(let i=0;i<10;i++){const a=t.gap+R(-.25,.25),r=t.r*R(.6,1.4);clr(t.x+Math.cos(a)*r,t.z+Math.sin(a)*r,1.3)}}
+const inThicket=(x,z)=>THK.find(t=>Math.hypot(x-t.x,z-t.z)<t.r*.95);
+
+// ---------- the forest itself ----------
+clr(CGX,58,6);clr(AGX,58,6);
+{let n=0;for(let i=0;i<60000&&n<2100;i++){const x=RS(X0+1,X1-1),z=RS(Z0+1,BZ+2);const td=trailD(x,z);if(td<3.1||streamD(x,z)<2.8||z>58&&td<8)continue;
+  const tk=THK.find(t=>Math.hypot(x-t.x,z-t.z)<t.r*1.12);if(tk&&Math.hypot(x-tk.x,z-tk.z)<tk.r*.74)continue;
+  if(td<6&&rnd()<.55)continue;const kind=rnd(),sp=kind<.45?1.7:2.4;if(!freeAt(x,z,sp))continue;
+  const s=RS(.85,1.3)*(z>50?.85:1);kind<.45?lineTree(x,z,s):kind<.78?puffTree(x,z,s):pine(x,z,s);n++}}
+for(let i=0,m=0;i<8000&&m<260;i++){const x=RS(X0,X1),z=RS(Z0,BZ);const td=trailD(x,z);if(td<2||streamD(x,z)<2.5||inThicket(x,z))continue;if(!freeAt(x,z,.6))continue;fern(x,z,RS(.7,1.2));m++}
+for(let i=0,m=0;i<6000&&m<90;i++){const x=RS(X0,X1),z=RS(Z0,BZ);if(trailD(x,z)<2.6||streamD(x,z)<2.5||!freeAt(x,z,.6))continue;mushroom(x,z,RS(.4,.8));m++}
+for(let i=0,m=0;i<4000&&m<45;i++){const x=RS(X0,X1),z=RS(Z0,BZ);if(trailD(x,z)<2.8||streamD(x,z)<3||!freeAt(x,z,1.4))continue;const s=RS(.5,1.1);boulder(x,z,s,.65,RS(0,6));circl(x,z,s*.85);m++}
+// fallen logs
+for(let i=0,m=0;i<3000&&m<16;i++){const x=RS(X0+5,X1-5),z=RS(Z0+5,BZ-6),a=RS(0,6.28),L0=RS(3.5,6);const ok=[-.5,0,.5].every(f=>{const px=x+Math.sin(a)*L0*f,pz=z+Math.cos(a)*L0*f;return trailD(px,pz)>3&&streamD(px,pz)>3&&freeAt(px,pz,.6)});if(!ok)continue;
+  const l=add(hatchOut(new THREE.CylinderGeometry(.34,.4,L0,10),1.06),x,H(x,z)+.3,z);l.rotation.set(Math.PI/2,0,0);l.rotation.y=0;const gg=add(new THREE.Group(),x,0,z);scene.remove(l);gg.add(l);l.position.set(0,H(x,z)+.3,0);gg.rotation.y=a;
+  for(const f of[-.4,0,.4])circl(x+Math.sin(a)*L0*f,z+Math.cos(a)*L0*f,.45);m++}
+// lanterns of the Order along the trail (the trail is the safe way)
+{let acc=0;for(let i=1;i<TP.length;i++){acc+=Math.hypot(TP[i][0]-TP[i-1][0],TP[i][1]-TP[i-1][1]);if(acc<16)continue;acc=0;const a=TP[i-1],b=TP[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),sd=(i%2?1:-1),x=b[0]-dz/l*2.4*sd,z=b[1]+dx/l*2.4*sd;
+  if(streamD(x,z)<3||b[1]>55||!freeAt(x,z,.4))continue;const y=H(x,z);add(box(.1,2.4,.1,inkMat),x,y+1.2,z);add(box(.6,.08,.08,inkMat),x+.25*sd,y+2.35,z);add(box(.3,.36,.3,glowMat),x+.5*sd,y+2.05,z);add(box(.38,.06,.38,inkMat),x+.5*sd,y+2.26,z);circl(x,z,.2)}}
+// grass and leaf-litter: thick off the trail, nothing on it
+bladeM.length=0;for(let i=0;i<4500;i++){const x=RS(X0,X1),z=RS(Z0,BZ);const td=trailD(x,z);if(td<1.9||streamD(x,z)<1.9)continue;if(rnd()>Math.min(1,(td-1.9)/3))continue;const ry=RS(0,6);
+  for(let j=0;j<4;j++){const gx=x+RS(-.25,.25),gz=z+RS(-.25,.25);D.position.set(gx,H(gx,gz),gz);D.rotation.set(0,ry+j,RS(-.5,.5),'YXZ');D.scale.set(1,RS(.5,1.1),1);bladeM.push(M4())}}
+function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;m.frustumCulled=false;scene.add(m);return m}
+{const tg=new THREE.CylinderGeometry(.45,1,1,6);tg.translate(0,.5,0);inst(tg,barkMat,trunkM);
+ const bg=new THREE.CylinderGeometry(.5,1,1,4);bg.translate(0,.5,0);inst(bg,barkMat,branchM);
+ const sg=new THREE.SphereGeometry(1,10,7);inst(sg,leafMat,puffM);inst(sg,outCut,puffOM);
+ const cg=new THREE.ConeGeometry(1,1,9);inst(cg,pineMat,pineM);inst(cg,outCut,pineOM);
+ const thg=new THREE.TorusGeometry(.6,.05,4,12,Math.PI*1.4);inst(thg,thornMat,thornM);const spg=new THREE.ConeGeometry(.035,.18,4);inst(spg,thornMat,spikeM);
+ const stg=new THREE.CylinderGeometry(.07,.1,.45,7);stg.translate(0,.22,0);inst(stg,paperMat,stalkM);inst(stg,outMat,stalkM.map(m=>m.clone().multiply(new THREE.Matrix4().makeScale(1.25,1.04,1.25))));
+ const cpg=new THREE.SphereGeometry(.3,12,6,0,6.283,0,1.5);cpg.scale(1,.7,1);inst(cpg,hatchMat,capM);
+ const fg=new THREE.PlaneGeometry(.22,1.1);fg.translate(0,.55,0);inst(fg,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}),fernM);
+ const blg=new THREE.BoxGeometry(.045,.55,.045);blg.translate(0,.27,0);inst(blg,new THREE.MeshBasicMaterial({color:INK}),bladeM)}
+inst(shG,shadowMat,shM,1);
+
+// ---------- hero ----------
+const hero=add(new THREE.Group(),0,0,6);const heroBody=add(new THREE.Group(),0,0,0,hero);
+const drapeG=(()=>{const H=1.8,pts=[[.001,1.86],[.07,1.74],[.15,1.6],[.21,1.46],[.26,1.3],[.3,1.14],[.33,.98],[.37,.78],[.42,.55],[.47,.3],[.51,.1],[.52,.03],[.001,0]].reverse().map(([r,y])=>new THREE.Vector2(r,y));
+  const g=new THREE.LatheGeometry(pts,28),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=y/H;
+    z+=Math.pow(f,3)*.05;if(z<0)z*=1+Math.pow(1-f,1.6)*.1;   // an even cloak falling straight down
+    p.setXYZ(i,x,y,z)}g.computeVertexNormals();return g})();
+const drape=add(new THREE.Mesh(drapeG,inkMat),0,0,0,heroBody);
+const rim=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide})),0,-.03,0,heroBody);rim.scale.set(1.09,1.03,1.09);
+// the face: one white hole in the hood, as in the 2D game
+{const fh=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.27,heroBody);fh.scale.set(.095,.14,.06)}
+// the robe: its hem flaps out behind while the hero moves, and stirs a little when still
+const inkSteps=QSInkSteps({scene,heroBody,inkMat});
+const ROBE={v:0,list:[],add(g){this.list.push({g,b:Float32Array.from(g.attributes.position.array)})}};ROBE.add(drapeG);
+function robeTick(dt,moving,tm){ROBE.v+=((moving?1:0)-ROBE.v)*Math.min(1,dt*5);const v=ROBE.v;for(const R0 of ROBE.list){const p=R0.g.attributes.position,b=R0.b;
+  for(let i=0;i<p.count;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2],f=y/1.8,low=Math.pow(Math.max(0,1-f/.85),1.3),a=Math.atan2(x,z),back=z<0?1:.35,fl=(Math.sin(tm*16+a*3-y*6)*.06*v+Math.sin(tm*2.2+a*2)*.012)*low;
+    p.setXYZ(i,x*(1+low*.1*v)+fl*Math.sin(a)*.5,y+low*.05*v*(1+Math.sin(tm*16+a*2)*.4),z-low*back*.1*v+fl)}p.needsUpdate=true}}
+const feet=[-1,1].map(s=>add(box(.13,.06,.2,inkMat),.13*s,.03,0,hero));
+const heroSh=new THREE.Mesh(shG,shadowMat);heroSh.renderOrder=1;scene.add(heroSh);
+
+// ---------- input & UI ----------
+const $=id=>document.getElementById(id);
+const keys={};let jumpQ=false;const JP={y:0,vy:0};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started){if($('places').hidden)openMap();else closeMap()}if(k==='escape'&&!$('places').hidden)closeMap()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+let joy=null,started=false;const stick=$('stick'),knob=$('knob');
+renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg||busy)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
+const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};
+addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
+function showBanner(t,s){const b=$('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
+const FROM=new URLSearchParams(location.search).get('from');
+const SAVE='qs3d-inkwood';let save={};try{save=JSON.parse(localStorage.getItem(SAVE)||'{}')||{}}catch(_){}
+const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(_){}};
+for(const r of RELICS)if(save[r.key]){r.g.visible=false}
+let near=null,dlg=null,snap=false,busy=false;
+function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
+  if(!near)return;const sp=near;
+  if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';keys.w=keys.a=keys.s=keys.d=0;for(const g of GATES)if(g.gx===sp.gx)g.open=1;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
+  if(sp.kind==='item'){save[sp.key]=1;store();const r=RELICS.find(q=>q.key===sp.key);if(r)r.g.visible=false;showBanner('A master jar','one more jar of ink, kept')}
+  dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
+$('act').onclick=act;$('dlg').onclick=act;let lastLabel='';
+spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capital?from=inkwood',lines:[]});
+spots.push({x:AGX,z:61.6,r:3,kind:'exit',gx:AGX,name:'The Fontman Academy',href:'/3d/vale?from=inkwood',lines:[]});
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
+
+// ---------- colour ----------
+let colWant=0,colNow=0;const tints=[];
+const tint=(m,c)=>{m.__t=new THREE.Color(c);m.__f=m.color.clone();tints.push(m)};
+tint(terrMat,'#cfe3a2');
+function applyColour(c){U.uCol.value=c;for(const m of[leafMat,pineMat,barkMat,outCut,thornMat])m.uniforms.uCol.value=c;for(const m of tints)m.color.copy(m.__f).lerp(m.__t,c);renderer.setClearColor(new THREE.Color(PAPER).lerp(new THREE.Color('#dfe8c4'),c))}
+$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
+
+// ---------- maps ----------
+const mc=$('mini'),mx=mc.getContext('2d');
+function mkM(N){const s=Math.min((N-16)/(X1-X0),(N-16)/(BZ+6-Z0)),ox=(N-(X1-X0)*s)/2,oz=(N-(BZ+6-Z0)*s)/2;return[(x,z)=>[(x-X0)*s+ox,(z-Z0)*s+oz],s]}
+function drawWood(g,N){const [M,s]=mkM(N),k=N/236;g.fillStyle='#f3eee2';g.fillRect(0,0,N,N);
+  g.fillStyle='rgba(20,18,16,.55)';for(const c of circles){if(c.r<.3||c.r>1)continue;const [a,b]=M(c.x,c.z);g.fillRect(a-.6*k,b-.6*k,1.3*k,1.3*k)}
+  for(const t of THK){const [a,b]=M(t.x,t.z);g.save();g.beginPath();g.arc(a,b,t.r*s,0,7);g.clip();g.strokeStyle='rgba(20,18,16,.6)';g.lineWidth=1*k;for(let i=-60;i<60;i+=3)g.beginPath(),g.moveTo(a+i*k,b-60*k),g.lineTo(a+i*k+60*k,b+60*k),g.stroke();g.restore();g.strokeStyle='#141210';g.lineWidth=1.6*k;g.beginPath();g.arc(a,b,t.r*s,0,7);g.stroke()}
+  g.strokeStyle='#141210';g.lineWidth=2.4*k;g.beginPath();for(let z=Z0;z<=BZ+2;z+=2){const [a,b]=M(sx(z),z);z===Z0?g.moveTo(a,b):g.lineTo(a,b)}g.stroke();
+  g.lineWidth=5*k;g.strokeStyle='#141210';g.beginPath();TP.forEach((p,i)=>{const [a,b]=M(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke();g.lineWidth=2.6*k;g.strokeStyle='#f3eee2';g.stroke();
+  g.fillStyle='#141210';{const [a,b]=M(X0,WALLZ-.8),[c]=M(-46,0);g.fillRect(a,b,c-a,3*k);const [d]=M(58,0),[e]=M(X1,0);g.fillRect(d,b,e-d,3*k)}
+  for(const L of LMK){if(L.thk)continue;const [a,b]=M(L.x,L.z);g.beginPath();g.moveTo(a,b-4*k);g.lineTo(a+4*k,b);g.lineTo(a,b+4*k);g.lineTo(a-4*k,b);g.closePath();g.fill()}}
+const mbase=document.createElement('canvas');mbase.width=mbase.height=236;
+function arrow(g,a,b,ang,k){g.save();g.translate(a,b);g.rotate(ang);g.fillStyle='#a3161a';g.strokeStyle='#141210';g.lineWidth=2*k;g.beginPath();g.moveTo(0,-7*k);g.lineTo(5*k,5*k);g.lineTo(-5*k,5*k);g.closePath();g.fill();g.stroke();g.restore()}
+function drawMini(){mx.drawImage(mbase,0,0);const [M]=mkM(236),[a,b]=M(P.x,P.z);arrow(mx,a,b,Math.atan2(P.fx,-P.fz),1)}
+const BN=680,bm=$('bigmap'),bx=bm.getContext('2d');bm.width=bm.height=BN;
+function drawBig(){drawWood(bx,BN);const [M]=mkM(BN);bx.font='24px "IM Fell English SC",serif';bx.textBaseline='middle';bx.lineJoin='round';
+  const lab=[...LMK,{x:CGX,z:WALLZ+1,n:'Illumina ↓'},{x:AGX,z:WALLZ+1,n:'Fontman Academy ↓'},{x:sx(30)+2,z:30,n:'the Inkrun'}];
+  for(const L of lab){const [a,b]=M(L.x,L.z),right=a>BN*.6;let x2=right?a-10:a+10,ty=b+(L.z>60?-18:0);bx.textAlign=right?'right':'left';const tk=THK.find(q=>q.n===L.n);if(tk){x2=a;ty=b+tk.r*mkM(BN)[1]+16;bx.textAlign='center'}else if(L.al==='b'){x2=a;ty=b+20;bx.textAlign='center'}else if(L.al==='a'){x2=a;ty=b-20;bx.textAlign='center'}bx.strokeStyle='#f3eee2';bx.lineWidth=7;bx.strokeText(L.n,x2,ty);bx.fillStyle='#141210';bx.fillText(L.n,x2,ty)}
+  const [a,b]=M(P.x,P.z);arrow(bx,a,b,Math.atan2(P.fx,-P.fz),2)}
+function openMap(){if(busy||!started)return;$('places').hidden=false;joy=null;stick.style.display='none';busy=true;drawBig()}
+function closeMap(){$('places').hidden=true;busy=false}
+mc.onclick=openMap;$('pclose').onclick=closeMap;
+
+// ---------- resize, fonts ----------
+const CAMDIR=new THREE.Vector3(0,15,13).normalize();let camD=60;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=32;camD=Math.max(22,w*.058)/(2*Math.tan(THREE.MathUtils.degToRad(16))*camera.aspect);camera.near=Math.max(2,camD*.25);camera.far=camD+220;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const fontsReady=(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('30px "IM Fell English SC"'),document.fonts.load('700 30px Caveat')]).catch(()=>{}):Promise.resolve());
+fontsReady.then(()=>{drawWood(mbase.getContext('2d'),236);for(const [t,txt] of signTxt){const c=t.image.getContext('2d'),w=c.canvas.width,h=c.canvas.height;c.fillStyle='#f3eee2';c.fillRect(6,6,w-12,h-12);c.fillStyle='#141210';c.font='30px "IM Fell English SC",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+2);t.needsUpdate=true}});
+drawWood(mbase.getContext('2d'),236);
+
+// ---------- loop ----------
+function collide(o,rad){const ox=o.x,oz=o.z;
+  const L=CG.get(cgk(o.x,o.z));if(L)for(const c of L){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
+  for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<rad&&d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}}
+  const bad=(x,z)=>x<X0+2||x>X1-2||z<Z0+2||z>BZ||streamD(x,z)<1.75&&onBridge(x,z)==null||(onBridge(x,z)!=null&&streamD(x,z)<2.6&&Math.abs(-(x-BR.x)*BR.dz+(z-BR.z)*BR.dx)>BR.W-.35);
+  if(bad(o.x,o.z)){if(!bad(o.x,oz))o.z=oz;else if(!bad(ox,o.z))o.x=ox;else{o.x=ox;o.z=oz}}}
+const P={x:CGX,z:59,fx:0,fz:-1,gy:0};
+if(FROM==='academy'){P.x=AGX;P.z=59}
+P.gy=H(P.x,P.z);
+let last=performance.now(),t=0,miniT=0;const cam=new THREE.Vector3(),camLook=new THREE.Vector3();snap=true;const V3=new THREE.Vector3();
+function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · something watches'];
+  if(P.z>50&&Math.abs(P.x-CGX)<14)return['Inkwood','Illumina’s back gate'];if(P.z>50&&Math.abs(P.x-AGX)<14)return['Inkwood','the Academy’s rear gate'];
+  for(const L of LMK)if(!L.thk&&Math.hypot(P.x-L.x,P.z-L.z)<8)return['Inkwood',L.n];
+  if(onBridge(P.x,P.z)!=null)return['Inkwood','the bridge over the Inkrun'];return['Inkwood',trailD(P.x,P.z)<2.4?'the old trail':'off the trail']}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
+  let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
+  const moving=started&&!dlg&&!busy&&ml>.08;const tk=inThicket(P.x,P.z),spd=tk?4.6:6.4;
+  if(moving){const o={x:P.x+mvx*spd*dt,z:P.z+mvz*spd*dt};collide(o,.42);P.x=o.x;P.z=o.z;P.fx=mvx;P.fz=mvz}
+  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
+  const gy=onBridge(P.x,P.z)??H(P.x,P.z);P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y,P.z);
+  let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
+  heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
+  heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
+  robeTick(dt,moving,t);inkSteps(dt,moving,(x,z)=>onBridge(x,z)??H(x,z));feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
+  placeShadow(heroSh,P.x,P.z,.8,1.25);heroSh.position.y=P.gy+.07;
+  for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06}
+  for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.2;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
+  for(const e of EYES){const b=Math.sin(t*.7+e.ph),near2=Math.hypot(P.x-e.t.x,P.z-e.t.z)<e.t.r*1.5;e.g.scale.y=b>.96||!near2&&b>.2?.08:1;e.g.lookAt(P.x,e.g.position.y,P.z)}
+  for(const r of RELICS)if(r.g.visible){r.g.position.y+=Math.sin(t*2)*.002;r.glo.material.opacity=.25+.15*Math.sin(t*3);r.g.rotation.y=Math.sin(t*.8)*.3}
+  for(const g of GATES){const want=g.open*1.35*g.sd;g.pv.rotation.y+=(want-g.pv.rotation.y)*Math.min(1,dt*3.2)}
+  // walls thin out when you're close behind them
+  const fo=P.z>WALLZ-13?.22:1;for(const m of wallFade){const tgt=m.__min?Math.max(fo,m.__min):fo;m.opacity+=(tgt-m.opacity)*Math.min(1,dt*6)}
+  // nearest thing to talk to or use
+  let best=null,bd=1e9;for(const s of spots){if(s.kind==='item'&&save[s.key])continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
+  near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name.split(',')[0]:near.kind==='exit'?'Open · '+near.name:near.kind==='item'?'Take · '+near.name:near.name):'';
+  if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
+  if(dlg&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
+  const where=whereAmI();if($('place').firstChild.textContent!==where[0]||$('place').lastChild.textContent!==where[1]){$('place').firstChild.textContent=where[0];$('place').lastChild.textContent=where[1]}
+  // camera
+  let tx=P.x,tz=P.z,dd=camD;if(!started){tx+=Math.sin(t*.2)*4;tz+=2}
+  const look=new THREE.Vector3(tx,P.gy*.85,tz),tgt=look.clone().addScaledVector(CAMDIR,dd);
+  if(snap){cam.copy(tgt);camLook.copy(look);snap=false}else{cam.lerp(tgt,Math.min(1,dt*4.5));camLook.lerp(look,Math.min(1,dt*4.5))}camera.position.copy(cam);camera.lookAt(camLook);camera.updateMatrixWorld();
+  V3.set(P.x,P.gy+1,P.z).project(camera);const W=renderer.domElement.width,Hh=renderer.domElement.height;uHS.value.set((V3.x*.5+.5)*W,(V3.y*.5+.5)*Hh,P.z,Math.max(70,W*.16));
+  if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow)}
+  miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
+  renderer.render(scene,camera)}
+applyColour(0);requestAnimationFrame(frame);
+if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
+  setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
+if(location.hash==='#test')window.__t={P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+}
+</script>
+</body>
+</html>

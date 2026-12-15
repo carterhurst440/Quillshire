@@ -457,6 +457,25 @@ const CGATE=[];let cGateOpen=0;const doorG=add(new THREE.Group());doorG.userData
  add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,.38),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(plq)})),0,5.55,.42,g);
  solid(xD-2.8,Z0,xD+2.8,zi+.6);
  spots.push({x:xD,z:zi+2.2,r:3.2,kind:'door',f:'zealot',name:'The Hollow Gate',lines:['A tall door in the west wall, chained and stamped with the Order’s red seal.','Beyond it the old road climbs north into Parchmonte: the mountains, the Monastery of the First Quill, and the Red Hollow, a quiet village, at a glance.','A guard steps in front of it: “Sealed by the Seven. No one walks the Hollow road.”']})}
+// --- the Inkwood Gate: north wall, top right, out to the old forest and round to the Fontman Academy ---
+// sealed until the Head of the Order hands you the writ of the east road
+let FLAGS={};try{FLAGS=JSON.parse(localStorage.getItem('qs3d-flags')||'{}')||{}}catch(_){}
+const IWG={leaves:[],open:0};
+{const Z0=q(CAPW.y0),xD=q(820),zi=Z0+.82,g=add(new THREE.Group(),xD,0,zi);
+ add(texBoxM(5.6,6.4,.7,1.6,1.9),0,3.2,-.05,g);add(box(5.8,.3,.9,inkMat),0,6.45,-.05,g);
+ {const s=new THREE.Shape();s.moveTo(-1.8,0);s.lineTo(1.8,0);s.lineTo(1.8,3.3);s.absarc(0,3.3,1.8,0,Math.PI,false);s.lineTo(-1.8,0);add(new THREE.Mesh(new THREE.ShapeGeometry(s),inkMat),0,0,.31,g)}
+ // two oak leaves that swing open
+ for(const sd of[-1,1]){const pv=add(new THREE.Group(),sd*1.62,0,.4,g),lf=add(new THREE.Group(),-sd*.8,0,0,pv);add(new THREE.Mesh(new THREE.BoxGeometry(1.6,4.4,.12),plankMat),0,2.2,0,lf);
+   for(const y of[.8,2.2,3.6])add(box(1.62,.1,.16,inkMat),0,y,0,lf);add(new THREE.Mesh(new THREE.TorusGeometry(.16,.035,4,14),inkMat),sd*-.6,2,.1,lf);IWG.leaves.push({pv,sd})}
+ // carved over the arch: a little wood of three trees
+ for(const k of[-1,0,1]){add(box(.08,.9,.04,inkMat),k*.5,5.2,.36,g);add(new THREE.Mesh(new THREE.ConeGeometry(.28,.7,6),inkMat),k*.5,5.7,.36,g)}
+ // the bar, lifted once you hold the writ
+ IWG.bar=add(box(4.2,.32,.2,inkMat),0,2.3,.62,g);IWG.bar.visible=!FLAGS.inkwood;
+ IWG.solid={x0:xD-2.8,z0:Z0,x1:xD+2.8,z1:zi+.6};solids.push(IWG.solid);
+ const sp={x:xD,z:zi+2.2,r:3.2,name:'The Inkwood Gate',href:'/3d/inkwood?from=capital'};
+ Object.defineProperty(sp,'kind',{get:()=>FLAGS.inkwood?'exit':'door'});
+ Object.defineProperty(sp,'lines',{get:()=>FLAGS.inkwood?[]:['A wide oak gate in the north wall, barred from this side. A board nailed across it reads: “Inkwood. Closed by order of the Head of the Order.”','Past it, the old trail runs through the forest and round to the Fontman Academy.','A guard folds his arms: “Not without a writ. Only the Head of the Order writes those.”']});
+ spots.push(sp)}
 // the south wall fades when you are near it, so it never hides you
 const fadeMats=[];southG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.depthWrite=false;fadeMats.push(o.material)}});
 // the gate leaves only half-fade, so you can always see they are shut
@@ -703,7 +722,7 @@ const CATH=[
   objs:[{x:-200,y:-140,n:'The West Choir Loft',lines:['Empty choir stalls. From up here the pews below look like lines on a page.']},{x:200,y:-140,n:'The East Choir Loft',lines:['A hymnal lies open. Seven verses. The last one has been scratched out.']},{x:-60,y:80,n:'A praying pilgrim',talk:1,look:'hood',lines:['I walked from Parchmonte to kneel here. The Codex is through there, past the screen.']},{x:60,y:-110,n:'A cleric',talk:1,look:'cap',sash:'ward',lines:['The Sanctuary lies ahead. The Hall of the Seven is above it; the Reliquary below.']}],
   links:[{s:'n',p:0,to:'cath_sanct'},{s:'w',p:-20,to:'cath_chapel'},{s:'e',p:-20,to:'cath_vestry'}]},
  {k:'cath_sanct',n:'The Sanctuary of the Codex',w:540,h:400,items:[['codexstand',0,-70],['candles',-210,-150],['candles',210,-150],['candles',-120,-170],['candles',120,-170],['rug',0,70]],wall:[['banner',-190],['rose',0],['banner',190]],
-  objs:[{x:0,y:-40,n:'The Great Codex',lines:['A book the size of a door, open on its stand. Its pages turn by themselves, very slowly.','Each page is a list of names. The newest are written in red.']},{x:-150,y:40,n:'The Head of the Order',talk:1,look:'mitre',sash:'gold',lines:['Every word in Quillshire was once a prayer. We only keep them safe.','You carry an old quill. Older than you know. Keep it close.']}],
+  objs:[{x:0,y:-40,n:'The Great Codex',lines:['A book the size of a door, open on its stand. Its pages turn by themselves, very slowly.','Each page is a list of names. The newest are written in red.']},{x:-150,y:40,n:'The Head of the Order',talk:1,look:'mitre',sash:'gold',lines:['Every word in Quillshire was once a prayer. We only keep them safe.','You carry an old quill. Older than you know. Keep it close.','The Fontmen have gone quiet behind their walls. Take this writ of the east road. The Inkwood Gate will open for you. Walk the trail to the Academy and tell me what they are building.']}],
   links:[{s:'s',p:0,to:'cath_nave'},{s:'w',p:0,to:'cath_script'},{s:'e',p:0,to:'cath_archive'},{s:'n',p:170,to:'cath_seven',label:'Stair up: the Hall of the Seven',stair:'up'}]},
  {k:'cath_chapel',n:'Chapel of the First Scribes',w:440,h:360,items:[['pew',-70,10],['pew',70,10],['lectern',0,-110],['candles',-160,-130],['candles',160,-130],['tomb',-120,100]],wall:[['mural',0],['window',-140],['window',140]],
   objs:[{x:-120,y:80,n:'The First Scribe’s tomb',lines:['“Here rests the hand that wrote the first word.” The carving of the quill is worn smooth by fingers.']},{x:110,y:80,n:'A sister of the Order',talk:1,look:'hood',sash:'gold',lines:['The crypt stair is behind me. Mind the dark, and mind the dead.']}],
@@ -838,6 +857,7 @@ for(const [n,hat,sash,x,y,lines] of[['Lord Rubric','hood','red',690,-585,['A red
 for(const p of roomPeople)person(p.n,p.wx,p.wz,p.look||'cap',p.lines,p.sash||'');
 for(const s of sitters){const p=person('A '+s.kind,s.x,s.z,HATLOOK[CIT_KINDS[s.kind][0]],[s.line],'');p.sit=1;p.b.scale.y*=.82}
 for(const x of[-3,3])person('A gate guard',x,q(CAPW.y1)-2.4,'helm',[CIT_KINDS.guard[2][0],CIT_KINDS.guard[2][1]],'');
+for(const x of[q(820)-2.6,q(820)+2.6])person('An Inkwood Gate guard',x,q(CAPW.y0)+2.4,'helm',['The wood’s quiet on the trail. It’s off the trail you want to worry about.','Show the writ at the gate and we’ll lift the bar.'],'');
 for(const x of[q(-820)-2.6,q(-820)+2.6])person('A Hollow Gate guard',x,q(CAPW.y0)+2.4,'helm',['Sealed by order of the Seven. Turn back.','The Hollow road is closed. Nobody goes that way.'],'');
 for(const x of[-q(90),q(90)])person('A Codex guard',x,q(-804),'helm',['The Codex is open to all who come in peace.','Mind the steps. The pilgrims wear them slippery.'],'');
 
@@ -900,9 +920,9 @@ let near=null,dlg=null,room=null,snap=false,busy=false;
 const P={x:0,z:q(790),fx:0,fz:-1};
 function fadeTo(fn){$('fade').classList.add('on');$('act').hidden=true;lastLabel='';joy=null;stick.style.display='none';busy=true;setTimeout(()=>{fn();snap=true;setTimeout(()=>{$('fade').classList.remove('on');busy=false},60)},260)}
 function say(name,lines){dlg={s:{name,lines,x:P.x,z:P.z,r:99},i:0};$('dlg').className='';$('dlg').querySelector('b').textContent=name;$('dlg').querySelector('p').textContent=lines[0];$('dlg').hidden=false;$('act').hidden=true}
-function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
+function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){if(dlg.s.name==='The Head of the Order'&&!FLAGS.inkwood){FLAGS.inkwood=1;try{localStorage.setItem('qs3d-flags',JSON.stringify(FLAGS))}catch(_){}IWG.bar.visible=false;setTimeout(()=>showBanner('The writ of the east road','the Inkwood Gate will open for you'),300)}dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;const sp=near;
-  if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';cGateOpen=1;const i=solids.indexOf(CGATE.solid);if(i>=0)solids.splice(i,1);setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
+  if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';if(sp.name==='The Inkwood Gate')IWG.open=1;else cGateOpen=1;const i=solids.indexOf(CGATE.solid);if(i>=0&&sp.name!=='The Inkwood Gate')solids.splice(i,1);setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   if(sp.kind==='enter')return fadeTo(()=>{const r=RM[sp.room];room=sp.room;P.x=r.ox;P.z=r.oz+r.H/2-.9;P.fx=0;P.fz=-1});
   if(sp.kind==='leave')return fadeTo(()=>{room=null;const d=spots.find(q2=>q2.kind==='enter'&&q2.room===sp.room);P.x=d.x;P.z=d.z+.6;P.fx=0;P.fz=1});
   if(sp.kind==='link'){if(sp.locked)return say('A sealed door',[sp.locked]);const L=RM[sp.room].links[sp.li];return fadeTo(()=>{const a=linkArrive(L.to,sp.room);room=L.to;P.x=a[0];P.z=a[1];P.fx=a[2];P.fz=a[3]})}
@@ -978,7 +998,7 @@ function drawBig(){mapHits=[];const k=BN/236;
   PLACES.forEach((p,i)=>{const [a,b]=M(p[1],p[2]),left=a>BN*.62;bx.fillStyle='#141210';bx.beginPath();bx.moveTo(a,b-7);bx.lineTo(a+7,b);bx.lineTo(a,b+7);bx.lineTo(a-7,b);bx.closePath();bx.fill();
     const nm=p[0].replace(/^The /,''),tx=left?a-12:a+12,ty=b+(p[2]>q(700)?-16:0);bx.textAlign=left?'right':'left';bx.strokeStyle='#f3eee2';bx.lineWidth=7;bx.strokeText(nm,tx,ty);bx.fillText(nm,tx,ty);
     const w=bx.measureText(nm).width;mapHits.push({i,x0:Math.min(a-14,left?tx-w:tx),x1:Math.max(a+14,left?tx:tx+w),y0:ty-18,y1:ty+18})});
-  {const [hx,hz]=M(q(-820),q(CAPW.y0));bx.font='19px "IM Fell English SC",serif';bx.textAlign='left';bx.strokeText('Hollow Gate · sealed',hx+10,hz+20);bx.fillStyle='#9b1d2a';bx.fillText('Hollow Gate · sealed',hx+10,hz+20)}
+  {const [hx,hz]=M(q(-820),q(CAPW.y0));bx.font='19px "IM Fell English SC",serif';bx.textAlign='left';bx.strokeText('Hollow Gate · sealed',hx+10,hz+20);bx.fillStyle='#9b1d2a';bx.fillText('Hollow Gate · sealed',hx+10,hz+20);const [ix,iz]=M(q(820),q(CAPW.y0));bx.textAlign='right';const it=FLAGS.inkwood?'Inkwood Gate':'Inkwood Gate · barred';bx.strokeText(it,ix-10,iz+20);bx.fillStyle='#141210';bx.fillText(it,ix-10,iz+20)}
   const [x,z,a]=cityPos(),[u,v]=M(x,z);arrow(bx,u,v,a,k*.7)}
 function openMap(){if(busy||!started)return;mapFl=room&&RM[room].cath?CMAP[room][0]:null;$('places').hidden=false;joy=null;stick.style.display='none';busy=true;drawBig()}
 function closeMap(){$('places').hidden=true;busy=false}
@@ -1027,6 +1047,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.05}
   if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow);bulbColours(t)}
   if(colNow>.5){chaseT-=dt;if(chaseT<=0){chaseT=.35;bulbColours(t)}}
+  for(const L of IWG.leaves){const want=IWG.open*1.3*L.sd;L.pv.rotation.y+=(want-L.pv.rotation.y)*Math.min(1,dt*3.2)}
   for(const q2 of CGATE){const want=cGateOpen*-1.3*q2.sd;q2.pv.rotation.y+=(want-q2.pv.rotation.y)*Math.min(1,dt*3.2)}
   for(const b of bells){if(b.flag)b.flag.rotation.y=Math.sin(t*2.3)*.35;else b.g.rotation.z=Math.sin(t*1.1+b.ph)*.18}
   for(const p of pigeons){p.p.rotation.x=Math.max(0,Math.sin(t*3+p.ph))*.5;p.p.position.y=0}
@@ -1049,9 +1070,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 requestAnimationFrame(frame);
 // arriving through the South Gate from the Vale: the doors close behind you
 const FROM=new URLSearchParams(location.search).get('from');
+if(FROM==='inkwood'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=q(820);P.z=q(CAPW.y0)+4.6;P.fx=0;P.fz=1;snap=true;
+  setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','back through the Inkwood Gate')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=0;P.z=q(CAPW.y1)-3.4;P.fx=0;P.fz=-1;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','the capital of the calligraphic order')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer,openMap,closeMap,loftH,CSEEN,get started(){return started}};
+if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer,FLAGS,IWG,openMap,closeMap,loftH,CSEEN,get started(){return started}};
 }
 </script>
 </body>
