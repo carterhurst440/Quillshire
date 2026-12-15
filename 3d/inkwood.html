@@ -217,7 +217,12 @@ const solids=[],circles=[],stat=[];
 const D=new THREE.Object3D();
 const shM=[],bladeM=[],merlonM=[],fenceM=[],postM=[];
 function push(arr){D.updateMatrix();arr.push(D.matrix.clone())}
-function shadowAt(x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);D.position.set(x+SD.x*len*.36,.07+H(x+SD.x*len*.36,z+SD.y*len*.36),z+SD.y*len*.36);D.rotation.set(-Math.PI/2,0,a,'XYZ');D.scale.set(w,len,1);push(shM)}
+// shadows lie on the slope of the ground under them, so a big one never half-sinks into a hillside
+const _sx=new THREE.Vector3(),_sy=new THREE.Vector3(),_sz=new THREE.Vector3(),_sm=new THREE.Matrix4();
+function shadowAt(x,z,w,len){const cx=x+SD.x*len*.36,cz=z+SD.y*len*.36,ux=SD.x,uz=SD.y,vx=-uz,vz=ux,hl=len*.5,hw=w*.5;
+  const hL=(H(cx+ux*hl,cz+uz*hl)-H(cx-ux*hl,cz-uz*hl))/(2*hl),hW=(H(cx+vx*hw,cz+vz*hw)-H(cx-vx*hw,cz-vz*hw))/(2*hw);
+  _sy.set(ux,hL,uz).normalize();_sx.set(vx,hW,vz).normalize();_sz.crossVectors(_sx,_sy);if(_sz.y<0){_sx.multiplyScalar(-1);_sz.multiplyScalar(-1)}
+  const lift=.07+Math.min(.25,(w+len)*.012);_sm.makeBasis(_sx.multiplyScalar(w),_sy.multiplyScalar(len),_sz);_sm.setPosition(cx,H(cx,cz)+lift,cz);shM.push(_sm.clone())}
 function hull(pts){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
   for(const q of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
