@@ -772,6 +772,13 @@ const AX=-700,AZ=0,AR=24;
  for(let i=0;i<64;i++){const a=i/64*6.283,l=i%4?.5:1;const m=add(box(.06,.02,l,inkMat),AX+Math.cos(a)*(AR+1.6+l/2),.05,AZ+Math.sin(a)*(AR+1.6+l/2));m.rotation.y=-a+Math.PI/2}
  for(let i=0;i<5;i++){const a=i/5*6.283+.4,r=AR*.62,x=AX+Math.cos(a)*r,z=AZ+Math.sin(a)*r,s=R(.7,1.2);const m=add(hatchOut(new THREE.DodecahedronGeometry(1,0),1.07,hatchM('#cfc6b4')),x,s*.25,z);m.scale.set(s,s*.65,s*.85);m.rotation.y=R(0,3);circles.push({x,z,r:s*.9});shadowAt(x,z,s*2,s*2.4)}}
 
+// arcade: the sandbox ring dressed as Vale farmland — crop plots all round, a few low patches inside, trees between
+if(ARC){const P2=[],K=['wheat','corn','mustard'];
+ const plot=(x0,x1,z0,z1,k)=>{const cx=(x0+x1)/2,w=x1-x0;D.position.set(cx,.03,(z0+z1)/2);D.rotation.set(-Math.PI/2,0,0,'XYZ');D.scale.set(w+.6,z1-z0+.6,1);push(furM);furC.push(new THREE.Color({wheat:'#eab53a',corn:'#b9c858',mustard:'#f2d230'}[k]));
+  const arr=k==='wheat'?rowW:k==='corn'?rowC:rowM,H=k==='wheat'?1.35:k==='corn'?2.15:.85,st=k==='corn'?1.1:.8;for(let z=z0+.4;z<=z1;z+=st){D.position.set(cx,0,z);D.rotation.set(0,0,0,'XYZ');D.scale.set(w,H,1);push(arr)}P2.push({x0,x1,z0,z1})};
+ let n=0;for(let gx=-66;gx<66;gx+=12)for(let gz=-66;gz<66;gz+=10){const x0=AX+gx+.8,x1=x0+10,z0=AZ+gz+.8,z1=z0+8.4,nx=Math.max(x0,Math.min(AX,x1)),nz=Math.max(z0,Math.min(AZ,z1));if(Math.hypot(nx-AX,nz-AZ)<AR+3.5||Math.hypot((x0+x1)/2-AX,(z0+z1)/2-AZ)>AR+42)continue;if(((gx*7+gz*3)>>2)%7===0){n++;continue}plot(x0,x1,z0,z1,K[(n++)%3])}
+ for(const a of[1.05,3.14,5.24]){const x=AX+Math.cos(a)*9,z=AZ+Math.sin(a)*9;plot(x-2.6,x+2.6,z-2,z+2,'mustard')}
+ for(let i=0,m=0;i<400&&m<26;i++){const a=RS(0,6.283),r=RS(AR+4,AR+40),x=AX+Math.cos(a)*r,z=AZ+Math.sin(a)*r;if(P2.some(q=>x>q.x0-1.5&&x<q.x1+1.5&&z>q.z0-1.5&&z<q.z1+1.5))continue;vtree(x,z,0,RS(1,1.5));m++}}
 // ---------- instanced scenery ----------
 function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;m.frustumCulled=false;scene.add(m);return m}
 const cylG=new THREE.CylinderGeometry(.5,1,1,6,1);cylG.translate(0,.5,0);const sphG=new THREE.SphereGeometry(1,14,10);const rowG=new THREE.PlaneGeometry(1,1);rowG.translate(0,.5,0);

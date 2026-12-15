@@ -76,7 +76,18 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #mini{left:auto!important;bottom:auto!important}
 #hud2{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);pointer-events:none;z-index:4}
 #hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:170px}#hearts svg{width:24px;height:22px}
-#jars{display:flex;gap:2px;margin-top:5px}#jars svg{width:22px;height:22px}
+#jars{display:inline-flex;gap:2px;margin-top:5px;vertical-align:middle}
+#web{position:fixed;left:50%;top:50%;transform:translate(-50%,-55%);width:min(98vw,470px);aspect-ratio:1;z-index:9}
+#web[hidden]{display:none}#web svg{width:100%;height:100%;overflow:visible}
+#web .nd{cursor:pointer}#web .nd.next{cursor:default}
+#web text{font-family:'IM Fell English',Georgia,serif;paint-order:stroke;stroke:#f3eee2;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+#web .nm{font-family:'IM Fell English SC',serif;font-size:14px;fill:#141210}#web .sd{font-style:italic;font-size:11.5px;fill:#141210;opacity:.8}#web .pts{font-family:'IM Fell English SC',serif;font-size:17px;letter-spacing:.06em;fill:#141210}
+#web .nd.av .ring{animation:ringp 1.5s ease-in-out infinite alternate;transform-origin:center}@keyframes ringp{to{stroke-width:4.5}}
+#web .wx,#web .buy{cursor:pointer}
+#adv{min-height:0;height:24px;padding:0 9px;margin-left:4px;border:1.6px solid var(--ink);border-radius:12px;background:var(--ink);color:#f2c14e;font:700 12px/1 'IM Fell English SC',serif;letter-spacing:.14em;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
+#adv[hidden]{display:none}@keyframes advp{50%{box-shadow:0 0 10px 2px rgba(242,193,78,.65)}}
+#web .ctr{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:.12em;fill:#f3eee2;stroke:none}#web .ctr2{font-style:italic;font-size:10px;fill:#f3eee2;stroke:none}#web .bt{font-family:'IM Fell English SC',serif;font-size:15px;fill:#f3eee2;stroke:none}
+#web .nd.next .ring{filter:drop-shadow(0 0 4px currentColor)}#jars svg{width:22px;height:22px}
 #bossbar{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 192px);transform:translateX(-50%);width:min(300px,64vw);text-align:center;z-index:6;pointer-events:none}#bossbar[hidden]{display:none}#bossbar b{display:block;font:400 17px "IM Fell English SC",serif;text-shadow:0 0 6px #f3eee2}#bossbar span{display:block;height:10px;border:2px solid var(--ink);border-radius:2px 6px 3px 5px;background:var(--paper);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:#b3261e}
 #beasts{position:fixed;left:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);display:none;flex-direction:column;gap:10px;z-index:4}body.go #beasts{display:flex}
 #beasts button{width:52px;height:52px;border-radius:50%;border:2.2px solid var(--ink);background:var(--paper);box-shadow:2px 3px 0 var(--ink);padding:9px;touch-action:none;cursor:pointer;min-height:0}
@@ -85,9 +96,6 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #beasts button.lock{opacity:.45}
 #arc{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;background:rgba(243,238,226,.88);border:2px solid var(--ink);border-radius:3px 10px 4px 9px;padding:2px 14px 4px;box-shadow:3px 3px 0 var(--ink)}#arc[hidden]{display:none}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
-#arcup{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);display:flex;gap:5px;align-items:center;z-index:7;background:rgba(243,238,226,.92);border:2px solid var(--ink);border-radius:4px 10px 5px 9px;padding:5px 7px;box-shadow:3px 3px 0 var(--ink)}#arcup[hidden]{display:none}
-#arcup b{font:400 13px "IM Fell English SC",serif;writing-mode:vertical-rl;transform:rotate(180deg)}#arcup button{font:15px "IM Fell English SC",serif;min-width:52px;padding:4px 6px;border:2px solid var(--ink);border-radius:3px 8px 4px 7px;background:var(--paper);color:var(--ink);line-height:1.05;cursor:pointer}
-#arcup button small{display:block;font:italic 11px 'IM Fell English',serif}#arcup button:disabled{opacity:.35}#arcup .u-red{border-color:#d93a2b}#arcup .u-yellow{border-color:#e0ac12}#arcup .u-blue{border-color:#2846c8}
 #arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-6px);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;z-index:12;background:var(--paper);border:2px solid var(--ink);border-radius:4px 10px 5px 9px;padding:6px 16px;box-shadow:3px 4px 0 var(--ink);max-width:80vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font:400 20px "IM Fell English SC",serif}#toast i{font-size:14px;opacity:.8}
@@ -110,9 +118,9 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="place"><b>Inkwood</b><i>the old trail</i></div>
 <canvas id="mini" hidden width="236" height="236" aria-label="Map of Inkwood. Tap to open the big map."></canvas>
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
-<div id="hud2"><div id="hearts"></div><div id="jars"></div><div id="quest" hidden></div></div>
+<div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
 <div id="toast"></div>
-<div id="arc" hidden></div><div id="arcup" hidden></div>
+<div id="arc" hidden></div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
@@ -516,6 +524,9 @@ function sycamore(x,z,s=1){const y=H(x,z)-.2,h=RS(15,21)*s,rb=RS(.45,.62)*s;D.po
     const tx=x+Math.sin(a)*Math.sin(RS(.55,.85))*len*.9,tz=z+Math.cos(a)*Math.sin(.7)*len*.9;for(let k=0;k<3;k++){const r=RS(1.3,2.1)*s;D.position.set(tx+RS(-1.8,1.8),y+h+RS(-.5,2.5)*s,tz+RS(-1.8,1.8));D.rotation.set(0,RS(0,6),0);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.05);puffOM.push(M4())}}
   {const r=RS(2,2.6)*s;D.position.set(x,y+h+RS(2,3.5)*s,z);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.05);puffOM.push(M4())}
   shadowAt(x,z,3.2*s,5.5*s);circl(x,z,.75*s);SYC.push({x,z})}
+// arcade: the prairie ring becomes a sycamore glade — a wall of tall trees round the edge, a few to dodge round inside
+if(new URLSearchParams(location.search).get('arcade')==='1'){for(let k=0;k<34;k++){const an=k/34*6.283+RS(-.06,.06),r=RS(43,50);sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.1,1.35))}
+ for(let k=0;k<5;k++){const an=k/5*6.283+.3;sycamore(ARENA.x+Math.sin(an)*21,ARENA.z+Math.cos(an)*21,RS(1.1,1.3))}for(let k=0;k<3;k++){const an=k/3*6.283+1.1;sycamore(ARENA.x+Math.sin(an)*31,ARENA.z+Math.cos(an)*31,RS(1,1.2))}}
 {let n=0;for(let i=0;i<20000&&n<55;i++){const x=RS(-60,60),z=RS(-178,24);if(areaAt(x,z).k!=='meadow'||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,15))continue;sycamore(x,z,RS(.9,1.15));n++}
  n=0;for(let i=0;i<8000&&n<22;i++){const x=RS(165,X1-10),z=RS(Z0+10,BZ-12);if(areaAt(x,z).k!=='prairie')continue;if(Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r+8||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,30))continue;sycamore(x,z,RS(1,1.25));n++}}
 for(let i=0,m=0;i<16000&&m<560;i++){const x=RS(X0,X1),z=RS(-180,BZ),A=areaAt(x,z);if(A.k!=='thick'&&A.k!=='eaves')continue;if(A.k==='eaves'&&rnd()<.6)continue;const td=trailD(x,z);if(td<2||streamD(x,z)<2.5||mireE(x,z)<1.1||inThicket(x,z))continue;if(!freeAt(x,z,.6))continue;fern(x,z,RS(.7,A.k==='thick'?1.6:1.2));m++}
@@ -1189,12 +1200,65 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
    const n=k==='moth'?4:k==='thornling'?3:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
  done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · the boss is down':''));heal(this.round%5===0?2:0);this.hud()},
  end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`}});
-// spend jars between (and during) rounds: the next step costs as many jars as its level
-const UPC=[['black','Flick',4],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['heart','Heart',6]];
-function upCost(k){return k==='heart'?2:(PW[k]|0)+1}
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*40,z=ARENA.z+Math.cos(a)*40;pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
-function renderUp(){if(!ARC)return;const el=$('arcup');if(S.jars<1||ARC.over){el.hidden=true;return}el.hidden=false;
-  el.innerHTML='<b>Spend ink</b>'+UPC.map(([k,n,mx])=>{const lvl=k==='heart'?S.max:(PW[k]|0),full=lvl>=mx,c=upCost(k);return `<button data-u="${k}" ${full||c>S.jars?'disabled':''} class="u-${k}">${n}<small>${full?'max':(k==='heart'?'+1 · '+c:'Lv'+(lvl+1)+' · '+c)}</small></button>`}).join('')}
+function renderUp(){advSync()}
+// ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
+const WEL={black:'#141414',red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'};
+const WSPN={red:['Ink Spike','Meteor','Comet'],yellow:['Spark','Chain Lightning','Tempest'],blue:['Mend','Mending Ring','Deluge']};
+const WSICON={spike:'M-8.5 8.5L-3 1.2L8 -8L1.2 3ZM-3 1.2L1.2 3',meteor:'M7.5 4A3.5 3.5 0 1 1 0.5 4A3.5 3.5 0 1 1 7.5 4M1.5 1.5L-8.5-8.5M5.5 .6L-2-7M.6 5.5L-7-2',meteor2:'M8.3 3.5A4.8 4.8 0 1 1 -1.3 3.5A4.8 4.8 0 1 1 8.3 3.5M.3-.1Q-4.5-5.5-10-6.2M7-.5Q3-6.5-3-9.6M-.5 7Q-6.5 3-9.6-3',
+bolt:'M2.5-10L-6 1.5H-.5L-2.5 10L6-1.5H.5Z',chain:'M-5.7 -7A1.8 1.8 0 1 1 -9.3 -7A1.8 1.8 0 1 1 -5.7 -7M9.3 -2A1.8 1.8 0 1 1 5.7 -2A1.8 1.8 0 1 1 9.3 -2M-1.2 7.5A1.8 1.8 0 1 1 -4.8 7.5A1.8 1.8 0 1 1 -1.2 7.5M-6-5.8L-1.5-3L-3.5-2L5.8-2.4M6.2-.6L1.5 2L3.5 3.5L-1.4 6.6',
+storm:'M-6.5 1.5A4 4 0 0 1-5.5-6.3A5.5 5.5 0 0 1 5.2-5.5A3.6 3.6 0 0 1 6.5 1.5ZM-2.5 3.5L-4.5 7H-1.5L-3.2 10.2M3.5 3.5L1.5 7H4.5L2.8 10.2',
+heal:'M0 8.5C-4.5 5.5-9 2.5-9-2.2C-9-5.6-6.6-7.8-3.8-7.8C-2.2-7.8-.8-6.9 0-5.6C.8-6.9 2.2-7.8 3.8-7.8C6.6-7.8 9-5.6 9-2.2C9 2.5 4.5 5.5 0 8.5ZM0-2V3.5M-2.75.75H2.75',
+wave:'M-10-2Q-7.5-6.5-5-2T0-2T5-2T10-2M-10 4.5Q-7.5 0-5 4.5T0 4.5T5 4.5T10 4.5',drop:'M0 -10.5C-3.15 -5.25 -6.83 -1.58 -6.83 2.62A6.83 6.83 0 0 0 6.83 2.62C6.83 -1.58 3.15 -5.25 0 -10.5ZM-3.6 3.2A3.6 3.6 0 0 0 0 6.8'};
+const WSPI={red:['spike','meteor','meteor2'],yellow:['bolt','chain','storm'],blue:['heal','wave','drop']};
+const FLICKN=['Single Shot','Twin Shot','Triple Shot','Charged Rocket','Rocket Barrage'];
+const SPD={red:['an arrow that hits for five flicks','a star locks on and crashes into one blot','the biggest single hit: a comet, a splash and a burning pool'],yellow:['one long-range zap','lightning jumps through up to 5 blots','a storm cloud zaps every blot under it, again and again'],blue:['one wave pushes them away in one direction: heal 1 heart','a small ring wave pushes them all back: heal 2 hearts','three small ring waves, boom boom boom: heal 3 hearts']};
+const WICO={flick:'M-9 6L7-6M3-6H7V-2',twin:'M-9-4H7M3-8L7-4L3 0M-9 5H7M3 1L7 5L3 9',triple:'M-9-6H7M3-9L7-6L3-3M-9 0H7M3-3L7 0L3 3M-9 6H7M3 3L7 6L3 9',rocket:'M-8 8L-3 3M-3 3L4-4L8-8L4-4L-2-2L2 2L-3 3M4-4L6 2L2 2',rockets:'M-9 4L-4-1L0 3L-5 8ZM-1 0L4-5L8-1L3 4ZM4-5L8-9',
+  critter:'M6.5 2A6.5 6.5 0 1 1 -6.5 2A6.5 6.5 0 1 1 6.5 2M-3.2-3.6L-5.5-9M3.2-3.6L5.5-9',magnet:'M-7-8V0A7 7 0 0 0 7 0V-8M-3-8V0A3 3 0 0 0 3 0V-8',thorn:'M-9 6L9-6M-5 3L-7-2M0 0L-1-5M4-3L3-8M-3 4L1 7M2 1L6 4'};
+// ----- the upgrade web: spend full jars on your flick, your colours and their mixes -----
+let webOpen=false;const WANG={red:-90,blue:30,yellow:150};
+const pol=(a,r)=>[+(Math.cos(a*Math.PI/180)*r).toFixed(1),+(Math.sin(a*Math.PI/180)*r).toFixed(1)];
+
+const FICO=['flick','twin','triple','rocket','rockets'];
+function wIcon(path,col){return `<path d="${path}" fill="none" stroke="#f3eee2" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+function wNode(x,y,r,col,ic,av,act,nm,sd){return `<g class="nd ${av?'av':'next'}" ${act&&av?`data-act="${act}" role="button" tabindex="0" aria-label="${nm}: ${sd||''}"`:''} transform="translate(${x} ${y})"><circle r="${r+14}" fill="transparent"/><circle class="ring" r="${r}" fill="#f3eee2" stroke="${col}" stroke-width="2.4" opacity="${av?1:.45}"/><g transform="scale(${(r/16).toFixed(2)})" opacity="${av?1:.45}">${wIcon(ic,col)}</g><text class="nm" y="${r+15}">${nm}</text><text class="sd" y="${r+29}">${sd||''}</text></g>`}
+let webForce=false;function openWeb(on){webOpen=on===undefined?!webOpen:on;webSel=null;if(!webOpen)webForce=false;renderWeb()}
+var JARP='M-1.8-7H1.8V-5.6Q4-4.4 4-2V2.6Q4 3.6 3 3.6H-3Q-4 3.6-4 2.6V-2Q-4-4.4-1.8-5.6Z';
+// costs: deeper steps take more jars, so a bigger jar store (found in the world) is needed to reach them
+const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[0,3,4]};
+function stepCost(act,lvl){return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
+const fullTree=false;
+function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
+  if(PW.black<4){const i=PW.black+1;L.push({a:-90,act:'black',lvl:i,c:'#141210',i:WICO[FICO[i]],nm:`Flick · ${FLICKN[i]}`,sd:['','fire two darts','fire three darts','hold to charge a homing rocket','hold to charge three rockets'][i],centre:1})}
+  for(const c of['red','yellow','blue'])if(PW[c]<3){const i=PW[c];L.push({a:WANG[c],act:c,lvl:i,c:WEL[c],i:WSICON[WSPI[c][i]],nm:`${cap(c)} ${i+1} · ${WSPN[c][i]}`,sd:i?`replaces ${WSPN[c][i-1]}`:SPD[c][i].split(':')[0]})}
+  for(const s of L)s.cost=stepCost(s.act,s.lvl);return L}
+const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
+function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c||!ARC}
+function costTxt(n){return n+(n>1?' jars':' jar')}
+function capNote(s){return s.cost>S.cap?`needs ${costTxt(s.cost)}: find a bigger jar store`:s.cost>S.jars?`needs ${costTxt(s.cost)} · you have ${S.jars} full`:`${costTxt(s.cost)}`}
+function renderWeb(){$('web').hidden=!webOpen;advSync();if(!webOpen)return;
+  const L=nextSteps();let h=`<defs><radialGradient id="wbg"><stop offset="0" stop-color="#f3eee2" stop-opacity=".95"/><stop offset=".66" stop-color="#f3eee2" stop-opacity=".82"/><stop offset="1" stop-color="#f3eee2" stop-opacity="0"/></radialGradient></defs>`;
+  const ring=L.filter(s=>!s.centre);ring.forEach((s,i)=>{const a=ring.length===1?90:s.a;[s.x,s.y]=pol(a,128)});for(const s of L)if(s.centre){s.x=0;s.y=0}
+  for(const s of ring){const [x0,y0]=pol(Math.atan2(s.y,s.x)*180/Math.PI,36),[x1,y1]=pol(Math.atan2(s.y,s.x)*180/Math.PI,100);h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${s.c}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".8"/>`}
+  L.forEach((s,k)=>{const av=s.cost<=S.jars,r=s.centre?24:21;h+=`<g class="nd ${av?'av next':'lock'}" data-ix="${k}" transform="translate(${s.x} ${s.y})"><circle r="${r+14}" fill="transparent"/><circle class="ring" r="${r}" fill="#f3eee2" stroke="${s.c}" stroke-width="2.4" opacity="${av?1:.5}"/><g transform="scale(${(r/16).toFixed(2)})" opacity="${av?1:.45}">${wIcon(s.i,s.c)}</g>
+    <g transform="translate(0 ${-r-7})">${Array.from({length:s.cost},(_,j)=>`<path transform="translate(${(j-(s.cost-1)/2)*10} 0)" d="M-1.8-7H1.8V-5.6Q4-4.4 4-2V2.6Q4 3.6 3 3.6H-3Q-4 3.6-4 2.6V-2Q-4-4.4-1.8-5.6Z" fill="#141210" stroke="#141210" stroke-width="1"/>`).join('')}</g>
+    <text class="nm" y="${r+15}">${s.nm}</text><text class="sd" y="${r+29}">${webSel===k?capNote(s):s.sd}</text></g>`});
+  if(!L.length)h+=`<text class="nm" y="4">Every path walked</text>`;
+  h+=`<text class="pts" y="-200">${S.jars} of ${S.cap} jars full</text>`;
+  const sel=webSel!=null?L[webSel]:null;
+  if(false)h+=`<g class="buy" data-act="${sel.act}" transform="translate(0 206)"><rect x="-80" y="-16" width="160" height="32" rx="8" fill="#141210"/><text class="bt" y="5">Spend ${costTxt(sel.cost)}</text></g>`;
+  else h+=`<text class="sd" y="206">${sel?capNote(sel):'Tap a glowing step to take it.'}</text>`;
+  h+=`<g class="wx" data-close="1" transform="translate(186 -196)"><circle r="16" fill="#f3eee2" stroke="#141210" stroke-width="2"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#141210" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  $('wsvg').innerHTML=h;WN=L}
+
+let webSel=null,WN=[];
+function webBuy(a){const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
+  if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(WSPN[a][PW[a]-1],SPD[a][PW[a]-1])}
+  S.jars-=cost;renderJars();S.shake=Math.max(S.shake||0,.35);renderSpecs();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
+function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
+$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
+$('adv').onclick=e=>{e.stopPropagation();openWeb(true)};$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
+
 function combatTick(dt){T+=dt;if(!started)return;if(ARC){ARC.tick(dt);if(Math.random()<dt*4)renderUp()}questTick(dt);spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
   S.inv=Math.max(0,S.inv-dt);heroBody.visible=S.inv<=0||Math.sin(T*40)>-.3;S.shake=Math.max(0,S.shake-dt*1.6);
@@ -1239,7 +1303,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
 if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;ARC.hud();
-  $('arcup').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();const k=b.dataset.u,c=upCost(k);if(S.jars<c)return;S.jars-=c;if(k==='heart'){S.max++;S.hp++;renderHearts()}else{PW[k]=(PW[k]|0)+1;renderSpecs()}renderJars();renderUp();toast(k==='heart'?'One more heart':({black:'Flick',red:'Red',yellow:'Yellow',blue:'Blue'}[k])+' level '+PW[k])});
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
 else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
