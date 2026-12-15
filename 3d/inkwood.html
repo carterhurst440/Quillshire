@@ -636,7 +636,7 @@ const kb={x:0,z:0};
 function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;if(MT.k==='eagle'&&MT.alt-H(P.x,P.z)>2)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
-function die(){if(MT.k){scene.remove(MT.g);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
+function die(){if(MT.k){scene.remove(MT.g);if(MT.p&&MT.p.world)scene.remove(MT.p.world);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
   setTimeout(()=>{for(const e of CRE)scene.remove(e.g,e.sh);CRE.length=0;for(const p of PROJ)scene.remove(p.m);PROJ.length=0;const g=Math.abs(P.x-CGX)<Math.abs(P.x-AGX)?CGX:AGX;P.x=g;P.z=59;P.fx=0;P.fz=-1;S.hp=S.max;S.dead=false;S.inv=2;renderHearts();snap=true;$('fade').classList.remove('on');setTimeout(()=>$('fade').classList.remove('slow'),900)},1300)}
 // ---------- effects ----------
 const dotG=new THREE.SphereGeometry(1,6,4);
@@ -873,6 +873,57 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
  addEventListener('keydown',e=>{const k={'1':'red','2':'yellow','3':'blue'}[e.key];if(k)cast(k)})}
 renderHearts();renderJars();
 const standOK=(x,z)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L)if(Math.hypot(c.x-x,c.z-z)<c.r+.45)return false;return x>X0+2&&x<X1-2&&z>Z0+2&&z<BZ};
+// ---------- the ink steed: one wet, rough blob of ink that runs like a horse ----------
+const HU2={uT:U.uT,uVel:{value:new THREE.Vector3()},uInk:U.uInk};
+const horseMat=new THREE.ShaderMaterial({uniforms:HU2,
+ vertexShader:`uniform float uT;uniform vec3 uVel;
+  void main(){vec3 p=position;vec3 o=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;
+   float rough=sin(p.x*13.+p.y*7.)*sin(p.z*11.-p.y*5.)*.07+sin(p.x*29.+p.z*23.)*.025;
+   float wob=sin(p.y*4.+uT*7.+o.x*1.3)*sin(p.z*5.-uT*5.3+o.z*1.1)*.08;
+   p+=normal*(rough+wob);
+   vec4 w=modelMatrix*vec4(p,1.);vec3 wn=normalize(mat3(modelMatrix)*normal);float sp=length(uVel);
+   if(sp>.1){vec3 vd=uVel/sp;float back=max(0.,-dot(wn,vd));w.xyz-=vd*back*back*min(sp,16.)*.045;w.y-=back*min(sp,16.)*.006;}
+   gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uInk;void main(){gl_FragColor=vec4(uInk,1.);}`});
+const blobG=new THREE.IcosahedronGeometry(1,3);
+function makeInkHorse(g,p){const W=new THREE.Group();scene.add(W);p.world=W;
+  const B=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(blobG,horseMat),x,y,z,par);m.scale.set(sx,sy,sz);return m};
+  const body=add(new THREE.Group(),0,1.45,0,g);p.body=body;B(body,0,0,0,.44,.42,.9);B(body,0,.05,.6,.42,.46,.42);B(body,0,.06,-.62,.42,.42,.44);
+  // neck and head: a chain of blobs bent forward
+  p.neck=[];for(let i=0;i<4;i++)p.neck.push(B(g,0,0,0,.24-i*.025,.26,.3));
+  p.head=add(new THREE.Group(),0,0,0,g);B(p.head,0,0,0,.17,.19,.32);B(p.head,0,-.05,.32,.13,.13,.18);
+  for(const sd of[-1,1]){add(new THREE.Mesh(new THREE.ConeGeometry(.06,.26,5),horseMat),sd*.08,.22,-.08,p.head).rotation.z=sd*-.25;add(new THREE.Mesh(eyeP,paperMat),sd*.14,.06,.08,p.head).scale.set(.05,.035,.05)}
+  // legs: four strands of blobs along a bending curve, re-laid every frame
+  p.legs=[[-.2,.6,0],[.2,.6,Math.PI],[-.2,-.62,Math.PI*.6],[.2,-.62,Math.PI*1.6]].map(([x,z,ph])=>({x,z,ph,front:z>0,seg:Array.from({length:6},(_,i)=>B(g,0,0,0,.1,.1,.1))}));
+  // mane and tail: ropes that trail and swing with real momentum (world space)
+  const rope=(n,len,r0,r1)=>({n,len,pts:Array.from({length:n},()=>new THREE.Vector3()),prev:Array.from({length:n},()=>new THREE.Vector3()),m:Array.from({length:n-1},(_,i)=>{const m=add(new THREE.Mesh(blobG,horseMat),0,0,0,W);m.userData.r=r0+(r1-r0)*i/(n-2);return m}),init:false});
+  p.tail=rope(7,.26,.13,.05);p.mane=[0,1,2,3,4].map(i=>rope(4,.17,.09,.035));
+  p.drip=0;p.ph=0}
+const UPY=new THREE.Vector3(0,1,0),_v=new THREE.Vector3(),_a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_q=new THREE.Vector3();
+function ropeStep(R,root,dt,dir){if(!R.init){for(let i=0;i<R.n;i++){R.pts[i].copy(root).addScaledVector(dir,-R.len*i);R.prev[i].copy(R.pts[i])}R.init=true}
+  R.pts[0].copy(root);R.prev[0].copy(root);
+  for(let i=1;i<R.n;i++){const p=R.pts[i],q=R.prev[i];_v.copy(p).sub(q).multiplyScalar(.9);q.copy(p);p.add(_v);p.y-=9*dt*dt;p.addScaledVector(dir,-1.2*dt*dt*20)}
+  for(let k=0;k<3;k++)for(let i=1;i<R.n;i++){const a=R.pts[i-1],b=R.pts[i];_v.copy(b).sub(a);const l=_v.length()||1e-4;b.copy(a).addScaledVector(_v,R.len/l)}
+  for(let i=0;i<R.n-1;i++){const m=R.m[i],a=R.pts[i],b=R.pts[i+1],r=m.userData.r;m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);m.scale.set(r,r,R.len*.75)}}
+function horseTick(p,g,dt,moving,spd){const gal=moving?Math.min(1,spd/10):0;p.ph+=dt*(moving?spd*.75:0);const ph=p.ph;
+  HU2.uVel.value.set(moving?P.fx*spd:0,0,moving?P.fz*spd:0);
+  const bob=Math.abs(Math.sin(ph))*.14*gal;p.body.position.y=1.45+bob+Math.sin(T*2)*.02;p.body.rotation.x=Math.sin(ph)*.08*gal;p.body.scale.set(1-.06*gal*Math.sin(ph*2),1+.06*gal*Math.sin(ph*2),1+.08*gal);
+  // the neck curves up from the chest to the head, nodding with the stride
+  const nod=Math.sin(ph+1)*.12*gal+Math.sin(T*1.6)*.03,h0=_a.set(0,1.62+bob,.72),hd=_b.set(0,2.42+bob-nod-gal*.18,1.25+gal*.2),cp=_c.set(0,2.25+bob,.78);
+  p.neck.forEach((m,i)=>{const t=(i+.5)/4,u=1-t;m.position.set(0,u*u*h0.y+2*u*t*cp.y+t*t*hd.y,u*u*h0.z+2*u*t*cp.z+t*t*hd.z);m.rotation.x=-.9+t*.4});
+  p.head.position.copy(hd);p.head.rotation.x=.75+nod*.8;
+  // legs: hooves trace a galloping loop; knees bend; the strand bends through them
+  for(const L of p.legs){const a=ph*1+L.ph,str=gal,hip=_a.set(L.x,1.25+bob,L.z);const lift=Math.max(0,-Math.cos(a))*.55*str;
+    const hoof=_b.set(L.x,.06+lift,L.z+Math.sin(a)*.6*str+(moving?0:Math.sin(T*1.3+L.ph)*.03)),mid=_c.copy(hip).lerp(hoof,.5);mid.z+=(L.front?-1:1)*(.12+lift*.5);
+    const len=hip.distanceTo(hoof)+.1;L.seg.forEach((m,i)=>{const t=i/5,u=1-t;m.position.set(u*u*hip.x+2*u*t*mid.x+t*t*hoof.x,u*u*hip.y+2*u*t*mid.y+t*t*hoof.y,u*u*hip.z+2*u*t*mid.z+t*t*hoof.z);
+      _v.set(2*u*(mid.x-hip.x)+2*t*(hoof.x-mid.x),2*u*(mid.y-hip.y)+2*t*(hoof.y-mid.y),2*u*(mid.z-hip.z)+2*t*(hoof.z-mid.z)).normalize();m.quaternion.setFromUnitVectors(UPY,_v);const r=.125-t*.06;if(i===5){m.quaternion.identity();m.scale.set(.085,.06,.13)}else m.scale.set(r,len*.16,r)})}
+  // mane along the neck, tail off the rump: in world space so they stream behind
+  g.updateMatrixWorld(true);const back=_q.set(-P.fx,0,-P.fz);if(back.lengthSq()<.01)back.set(-Math.sin(g.rotation.y),0,-Math.cos(g.rotation.y));back.normalize();const fw=_v.copy(back).multiplyScalar(-1);
+  ropeStep(p.tail,g.localToWorld(new THREE.Vector3(0,1.62+bob,-1.0)),dt,fw);
+  p.mane.forEach((R,i)=>{const m=p.neck[Math.min(3,i)];ropeStep(R,g.localToWorld(new THREE.Vector3(0,m.position.y+.18,m.position.z-.12)),dt,fw)});
+  // ink drips off it as it runs, leaving blots
+  if(moving){p.drip-=dt;if(p.drip<=0){p.drip=.05;const lp=new THREE.Vector3(R(-.3,.3),R(.9,1.4),R(-.8,.8));g.localToWorld(lp);const m=add(new THREE.Mesh(dotG,inkMat),lp.x,lp.y,lp.z);m.scale.setScalar(R(.05,.11));let vy=0;const gy=H(lp.x,lp.z);
+    FX.push(dt2=>{vy-=16*dt2;m.position.y+=vy*dt2;if(m.position.y<gy+.05){m.position.y=gy+.04;m.scale.set(m.scale.x*2.4,.01,m.scale.z*2.4);const t0=T;FX.push(()=>{if(T-t0>2.5){scene.remove(m);return true}});return true}})}}}
 // ================= INK BEASTS: a steed to gallop, a dolphin to swim, an eagle to fly =================
 const MT={k:null,g:null,p:null,s:0,want:0,alt:0,fuel:0,ph:0,land:false};
 const inWater=(x,z)=>mireE(x,z)<.95||streamD(x,z)<1.55;
@@ -880,13 +931,7 @@ const BEAST={steed:{n:'Ink Steed',seat:2.05,sp:14,sc:1.15},dolphin:{n:'Ink Dolph
 function beastMesh(k){const g=new THREE.Group(),p={},I=inkMat,rim=(m,s=1.1)=>{const r=new THREE.Mesh(m.geometry,rimMat);r.scale.setScalar(s);m.add(r);return m};
   const W=k==='dolphin',blob=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(eyeP,W?hatchMat:I),x,y,z,par);m.scale.set(sx,sy,sz);if(W){const o=new THREE.Mesh(eyeP,outMat);o.scale.setScalar(1.08);m.add(o);return m}return rim(m,1.07)};
   const eye=(par,x,y,z,s=.06)=>{add(new THREE.Mesh(eyeP,paperMat),x,y,z,par).scale.setScalar(s);add(new THREE.Mesh(eyeP,I),x+Math.sign(x)*s*.35,y,z+s*.3,par).scale.setScalar(s*.5)};
-  if(k==='steed'){const body=add(new THREE.Group(),0,1.45,0,g);p.body=body;blob(body,0,0,0,.4,.38,.95);blob(body,0,.04,.66,.38,.4,.4);blob(body,0,.02,-.62,.38,.38,.4);
-    const neck=add(new THREE.Group(),0,.22,.8,body);neck.rotation.x=.62;rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,1.05,10),I),0,.5,0,neck));p.neck=neck;
-    const head=add(new THREE.Group(),0,1.02,.02,neck);head.rotation.x=.55;p.head=head;blob(head,0,0,.16,.16,.17,.36);blob(head,0,-.05,.48,.12,.12,.16);
-    for(const sd of[-1,1]){add(new THREE.Mesh(new THREE.ConeGeometry(.055,.24,5),I),sd*.08,.2,-.02,head).rotation.z=sd*-.2;eye(head,sd*.14,.06,.22,.05)}
-    p.mane=[];for(let i=0;i<7;i++){const m=add(new THREE.Group(),0,.18+i*.13,-.13,neck);const s=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.42,4),I),0,0,-.18,m);s.rotation.x=-Math.PI/2-.2;p.mane.push(m)}
-    p.tail=add(new THREE.Group(),0,.2,-.95,body);for(let i=0;i<5;i++){const s=add(new THREE.Mesh(new THREE.ConeGeometry(.06,1.05,4),I),(i-2)*.05,-.45,-.1,p.tail);s.rotation.x=.35+i*.05;s.rotation.z=(i-2)*.07}
-    p.legs=[];for(const [x,z,ph] of[[-.2,.64,0],[.2,.64,Math.PI],[-.2,-.62,Math.PI],[.2,-.62,0]]){const th=add(new THREE.Group(),x,-.18,z,body);rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,.62,7),I),0,-.31,0,th));const sh=add(new THREE.Group(),0,-.6,0,th);rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.6,6),I),0,-.3,0,sh));add(box(.14,.08,.18,I),0,-.62,.03,sh);p.legs.push({th,sh,ph})}}
+  if(k==='steed')makeInkHorse(g,p);
   if(k==='dolphin'){const body=add(new THREE.Group(),0,0,0,g);p.body=body;blob(body,0,0,0,.42,.38,1.15);blob(body,0,.02,.95,.24,.22,.45);
     add(new THREE.Mesh(new THREE.PlaneGeometry(.38,1.8),paperMat),0,-.33,.15,body).rotation.x=Math.PI/2;eye(body,-.25,.08,.9,.06);eye(body,.25,.08,.9,.06);
     const fin=rim(add(new THREE.Mesh(new THREE.ConeGeometry(.16,.55,4),I),0,.48,-.1,body));fin.rotation.x=-.5;fin.scale.z=.3;
@@ -912,7 +957,7 @@ function dismount(quiet){if(!MT.k)return true;const k=MT.k;
     if(!best){toast('Swim to the shore','the dolphin can’t carry you onto land');return false}P.x=best[0];P.z=best[1]}
   if(k==='eagle'&&!MT.land&&!quiet){MT.land=true;toast('Coming down','the eagle looks for a clearing');return false}
   if(k==='eagle'&&quiet){let ok=standOK(P.x,P.z)&&!inWater(P.x,P.z);if(!ok)for(let r=1;r<8&&!ok;r+=.5)for(let a=0;a<6.28&&!ok;a+=.3){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(standOK(x,z)&&!inWater(x,z)&&trailD(x,z)<99){P.x=x;P.z=z;ok=true}}}
-  const g=MT.g;inkBurst(P.x,1+H(P.x,P.z),P.z,14);const t0=T;FX.push(()=>{const f=(T-t0)/.35;g.scale.setScalar(Math.max(.01,1-f));if(f>=1){scene.remove(g);return true}});
+  const g=MT.g;if(MT.p&&MT.p.world){const w=MT.p.world;setTimeout(()=>scene.remove(w),350)}inkBurst(P.x,1+H(P.x,P.z),P.z,14);const t0=T;FX.push(()=>{const f=(T-t0)/.35;g.scale.setScalar(Math.max(.01,1-f));if(f>=1){scene.remove(g);return true}});
   MT.k=null;MT.g=null;MT.p=null;P.gy=H(P.x,P.z);snap=false;setBeastUI();return true}
 // movement rules while riding
 function mountSpeed(base){return MT.k?BEAST[MT.k].sp*(MT.k==='steed'&&inThicket(P.x,P.z)?.65:1)*(T<S.slowT?.6:1):base}
@@ -927,13 +972,10 @@ function mountTick(dt,moving,spd){if(!MT.k)return;const k=MT.k,p=MT.p,g=MT.g;MT.
     const want=MT.land?gh+.05:cruise+(MT.boost||0);MT.boost=Math.max(0,(MT.boost||0)-dt*2.5);MT.alt+=(want-MT.alt)*Math.min(1,dt*(MT.land?1.6:1.2));
     if(MT.land&&MT.alt-gh<.35){dismount(true);return}
     const flap=MT.land?.15:(moving?.55:.9);p.wings.forEach(({w,o,sd})=>{const a=Math.sin(T*(moving?7:9))*flap;w.rotation.z=sd*a;o.rotation.z=sd*a*.8});p.body.rotation.x=moving?.15:0;p.body.position.y=.2+Math.sin(T*7)*.08}
-  if(k==='steed'){const gal=moving?1:0;for(const l of p.legs){const s=Math.sin(MT.ph*1.4+l.ph);l.th.rotation.x=s*.7*gal;l.sh.rotation.x=Math.max(0,-Math.cos(MT.ph*1.4+l.ph))*.9*gal}
-    p.body.position.y=1.45+Math.abs(Math.sin(MT.ph*1.4))*.12*gal;p.body.rotation.x=Math.sin(MT.ph*1.4)*.05*gal;p.neck.rotation.x=.62+Math.sin(MT.ph*1.4+1)*.1*gal+Math.sin(T*1.5)*.03;
-    p.tail.rotation.x=.3+gal*.7+Math.sin(T*6)*.1;p.mane.forEach((m,i)=>m.rotation.x=gal*.5+Math.sin(T*9+i)*.15*gal+Math.sin(T*2+i)*.05)}
   if(k==='dolphin'){p.body.rotation.x=Math.sin(MT.ph*1.2)*.12*(.3+v);p.tail.rotation.x=Math.sin(MT.ph*1.2+1)*.35*(.3+v);p.fl.rotation.x=Math.sin(MT.ph*1.2+1.8)*.4;
     if(moving&&Math.random()<dt*8){const m=add(new THREE.Mesh(dotG,paperMat),P.x-P.fx*1.4+R(-.3,.3),WATERY+.1,P.z-P.fz*1.4+R(-.3,.3));m.scale.setScalar(R(.06,.12));const t0=T,vy=R(1.5,3);FX.push(dt2=>{const f=(T-t0)/.5;m.position.y=WATERY+.1+vy*f*(1-f)*2;if(f>=1){scene.remove(m);return true}})}
     if(JP.landed2){JP.landed2=0;ringFx(P.x,P.z,2.2);for(let i=0;i<10;i++){const m=add(new THREE.Mesh(dotG,paperMat),P.x,WATERY+.2,P.z);m.scale.setScalar(.09);const a=R(0,6.28),sp2=R(1,3);let vy=R(3,5);FX.push(dt2=>{vy-=14*dt2;m.position.x+=Math.cos(a)*sp2*dt2;m.position.z+=Math.sin(a)*sp2*dt2;m.position.y+=vy*dt2;if(m.position.y<WATERY){scene.remove(m);return true}})}}}
-  g.position.set(P.x,(mountGround()??P.gy)+(k==='dolphin'?JP.y*.85:JP.y),P.z);g.rotation.y=hero.rotation.y;if(k==='dolphin')g.rotation.x=-JP.vy*.03}
+  g.position.set(P.x,(mountGround()??P.gy)+(k==='dolphin'?JP.y*.85:JP.y),P.z);g.rotation.y=hero.rotation.y;if(k==='dolphin')g.rotation.x=-JP.vy*.03;if(k==='steed')horseTick(p,g,dt,moving,spd)}
 {const ICON={steed:'M6 21L8.5 12C8.5 7.5 11.5 4 16 4L19.5 2.5L18.5 6C20.5 7.5 21 10.5 19 12.5L15.5 11.5L13.5 14.5L14.5 21Z',dolphin:'M2.5 14C6 8 13 6.5 18.5 8.5L20.5 5L21 9.5C22.3 10.6 22.3 12 21 13C17 15.5 11 16.5 7 15.3L3.5 18.5L4 15Z',eagle:'M1.5 9.5C5.5 8.5 9 10 12 12.3C15 10 18.5 8.5 22.5 9.5C19.5 10.8 16.5 12.8 14.3 14.5L13.3 18.5H10.7L9.7 14.5C7.5 12.8 4.5 10.8 1.5 9.5Z'};
  $('beasts').innerHTML=Object.keys(ICON).map(k=>`<button data-b="${k}" aria-label="${BEAST[k].n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></button>`).join('');
  $('beasts').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(b){e.preventDefault();e.stopPropagation();summon(b.dataset.b)}});
