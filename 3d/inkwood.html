@@ -534,8 +534,8 @@ const TGN=16000,tgGeo=new THREE.ConeGeometry(.045,1,3);tgGeo.translate(0,.5,0);
 const uRide={value:1.4};
 const tgMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:{value:new THREE.Vector2()},uR:uRide,uCol:U.uCol},side:THREE.DoubleSide,
  vertexShader:`uniform float uT;uniform vec2 uP;uniform float uR;varying float vH;void main(){float top=clamp(position.y,0.,1.);vH=top;top*=top;vec4 b=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
-  float ph=dot(b.xz,vec2(.17,.07))-uT*1.9;float gust=sin(ph)*.5+.5;gust=gust*gust;vec2 wd=normalize(vec2(1.,.4));w.xz+=wd*(gust*.9+sin(uT*2.3+b.x*.9+b.z*.7)*.08)*top*(w.y-b.y);w.y-=gust*.25*top;
-  vec2 d=b.xz-uP;float dist=length(d);float push=smoothstep(uR,uR*.2,dist);vec2 dir=dist>.001?d/dist:vec2(0.);w.xz+=dir*push*.9*top*(w.y-b.y)*.7;w.y-=push*.5*top;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  float ht=max(w.y-b.y,0.);float ph=dot(b.xz,vec2(.16,.06))-uT*1.7;float gust=sin(ph)*.5+.5;gust=gust*gust;vec2 wd=normalize(vec2(1.,.35));float bend=.06+gust*.26+sin(uT*2.1+b.x*.9+b.z*.7)*.05;w.xz+=wd*bend*top*ht;w.y-=bend*bend*.5*top*ht;
+  vec2 d=b.xz-uP;float dist=length(d);float push=smoothstep(uR,uR*.2,dist);vec2 dir=dist>.001?d/dist:vec2(0.);w.xz+=dir*push*.55*top*ht;w.y-=push*.35*top*ht;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform vec3 uInk;uniform float uCol;varying float vH;void main(){gl_FragColor=vec4(mix(uInk,mix(vec3(.42,.5,.22),vec3(.86,.78,.42),vH),uCol),1.);}`});
 const tgMesh=new THREE.InstancedMesh(tgGeo,tgMat,TGN);tgMesh.count=0;tgMesh.frustumCulled=false;scene.add(tgMesh);
 const hash2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
@@ -543,7 +543,7 @@ const tgOK=(x,z)=>{const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return f
 let tgCX=1e9,tgCZ=1e9;
 function tallGrassTick(){if(Math.hypot(P.x-tgCX,P.z-tgCZ)<3)return;tgCX=P.x;tgCZ=P.z;let n=0;const R0=31,cx=Math.round(P.x),cz=Math.round(P.z);
   for(let iz=-R0;iz<=R0;iz++)for(let ix=-R0;ix<=R0;ix++){if(ix*ix+iz*iz>R0*R0)continue;const gx=cx+ix,gz=cz+iz;if(!tgOK(gx,gz))continue;
-    for(let j=0;j<3&&n<TGN;j++){const h=hash2(gx+j*.37,gz-j*.61),x=gx+(h-.5),z=gz+(hash2(gz+j,gx-j)-.5);const y=H(x,z);D.position.set(x,y-.05,z);D.rotation.set((h-.5)*.24,h*6.28,0);D.scale.set(1+h,1.3+h*1.3,1+h);D.updateMatrix();tgMesh.setMatrixAt(n++,D.matrix)}}
+    for(let j=0;j<3&&n<TGN;j++){const h=hash2(gx+j*.37,gz-j*.61),x=gx+(h-.5),z=gz+(hash2(gz+j,gx-j)-.5);const y=H(x,z);D.position.set(x,y-.05,z);D.rotation.set((h-.5)*.12,h*6.28,(hash2(gz,gx)-.5)*.12);D.scale.set(1+h*.6,1.1+h*1.1,1+h*.6);D.updateMatrix();tgMesh.setMatrixAt(n++,D.matrix)}}
   tgMesh.count=n;tgMesh.instanceMatrix.needsUpdate=true}
 function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;m.frustumCulled=false;scene.add(m);return m}
 {const tg=new THREE.CylinderGeometry(.45,1,1,6);tg.translate(0,.5,0);inst(tg,barkMat,trunkM);
