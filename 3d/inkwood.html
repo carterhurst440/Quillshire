@@ -572,27 +572,37 @@ function home(name,x,z,rot,w,d,h,o={}){const st=o.style||'cottage',boards=st==='
   add(box(1.4,.12,.6,inkMat),o.doorX||0,.06,d/2+.32,g);
   {const c=Math.cos(rot),s=Math.sin(rot);for(let lx=-w/2+.8;lx<=w/2-.7;lx+=1.3)for(let lz=-d/2+.8;lz<=d/2-.7;lz+=1.3)circl(x+lx*c+lz*s,z-lx*s+lz*c,1)}
   return g}
-  // ---- the village (south-west): a dirt road, a few Nibwick cottages spaced along it, fenced pastures to the sides ----
+  // ---- the village (south-west): a dirt lane with Nibwick cottages facing onto it, and pastures of grass and hay behind ----
   {const A=ARENA,V=(x,z)=>[A.x+x,A.z+z];
    const road=[[-24,70],[-27,60],[-31,50],[-34,40],[-33,30],[-28,21],[-20,13],[-11,6],[-4,3]].map(([x,z])=>V(x,z));
    ribbon(road,2.8,new THREE.MeshBasicMaterial({map:trailT}),(x,z)=>H(x,z)+.05);window.VROAD=road;
-   home('Cottage',...V(-43,33),.35,5.4,4.2,2.5,{chim:1});
-   home('Cottage',...V(-21,43),-.4,5,4,2.4,{});
-   home('Cottage',...V(-44,50),.15,4.8,3.8,2.4,{chim:1});
-   home('Barn',...V(-18,22),-.75,5.6,4.6,2.8,{style:'barn'});
+   const seg=[];let L=0;for(let i=0;i<road.length-1;i++){const l=Math.hypot(road[i+1][0]-road[i][0],road[i+1][1]-road[i][1]);seg.push({a:road[i],b:road[i+1],l,s0:L});L+=l}
+   const at=f=>{const d=f*L;const sg=seg.find(q=>d<=q.s0+q.l)||seg[seg.length-1];const t=(d-sg.s0)/sg.l,x=sg.a[0]+(sg.b[0]-sg.a[0])*t,z=sg.a[1]+(sg.b[1]-sg.a[1])*t,tx=(sg.b[0]-sg.a[0])/sg.l,tz=(sg.b[1]-sg.a[1])/sg.l;return{x,z,nx:-tz,nz:tx}};
+   // cottages on both sides of the lane, doors to the road, like a little high street
+   const lots=[[.22,1,'cottage',5,4,2.4,{chim:1}],[.3,-1,'cottage',5.2,4,2.5,{}],[.38,1,'cottage',4.8,3.8,2.4,{}],[.46,-1,'cottage',5.4,4.2,2.5,{chim:1}],[.55,1,'cottage',5,4,2.4,{}],[.66,-1,'barn',5.6,4.6,2.8,{style:'barn'}]];
+   for(const [f,side,st,w,d,h,o] of lots){const p=at(f),off=d/2+2.6,x=p.x+p.nx*off*side,z=p.z+p.nz*off*side;const rot=Math.atan2(p.x-x,p.z-z);home(st==='barn'?'Barn':'Cottage',x,z,rot,w,d,h,o)}
    // a well in the lane
-   {const [x,z]=V(-29,36);hbox(1.7,.9,1.7,scene,x,H(x,z)+.45,z);for(const sx of[-1,1])add(box(.14,1.7,.14,inkMat),x+sx*.7,H(x,z)+1.3,z);add(box(1.7,.12,.14,inkMat),x,H(x,z)+2.1,z);circl(x,z,1.1,{top:.9})}
-   const P_=(x,z)=>{add(box(.2,1.2,.2,plankMat),x,H(x,z)+.5,z);add(box(.28,1.3,.28,outMat),x,H(x,z)+.5,z)};
-   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);for(const y of[.5,.95]){const r=add(box(.1,.11,L,plankMat),(x0+x1)/2,H((x0+x1)/2,(z0+z1)/2)+y,(z0+z1)/2);r.rotation.y=a}};
-   const fence=(pts,gapAt)=>{for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.6));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,ax=x0+(x1-x0)*t0,az=z0+(z1-z0)*t0,bx=x0+(x1-x0)*t1,bz=z0+(z1-z0)*t1;P_(ax,az);if(gapAt&&gapAt(i,k,n))continue;rail(ax,az,bx,bz)}P_(x1,z1)}};
-   // pastures: one west of the cottages, one east of the lane
-   const past1=[V(-60,12),V(-48,12),V(-48,26),V(-62,26)];fence([...past1,past1[0]],(i,k,n)=>i===1&&k===Math.floor(n/2));
-   const past2=[V(-14,52),V(-2,52),V(-2,62),V(-16,62)];fence([...past2,past2[0]],(i,k,n)=>i===3&&k===1);
-   // haystacks and a feed trough in the pastures
-   for(const [dx,dz,s] of[[-55,18,1.1],[-52,23,.85],[-8,57,1]]){const [x,z]=V(dx,dz);const hs=add(new THREE.Mesh(new THREE.SphereGeometry(1.1*s,14,9,0,6.283,0,Math.PI/2),new THREE.MeshBasicMaterial({map:(()=>{const q=thatchT.clone();q.needsUpdate=true;q.repeat.set(.6,.6);return q})()})),x,H(x,z)-.05,z);hs.scale.y=1.2;
-     const ho=add(new THREE.Mesh(hs.geometry,outMat),x,H(x,z)-.06,z);ho.scale.set(1.06,1.25,1.06);circl(x,z,1.1*s,{top:1.25*s})}
-   {const [x,z]=V(-57,14);add(box(2.2,.5,.7,plankMat),x,H(x,z)+.25,z);add(box(2.3,.58,.8,outMat),x,H(x,z)+.25,z);circl(x-.6,z,.5,{top:.5});circl(x+.6,z,.5,{top:.5})}}
-
+   {const p=at(.42),x=p.x-p.nx*1.9,z=p.z-p.nz*1.9;hbox(1.5,.9,1.5,scene,x,H(x,z)+.45,z);for(const sx of[-1,1])add(box(.14,1.7,.14,inkMat),x+sx*.62,H(x,z)+1.3,z);add(box(1.5,.12,.14,inkMat),x,H(x,z)+2.1,z);circl(x,z,1,{top:.9})}
+   // Nibwick pastures: rail fences, long grass inside, hay bales, a trough, a few sheep and cows
+   const pasture=(x0,z0,x1,z1,gate)=>{const post=(x,z)=>add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,1.3,6),inkMat),x,H(x,z)+.45,z);
+     const rail=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/1.1));for(let i=0;i<=n;i++){const f=i/n;post(ax+(bx-ax)*f,az+(bz-az)*f)}
+       for(let i=0;i<n;i++){const f0=i/n,f1=(i+1)/n,x0=ax+(bx-ax)*f0,z0=az+(bz-az)*f0,x1=ax+(bx-ax)*f1,z1=az+(bz-az)*f1,y0=H(x0,z0),y1=H(x1,z1),l=Math.hypot(x1-x0,z1-z0);
+         for(const y of[.45,.85]){const m=add(box(l,.07,.07,inkMat),(x0+x1)/2,(y0+y1)/2+y,(z0+z1)/2);m.rotation.set(0,-Math.atan2(z1-z0,x1-x0),Math.atan2(y1-y0,l),'YZX')}}};
+     const gx0=(x0+x1)/2-gate/2,gx1=(x0+x1)/2+gate/2;rail(x0,z0,x1,z0);rail(x0,z0,x0,z1);rail(x1,z0,x1,z1);rail(x0,z1,gx0,z1);rail(gx1,z1,x1,z1);
+     const bl=new THREE.ConeGeometry(.035,1,3);bl.translate(0,.5,0);const n=Math.round((x1-x0)*(z1-z0)*5),im=new THREE.InstancedMesh(bl,inkMat,n),D2=new THREE.Object3D();for(let i=0;i<n;i++){const x=RS(x0+.3,x1-.3),z=RS(z0+.3,z1-.3);D2.position.set(x,H(x,z),z);D2.rotation.set(0,RS(0,6),RS(-.4,.4),'YXZ');D2.scale.set(1,RS(.45,.85),1);D2.updateMatrix();im.setMatrixAt(i,D2.matrix)}scene.add(im);
+     return{x0:x0+.8,x1:x1-.8,z0:z0+.8,z1:z1-.8}};
+   const hay=(x,z,ry=RS(0,6))=>{const g=add(new THREE.Group(),x,H(x,z)+.68,z);g.rotation.y=ry;const hh=add(new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,1.1,18),hatchMat),0,0,0,g);hh.rotation.z=Math.PI/2;const ho=add(new THREE.Mesh(hh.geometry,outMat),0,0,0,g);ho.rotation.z=Math.PI/2;ho.scale.setScalar(1.07);
+     for(const s of[-1,1]){const pts=[];for(let a=0;a<14;a+=.25){const r=.06+a*.042;pts.push(new THREE.Vector3(0,Math.sin(a)*r,Math.cos(a)*r))}add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:INK})),s*.56,0,0,g)}
+     for(const dx of[-.3,.3])add(new THREE.Mesh(new THREE.TorusGeometry(.69,.02,4,20),inkMat),dx,0,0,g).rotation.y=Math.PI/2;circl(x,z,.75,{top:1.35})};
+   const trough=(x,z)=>{hbox(1.4,.4,.5,scene,x,H(x,z)+.2,z);const w=add(new THREE.Mesh(new THREE.PlaneGeometry(1.2,.32),inkMat),x,H(x,z)+.41,z);w.rotation.x=-Math.PI/2;circl(x,z,.7,{top:.4})};
+   const sheep=b=>{const x=RS(b.x0,b.x1),z=RS(b.z0,b.z1),g=add(new THREE.Group(),x,H(x,z),z);g.rotation.y=RS(0,6);for(const [px,py,pz,r] of[[0,.62,0,.38],[0,.66,-.28,.34],[0,.64,.26,.33],[.16,.8,0,.28],[-.16,.8,-.1,.27]]){add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),hatchMat),px,py,pz,g);add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),outMat),px,py,pz,g).scale.setScalar(1.1)}
+     const hd=add(new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),inkMat),0,.68,.52,g);hd.scale.set(.9,1,1.3);for(const [lx,lz] of[[-.17,.22],[.17,.22],[-.17,-.24],[.17,-.24]])add(box(.07,.4,.07,inkMat),lx,.2,lz,g)};
+   const cow=b=>{const x=RS(b.x0,b.x1),z=RS(b.z0,b.z1),g=add(new THREE.Group(),x,H(x,z),z);g.rotation.y=RS(0,6);const tr=add(new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),hatchMat),0,1,0,g);tr.scale.set(.85,.78,1.55);const to=add(new THREE.Mesh(tr.geometry,outMat),0,1,0,g);to.scale.set(.92,.85,1.62);
+     for(const [px,py,pz,s] of[[.36,1.12,.2,.3],[-.34,1.02,-.35,.32]]){const pp=add(new THREE.Mesh(new THREE.SphereGeometry(s,8,6),inkMat),px,py,pz,g);pp.scale.set(.55,.55,1)}add(box(.38,.4,.55,hatchMat),0,1.1,.95,g);add(box(.32,.2,.14,inkMat),0,1,1.27,g);
+     for(const [lx,lz] of[[-.26,.45],[.26,.45],[-.26,-.5],[.26,-.5]])add(box(.13,.62,.13,inkMat),lx,.31,lz,g);circl(x,z,.8,{top:1.4})};
+   {const [x0,z0]=V(-62,10),[x1,z1]=V(-49,24);const b=pasture(x0,z0,x1,z1,2);sheep(b);sheep(b);sheep(b);trough(x0+1.6,z0+1.4);hay(x1-1.6,z0+1.6);hay(x1-1.4,z0+3.6,.4)}
+   {const [x0,z0]=V(-16,50),[x1,z1]=V(-3,61);const b=pasture(x0,z0,x1,z1,1.8);cow(b);cow(b);hay(x0+1.5,z1-1.6);trough(x1-1.8,z0+1.4)}
+   {const [x0,z0]=V(-56,40),[x1,z1]=V(-46,50);const b=pasture(x0,z0,x1,z1,1.6);sheep(b);sheep(b);hay(x1-1.3,z1-1.3)}}
   // ---- regions of the big brawl ground ----
   // the wood thicket (north-west): a close stand of sycamores with brush between
   for(const [dx,dz,s] of[[-40,-40,1.2],[-46,-33,1.1],[-34,-47,1.25],[-49,-46,1.15],[-37,-30,1],[-44,-52,1.1],[-30,-38,1.05],[-52,-38,1.2],[-41,-46,.95],[-27,-46,1],[-55,-28,1.1],[-33,-55,1.1]]){const x=ARENA.x+dx+RS(-.6,.6),z=ARENA.z+dz+RS(-.6,.6);sycamore(x,z,s)}
@@ -1139,12 +1149,15 @@ function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypo
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a)}return{a,tg}}
 const RET=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.RingGeometry(.86,1,12,1,k*Math.PI/2+.25,Math.PI/2-.5),rm);RET.add(a)}RET.rotation.x=-Math.PI/2;RET.visible=false;scene.add(RET)}
 function roll(){if(!ARC||!started||S.dead||busy||dlg||MT.k||T<(S.rollCd||0))return;let dx=P.mx||0,dz=P.mz||0;if(Math.hypot(dx,dz)<.15){dx=P.fx;dz=P.fz}const l=Math.hypot(dx,dz)||1;S.slide={dx:dx/l,dz:dz/l};P.fx=dx/l;P.fz=dz/l;S.inv=Math.max(S.inv||0,.75);S.rollCd=T+ROLLCD;S.rollT=T;inkBurst(P.x,.4+P.gy,P.z,10)}
-const ROLLCD=3.5,RPUD=new THREE.Mesh(new THREE.CircleGeometry(1,28),inkMat);RPUD.rotation.x=-Math.PI/2;RPUD.visible=false;scene.add(RPUD);
+const ROLLCD=3.5,RPUD=new THREE.Mesh(new THREE.CircleGeometry(1,56),inkMat);RPUD.rotation.x=-Math.PI/2;RPUD.visible=false;scene.add(RPUD);
 // sink into the ground like the Vale's moles, tunnel under as a moving ink spot, and burst back up
+// the puddle you travel as: its edge ripples and churns while you move
+const PUDA=(()=>{const p=RPUD.geometry.attributes.position,a=[];for(let i=0;i<p.count;i++)a.push(Math.atan2(p.getY(i),p.getX(i)),Math.hypot(p.getX(i),p.getY(i)));return a})();
+function wobPud(k){const p=RPUD.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=PUDA[i*2],r0=PUDA[i*2+1];if(r0<.01)continue;const r=r0*(1+.16*Math.sin(a*5+T*17)+.1*Math.sin(a*3-T*11+1.3)+.07*Math.sin(a*8+T*23));p.setXY(i,Math.cos(a)*r,Math.sin(a)*r)}p.needsUpdate=true}
 function slideTick(dt){const k=S.rollT?T-S.rollT:9;const D=.74;if(k>D){if(RPUD.visible){RPUD.visible=false;heroBody.scale.set(1,1,1);heroBody.position.y=0;__xr.visible=true;heroSh.visible=true}return}
  const sink=k<.18?k/.18:k<.56?1:Math.max(0,1-(k-.56)/.18);const e=sink*sink*(3-2*sink);const a=Math.atan2(S.slide.dx,S.slide.dz);
  heroBody.position.y=-2.1*e;const st=k<.18?1-e*.25:k>.56?1+(1-e)*.25*Math.sin((1-e)*Math.PI):1;heroBody.scale.set(1+e*.15,st,1+e*.15);__xr.visible=e<.05;if(window.__gr&&e>.05)__gr.visible=false;heroSh.visible=e<.5;
- RPUD.visible=e>.02;RPUD.position.set(P.x,P.gy+.05,P.z);RPUD.rotation.z=-a;const wob=1+Math.sin(T*30)*.06;RPUD.scale.set((.45+e*.25)*wob,(.55+e*.35)*(k>.18&&k<.56?1.3:1),1);
+ RPUD.visible=e>.02;wobPud(k);RPUD.position.set(P.x+Math.sin(T*23)*.06,P.gy+.05,P.z+Math.cos(T*19)*.06);RPUD.rotation.z=-a;const wob=1+Math.sin(T*30)*.06;RPUD.scale.set((.45+e*.25)*wob,(.55+e*.35)*(k>.18&&k<.56?1.3:1),1);
  if(k<.2&&Math.random()<dt*40)inkBurst(P.x+R(-.5,.5),P.gy+.2,P.z+R(-.5,.5),1);
  if(k>.56&&k<.6&&!S.popped){S.popped=1;inkBurst(P.x,P.gy+.6,P.z,18);ringFx(P.x,P.z,1.4,.3);S.shake=Math.max(S.shake||0,.15)}if(k<.5)S.popped=0;
  if(k>.16&&k<.58){const sp=14*Math.sin(Math.min(1,(k-.16)/.42)*Math.PI*.9+.15);const o={x:P.x+S.slide.dx*sp*dt,z:P.z+S.slide.dz*sp*dt};mountMove(o,P.x,P.z);P.x=o.x;P.z=o.z;if(Math.random()<dt*22)splatDrop()}}
