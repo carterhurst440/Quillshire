@@ -95,6 +95,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #quest{margin-top:6px;font:italic 15px 'IM Fell English',serif;background:rgba(243,238,226,.85);border:1.5px solid var(--ink);border-radius:3px 8px 4px 7px;padding:2px 8px;display:inline-block}#quest[hidden]{display:none}
 #beasts button.lock{opacity:.45}
 #arc{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;background:rgba(243,238,226,.88);border:2px solid var(--ink);border-radius:3px 10px 4px 9px;padding:2px 14px 4px;box-shadow:3px 3px 0 var(--ink)}#arc[hidden]{display:none}
+#hidtag{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);font:italic 14px 'IM Fell English',serif;color:var(--ink);opacity:.6;pointer-events:none;text-shadow:0 0 4px var(--paper)}#hidtag[hidden]{display:none}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
 #arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
 #toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;z-index:12;background:none;border:0;box-shadow:none;padding:0;max-width:72vw;color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper);white-space:normal}
@@ -123,7 +124,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
 <div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
 <div id="toast"></div>
-<div id="arc" hidden></div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
+<div id="arc" hidden></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
@@ -599,14 +600,14 @@ const drapeG=(()=>{const H=1.8,pts=[[.001,1.86],[.07,1.74],[.15,1.6],[.21,1.46],
 const drape=add(new THREE.Mesh(drapeG,inkMat),0,0,0,heroBody);
 const rim=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide})),0,-.03,0,heroBody);rim.scale.set(1.09,1.03,1.09);
 // the face: one white hole in the hood, as in the 2D game
-{const fh=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.27,heroBody);fh.scale.set(.095,.14,.06)}
+const heroFace=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),paperMat),0,1.3,.27,heroBody);heroFace.scale.set(.095,.14,.06);
 // the robe: its hem flaps out behind while the hero moves, and stirs a little when still
 const inkSteps=QSInkSteps({scene,heroBody,inkMat});
 const ROBE={v:0,list:[],add(g){this.list.push({g,b:Float32Array.from(g.attributes.position.array)})}};ROBE.add(drapeG);
 function robeTick(dt,moving,tm){ROBE.v+=((moving?1:0)-ROBE.v)*Math.min(1,dt*5);const v=ROBE.v;for(const R0 of ROBE.list){const p=R0.g.attributes.position,b=R0.b;
   for(let i=0;i<p.count;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2],f=y/1.8,low=Math.pow(Math.max(0,1-f/.85),1.3),a=Math.atan2(x,z),back=z<0?1:.35,fl=(Math.sin(tm*16+a*3-y*6)*.06*v+Math.sin(tm*2.2+a*2)*.012)*low;
     p.setXYZ(i,x*(1+low*.1*v)+fl*Math.sin(a)*.5,y+low*.05*v*(1+Math.sin(tm*16+a*2)*.4),z-low*back*.1*v+fl)}p.needsUpdate=true}}
-{const xm=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.55,depthWrite:false,depthFunc:THREE.GreaterDepth});const xr=add(new THREE.Mesh(drapeG,xm),0,.04,0,heroBody);xr.renderOrder=30;window.__xr=xr}
+{const xm=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.55,depthWrite:false,depthFunc:THREE.GreaterDepth});const xr=add(new THREE.Mesh(drapeG,xm),0,.04,0,heroBody);xr.renderOrder=30;window.__xr=xr;const gr=add(new THREE.Mesh(drapeG,new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide,transparent:true,opacity:.85,depthWrite:false,depthFunc:THREE.AlwaysDepth})),0,-.03,0,heroBody);gr.scale.set(1.14,1.05,1.14);gr.renderOrder=29;gr.visible=false;window.__gr=gr}
 const feet=[-1,1].map(s=>add(box(.13,.06,.2,inkMat),.13*s,.03,0,hero));
 const heroSh=new THREE.Mesh(shG,shadowMat);heroSh.renderOrder=1;scene.add(heroSh);
 
@@ -1285,7 +1286,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  var GRING=new THREE.Mesh(new THREE.RingGeometry(.55,.62,28),new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.5,depthTest:false,side:THREE.DoubleSide}));GRING.rotation.x=-Math.PI/2;GRING.renderOrder=31;GRING.visible=false;scene.add(GRING);
  // tall-grass patches to hide in — the same wind-swept prairie grass, grown thick and over your head
  for(const [an,r] of[[.6,26],[1.9,18],[2.9,27],[3.9,10],[4.8,24],[5.7,15],[.0,17]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r,br=R(2.8,3.6);if(coverAt(x,z))continue;BUSH.push({x,z,r:br});
-   const N=560,im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.7);D2.scale.set(w,R(2.4,3.2)*(1-edge*edge*.5),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
+   const N=560,im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.7);D2.scale.set(w,R(1.7,2.3)*(1-edge*edge*.45),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
  // your darts are stopped by trees too, and firing gives away a bush
  RIV.forEach((I,k)=>setTimeout(()=>toast(I.name,I.line),1800+k*2600));
 }
@@ -1369,7 +1370,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   heroBody.position.y=moving&&!MT.k?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;if(S.rollT&&T-S.rollT<.36)heroBody.rotation.x=(T-S.rollT)/.36*6.283;$('bRoll').classList.toggle('cd',T<(S.rollCd||0));
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
   mountTick(dt,moving,spd);robeTick(dt,moving,t);inkSteps(dt,moving&&!MT.k,(x,z)=>onBridge(x,z)??H(x,z));feet.forEach((f,i)=>{f.visible=moving&&!MT.k;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
-  tgMat.uniforms.uP.value.set(P.x,P.z);uRide.value=MT.k==='steed'?2.6:1.4;if(BRW){const inG=inBush(P.x,P.z);__xr.visible=!inG;if(inG)uRide.value=.55;GRING.visible=inG&&!S.dead;if(inG){GRING.position.set(P.x,P.gy+.06,P.z);GRING.rotation.z+=.02}}tallGrassTick();placeShadow(heroSh,P.x,P.z,MT.k?1.6:.8,MT.k?2.4:1.25);heroSh.position.y=(MT.k?(MT.k==='dolphin'?WATERY:H(P.x,P.z)):P.gy)+.07;
+  tgMat.uniforms.uP.value.set(P.x,P.z);uRide.value=MT.k==='steed'?2.6:1.4;if(BRW){const inG=inBush(P.x,P.z),hid=inG&&T>(S.reveal||0);drape.visible=rim.visible=heroFace.visible=!inG;const xm=__xr.material,df=inG?THREE.AlwaysDepth:THREE.GreaterDepth;if(xm.depthFunc!==df){xm.depthFunc=df;xm.needsUpdate=true}xm.opacity=inG?(hid?.5:.8):.55;__gr.visible=inG&&!S.dead;if(inG)uRide.value=1.1;GRING.visible=false;$('hidtag').hidden=!hid||S.dead}tallGrassTick();placeShadow(heroSh,P.x,P.z,MT.k?1.6:.8,MT.k?2.4:1.25);heroSh.position.y=(MT.k?(MT.k==='dolphin'?WATERY:H(P.x,P.z)):P.gy)+.07;
   for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06}
   for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.2;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
   for(const e of EYES){const b=Math.sin(t*.7+e.ph),near2=Math.hypot(P.x-e.t.x,P.z-e.t.z)<e.t.r*1.5;e.g.scale.y=b>.96||!near2&&b>.2?.08:1;e.g.lookAt(P.x,e.g.position.y,P.z)}
