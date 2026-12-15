@@ -77,6 +77,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hud2{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);pointer-events:none;z-index:4}
 #hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:170px}#hearts svg{width:24px;height:22px}
 #jars{display:flex;gap:2px;margin-top:5px}#jars svg{width:22px;height:22px}
+#bossbar{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 192px);transform:translateX(-50%);width:min(300px,64vw);text-align:center;z-index:6;pointer-events:none}#bossbar[hidden]{display:none}#bossbar b{display:block;font:400 17px "IM Fell English SC",serif;text-shadow:0 0 6px #f3eee2}#bossbar span{display:block;height:10px;border:2px solid var(--ink);border-radius:2px 6px 3px 5px;background:var(--paper);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:#b3261e}
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-6px);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;z-index:12;background:var(--paper);border:2px solid var(--ink);border-radius:4px 10px 5px 9px;padding:6px 16px;box-shadow:3px 4px 0 var(--ink);max-width:80vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font:400 20px "IM Fell English SC",serif}#toast i{font-size:14px;opacity:.8}
 #pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);z-index:4}
@@ -100,6 +101,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
 <div id="hud2"><div id="hearts"></div><div id="jars"></div></div>
 <div id="toast"></div>
+<div id="bossbar" hidden><b></b><span><i></i></span></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <button id="act" hidden></button>
 <button id="colbtn" hidden aria-pressed="false">Colour</button>
@@ -557,7 +559,7 @@ let near=null,dlg=null,snap=false,busy=false;
 function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;const sp=near;
   if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';keys.w=keys.a=keys.s=keys.d=0;for(const g of GATES)if(g.gx===sp.gx)g.open=1;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
-  if(sp.kind==='item'){if(!save[sp.key]){S.cap++;valeSave();renderJars()}save[sp.key]=1;store();const r=RELICS.find(q=>q.key===sp.key);if(r)r.g.visible=false;showBanner('A master jar','one more jar of ink, kept')}
+  if(sp.kind==='item'){if(sp.guard){if(!save[sp.key])relicGot(sp.key)}else{if(!save[sp.key]){S.cap++;valeSave();renderJars()}const r=RELICS.find(q=>q.key===sp.key);if(r)r.g.visible=false;showBanner('A master jar','one more jar of ink, kept')}save[sp.key]=1;store()}
   dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;let lastLabel='';
 spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capital?from=inkwood',lines:[]});
@@ -627,7 +629,7 @@ function renderHearts(){$('hearts').innerHTML=Array.from({length:S.max},(_,i)=>`
 function renderJars(){const J='M7 3h10v3l2 3v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9l2-3z';let h='';for(let i=0;i<S.cap;i++){const f=i<S.jars?1:i===S.jars?Math.min(1,S.ink/1.6):0,y=21-f*12;
   h+=`<svg viewBox="0 0 24 24"><clipPath id="jc${i}"><path d="${J}"/></clipPath><rect x="0" y="${y}" width="24" height="24" fill="#141210" clip-path="url(#jc${i})"/><path d="${J}" fill="none" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`}$('jars').innerHTML=h}
 const kb={x:0,z:0};
-function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
+function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
 function die(){S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
@@ -725,7 +727,7 @@ const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap
 const CRE=[];
 function creatureOK(x,z){return x>X0+3&&x<X1-3&&z>Z0+3&&z<BZ-1&&streamD(x,z)>1.8&&mireE(x,z)>.95&&mainD(x,z)>2.6}
 function spawn(k,x,z){const D0=KINDS[k],g=add(new THREE.Group(),x,H(x,z),z),b=add(new THREE.Group(),0,0,0,g);const e={k,d:D0,g,b,x,z,y:0,hp:D0.hp,r:D0.r,sp:D0.sp,st:D0.k==='stalker'?'still':'idle',t:0,cd:T+R(.5,1.5),ph:R(0,6.28),v:0,ux:0,uz:0,aP:0,dP:99,wa:R(0,6.28),wt:0};
-  if(k==='stalker')e.st='still';D0.build(e);g.rotation.y=R(0,6.28);if(k!=='barkback')g.scale.setScalar(1.2);
+  if(k==='stalker')e.st='still';D0.build(e);g.rotation.y=R(0,6.28);g.scale.setScalar(D0.scale||(k==='barkback'?1:1.2));
   // a paper rim round every ink part, so creatures read against the dark trunks
   const rims=[];b.traverse(o=>{if(o.isMesh&&o.material===inkMat){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)rims.push(o)}});for(const o of rims){const r=new THREE.Mesh(o.geometry,rimMat);r.scale.setScalar(1.14);o.add(r)}const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);e.sh=sh;CRE.push(e);return e}
 function face(e,a,dt,k=8){let r=a-e.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.g.rotation.y+=r*Math.min(1,dt*k)}
@@ -737,10 +739,10 @@ function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
 function hurtE(e,d,from){if(e.dead)return;e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback')toast('A Barkback falls','it leaves a deep pool of ink')}
+function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback')toast('A Barkback falls','it leaves a deep pool of ink');if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
-  for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
+  for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
   const nearGate=Math.min(Math.hypot(P.x-CGX,P.z-60),Math.hypot(P.x-AGX,P.z-60))<26;if(nearGate)return;
   const nest=THK.find(t=>Math.hypot(P.x-t.x,P.z-t.z)<t.r*1.7);const cap=nest?12:9;if(CRE.length>=cap)return;
   let x,z,k;if(nest&&Math.random()<.7){const ks=NEST[nest.n];k=ks[(Math.random()*ks.length)|0];const a=R(0,6.28),r=R(.3,.8)*nest.r;x=nest.x+Math.cos(a)*r;z=nest.z+Math.sin(a)*r;if(Math.hypot(x-P.x,z-P.z)<7)return}
@@ -758,9 +760,67 @@ function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
   for(let i=TELE.length-1;i>=0;i--){const t=TELE[i],f=(T-t.t0)/t.dur;t.fill.scale.setScalar(Math.min(1,f)*t.r);if(f>=1){if(Math.hypot(P.x-t.x,P.z-t.z)<t.r+.2&&JP.y<.9)hurt(t.from,t.dmg,t.eff);if(t.onHit)t.onHit();ringFx(t.x,t.z,t.r,.3);scene.remove(t.g);TELE.splice(i,1)}}
   for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;
     let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3)}
-    if(!done&&Math.hypot(P.x-p.x,P.z-p.z)<p.r+.4&&(!p.grav||p.y<gy+1.6)&&JP.y<1){hurt(p,1,p.sap?'slow':'');done=true}
+    if(!done&&Math.hypot(P.x-p.x,P.z-p.z)<p.r+.4&&(!p.grav||p.y<gy+1.6)&&JP.y<1){hurt(p,p.dmg||1,p.sap?'slow':'');done=true}
     if(done){scene.remove(p.m);PROJ.splice(i,1)}}
   for(let i=SAP.length-1;i>=0;i--){const q=SAP[i],f=(T-q.t0)/6;if(Math.hypot(P.x-q.x,P.z-q.z)<q.r&&JP.y<.2)S.slowT=Math.max(S.slowT,T+.25);q.m.material.opacity=.5*(f>.7?(1-f)/.3:1);if(f>=1){scene.remove(q.m);SAP.splice(i,1)}}}
+// ---------- thicket guardians: the wood's most powerful creatures, asleep on its relics ----------
+const GOT=new Set((VS&&VS.got)||[]);
+const RELIC_IT={heartseed:{n:'The Heartwood Seed',col:0xf2b630,glow:0xffd27a,lines:['A seed of living heartwood, warm as a hand, glowing amber.','You carry one more heart. (+1 heart, everywhere)']},
+ stalkereye:{n:'The Stalker’s Eye',col:0x1fa39a,glow:0x7ff0e0,lines:['A glass eye that never closes. Look through it and you see blows before they land.','One hit in five now glances off you.']},
+ quillcrest:{n:'The Quillfather’s Crest',col:0xd93a2b,glow:0xff9a8a,lines:['A crest of red quills, still sharp, still bright.','Your flick throws one more dart, and every dart bites harder.']}};
+const GUARDS=[{thk:'The Briar Hollow',k:'elderbark',item:'heartseed'},{thk:'The Thornrows',k:'hollowstalker',item:'stalkereye'},{thk:'The Snarl',k:'quillfather',item:'quillcrest'}];
+function bossBar(e){const b=$('bossbar');if(!e){b.hidden=true;return}b.hidden=false;b.querySelector('b').textContent=e.d.n;b.querySelector('i').style.width=Math.max(0,e.hp/e.d.hp*100)+'%'}
+const needleM=new THREE.MeshBasicMaterial({color:INK});
+Object.assign(KINDS,{
+ elderbark:{n:'Old Rootmaw, Elder Barkback',hp:90,r:2.1,sp:2,ink:4.8,grp:[1,1],touch:1,boss:1,scale:2.1,
+  build(e){KINDS.barkback.build(e)},
+  tick(e,dt){const d=e.dP;let walk=0;
+   if(e.st==='rear'){e.b.rotation.x=-.25*Math.min(1,(T-e.t0)/.5);if(T>e.t){e.st='charge';e.t=T+.9;e.la=e.aP}}
+   else if(e.st==='charge'){e.b.rotation.x=.18;step(e,Math.sin(e.la),Math.cos(e.la),10,dt);walk=3;if(T>e.t||e.bumped){e.st='slam';e.t=T+.6;e.b.rotation.x=0;tele(e.x+Math.sin(e.la)*2.4,e.z+Math.cos(e.la)*2.4,5.2,.6,2,'knock',e)}}
+   else if(e.st==='slam'){e.arms.forEach(a=>a.rotation.x=-2.2*Math.sin(Math.min(1,(e.t-T)/.6)*Math.PI));if(T>e.t){e.st='idle';e.cd=T+1.4;S.shake=Math.max(S.shake,.8);ringFx(e.x,e.z,6)}}
+   else if(e.st==='roots'){if(T>e.t){e.st='idle';e.cd=T+1.2}}
+   else if(e.st!=='sleep'){face(e,e.aP,dt,2);if(T>e.cd){const n=e.n=(e.n||0)+1;
+     if(n%3===0){e.st='roots';e.t=T+1.1;for(let i=0;i<6;i++){const a=R(0,6.28),r=i?R(1.5,4):0;tele(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,1.7,.9,1,'',{x:P.x+Math.sin(a)*(r+1),z:P.z+Math.cos(a)*(r+1)})}if(n%6===0)for(let i=0;i<3;i++){const a=R(0,6.28);if(CRE.length<16&&creatureOK(e.x+Math.sin(a)*3,e.z+Math.cos(a)*3))spawn('thornling',e.x+Math.sin(a)*3,e.z+Math.cos(a)*3).aggroT=T+20}}
+     else if(d<11){e.st='rear';e.t0=T;e.t=T+.9}else{step(e,e.ux,e.uz,e.sp,dt);walk=1}}else if(d>3.5){step(e,e.ux,e.uz,e.sp,dt);walk=1}}
+   e.legs.forEach((l,i)=>l.rotation.x=walk?Math.sin(T*5*walk+i*Math.PI)*.5:0);if(e.st!=='slam')e.arms.forEach((a,i)=>a.rotation.x=walk?-Math.sin(T*5*walk+i*Math.PI)*.4:0)}},
+ hollowstalker:{n:'The Hollow Stalker',hp:70,r:1.1,sp:7.5,ink:4.8,grp:[1,1],boss:1,scale:2.2,
+  build(e){KINDS.stalker.build(e)},
+  tick(e,dt){const d=e.dP,o=e.st==='sleep'?0:1;e.open=(e.open||0)+(o-(e.open||0))*Math.min(1,dt*6);
+   e.limbs.forEach((g,i)=>{const {sd,y}=g.userData,q=e.open;g.rotation.z=sd*(.35+(y>2?.4:1.2)*q)+(q>.5&&y<2?Math.sin(T*12+i)*.3:0);g.rotation.x=y>2?-q*(e.st==='strike'?1.6:.6):0});e.eye.visible=true;e.tr.rotation.x=.5*e.open;e.tr.position.y=-.6*e.open;
+   if(e.st==='sleep')return;
+   if(e.st==='fade'){e.g.visible=false;if(T>e.t){const a=Math.atan2(P.fx,P.fz)+Math.PI;e.x=P.x+Math.sin(a)*3.2;e.z=P.z+Math.cos(a)*3.2;if(!creatureOK(e.x,e.z)){e.x=P.x+R(-3,3);e.z=P.z+R(-3,3)}e.g.visible=true;e.st='strike';e.t=T+.55;tele(P.x,P.z,3,.55,2,'',e);inkBurst(e.x,1.5,e.z,14)}}
+   else if(e.st==='strike'){face(e,e.aP,dt,10);if(T>e.t){e.st='hunt';e.cd=T+1.1}}
+   else{if(T>e.cd){const n=e.n=(e.n||0)+1;if(n%3===0){e.st='fade';e.t=T+1.6;inkBurst(e.x,1.5,e.z,18);ringFx(e.x,e.z,2.5)}else if(d<6){e.st='strike';e.t=T+.45;tele(P.x+P.fx*1.2,P.z+P.fz*1.2,2.7,.45,2,'',e)}else step(e,e.ux,e.uz,e.sp,dt)}else if(d>2.5)step(e,e.ux,e.uz,e.sp*.7,dt)}}},
+ quillfather:{n:'The Quillfather',hp:75,r:1.3,sp:3.6,ink:4.8,grp:[1,1],touch:1,boss:1,scale:2.2,
+  build(e){KINDS.quillhog.build(e)},
+  tick(e,dt){if(e.st==='sleep')return;const d=e.dP,needle=()=>{const nm=new THREE.Mesh(new THREE.ConeGeometry(.07,.8,4),needleM);nm.geometry.rotateX(Math.PI/2);return nm};
+   if(e.st==='fan'){e.qs.scale.setScalar(1.3);if(T>e.t){e.v2=(e.v2||0)+1;e.t=T+.35;for(let k=-4;k<=4;k++)shoot(e.x,1,e.z,e.aP+k*.16+(e.v2%2)*.08,14,{mesh:needle(),r:.35,life:1.4});if(e.v2>=3){e.st='idle';e.v2=0;e.cd=T+1.3;e.qs.scale.setScalar(1)}}}
+   else if(e.st==='ring'){e.qs.scale.setScalar(1+(T-e.t0)*1.2);if(T>e.t){for(let k=0;k<28;k++)shoot(e.x,1,e.z,k/28*6.283,11,{mesh:needle(),r:.35,life:1.6});e.st='idle';e.cd=T+1.5;e.qs.scale.setScalar(1);S.shake=.4}}
+   else if(e.st==='roll'){step(e,Math.sin(e.la),Math.cos(e.la),11,dt);e.b.rotation.x+=dt*14;if(T>e.t||e.bumped){e.st='idle';e.cd=T+1.2;e.b.rotation.x=0;ringFx(e.x,e.z,3)}}
+   else{face(e,e.aP,dt);if(T>e.cd){const n=e.n=(e.n||0)+1;if(n%3===0){e.st='ring';e.t0=T;e.t=T+.8}else if(n%3===2&&d<12){e.st='roll';e.t=T+1;e.la=e.aP}else{e.st='fan';e.t=T+.4}}else if(d>9)step(e,e.ux,e.uz,e.sp,dt);else if(d<5)step(e,-e.ux,-e.uz,e.sp,dt)}}}
+});
+Object.assign(TIPS,{elderbark:'it was asleep on something that glows',hollowstalker:'it vanishes, then strikes from behind',quillfather:'its quills fill the air'});
+// a stone plinth in each thicket's heart, with the relic on it
+const GPED=[];
+for(const G of GUARDS){const t=THK.find(q=>q.n===G.thk),x=t.x-Math.cos(t.gap)*3.5,z=t.z-Math.sin(t.gap)*3.5,y=H(x,z),I=RELIC_IT[G.item];
+  add(texBox(1.2,1,1.2,stoneT,.6,.4),x,y+.5,z);add(box(1.4,.12,1.4,inkMat),x,y+1.04,z);circl(x,z,.85);
+  const g=add(new THREE.Group(),x,y+1.6,z);if(G.item==='heartseed'){add(new THREE.Mesh(new THREE.SphereGeometry(.26,14,10),new THREE.MeshBasicMaterial({color:I.col})),0,0,0,g).scale.set(1,1.3,1);add(new THREE.Mesh(new THREE.ConeGeometry(.08,.3,6),inkMat),0,.38,0,g)}
+  else if(G.item==='stalkereye'){add(new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshBasicMaterial({color:I.col})),0,0,0,g);add(new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),inkMat),0,0,.2,g).scale.set(.5,1,.5)}
+  else{for(let k=-3;k<=3;k++){const q=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.75,5),new THREE.MeshBasicMaterial({color:I.col})),k*.08,.25,0,g);q.rotation.z=k*.22}add(new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),inkMat),0,-.08,0,g)}
+  const glo=add(new THREE.Mesh(new THREE.CircleGeometry(.9,28),new THREE.MeshBasicMaterial({color:I.glow,transparent:true,opacity:.35,depthWrite:false})),x,y+1.6,z);
+  GPED.push({G,g,glo,x,z,t});if(save['took_'+G.item]){g.visible=false;glo.visible=false}
+  spots.push({x,z:z+1.4,r:1.9,kind:'item',key:'took_'+G.item,guard:G.item,name:I.n,lines:I.lines})}
+const ZZ=tex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#141210';c.font='italic 700 46px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('z',w/2,h/2)});
+function guardianTick(dt){for(const p of GPED){p.g.rotation.y+=dt;const y=H(p.x,p.z)+1.6+Math.sin(T*2)*.08;p.g.position.y=y;p.glo.position.y=y;p.glo.material.opacity=.25+.15*Math.sin(T*3);p.glo.lookAt(camera.position)}
+  for(const G of GUARDS){if(save['beat_'+G.item])continue;let e=CRE.find(q=>q.guardOf===G.item);const t=THK.find(q=>q.n===G.thk);
+    if(!e){if(Math.hypot(P.x-t.x,P.z-t.z)>60)continue;e=spawn(G.k,t.x,t.z);e.guardOf=G.item;e.st='sleep';e.g.rotation.y=t.gap+Math.PI/2}
+    const inside=Math.hypot(P.x-t.x,P.z-t.z)<t.r*.8;
+    if(e.st==='sleep'){e.g.visible=true;if(Math.random()<dt*1.2){const zm=add(new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({map:ZZ,transparent:true,depthWrite:false})),e.x+R(-.5,.5),H(e.x,e.z)+e.d.scale*2.4,e.z);const t0=T;FX.push(()=>{const f=(T-t0)/2;zm.position.y+=.015;zm.material.opacity=1-f;zm.lookAt(camera.position);if(f>=1){scene.remove(zm);return true}})}
+      if(inside||e.hitT){e.st='idle';e.cd=T+1.2;toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
+    else{e.aggroT=T+999;if(Math.hypot(P.x-t.x,P.z-t.z)>t.r*2.3){e.leash=(e.leash||0)+dt;if(e.leash>4){e.x=t.x;e.z=t.z;e.hp=e.d.hp;e.st='sleep';e.hitT=0;e.leash=0}}else e.leash=0}}
+  const boss=CRE.find(e=>e.guardOf&&e.st!=='sleep'&&e.dP<40);bossBar(boss||null)}
+function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=JSON.parse(localStorage.getItem(VALEK)||'null')||{max:S.max,cap:S.cap,jars:S.jars,ink:S.ink,papers:[],pigs:{},PW};o.got=[...new Set([...(o.got||[]),it])];if(it==='heartseed'){S.max=Math.min(12,S.max+1);o.max=S.max;S.hp=S.max;renderHearts()}localStorage.setItem(VALEK,JSON.stringify(o))}catch(_){}
+  const p=GPED.find(q=>q.G.item===it);if(p){p.g.visible=false;p.glo.visible=false}showBanner(RELIC_IT[it].n,'a relic of Inkwood')}
 // soak: stand in a fallen creature's ink to draw it into your jars
 let soaking=false;
 function poolsTick(dt){soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12;
@@ -774,7 +834,7 @@ function poolsTick(dt){soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=
 const DARTS=[];const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);
 function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(d<bd&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a)}return{a,tg}}
-function flickNow(){S.cd=.26;const {a:a0}=aimDir(15),n=Math.min(2,PW.black|0)+1;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.6,d:1})}}
+function flickNow(){S.cd=.26;const {a:a0}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.6,d:cr?1.5:1})}}
 function rocket(a,tg,d){const m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:1.8})}
 const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,
@@ -808,7 +868,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
  const b=$('bFlick');const dn=e=>{e.preventDefault();e.stopPropagation();flickHeld=true;b.classList.add('on')},up=()=>{flickHeld=false;b.classList.remove('on')};b.addEventListener('pointerdown',dn);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,up);
  addEventListener('keydown',e=>{const k={'1':'red','2':'yellow','3':'blue'}[e.key];if(k)cast(k)})}
 renderHearts();renderJars();
-function combatTick(dt){T+=dt;if(!started)return;spawner(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
+function combatTick(dt){T+=dt;if(!started)return;spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
   S.inv=Math.max(0,S.inv-dt);heroBody.visible=S.inv<=0||Math.sin(T*40)>-.3;S.shake=Math.max(0,S.shake-dt*1.6);
   if(Math.random()<dt*6)renderJars()}
@@ -837,7 +897,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   // walls thin out when you're close behind them
   const fo=P.z>WALLZ-13?.22:1;for(const m of wallFade){const tgt=m.__min?Math.max(fo,m.__min):fo;m.opacity+=(tgt-m.opacity)*Math.min(1,dt*6)}
   // nearest thing to talk to or use
-  let best=null,bd=1e9;for(const s of spots){if(s.kind==='item'&&save[s.key])continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
+  let best=null,bd=1e9;for(const s of spots){if(s.kind==='item'&&save[s.key])continue;if(s.guard&&!save['beat_'+s.guard])continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
   near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name.split(',')[0]:near.kind==='exit'?'Open · '+near.name:near.kind==='item'?'Take · '+near.name:near.name):'';
   if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
   if(dlg&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
@@ -853,7 +913,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 applyColour(0);requestAnimationFrame(frame);
 if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 </body>
