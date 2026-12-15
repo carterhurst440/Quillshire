@@ -1590,7 +1590,15 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,brk:3.5,over:false,inBoss:false
   this.left=6+n*3;this.cap=Math.min(16,4+n);this.next=T+1;showBanner('Round '+n,n===1?'the page fills with ink':n<ARCK.length?'new: '+CR[ARCK[n]].n:'they keep coming')},
  kill(e){if(e.boss)return;this.score+=Math.round(CR[e.k].hp*12*(1+this.round*.3));this.hud()},
  bossDown(){this.inBoss=false;this.score+=1500*(1+(this.round/5-1)/2);heal(2);this.hud();setTimeout(()=>goTo(()=>{P.x=AX;P.z=AZ+8;P.fx=0;P.fz=-1;bossReset()},'Round '+this.round+' cleared','back to the ring'),2600);this.brk=7},
- tick(dt){if(this.over||leaving)return;
+ HZ:[],hz:0,
+ hazard(dt){for(let i=this.HZ.length-1;i>=0;i--){const h=this.HZ[i];h.t+=dt;const f=Math.min(1,h.t/h.dur);h.fill.scale.setScalar(Math.max(.01,f*h.r));
+   if(f>=1){scene.remove(h.g);this.HZ.splice(i,1);if(Math.hypot(P.x-h.x,P.z-h.z)<h.r+.2&&P.h<.9)hurt();splat(h.x,.4,h.z,18,1.3);ring(h.x,h.z,h.r,'#141210',.4);S.shake=Math.max(S.shake||0,.22);
+    const col=add(new THREE.Mesh(new THREE.CylinderGeometry(h.r*.35,h.r*.6,1,14,1,true),inkMat),h.x,0,h.z);let t=0;const gz=()=>{t+=.016;const k=t<.1?t/.1:Math.max(0,1-(t-.1)/.35);col.scale.set(1,k*3.6+.01,1);col.position.y=k*1.8;if(t<.45)requestAnimationFrame(gz);else scene.remove(col)};gz()}}
+  if(this.inBoss||this.round<3||T<this.hz||leaving)return;this.hz=T+Math.max(2,7.5-this.round*.28);if(!this.hzTold){this.hzTold=1;toast('The furrows stir','ink bursts where red rings bloom · jump or move')}
+  const n=Math.min(4,1+(this.round/4|0));for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;const l=Math.hypot(x-AX,z-AZ);if(l>AR-1){x=AX+(x-AX)/l*(AR-1);z=AZ+(z-AZ)/l*(AR-1)}const r=R(1.7,2.4);
+   const g=add(new THREE.Group(),x,.07,z);g.rotation.x=-Math.PI/2;const e2=add(new THREE.Mesh(new THREE.RingGeometry(.94,1,40),new THREE.MeshBasicMaterial({color:0xb3261e,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false})),0,0,0,g);e2.scale.setScalar(r);
+   const fill=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})),0,0,.01,g);this.HZ.push({g,fill,x,z,r,t:0,dur:Math.max(.75,1.25-this.round*.02)})}},
+ tick(dt){if(this.over||leaving)return;this.hazard(dt);
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0)this.start(this.round+1);return}
   if(this.inBoss)return;const live=enemies.filter(e=>!e.dead).length;
   if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.3,.9-this.round*.035);const pool=ARCK.slice(0,Math.min(ARCK.length,this.round+1));const e=spawnNear(pool[(Math.random()*pool.length)|0]);if(e)for(const q of enemies)if(!q.arcS){q.arcS=1;q.hp*=this.hp;q.max=q.hp;q.sp*=this.spd}this.left--}
