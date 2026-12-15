@@ -1133,7 +1133,7 @@ function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=
   const p=GPED.find(q=>q.G.item===it);if(p){p.g.visible=false;p.glo.visible=false}showBanner(RELIC_IT[it].n,'a relic of Inkwood')}
 // soak: stand in a fallen creature's ink to draw it into your jars
 let soaking=false;
-function poolsTick(dt){soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.45||q.amt<=0)continue;const take=Math.min(q.amt,dt*.9);q.amt-=take;o.ink+=take;while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}
+function poolsTick(dt){if(typeof wellsTick==='function')wellsTick(dt);soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.45||q.amt<=0)continue;const take=Math.min(q.amt,dt*.9);q.amt-=take;o.ink+=take;while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}
   const life=Math.min(1,q.amt/q.a0)*Math.min(1,(12-age)/3),rad=q.r*Math.sqrt(Math.max(.05,life));
   if(!done&&!S.dead&&Math.hypot(P.x-q.x,P.z-q.z)<rad+.45&&JP.y<.3&&MT.k!=='eagle'){const take=Math.min(q.amt,dt*.9);q.amt-=take;S.ink+=take;soaking=sk=true;
     if(sips.length<140)for(let k=0;k<4;k++)if(Math.random()<dt*30){const a=R(0,6.28),rr=rad*R(.75,1.4),x=q.x+Math.cos(a)*rr,z=q.z+Math.sin(a)*rr,y=H(x,z)+.12;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}
@@ -1141,7 +1141,7 @@ function poolsTick(dt){soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=
   shapePud(q,sk,rad);q.m.material.opacity=.92*Math.min(1,(12-age)/2);q.drops.forEach(dm=>dm.scale.setScalar(Math.max(0,life)));
   if(done){scene.remove(q.m);q.m.geometry.dispose();q.drops.forEach(dm=>scene.remove(dm));POOLS.splice(i,1)}}
   sipsTick(dt);
-  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;toast('A jar fills with ink','spend it on an upgrade in the Vale');valeSave()}else{S.ink=1.6;if(T>S.fullSaid){S.fullSaid=T+14;toast('Your jars are full','spend them in the Vale, or find a master jar')}}}
+  if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;if(!ARC)toast('A jar fills with ink','spend it on an upgrade in the Vale');valeSave()}else{S.ink=1.6;if(T>S.fullSaid&&!ARC){S.fullSaid=T+14;toast('Your jars are full','spend them in the Vale, or find a master jar')}}}
   if(Math.random()<dt*.5)valeSave()}
 // ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
 const DARTS=[];const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);
@@ -1398,7 +1398,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:0,grp:[1,1],
     if(e.PW.blue>0&&e.hp<e.max&&T>e.cds.blue){e.cds.blue=T+pow().SPCD.blue[e.PW.blue-1];e.hp=Math.min(e.max,e.hp+(e.PW.blue>=2?2:1));ringFx(e.x,e.z,1.6,.4);inkBurst(e.x,H(e.x,e.z)+1,e.z,10)}
     let mx=0,mz=0,sp=6.4*(window.wadeAt&&wadeAt(e.x,e.z)?.62:1);
     // go for ink when nobody's close
-    const dry=e.jars*1.6+e.ink<FLICKINK;const pool=POOLS.filter(q=>q.amt>.1).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];const pd=pool?Math.hypot(pool.x-e.x,pool.z-e.z):99;const thr=tg?Math.hypot(tg.x-e.x,tg.z-e.z):99;
+    const dry=e.jars*1.6+e.ink<FLICKINK*3;const pool=[...POOLS.filter(q=>q.amt>.1),...(e.jars<3?IWELLS:[])].sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];const pd=pool?Math.hypot(pool.x-e.x,pool.z-e.z):99;const thr=tg?Math.hypot(tg.x-e.x,tg.z-e.z):99;
     if(pool&&(dry&&pd<45||e.jars<3&&pd<16&&(thr>9||!tg))){const dx=pool.x-e.x,dz=pool.z-e.z,l=Math.hypot(dx,dz)||1;if(l>.5){mx=dx/l;mz=dz/l}}
     else if(tg){const dx=tg.x-e.x,dz=tg.z-e.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;if(T>e.sw){e.sw=T+R(.7,2);e.str=(Math.random()<.5?-1:1)*R(.5,1)}
       const lo=I.range[0],hi=I.range[1],rad=d>hi?1:d<lo?-1:0;mx=ux*rad-uz*e.str;mz=uz*rad+ux*e.str;face(e,Math.atan2(dx,dz),dt,10);
@@ -1484,6 +1484,22 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  // your darts are stopped by trees too, and firing gives away a bush
  setTimeout(()=>toast('Three rivals, your rules','they soak ink, buy upgrades and slide just like you'),1800);
 }
+// ---- ink wells: stand at one to refill your jars (rivals use them too) ----
+const IWELLS=[];
+if(ARC){const spots=ARC.pvp?[[20,-2],[-14,0],[29,-45],[8,34]]:[[0,-7],[5,8]];
+ const wm=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uT;uniform vec3 uInk;uniform vec3 uPaper;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q),a=atan(q.y,q.x);float sw=step(abs(fract(r*3.5-uT*.5+a*.32)-.5),.05)*step(r,.85);gl_FragColor=vec4(mix(uInk,uPaper,sw*.8),1.);}`});
+ for(const [dx,dz] of spots){const x=ARENA.x+dx,z=ARENA.z+dz,y=H(x,z);const g=add(new THREE.Group(),x,y,z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.4,.75,24,1,true),hatchMat),0,.37,0,g);add(new THREE.Mesh(new THREE.CylinderGeometry(1.32,1.48,.8,24,1,true),outMat),0,.37,0,g);
+  const rim=add(new THREE.Mesh(new THREE.TorusGeometry(1.3,.16,8,28),hatchMat),0,.76,0,g);rim.rotation.x=Math.PI/2;const ro=add(new THREE.Mesh(rim.geometry,outMat),0,.76,0,g);ro.rotation.x=Math.PI/2;ro.scale.setScalar(1.08);
+  const ink=add(new THREE.Mesh(new THREE.CircleGeometry(1.18,32),wm),0,.62,0,g);ink.rotation.x=-Math.PI/2;
+  // a little quill post so you can spot one from afar
+  add(box(.08,2.2,.08,inkMat),1.25,1.1,0,g);const flag=add(new THREE.Mesh(new THREE.ConeGeometry(.22,.7,4),inkMat),1.25,2.4,0,g);flag.rotation.z=Math.PI;
+  circl(x,z,1.35,{top:.85});IWELLS.push({x,z,g})}}
+function wellsTick(dt){if(!IWELLS.length)return;for(const w of IWELLS){
+  if(!S.dead&&Math.hypot(P.x-w.x,P.z-w.z)<2.7){const room=S.cap*1.6-(S.jars*1.6+S.ink);if(room>.01){const take=Math.min(room,dt*1.1);S.ink+=take;renderJars();
+    if(sips.length<140&&Math.random()<dt*40){const a=R(0,6.28),rr=R(.2,1),x=w.x+Math.cos(a)*rr,z=w.z+Math.sin(a)*rr,y=H(x,z)+.7;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}}}
+  if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-w.x,o.z-w.z)>2.7)continue;const room=3*1.6-(o.jars*1.6+o.ink);if(room>0){o.ink+=Math.min(room,dt*1.1);while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}}}}
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*(ARR+1),z=ARENA.z+Math.cos(a)*(ARR+1);pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
 function renderUp(){advSync()}
 // ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
