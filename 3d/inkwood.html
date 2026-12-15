@@ -317,7 +317,7 @@ const gridAt=(G,x,z)=>{const fx=Math.max(0,Math.min(GW-1.001,x-X0)),fz=Math.max(
 const trailD=(x,z)=>gridAt(TD,x,z),mainD=(x,z)=>gridAt(TDM,x,z);
 const THK=[{x:-136,z:-56,r:14,n:'The Briar Hollow',gap:0},{x:-96,z:-142,r:13,n:'The Thornrows',gap:.8},{x:-140,z:4,r:11,n:'The Snarl',gap:-.4}];
 const PVPA=/[?&]arcade=1/.test(location.search)&&/[?&]pvp=1/.test(location.search);const ARENA={x:222,z:-76,r:PVPA?74:46};
-function hRaw(x,z){let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
+function hRaw(x,z){if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);return .6+.25*Math.sin(x*.07)*Math.cos(z*.06)+5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
   // the prairie rolls in long, low swells; the meadows are gentler than the woods
   {const p=sstep(140,168,x);h=h*(1-p*.75)+p*(1.2+1.6*Math.sin(x*.025+1)*Math.sin(z*.03)+.5*Math.sin(x*.07-z*.05));const ar=Math.hypot(x-ARENA.x,z-ARENA.z);h=h*sstep(ARENA.r*.5,ARENA.r,ar)+.6*(1-sstep(ARENA.r*.5,ARENA.r,ar));if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);h+=5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}}
   h=h*(.35+.65*sstep(2,7.5,trailD(x,z)));
@@ -530,27 +530,20 @@ function sycamore(x,z,s=1){const y=H(x,z)-.2,h=RS(15,21)*s,rb=RS(.45,.62)*s;D.po
   shadowAt(x,z,3.2*s,5.5*s);circl(x,z,.75*s);SYC.push({x,z})}
 // arcade: the prairie ring becomes a sycamore glade — a wall of tall trees round the edge, a few to dodge round inside
 var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?64:22;
-if(ARCQ){for(let k=0;k<(PVPQ?58:26);k++){const an=k/(PVPQ?58:26)*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
+if(ARCQ){if(PVPQ)for(let k=0;k<74;k++){const an=k/74*6.283+RS(-.05,.05),r=RS(ARR+11,ARR+19);if(Math.cos(an)>.35)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.1,1.4))}
+for(let k=0;k<(PVPQ?58:26);k++){const an=k/(PVPQ?58:26)*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
  if(PVPQ){for(const [an,r] of[[1.2,29],[2.3,21],[3.4,31],[4.4,18],[5.4,27],[.2,12],[2.8,39],[5.0,39],[3.9,40]]){if(Math.cos(an)*r>6)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1,1.2))}
   // boulders to duck behind
-  for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-4,48,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95)}
+  for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-4,48,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95,{top:s*1.15})}
   // ---- regions of the big brawl ground ----
   // the wood thicket (north-west): a close stand of sycamores with brush between
   for(const [dx,dz,s] of[[-40,-40,1.2],[-46,-33,1.1],[-34,-47,1.25],[-49,-46,1.15],[-37,-30,1],[-44,-52,1.1],[-30,-38,1.05],[-52,-38,1.2],[-41,-46,.95],[-27,-46,1],[-55,-28,1.1],[-33,-55,1.1]]){const x=ARENA.x+dx+RS(-.6,.6),z=ARENA.z+dz+RS(-.6,.6);sycamore(x,z,s)}
-  for(const [dx,dz,s] of[[-38,-36,1.2],[-45,-41,1],[-31,-43,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.7,RS(0,6));circl(x,z,s*.9)}
+  for(const [dx,dz,s] of[[-38,-36,1.2],[-45,-41,1],[-31,-43,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.7,RS(0,6));circl(x,z,s*.9,{top:s*1.0})}
   // the hill (north-east): rocks on its flanks and a lone tree on top
-  sycamore(ARENA.x+38,ARENA.z-38,1.35);for(const [dx,dz,s] of[[26,-30,1.6],[46,-26,1.4],[30,-50,1.5],[50,-44,1.3],[36,-24,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95)}
-  // the farm (south-west): fenced crop rows tall enough to hide in, a scarecrow and a shed
-  {const FX0=ARENA.x-54,FX1=ARENA.x-26,FZ0=ARENA.z+18,FZ1=ARENA.z+36;window.FARM={x0:FX0,x1:FX1,z0:FZ0,z1:FZ1};
-   const post=(x,z)=>{const m=add(box(.22,1.3,.22,plankMat),x,H(x,z)+.55,z);add(box(.3,1.4,.3,outMat),x,H(x,z)+.55,z)};
-   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);for(const y of[.55,1.0]){const r=add(box(.1,.12,L,plankMat),(x0+x1)/2,H((x0+x1)/2,(z0+z1)/2)+y,(z0+z1)/2);r.rotation.y=a}};
-   const fence=(x0,z0,x1,z1,gap)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/3);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(gap&&Math.abs(t-gap)<.12)continue;post(x,z);if(i<n){const t2=(i+1)/n;if(gap&&Math.abs(t2-gap)<.12)continue;rail(x,z,x0+(x1-x0)*t2,z0+(z1-z0)*t2)}}};
-   fence(FX0-1,FZ0-1,FX1+1,FZ0-1,.5);fence(FX1+1,FZ0-1,FX1+1,FZ1+1,.6);fence(FX0-1,FZ1+1,FX1+1,FZ1+1,.3);fence(FX0-1,FZ0-1,FX0-1,FZ1+1,.45);
-   {const x=ARENA.x-40,z=ARENA.z+27;add(box(.18,2.6,.18,plankMat),x,H(x,z)+1.2,z);const arm=add(box(2,.16,.16,plankMat),x,H(x,z)+1.9,z);const hd=add(new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),paperMat),x,H(x,z)+2.55,z);add(new THREE.Mesh(new THREE.ConeGeometry(.55,.6,10),inkMat),x,H(x,z)+3,z);add(new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.06,14),inkMat),x,H(x,z)+2.72,z);circl(x,z,.4)}
-   {const x=ARENA.x-22,z=ARENA.z+44,w=6,d=4.5;add(box(w,3,d,plankMat),x,H(x,z)+1.5,z);add(box(w+.15,3.1,d+.15,outMat),x,H(x,z)+1.5,z);const rf=add(new THREE.Mesh(new THREE.CylinderGeometry(.01,d*.8,2,4,1),hatchMat),x,H(x,z)+4,z);rf.rotation.y=Math.PI/4;rf.scale.set(w/d*1.05,1,1.05);add(box(1.3,2,.1,inkMat),x,H(x,z)+1,z+d/2+.06);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)circl(x+i*w/3,z+j*d/3,1.3)}}
+  sycamore(ARENA.x+38,ARENA.z-38,1.35);for(const [dx,dz,s] of[[26,-30,1.6],[46,-26,1.4],[30,-50,1.5],[50,-44,1.3],[36,-24,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95,{top:s*1.15})}
   // a fallen sycamore log
   {const x=ARENA.x-14,z=ARENA.z+30,a=.5,L=8;const lg=add(new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,L,14),sycT?new THREE.MeshBasicMaterial({map:sycT}):hatchMat),x,H(x,z)+.5,z);lg.rotation.set(0,a,Math.PI/2);const lo=add(new THREE.Mesh(lg.geometry,outMat),x,H(x,z)+.5,z);lo.rotation.copy(lg.rotation);lo.scale.setScalar(1.06);
-   for(let k=-3;k<=3;k++)circl(x+Math.cos(a)*k*1.15,z-Math.sin(a)*k*1.15,.75)}
+   for(let k=-3;k<=3;k++)circl(x+Math.cos(a)*k*1.15,z-Math.sin(a)*k*1.15,.75,{top:1.15})}
   // the pond: clear blue water you can't cross (darts fly over), lily pads, a creek running out west, flowers on the banks
   const inBushQ=(x,z)=>[[.55,31,6],[2.0,25,5.5],[3.0,34,6.5],[4.05,14,4.5],[4.95,31,6],[5.85,21,5],[1.2,8,3.6],[3.7,30,5],[1.65,38,5]].some(([an,r,br])=>Math.hypot(ARENA.x+Math.sin(an)*r-x,ARENA.z+Math.cos(an)*r-z)<br+.5),coverQ=(x,z)=>{const L=CG.get(cgk(x,z));return !!L&&L.some(c=>!c.water&&Math.hypot(c.x-x,c.z-z)<c.r+.3)};
   {const PX=ARENA.x+6,PZ=ARENA.z-12,RX=7.5,RZ=5;window.POND={x:PX,z:PZ,rx:RX,rz:RZ};window.wadeAt=(x,z)=>((x-PX)/RX)**2+((z-PZ)/RZ)**2<.92||!!window.CKS&&CKS.some(c=>Math.hypot(c.x-x,c.z-z)<c.w-.25);const pk=a=>1+Math.sin(a*3+1)*.07+Math.sin(a*5)*.04;const sh=new THREE.Shape();for(let i=0;i<=64;i++){const a=i/64*6.283,k=pk(a);const px=Math.sin(a)*RX*k,pz=Math.cos(a)*RZ*k;i?sh.lineTo(px,-pz):sh.moveTo(px,-pz)}
@@ -627,7 +620,7 @@ const tgMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:{value:ne
  fragmentShader:`uniform vec3 uInk;uniform float uCol;varying float vH;void main(){gl_FragColor=vec4(mix(uInk,mix(vec3(.42,.5,.22),vec3(.86,.78,.42),vH),uCol),1.);}`});
 const tgMesh=new THREE.InstancedMesh(tgGeo,tgMat,TGN);tgMesh.count=0;tgMesh.frustumCulled=false;scene.add(tgMesh);
 const hash2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
-const tgOK=(x,z)=>{if(ARCQ&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR+3)return false;const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return false;if(trailD(x,z)<1.7||streamD(x,z)<2.2||mireE(x,z)<1.1)return false;const n=Math.sin(x*.07+1)*Math.sin(z*.06)+.5*Math.sin(x*.19-z*.13);return n>(k==='prairie'?-.75:-.35)};
+const tgOK=(x,z)=>{if(PVPA)return false;if(ARCQ&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR+3)return false;const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return false;if(trailD(x,z)<1.7||streamD(x,z)<2.2||mireE(x,z)<1.1)return false;const n=Math.sin(x*.07+1)*Math.sin(z*.06)+.5*Math.sin(x*.19-z*.13);return n>(k==='prairie'?-.75:-.35)};
 let tgCX=1e9,tgCZ=1e9;
 function tallGrassTick(){if(Math.hypot(P.x-tgCX,P.z-tgCZ)<3)return;tgCX=P.x;tgCZ=P.z;let n=0;const R0=31,cx=Math.round(P.x),cz=Math.round(P.z);
   for(let iz=-R0;iz<=R0;iz++)for(let ix=-R0;ix<=R0;ix++){if(ix*ix+iz*iz>R0*R0)continue;const gx=cx+ix,gz=cz+iz;if(!tgOK(gx,gz))continue;
@@ -646,6 +639,10 @@ function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.Insta
 inst(shG,shadowMat,shM,1);
 {const g=new THREE.CylinderGeometry(.7,1,1,10);g.translate(0,.5,0);inst(g,sycM,sycTrunkM);const lg=new THREE.CylinderGeometry(.5,1,1,7);lg.translate(0,.5,0);inst(lg,sycM,sycLimbM)}
 
+// the brawl is its own walled-in ground: clear away every bit of the forest outside the ring
+if(PVPA){const keep=new Set();const A=ARENA,lim=ARR+18;const v=new THREE.Vector3(),M4=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);
+ for(const o of [...scene.children]){if(o.userData.keep||o.isLight||o.isCamera)continue;if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);v.setFromMatrixPosition(M4);if(Math.hypot(v.x-A.x,v.z-A.z)>lim)o.setMatrixAt(i,Z)}o.instanceMatrix.needsUpdate=true;continue}
+  const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())continue;const c=b.getCenter(v),sz=b.getSize(new THREE.Vector3());if(sz.x>400)continue;/* the ground itself */if(Math.hypot(c.x-A.x,c.z-A.z)>lim||Math.max(sz.x,sz.z)>A.r*2.6)o.visible=false}}
 // ---------- hero ----------
 const hero=add(new THREE.Group(),0,0,6);const heroBody=add(new THREE.Group(),0,0,0,hero);
 const drapeG=(()=>{const H=1.8,pts=[[.001,1.86],[.07,1.74],[.15,1.6],[.21,1.46],[.26,1.3],[.3,1.14],[.33,.98],[.37,.78],[.42,.55],[.47,.3],[.51,.1],[.52,.03],[.001,0]].reverse().map(([r,y])=>new THREE.Vector2(r,y));
@@ -740,7 +737,7 @@ drawWood(wbase.getContext('2d'),1360);
 
 // ---------- loop ----------
 function collide(o,rad){const ox=o.x,oz=o.z;
-  const L=CG.get(cgk(o.x,o.z));if(L)for(const c of L){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
+  const L=CG.get(cgk(o.x,o.z));if(L)for(const c of L){if(c.top!=null&&P.gy+JP.y-H(c.x,c.z)>=c.top-.3)continue;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<rad&&d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}}
   const bad=(x,z)=>mireE(x,z)<.86||x<X0+2||x>X1-2||z<Z0+2||z>BZ||streamD(x,z)<1.75&&onBridge(x,z)==null||(onBridge(x,z)!=null&&streamD(x,z)<2.6&&Math.abs(-(x-BR.x)*BR.dz+(z-BR.z)*BR.dx)>BR.W-.35);
   if(bad(o.x,o.z)){if(!bad(o.x,oz))o.z=oz;else if(!bad(ox,o.z))o.x=ox;else{o.x=ox;o.z=oz}}}
@@ -1317,7 +1314,7 @@ KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
     if(I.type==='rusher'&&T>e.dashCd&&d<10&&d>3){e.dashCd=T+R(2.6,3.6);e.dashT=T+.32;ringFx(e.x,e.z,1.2,.3)}
     if(T<e.dashT){mx=ux;mz=uz;sp=17}
     if(e.dodge>T){mx=-uz*e.str*1.6;mz=ux*e.str*1.6;sp*=1.5}
-    if(e.wind)sp*=.35;
+    if(e.wind)sp*=.35;if(BUSH.some(b=>b.bramble&&Math.hypot(b.x-e.x,b.z-e.z)<b.r))sp*=.55;
     step(e,mx,mz,sp,dt);const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1);e.str*=-1}
     face(e,Math.atan2(dx,dz),dt,10);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3);
     // shots: a visible wind-up (sash flares, the sniper draws an aim line), then release
@@ -1386,11 +1383,23 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  for(const [an,r,br] of[[.55,31,6],[2.0,25,5.5],[3.0,34,6.5],[4.05,14,4.5],[4.95,31,6],[5.85,21,5],[1.2,8,3.6],[3.7,30,5],[1.65,38,5]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
  // more patches out in the wider ground, and brush in the thicket
  for(const [dx,dz,br] of[[52,8,5.5],[40,38,6],[8,-54,5],[-36,-36,3.4],[-46,-47,3],[-28,-50,2.8],[56,-10,4],[20,56,4.5]]){const x=ARENA.x+dx,z=ARENA.z+dz;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
- // the farm's crops: tall rows you can hide in, like the grass
- if(window.FARM){const F=FARM;BUSH.push({rect:[F.x0,F.x1,F.z0,F.z1],x:(F.x0+F.x1)/2,z:(F.z0+F.z1)/2,r:4});const pts=[];for(let z=F.z0+.6;z<F.z1;z+=1.5)for(let x=F.x0+.3;x<F.x1;x+=.32)pts.push([x+R(-.08,.08),z+R(-.15,.15)]);
-  const im=new THREE.InstancedMesh(tgGeo,tgMat,pts.length*2),D2=new THREE.Object3D();let k=0;for(const [x,z] of pts)for(let j=0;j<2;j++){D2.position.set(x+R(-.1,.1),H(x,z)-.05,z+R(-.12,.12));D2.rotation.set(R(-.06,.06),R(0,6),R(-.06,.06));const w=R(1.4,2);D2.scale.set(w,R(2.1,2.6),w);D2.updateMatrix();im.setMatrixAt(k++,D2.matrix)}im.frustumCulled=false;scene.add(im);
-  // furrows between the rows
-  for(let z=F.z0+1.35;z<F.z1;z+=1.5){const f=add(new THREE.Mesh(new THREE.PlaneGeometry(F.x1-F.x0,.35),new THREE.MeshBasicMaterial({color:0x6a6156,transparent:true,opacity:.35,depthWrite:false})),(F.x0+F.x1)/2,H((F.x0+F.x1)/2,z)+.04,z);f.rotation.x=-Math.PI/2}}
+ // the bramble thicket (south-west): low thorny tangles you can crawl into — they hide you like grass, but drag at you
+ const brMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uCol:U.uCol},vertexShader:`varying vec3 vW;varying float vH;attribute float aH;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vH=aH;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uCol;varying vec3 vW;varying float vH;void main(){vec2 p=vW.xz*1.6;float a=sin(p.x*1.7+sin(p.y*2.3))*cos(p.y*1.9+sin(p.x*1.3));float b=sin(p.x*2.9-p.y*1.1+cos(p.y*3.1));
+   float ln=max(smoothstep(.13,.02,abs(a)),smoothstep(.1,.02,abs(b)));float th=step(.82,fract(p.x*3.+p.y*2.))*step(.86,fract(p.y*3.7-p.x))*.9;float ink=max(max(ln,th),smoothstep(.45,0.,vH)*.6);
+   vec3 pap=mix(vec3(.93,.91,.86),vec3(.46,.55,.33),uCol),ik=mix(vec3(.075,.07,.065),vec3(.2,.14,.12),uCol*.7);gl_FragColor=vec4(mix(pap,ik,clamp(ink,0.,1.)),1.);}`});
+ function bramblePatch(x,z,br){const ph=R(0,9),hgt=1.15,N=56,sh=new THREE.Shape();for(let i=0;i<N;i++){const a=i/N*6.283,e=1+Math.sin(a*4+ph)*.11+Math.sin(a*9+ph*2)*.06;const px=Math.sin(a)*br*e,pz=Math.cos(a)*br*e;i?sh.lineTo(px,-pz):sh.moveTo(px,-pz)}
+   const g=new THREE.ExtrudeGeometry(sh,{depth:hgt,bevelEnabled:true,bevelThickness:.25,bevelSize:.35,bevelSegments:2,curveSegments:4,steps:2});g.rotateX(-Math.PI/2);const p=g.attributes.position,aH=new Float32Array(p.count);
+   for(let i=0;i<p.count;i++){const lx=p.getX(i),ly=p.getY(i),lz=p.getZ(i),px=x+lx,pz=z+lz;aH[i]=Math.min(1,Math.max(0,(ly+.25)/(hgt+.5)));p.setXYZ(i,px,H(px,pz)-.1+ly+.1*Math.sin(px*2+pz*3),pz)}
+   g.setAttribute('aH',new THREE.BufferAttribute(aH,1));g.computeVertexNormals();const m=new THREE.Mesh(g,brMat);m.frustumCulled=false;scene.add(m);const o=new THREE.Mesh(g,outMat);o.frustumCulled=false;scene.add(o);
+   // thorny canes arching out of it
+   const thorn=new THREE.ConeGeometry(.06,.22,4);for(let k=0;k<Math.round(br*3.2);k++){const a=R(0,6.283),d=R(.3,1)*br*.95,x0=x+Math.sin(a)*d,z0=z+Math.cos(a)*d,a2=a+R(-1.2,1.2),L=R(1.2,2.4);
+     const pts=[0,.33,.66,1].map(t=>{const px=x0+Math.sin(a2)*L*t,pz=z0+Math.cos(a2)*L*t;return new THREE.Vector3(px,H(x0,z0)+hgt*.6+Math.sin(t*Math.PI)*R(.6,1.1),pz)});const cv=new THREE.CatmullRomCurve3(pts);
+     const tb=new THREE.Mesh(new THREE.TubeGeometry(cv,10,.045,4),inkMat);tb.frustumCulled=false;scene.add(tb);for(let j=1;j<6;j++){const q=cv.getPointAt(j/6),t=add(new THREE.Mesh(thorn,inkMat),q.x,q.y,q.z);t.rotation.set(R(-1.5,1.5),R(0,6),R(-1.5,1.5))}}}
+ for(const [dx,dz,br] of[[-40,26,6],[-50,16,4.2],[-30,36,4.6],[-46,38,3.8],[-26,20,3.2],[-56,30,3.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;BUSH.push({x,z,r:br,bramble:1});bramblePatch(x,z,br)}
+ // a low bramble hedge closes the near (south) edge of the ground without blocking the view
+ for(let k=0;k<30;k++){const an=k/30*6.283;if(Math.cos(an)<=.2)continue;const r=ARR+R(3,5.5),x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;bramblePatch(x,z,R(2.6,3.6))}
+
  // who's rustling: you and anything moving inside a patch
  var rustleTick=()=>{let i=0;const put=(x,z,v)=>{if(i<4){RUST[i].set(x,z,v);i++}};if(!S.dead&&inBush(P.x,P.z))put(P.x,P.z,Math.min(1,.25+Math.hypot(P.mx||0,P.mz||0)));for(const o of CRE)if(!o.dead&&inBush(o.x,o.z))put(o.x,o.z,Math.min(1,(o.v||0)/4));for(;i<4;i++)RUST[i].set(0,0,0)};
  // your darts are stopped by trees too, and firing gives away a bush
@@ -1468,10 +1477,10 @@ function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · 
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&webOpen)dt=0;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}P.mx=mvx;P.mz=mvz;
-  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),wet=!!(window.wadeAt&&!MT.k&&wadeAt(P.x,P.z)),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1)*(wet?.62:1));
+  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),wet=!!(window.wadeAt&&!MT.k&&wadeAt(P.x,P.z)),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1)*(wet?.62:1)*(BRW&&BUSH.some(b=>b.bramble&&Math.hypot(b.x-P.x,b.z-P.z)<b.r)?.55:1));
   if(moving||Math.abs(kb.x)+Math.abs(kb.z)>.05){const o={x:P.x+(moving?mvx*spd:0)*dt+kb.x*dt,z:P.z+(moving?mvz*spd:0)*dt+kb.z*dt};mountMove(o,P.x,P.z);P.x=o.x;P.z=o.z;if(moving){P.fx=mvx;P.fz=mvz}}kb.x*=Math.max(0,1-dt*8);kb.z*=Math.max(0,1-dt*8);P.h=JP.y;combatTick(dt);
   if(jumpQ){jumpQ=false;if(MT.k==='eagle'){if(!MT.land)MT.boost=3.5}else if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=MT.k==='steed'?19:MT.k==='dolphin'?15:17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0;if(MT.k==='dolphin')JP.landed2=1}}
-  const gy=(mountGround()??onBridge(P.x,P.z)??H(P.x,P.z))-(wet?.62:0);P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y*(MT.k==='dolphin'?.85:1)+(MT.k?BEAST[MT.k].seat*MT.s:0),P.z);
+  let gy=(mountGround()??onBridge(P.x,P.z)??H(P.x,P.z))-(wet?.62:0);{const L=!MT.k&&CG.get(cgk(P.x,P.z));if(L)for(const c of L){if(c.top==null||Math.hypot(P.x-c.x,P.z-c.z)>c.r+.15)continue;const top=H(c.x,c.z)+c.top;if(P.gy+JP.y>=top-.3&&top>gy){if(P.gy<top-.05){JP.y=Math.max(0,JP.y-(top-P.gy));P.gy=top}gy=top}}}P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y*(MT.k==='dolphin'?.85:1)+(MT.k?BEAST[MT.k].seat*MT.s:0),P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
   heroBody.position.y=moving&&!MT.k?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;wadeTick(dt,moving,wet);slideTick(dt);{const b=$('bRoll'),left=Math.max(0,(S.rollCd||0)-T);b.classList.toggle('cd',left>0);b.style.setProperty('--p',(left/ROLLCD*100).toFixed(1))}
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
@@ -1499,7 +1508,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
-if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud();showBanner('Ink Brawl','first to 15 · three minutes')}else ARC.hud();
+if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=!!BRW;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud();showBanner('Ink Brawl','first to 15 · three minutes')}else ARC.hud();
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
 else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
