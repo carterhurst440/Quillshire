@@ -1285,8 +1285,23 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  for(const I of RIV)BRW.score[I.name]=0;
  var GRING=new THREE.Mesh(new THREE.RingGeometry(.55,.62,28),new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.5,depthTest:false,side:THREE.DoubleSide}));GRING.rotation.x=-Math.PI/2;GRING.renderOrder=31;GRING.visible=false;scene.add(GRING);
  // tall-grass patches to hide in — the same wind-swept prairie grass, grown thick and over your head
- for(const [an,r,br] of[[.55,24,6],[2.0,19,5.5],[3.0,26,6.5],[4.05,11,4.5],[4.95,24,6],[5.85,16,5],[1.2,6,3.6]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});
-   const N=Math.round(br*br*48),im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.7);D2.scale.set(w,R(1.7,2.3)*(1-edge*edge*.45),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
+ // cohesive grass patches: one inked mound with blade strokes drawn into it, a fringe of blades round the rim and tufts poking from the top
+ const patchMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT},vertexShader:`varying vec3 vW;varying float vH;attribute float aH;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vH=aH;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uT;varying vec3 vW;varying float vH;float h1(float n){return fract(sin(n*127.1)*43758.5);}
+  void main(){float sway=sin(uT*1.3+vW.x*.4+vW.z*.3)*.14*vH;float u=(vW.x+vW.z*.55+sway)*9.;float c=floor(u),f=fract(u);
+   float tip=.35+h1(c)*.65;float w=.16+.18*(1.-vH);float stroke=smoothstep(w,w*.55,abs(f-.5))*step(vH,tip);
+   float u2=(vW.x*.7-vW.z*.4-sway)*13.;float c2=floor(u2);float st2=smoothstep(.12,.06,abs(fract(u2)-.5))*step(vH,.2+h1(c2+5.)*.6);
+   float base=smoothstep(.45,0.,vH)*.55;float ink=clamp(max(max(stroke,st2*.8),base),0.,1.);
+   vec3 col=mix(vec3(.95,.93,.88),vec3(.075,.07,.065),ink);gl_FragColor=vec4(col,1.);}`});
+ function grassPatch(x,z,br){const g=new THREE.SphereGeometry(1,40,9,0,6.283,0,Math.PI/2),p=g.attributes.position,aH=new Float32Array(p.count),ph=R(0,9),hgt=R(1.55,1.9);
+   for(let i=0;i<p.count;i++){const vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i),a=Math.atan2(vx,vz),edge=1+Math.sin(a*3+ph)*.1+Math.sin(a*7+ph*2)*.05,top=1+Math.sin(a*11+ph)*Math.sin(vy*9)*.12;
+     const px=x+vx*br*edge,pz=z+vz*br*edge;p.setXYZ(i,px,H(px,pz)-.1+Math.pow(vy,.55)*hgt*top,pz);aH[i]=Math.pow(vy,.55)}
+   g.setAttribute('aH',new THREE.BufferAttribute(aH,1));g.computeVertexNormals();const m=new THREE.Mesh(g,patchMat);m.frustumCulled=false;scene.add(m);
+   const o=new THREE.Mesh(g,outMat);scene.add(o);o.frustumCulled=false;
+   // fringe + tufts so the silhouette reads as grass
+   const N=Math.round(br*34+br*br*5),im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),edge=1+Math.sin(a*3+ph)*.1+Math.sin(a*7+ph*2)*.05,rim=k<br*34;const d=rim?br*edge*R(.92,1.05):Math.sqrt(Math.random())*br*.85,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d;
+     const base=rim?H(px,pz)-.05:H(px,pz)+hgt*Math.pow(Math.max(0,1-(d/br)**2),.55)*.55;D2.position.set(px,base,pz);D2.rotation.set(R(-.15,.15),R(0,6.28),R(-.15,.15));const w=R(1.1,1.8);D2.scale.set(w,rim?R(1.4,2.2):R(.8,1.5),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
+ for(const [an,r,br] of[[.55,24,6],[2.0,19,5.5],[3.0,26,6.5],[4.05,11,4.5],[4.95,24,6],[5.85,16,5],[1.2,6,3.6]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
  // your darts are stopped by trees too, and firing gives away a bush
  RIV.forEach((I,k)=>setTimeout(()=>toast(I.name,I.line),1800+k*2600));
 }
