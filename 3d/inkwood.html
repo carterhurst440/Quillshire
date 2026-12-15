@@ -1274,7 +1274,7 @@ function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · 
   if(P.z>50&&Math.abs(P.x-CGX)<14)return['Inkwood','Illumina’s back gate'];if(P.z>50&&Math.abs(P.x-AGX)<14)return['Inkwood','the Academy’s rear gate'];
   for(const L of LMK)if(!L.thk&&Math.hypot(P.x-L.x,P.z-L.z)<8)return[areaAt(P.x,P.z).n,L.n];
   if(onBridge(P.x,P.z)!=null)return['Inkwood','the bridge over the Inkrun'];const A=areaAt(P.x,P.z);return[A.n,mainD(P.x,P.z)<2.4?'the lantern trail':trailD(P.x,P.z)<2?'an old side path':A.sub]}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&webOpen)dt=0;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
   const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1));

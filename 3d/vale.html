@@ -1232,7 +1232,7 @@ function powersUpdate(dt){
 
 // ---------- loop ----------
 const P={gy:0,onB:false,x:AX,z:AZ+8,fx:0,fz:-1,vx:0,vz:0,h:0,vh:0,faceT:0,mx:0,mz:0};let last=performance.now(),snap=true,roamT=2,frameN=0;const cam=new THREE.Vector3();
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(hitStop>0){hitStop-=dt;dt*=.08}T+=dt;U.uT.value=T;frameN++;
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&webOpen)dt=0;if(hitStop>0){hitStop-=dt;dt*=.08}T+=dt;U.uT.value=T;frameN++;
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(joy){ix=joy.dx;iz=joy.dy}
   const ml=Math.hypot(ix,iz);if(ml>1){ix/=ml;iz/=ml}const moving=started&&ml>.08;
   const ox=P.x,oz=P.z;const k8=Math.min(1,dt*8);const wd=P.onB?0:wDepth(P.x,P.z);let gq=0,gp=null;for(const q of GPILE){const v=1-Math.hypot(P.x-q.x,P.z-q.z)/q.r;if(v>gq){gq=v;gp=q}}const sf=6.8*(T<(BUFF.ochre||0)?1.45:1)*(1-.45*wd)*(1-.6*Math.min(1,gq*2.2));P.mx+=((moving?ix:0)*sf-P.mx)*k8;P.mz+=((moving?iz:0)*sf-P.mz)*k8;
