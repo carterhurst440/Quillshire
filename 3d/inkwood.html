@@ -609,7 +609,7 @@ $('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList
 let colWant=0,colNow=0;const tints=[];
 const tint=(m,c)=>{m.__t=new THREE.Color(c);m.__f=m.color.clone();tints.push(m)};
 tint(terrMat,'#cfe3a2');
-function applyColour(c){U.uCol.value=c;for(const m of[leafMat,pineMat,barkMat,outCut,thornMat])m.uniforms.uCol.value=c;for(const m of tints)m.color.copy(m.__f).lerp(m.__t,c);renderer.setClearColor(new THREE.Color(PAPER).lerp(new THREE.Color('#dfe8c4'),c))}
+function applyColour(c){U.uCol.value=c;if(typeof CRE!=='undefined'){for(const e of CRE)if(e.mats)paintList(e.mats,c);if(MT.mats)paintList(MT.mats,c)}for(const m of[leafMat,pineMat,barkMat,outCut,thornMat])m.uniforms.uCol.value=c;for(const m of tints)m.color.copy(m.__f).lerp(m.__t,c);renderer.setClearColor(new THREE.Color(PAPER).lerp(new THREE.Color('#dfe8c4'),c))}
 $('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
 
 // ---------- maps ----------
@@ -778,12 +778,36 @@ const KINDS={
 const TIPS={thornling:'rolls at you in packs',lasher:'rooted; keep out of its reach',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
 const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
+// ---------- colour: every creature has its own true colours, shown when the land is coloured ----------
+const VIVID=['#ff6fae','#e8333b','#9b5de5','#ffd23f','#ff8c2a','#36b5ff','#3ddc97','#ff4fd8'];
+const CPAL={
+ thornling:{ink:'#5b2a72',paper:'#c58be0'},
+ lasher:{ink:'#2f6b2f',pick:o=>o.geometry.type==='ConeGeometry'?'#c23a6a':o.geometry===eyeP&&o.scale.x>.2?'#d14f8a':null},
+ sporecap:{ink:'#d9c29a',hatch:'#e0483a',pick:o=>o.geometry.type==='CircleGeometry'?'#fff4e0':null},
+ sapslug:{ink:'#c07d18',paper:'#ffe08a'},
+ quillhog:{ink:'#3a2414',hatch:'#a8703f'},
+ barkback:{ink:'#4a3524',hatch:'#8b6a45',hpick:o=>o.geometry.type==='SphereGeometry'?'#5f9a4a':null},
+ bogleaper:{ink:'#3f9a3a',paper:'#f2d64b',pick:o=>o.geometry.type==='BoxGeometry'?'#2c7a2a':null},
+ moth:{ink:'#2a1f3a',vivid:1,spot:'#1c1428'},
+ stalker:{ink:'#7a6248',paper:'#ffb02e'},
+ elderbark:{ink:'#3e2a1a',hatch:'#7a5c3a',hpick:o=>o.geometry.type==='SphereGeometry'?'#4f8a3e':null},
+ hollowstalker:{ink:'#3d2a5a',paper:'#5ff2ff'},
+ quillfather:{ink:'#5a2a18',hatch:'#8a5030',pick:o=>o.geometry.type==='ConeGeometry'?'#d93a2b':null},
+ press:{ink:'#2c3440',hatch:'#b8893a'}
+};
+function colorize(root,pal,list){const vivid=pal.vivid?VIVID[(Math.random()*VIVID.length)|0]:null;
+ root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+  if(m===inkMat){if(o.geometry===eyeP&&Math.max(o.scale.x,o.scale.y,o.scale.z)<.07)return;let c=(pal.pick&&pal.pick(o))||pal.ink;if(vivid&&o.geometry.type==='CircleGeometry')c=pal.spot;if(!c)return;const nm=new THREE.MeshBasicMaterial({color:INK,side:m.side});nm.__f=new THREE.Color(INK);nm.__t=new THREE.Color(c);o.material=nm;list.push(nm)}
+  else if(m===paperMat&&o.geometry!==eyeP){const c=vivid||pal.paper;if(!c)return;const nm=new THREE.MeshBasicMaterial({color:PAPER,side:m.side});nm.__f=new THREE.Color(PAPER);nm.__t=new THREE.Color(c);o.material=nm;list.push(nm)}
+  else if(m===hatchMat){const c=(pal.hpick&&pal.hpick(o))||pal.hatch;if(!c)return;const nm=hatchMat.clone();nm.uniforms.uWash.value=new THREE.Color(c);o.material=nm;list.push(nm)}});
+ paintList(list,colNow)}
+function paintList(list,c){for(const m of list){if(m.isShaderMaterial)m.uniforms.uCol.value=c;else m.color.copy(m.__f).lerp(m.__t,c)}}
 const CRE=[];
 function creatureOK(x,z){return x>X0+3&&x<X1-3&&z>Z0+3&&z<BZ-1&&streamD(x,z)>1.8&&mireE(x,z)>.95&&mainD(x,z)>2.6}
 function spawn(k,x,z){const D0=KINDS[k],g=add(new THREE.Group(),x,H(x,z),z),b=add(new THREE.Group(),0,0,0,g);const e={k,d:D0,g,b,x,z,y:0,hp:D0.hp,r:D0.r,sp:D0.sp,st:D0.k==='stalker'?'still':'idle',t:0,cd:T+R(.5,1.5),ph:R(0,6.28),v:0,ux:0,uz:0,aP:0,dP:99,wa:R(0,6.28),wt:0};
   if(k==='stalker')e.st='still';D0.build(e);g.rotation.y=R(0,6.28);g.scale.setScalar(D0.scale||(k==='barkback'?1:1.2));
   // a paper rim round every ink part, so creatures read against the dark trunks
-  const rims=[];b.traverse(o=>{if(o.isMesh&&o.material===inkMat){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)rims.push(o)}});for(const o of rims){const r=new THREE.Mesh(o.geometry,rimMat);r.scale.setScalar(1.14);o.add(r)}const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);e.sh=sh;CRE.push(e);return e}
+  const rims=[];b.traverse(o=>{if(o.isMesh&&o.material===inkMat){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)rims.push(o)}});for(const o of rims){const r=new THREE.Mesh(o.geometry,rimMat);r.scale.setScalar(1.14);o.add(r)}e.mats=[];colorize(b,CPAL[k]||{},e.mats);const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);e.sh=sh;CRE.push(e);return e}
 function face(e,a,dt,k=8){let r=a-e.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.g.rotation.y+=r*Math.min(1,dt*k)}
 function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx=e.x+dx*sp*dt,nz=e.z+dz*sp*dt;
   if(!fly){const L=CG.get(cgk(nx,nz));if(L)for(const c of L){const ox=nx-c.x,oz=nz-c.z,d=Math.hypot(ox,oz),m=e.r*.7+c.r;if(d<m&&d>1e-4){nx=c.x+ox/d*m;nz=c.z+oz/d*m;e.bumped=1}}}
@@ -991,7 +1015,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
 renderHearts();renderJars();
 const standOK=(x,z)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L)if(Math.hypot(c.x-x,c.z-z)<c.r+.45)return false;return x>X0+2&&x<X1-2&&z>Z0+2&&z<BZ};
 // ---------- the ink steed: one wet, rough blob of ink that runs like a horse ----------
-const HU2={uT:U.uT,uVel:{value:new THREE.Vector3()},uInk:U.uInk};
+const HU2={uT:U.uT,uVel:{value:new THREE.Vector3()},uInk:U.uInk,uCol:U.uCol,uCI:{value:new THREE.Color('#6b3a1e')}};
 const horseMat=new THREE.ShaderMaterial({uniforms:HU2,
  vertexShader:`uniform float uT;uniform vec3 uVel;
   void main(){vec3 p=position;vec3 o=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;
@@ -1001,7 +1025,7 @@ const horseMat=new THREE.ShaderMaterial({uniforms:HU2,
    vec4 w=modelMatrix*vec4(p,1.);vec3 wn=normalize(mat3(modelMatrix)*normal);float sp=length(uVel);
    if(sp>.1){vec3 vd=uVel/sp;float back=max(0.,-dot(wn,vd));w.xyz-=vd*back*back*min(sp,16.)*.045;w.y-=back*min(sp,16.)*.006;}
    gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform vec3 uInk;void main(){gl_FragColor=vec4(uInk,1.);}`});
+ fragmentShader:`uniform vec3 uInk;uniform vec3 uCI;uniform float uCol;void main(){gl_FragColor=vec4(mix(uInk,uCI,uCol),1.);}`});
 const blobG=new THREE.IcosahedronGeometry(1,3);
 function makeInkHorse(g,p){const W=new THREE.Group();scene.add(W);p.world=W;
   const B=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(blobG,horseMat),x,y,z,par);m.scale.set(sx,sy,sz);return m};
@@ -1067,7 +1091,7 @@ function summon(k){if(!started||busy||S.dead)return;if(MT.k===k){dismount();retu
   if(k==='dolphin'){let best=null,bd=7;for(let a=0;a<6.28;a+=.15)for(let r=0;r<=7;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(r<bd&&(mireE(x,z)<.85||streamD(x,z)<1.2)){bd=r;best=[x,z]}}
     if(!best){toast('No water here','the dolphin needs the Inkmire or the stream');return}P.x=best[0];P.z=best[1]}
   if(k==='steed'&&inWater(P.x,P.z))return toast('Too wet','call the steed on dry ground');
-  const b=beastMesh(k);scene.add(b.g);MT.k=k;MT.g=b.g;MT.p=b.p;MT.s=0;MT.want=1;MT.ph=0;MT.land=false;MT.alt=P.gy;MT.fuel=22;if(k==='eagle')MT.alt=H(P.x,P.z);
+  const b=beastMesh(k);scene.add(b.g);MT.mats=[];colorize(b.g,{steed:{},dolphin:{ink:'#2f6f9a',hatch:'#6fb0e0',paper:'#e6f4ff'},eagle:{ink:'#5a3a22',paper:'#f2b630'}}[k],MT.mats);MT.k=k;MT.g=b.g;MT.p=b.p;MT.s=0;MT.want=1;MT.ph=0;MT.land=false;MT.alt=P.gy;MT.fuel=22;if(k==='eagle')MT.alt=H(P.x,P.z);
   inkBurst(P.x,1+P.gy,P.z,18);ringFx(P.x,P.z,2.6);toast(BEAST[k].n,{steed:'gallop · tap to leap',dolphin:'swim the black water · tap to leap',eagle:'fly over the wood · tap to climb · it tires in time'}[k]);setBeastUI()}
 function dismount(quiet){if(!MT.k)return true;const k=MT.k;
   if(k==='dolphin'){let best=null,bd=5;for(let a=0;a<6.28;a+=.2)for(let r=1;r<=5;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!inWater(x,z)&&mireE(x,z)>1.05&&streamD(x,z)>1.9&&standOK(x,z)&&r<bd){bd=r;best=[x,z]}}
