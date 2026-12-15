@@ -535,6 +535,64 @@ for(let k=0;k<(PVPQ?58:26);k++){const an=k/(PVPQ?58:26)*6.283+RS(-.08,.08),r=RS(
  if(PVPQ){for(const [an,r] of[[1.2,29],[2.3,21],[3.4,31],[4.4,18],[5.4,27],[.2,12],[2.8,39],[5.0,39],[3.9,40]]){if(Math.cos(an)*r>6)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1,1.2))}
   // boulders to duck behind
   for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-4,48,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95,{top:s*1.15})}
+const HOUSEW=['#f6d98e','#f2b9a2','#bcd6ee','#cfe6b8','#f5ceda','#f1e2bd'];let houseN2=0;
+const thatchT=tex(128,128,(x,w,h)=>{x.fillStyle='#d2c29c';x.fillRect(0,0,w,h);for(let c=0;c<6;c++){const x0=c*w/6;
+  x.strokeStyle='rgba(20,18,16,.62)';x.lineWidth=1;for(let i=0;i<60;i++){const sy=R(0,h),sx=x0+R(1,w/6-3);x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+R(4,9),sy+R(-1,1));x.stroke()}
+  x.strokeStyle='#141210';x.lineWidth=1.6;x.beginPath();for(let y=0;y<h;y+=8){x.moveTo(x0+w/6,y);x.quadraticCurveTo(x0+w/6-6,y+4,x0+w/6,y+8)}x.stroke()}});
+const plasterT=tex(128,128,(x,w,h)=>{x.fillStyle='#c4b89e';x.fillRect(0,0,w,h);x.strokeStyle='rgba(20,18,16,.3)';x.lineWidth=1;for(let k=-h;k<w;k+=5){x.beginPath();x.moveTo(k,h);x.lineTo(k+h,0);x.stroke()}
+  for(let i=0;i<500;i++){x.fillStyle=`rgba(20,18,16,${R(.1,.45)})`;x.fillRect(R(0,w),R(0,h),1.2,1.2)}x.strokeStyle='rgba(20,18,16,.6)';x.lineWidth=1.2;for(let i=0;i<5;i++){let cx=R(0,w),cy=R(0,h);x.beginPath();x.moveTo(cx,cy);for(let k=0;k<4;k++){cx+=R(-6,6);cy+=R(3,8);x.lineTo(cx,cy)}x.stroke()}});
+const barnT=tex(128,128,(x,w,h)=>{x.fillStyle='#d6cab0';x.fillRect(0,0,w,h);x.strokeStyle='#141210';x.lineWidth=1.6;for(let c=0;c<w;c+=16){x.beginPath();x.moveTo(c+R(-.5,.5),0);x.lineTo(c+R(-.5,.5),h);x.stroke()}
+  x.strokeStyle='rgba(20,18,16,.4)';x.lineWidth=1;for(let i=0;i<34;i++){const c=R(0,w),y=R(0,h);x.beginPath();x.moveTo(c,y);x.lineTo(c+R(-.5,.5),y+R(6,16));x.stroke()}
+  x.fillStyle='#141210';for(let i=0;i<14;i++){x.beginPath();x.arc(Math.floor(R(0,8))*16+8,R(0,h),1.3,0,7);x.fill()}});
+const matOf=(t,rx,ry)=>{const q=t.clone();q.needsUpdate=true;q.repeat.set(rx,ry);return new THREE.MeshBasicMaterial({map:q})};
+function roofOn(g,span,len,rh,y,alongX,style,wallMat,roofMat){const r=add(new THREE.Group(),0,y,0,g);if(alongX)r.rotation.y=Math.PI/2;const a=span/2+.45,b=span/2,s=new THREE.Shape(),f=new THREE.Shape();
+  if(style==='gambrel'){const k=.78,m=.6;s.moveTo(-a,-.1);s.lineTo(-a*k,rh*m);s.lineTo(0,rh);s.lineTo(a*k,rh*m);s.lineTo(a,-.1);s.lineTo(a-.22,-.1);s.lineTo(a*k-.18,rh*m-.14);s.lineTo(0,rh-.24);s.lineTo(-a*k+.18,rh*m-.14);s.lineTo(-a+.22,-.1);s.closePath();
+    f.moveTo(-b,-.05);f.lineTo(b,-.05);f.lineTo(b*k,rh*m-.2);f.lineTo(0,rh-.32);f.lineTo(-b*k,rh*m-.2);f.closePath()}
+  else{const th=style==='thatch'?.5:.22;s.moveTo(-a,-.3);s.quadraticCurveTo(-a*.42,rh*.6,-.3,rh-.08);s.quadraticCurveTo(0,rh+.14,.3,rh-.08);s.quadraticCurveTo(a*.42,rh*.6,a,-.3);s.lineTo(a-th,-.3);s.lineTo(0,rh-th-.1);s.lineTo(-a+th,-.3);s.closePath();
+    f.moveTo(-b+.2,-.05);f.lineTo(b-.2,-.05);f.lineTo(0,rh-th-.2);f.closePath()}
+  const eg=new THREE.ExtrudeGeometry(s,{depth:len+.9,bevelEnabled:false,curveSegments:8});eg.translate(0,0,-(len+.9)/2);add(new THREE.Mesh(eg,[inkMat,roofMat]),0,0,0,r);
+  const fg=new THREE.ExtrudeGeometry(f,{depth:len,bevelEnabled:false});fg.translate(0,0,-len/2);add(new THREE.Mesh(fg,wallMat),0,0,0,r);
+  if(style==='thatch')add(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,len+.95,8),inkMat),0,rh-.02,0,r).rotation.x=Math.PI/2;return r}
+function beam(g,ax,ay,bx,by,z,t=.13){const L=Math.hypot(bx-ax,by-ay),m=add(box(L+t,t,.06,inkMat),(ax+bx)/2,(ay+by)/2,z,g);m.rotation.z=Math.atan2(by-ay,bx-ax);return m}
+function home(name,x,z,rot,w,d,h,o={}){const st=o.style||'cottage',boards=st==='barn'||st==='shack',y0=Math.min(H(x,z),H(x-w/2,z),H(x+w/2,z),H(x,z-d/2),H(x,z+d/2)),g=add(new THREE.Group(),x,y0,z);g.rotation.y=rot;
+  g.userData.wash=new THREE.Color(o.wash||(st==='barn'?'#c4553f':st==='shack'?'#b9a68a':HOUSEW[houseN2%HOUSEW.length]));g.userData.roof=new THREE.Color(o.roofc||(boards?'#6a5244':['#d9b25a','#c9a24f','#e0bd6c','#c49a4a'][houseN2%4]));houseN2++;
+  hbox(w+.3,1.4,d+.3,g,0,-.55,0);
+  let wallMat;if(boards){add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),matOf(barnT,w/1.7,h/1.7)),0,h/2,0,g);wallMat=matOf(barnT,1/1.7,1/1.7)}
+  else{add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),matOf(plasterT,w/2.2,h/2.2)),0,h/2,0,g);wallMat=matOf(plasterT,1/2.2,1/2.2);
+    for(const sz of[-1,1]){const zf=sz*(d/2+.03);beam(g,-w/2,.08,w/2,.08,zf);beam(g,-w/2,h-.08,w/2,h-.08,zf);for(const sx of[-1,1]){beam(g,sx*(w/2-.06),0,sx*(w/2-.06),h,zf);beam(g,sx*(w/2-.06),h*.45,sx*(w/2-h*.5),h-.08,zf)}}
+    for(const sx of[-1,1]){const g2=add(new THREE.Group(),sx*(w/2+.03),0,0,g);g2.rotation.y=Math.PI/2;beam(g2,-d/2,.08,d/2,.08,0);beam(g2,-d/2,h-.08,d/2,h-.08,0);beam(g2,0,0,0,h,0)}}
+  add(box(w+.08,h+.04,d+.08,outMat),0,h/2,0,g);
+  const alongX=!(st==='barn'||o.gableFront),span=alongX?d:w,len=alongX?w:d,rh=o.rh||span*(st==='barn'?.78:.7);
+  roofOn(g,span,len,rh,h,alongX,st==='barn'?'gambrel':st==='shack'?'gable':'thatch',wallMat,st==='cottage'?matOf(thatchT,.42,.42):matOf(roofT,.45,.45));
+  if(o.chim){const ch=h+rh*.8;add(texBox(.8,ch,.8,stoneT,.25,ch/3.4),w/2+.15,ch/2,-d*.12,g);add(box(.95,.14,.95,inkMat),w/2+.15,ch,-d*.12,g)}
+  if(st==='barn'&&!o.room){add(box(2.2,2.4,.06,inkMat),0,1.2,d/2+.04,g);for(const s of[-1,1])beam(g,-1,.1,1,2.3,d/2+.08,.09).rotation.z*=s;add(box(.06,2.4,.08,paperMat),0,1.2,d/2+.08,g);
+    add(box(1,1,.06,inkMat),0,h+rh*.42,d/2+.04,g);for(const yy of[h+rh*.42])beam(g,-.45,yy-.45,.45,yy+.45,d/2+.08,.07)}
+  else doorAt(g,o.doorX||0,d/2+.07);
+  const wy=o.wy||h*.56;for(const xx of(o.win||[-w*.28,w*.28]))windowAt(g,xx,wy,d/2+.07,.58,.66);
+  add(box(1.4,.12,.6,inkMat),o.doorX||0,.06,d/2+.32,g);
+  {const c=Math.cos(rot),s=Math.sin(rot);for(let lx=-w/2+.8;lx<=w/2-.7;lx+=1.3)for(let lz=-d/2+.8;lz<=d/2-.7;lz+=1.3)circl(x+lx*c+lz*s,z-lx*s+lz*c,1)}
+  return g}
+  // ---- the village (south-west): a dirt road, a few Nibwick cottages spaced along it, fenced pastures to the sides ----
+  {const A=ARENA,V=(x,z)=>[A.x+x,A.z+z];
+   const road=[[-24,70],[-27,60],[-31,50],[-34,40],[-33,30],[-28,21],[-20,13],[-11,6],[-4,3]].map(([x,z])=>V(x,z));
+   ribbon(road,2.8,new THREE.MeshBasicMaterial({map:trailT}),(x,z)=>H(x,z)+.05);window.VROAD=road;
+   home('Cottage',...V(-43,33),.35,5.4,4.2,2.5,{chim:1});
+   home('Cottage',...V(-21,43),-.4,5,4,2.4,{});
+   home('Cottage',...V(-44,50),.15,4.8,3.8,2.4,{chim:1});
+   home('Barn',...V(-18,22),-.75,5.6,4.6,2.8,{style:'barn'});
+   // a well in the lane
+   {const [x,z]=V(-29,36);hbox(1.7,.9,1.7,scene,x,H(x,z)+.45,z);for(const sx of[-1,1])add(box(.14,1.7,.14,inkMat),x+sx*.7,H(x,z)+1.3,z);add(box(1.7,.12,.14,inkMat),x,H(x,z)+2.1,z);circl(x,z,1.1,{top:.9})}
+   const P_=(x,z)=>{add(box(.2,1.2,.2,plankMat),x,H(x,z)+.5,z);add(box(.28,1.3,.28,outMat),x,H(x,z)+.5,z)};
+   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);for(const y of[.5,.95]){const r=add(box(.1,.11,L,plankMat),(x0+x1)/2,H((x0+x1)/2,(z0+z1)/2)+y,(z0+z1)/2);r.rotation.y=a}};
+   const fence=(pts,gapAt)=>{for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.6));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,ax=x0+(x1-x0)*t0,az=z0+(z1-z0)*t0,bx=x0+(x1-x0)*t1,bz=z0+(z1-z0)*t1;P_(ax,az);if(gapAt&&gapAt(i,k,n))continue;rail(ax,az,bx,bz)}P_(x1,z1)}};
+   // pastures: one west of the cottages, one east of the lane
+   const past1=[V(-60,12),V(-48,12),V(-48,26),V(-62,26)];fence([...past1,past1[0]],(i,k,n)=>i===1&&k===Math.floor(n/2));
+   const past2=[V(-14,52),V(-2,52),V(-2,62),V(-16,62)];fence([...past2,past2[0]],(i,k,n)=>i===3&&k===1);
+   // haystacks and a feed trough in the pastures
+   for(const [dx,dz,s] of[[-55,18,1.1],[-52,23,.85],[-8,57,1]]){const [x,z]=V(dx,dz);const hs=add(new THREE.Mesh(new THREE.SphereGeometry(1.1*s,14,9,0,6.283,0,Math.PI/2),new THREE.MeshBasicMaterial({map:(()=>{const q=thatchT.clone();q.needsUpdate=true;q.repeat.set(.6,.6);return q})()})),x,H(x,z)-.05,z);hs.scale.y=1.2;
+     const ho=add(new THREE.Mesh(hs.geometry,outMat),x,H(x,z)-.06,z);ho.scale.set(1.06,1.25,1.06);circl(x,z,1.1*s,{top:1.25*s})}
+   {const [x,z]=V(-57,14);add(box(2.2,.5,.7,plankMat),x,H(x,z)+.25,z);add(box(2.3,.58,.8,outMat),x,H(x,z)+.25,z);circl(x-.6,z,.5,{top:.5});circl(x+.6,z,.5,{top:.5})}}
+
   // ---- regions of the big brawl ground ----
   // the wood thicket (north-west): a close stand of sycamores with brush between
   for(const [dx,dz,s] of[[-40,-40,1.2],[-46,-33,1.1],[-34,-47,1.25],[-49,-46,1.15],[-37,-30,1],[-44,-52,1.1],[-30,-38,1.05],[-52,-38,1.2],[-41,-46,.95],[-27,-46,1],[-55,-28,1.1],[-33,-55,1.1]]){const x=ARENA.x+dx+RS(-.6,.6),z=ARENA.z+dz+RS(-.6,.6);sycamore(x,z,s)}
@@ -1323,7 +1381,7 @@ KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
     if(I.type==='rusher'&&T>e.dashCd&&d<10&&d>3){e.dashCd=T+R(2.6,3.6);e.dashT=T+.32;ringFx(e.x,e.z,1.2,.3)}
     if(T<e.dashT){mx=ux;mz=uz;sp=17}
     if(e.dodge>T){mx=-uz*e.str*1.6;mz=ux*e.str*1.6;sp*=1.5}
-    if(e.wind)sp*=.35;if(BUSH.some(b=>b.bramble&&Math.hypot(b.x-e.x,b.z-e.z)<b.r))sp*=.55;
+    if(e.wind)sp*=.35;
     step(e,mx,mz,sp,dt);const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1);e.str*=-1}
     face(e,Math.atan2(dx,dz),dt,10);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3);
     // shots: a visible wind-up (sash flares, the sniper draws an aim line), then release
@@ -1392,22 +1450,8 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  for(const [an,r,br] of[[.55,31,6],[2.0,25,5.5],[3.0,34,6.5],[4.05,14,4.5],[4.95,31,6],[5.85,21,5],[1.2,8,3.6],[3.7,30,5],[1.65,38,5]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
  // more patches out in the wider ground, and brush in the thicket
  for(const [dx,dz,br] of[[52,8,5.5],[40,38,6],[8,-54,5],[-36,-36,3.4],[-46,-47,3],[-28,-50,2.8],[56,-10,4],[20,56,4.5]]){const x=ARENA.x+dx,z=ARENA.z+dz;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
- // the bramble thicket (south-west): low thorny tangles you can crawl into — they hide you like grass, but drag at you
- const brMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uCol:U.uCol},vertexShader:`varying vec3 vW;varying float vH;attribute float aH;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vH=aH;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float uCol;varying vec3 vW;varying float vH;void main(){vec2 p=vW.xz*1.6;float a=sin(p.x*1.7+sin(p.y*2.3))*cos(p.y*1.9+sin(p.x*1.3));float b=sin(p.x*2.9-p.y*1.1+cos(p.y*3.1));
-   float ln=max(smoothstep(.13,.02,abs(a)),smoothstep(.1,.02,abs(b)));float th=step(.82,fract(p.x*3.+p.y*2.))*step(.86,fract(p.y*3.7-p.x))*.9;float ink=max(max(ln,th),smoothstep(.45,0.,vH)*.6);
-   vec3 pap=mix(vec3(.93,.91,.86),vec3(.46,.55,.33),uCol),ik=mix(vec3(.075,.07,.065),vec3(.2,.14,.12),uCol*.7);gl_FragColor=vec4(mix(pap,ik,clamp(ink,0.,1.)),1.);}`});
- function bramblePatch(x,z,br){const ph=R(0,9),hgt=1.15,N=56,sh=new THREE.Shape();for(let i=0;i<N;i++){const a=i/N*6.283,e=1+Math.sin(a*4+ph)*.11+Math.sin(a*9+ph*2)*.06;const px=Math.sin(a)*br*e,pz=Math.cos(a)*br*e;i?sh.lineTo(px,-pz):sh.moveTo(px,-pz)}
-   const g=new THREE.ExtrudeGeometry(sh,{depth:hgt,bevelEnabled:true,bevelThickness:.25,bevelSize:.35,bevelSegments:2,curveSegments:4,steps:2});g.rotateX(-Math.PI/2);const p=g.attributes.position,aH=new Float32Array(p.count);
-   for(let i=0;i<p.count;i++){const lx=p.getX(i),ly=p.getY(i),lz=p.getZ(i),px=x+lx,pz=z+lz;aH[i]=Math.min(1,Math.max(0,(ly+.25)/(hgt+.5)));p.setXYZ(i,px,H(px,pz)-.1+ly+.1*Math.sin(px*2+pz*3),pz)}
-   g.setAttribute('aH',new THREE.BufferAttribute(aH,1));g.computeVertexNormals();const m=new THREE.Mesh(g,brMat);m.frustumCulled=false;scene.add(m);const o=new THREE.Mesh(g,outMat);o.frustumCulled=false;scene.add(o);
-   // thorny canes arching out of it
-   const thorn=new THREE.ConeGeometry(.06,.22,4);for(let k=0;k<Math.round(br*3.2);k++){const a=R(0,6.283),d=R(.3,1)*br*.95,x0=x+Math.sin(a)*d,z0=z+Math.cos(a)*d,a2=a+R(-1.2,1.2),L=R(1.2,2.4);
-     const pts=[0,.33,.66,1].map(t=>{const px=x0+Math.sin(a2)*L*t,pz=z0+Math.cos(a2)*L*t;return new THREE.Vector3(px,H(x0,z0)+hgt*.6+Math.sin(t*Math.PI)*R(.6,1.1),pz)});const cv=new THREE.CatmullRomCurve3(pts);
-     const tb=new THREE.Mesh(new THREE.TubeGeometry(cv,10,.045,4),inkMat);tb.frustumCulled=false;scene.add(tb);for(let j=1;j<6;j++){const q=cv.getPointAt(j/6),t=add(new THREE.Mesh(thorn,inkMat),q.x,q.y,q.z);t.rotation.set(R(-1.5,1.5),R(0,6),R(-1.5,1.5))}}}
- for(const [dx,dz,br] of[[-40,26,6],[-50,16,4.2],[-30,36,4.6],[-46,38,3.8],[-26,20,3.2],[-56,30,3.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;BUSH.push({x,z,r:br,bramble:1});bramblePatch(x,z,br)}
- // a low bramble hedge closes the near (south) edge of the ground without blocking the view
- for(let k=0;k<30;k++){const an=k/30*6.283;if(Math.cos(an)<=.2)continue;const r=ARR+R(3,5.5),x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;bramblePatch(x,z,R(2.6,3.6))}
+ // a low dry-stone wall closes the near (south) edge without blocking the view
+ for(let k=0;k<120;k++){const an=k/120*6.283;if(Math.cos(an)<=.2)continue;const r=ARR+3.6+R(-.3,.3),x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;boulder(x,z,R(.55,.8),.75,R(0,6));circl(x,z,.6,{top:.8})}
 
  // who's rustling: you and anything moving inside a patch
  var rustleTick=()=>{let i=0;const put=(x,z,v)=>{if(i<4){RUST[i].set(x,z,v);i++}};if(!S.dead&&inBush(P.x,P.z))put(P.x,P.z,Math.min(1,.25+Math.hypot(P.mx||0,P.mz||0)));for(const o of CRE)if(!o.dead&&inBush(o.x,o.z))put(o.x,o.z,Math.min(1,(o.v||0)/4));for(;i<4;i++)RUST[i].set(0,0,0)};
@@ -1486,7 +1530,7 @@ function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · 
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&webOpen)dt=0;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}P.mx=mvx;P.mz=mvz;
-  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),wet=!!(window.wadeAt&&!MT.k&&wadeAt(P.x,P.z)),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1)*(wet?.62:1)*(BRW&&BUSH.some(b=>b.bramble&&Math.hypot(b.x-P.x,b.z-P.z)<b.r)?.55:1));
+  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),wet=!!(window.wadeAt&&!MT.k&&wadeAt(P.x,P.z)),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1)*(wet?.62:1));
   if(moving||Math.abs(kb.x)+Math.abs(kb.z)>.05){const o={x:P.x+(moving?mvx*spd:0)*dt+kb.x*dt,z:P.z+(moving?mvz*spd:0)*dt+kb.z*dt};mountMove(o,P.x,P.z);P.x=o.x;P.z=o.z;if(moving){P.fx=mvx;P.fz=mvz}}kb.x*=Math.max(0,1-dt*8);kb.z*=Math.max(0,1-dt*8);P.h=JP.y;combatTick(dt);
   if(jumpQ){jumpQ=false;if(MT.k==='eagle'){if(!MT.land)MT.boost=3.5}else if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=MT.k==='steed'?19:MT.k==='dolphin'?15:17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0;if(MT.k==='dolphin')JP.landed2=1}}
   let gy=(mountGround()??onBridge(P.x,P.z)??H(P.x,P.z))-(wet?.62:0);{const L=!MT.k&&CG.get(cgk(P.x,P.z));if(L)for(const c of L){if(c.top==null||Math.hypot(P.x-c.x,P.z-c.z)>c.r+.15)continue;const top=H(c.x,c.z)+c.top;if(P.gy+JP.y>=top-.3&&top>gy){if(P.gy<top-.05){JP.y=Math.max(0,JP.y-(top-P.gy));P.gy=top}gy=top}}}P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y*(MT.k==='dolphin'?.85:1)+(MT.k?BEAST[MT.k].seat*MT.s:0),P.z);
