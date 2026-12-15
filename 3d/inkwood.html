@@ -6,7 +6,7 @@
 <style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>Inkwood in 3D</title>
-<meta name="claude:search" content="A walkable 3D ink-on-paper forest from Quillshire, built with Three.js. Inkwood lies behind the capital Illumina: an old Order trail with lanterns winds from the capital's back gate past a woodcutter's camp, a waystone, a bridge over the Inkrun stream and a Fontman survey post to the Fontman Academy's rear gate, with dangerous bramble thickets, a mushroom ring and the Hollow Oak off the trail.">
+<meta name="claude:search" content="A walkable 3D ink-on-paper forest from Quillshire, built with Three.js. Inkwood lies behind the capital Illumina: an Order lantern trail runs from the capital gate to the Fontman Academy through the Thickets, Sycamore Meadows of tall mottled trees and streaming grass, and the Marsh of bog pools and frogs, with a road north to the Great Prairie where a house-sized printing press boss must be fought on an ink steed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pinyon+Script&family=Special+Elite&family=VT323&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
@@ -257,39 +257,42 @@ const shG=new THREE.PlaneGeometry(1,1);
 function placeShadow(m,x,z,w,len){const a=Math.atan2(-SD.x,-SD.y);const px=x+SD.x*len*.36,pz=z+SD.y*len*.36;m.position.set(px,.07+H(px,pz),pz);m.rotation.set(-Math.PI/2,0,a);m.scale.set(w,len,1)}
 // ================= INKWOOD =================
 // the old forest behind Illumina, between the capital's back gate (south-west) and the Fontman Academy's rear gate (south-east)
-const X0=-172,X1=172,Z0=-178,Z1=70,BZ=63.4; // world box; BZ = how far south you can walk (the walls stand at z=66)
+const X0=-172,X1=172,Z0=-300,Z1=70,BZ=63.4; // world box; BZ = how far south you can walk (the walls stand at z=66)
 const CGX=-128,AGX=128,WALLZ=66;
 const hatchOut=(geo,s=1.08)=>{const g=new THREE.Group();g.add(new THREE.Mesh(geo,hatchMat));const o=new THREE.Mesh(geo,outMat);o.scale.setScalar(s);g.add(o);return g};
 const sstep=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};const RS=(a,b)=>a+rnd()*(b-a);
 
-// ---------- the five woods ----------
-const AREAS=[{k:'eaves',n:'The Eaves',sub:'birch light, near the walls'},{k:'briar',n:'The Briarwood',sub:'thorn country',x:-118,z:-50},{k:'moss',n:'The Mossdeep',sub:'old giants, deep fern',x:-66,z:-132},{k:'needle',n:'Needle Ridge',sub:'pine and broken stone',x:84,z:-130},{k:'mire',n:'The Inkmire',sub:'black water, dead trees',x:76,z:-12}];
-function areaAt(x,z){if(z>24+7*Math.sin(x*.045)+4*Math.sin(x*.13))return AREAS[0];let b=null,bd=1e9;for(const a of AREAS){if(a.x==null)continue;const d=Math.hypot(x-a.x,(z-a.z)*1.1)+9*Math.sin(x*.06+z*.045)*Math.cos(z*.03);if(d<bd){bd=d;b=a}}return b}
-// ---------- the trail, and three old side paths into the deep woods ----------
+// ---------- the regions, south to north: the Eaves, then Thickets (west), Sycamore Meadows (middle), the Marsh (east), and the Great Prairie beyond ----------
+const AREAS=[{k:'eaves',n:'The Eaves',sub:'birch light, near the walls'},{k:'thick',n:'The Thickets',sub:'bramble and old giants',x:-112,z:-70},{k:'meadow',n:'Sycamore Meadows',sub:'tall trees, streaming grass',x:-4,z:-95},{k:'marsh',n:'The Marsh',sub:'bog pools and frogs',x:96,z:-70},{k:'prairie',n:'The Great Prairie',sub:'open grass to the sky',x:-6,z:-196}];
+function areaAt(x,z){if(z>24+7*Math.sin(x*.045)+4*Math.sin(x*.13))return AREAS[0];if(z<-178+8*Math.sin(x*.04)+5*Math.sin(x*.11))return AREAS[4];
+  const w=9*Math.sin(z*.05+x*.02);if(x<-46+w)return AREAS[1];if(x>44+w)return AREAS[3];return AREAS[2]}
+// ---------- the trail, and old side paths ----------
 const crSpline=C=>{const out=[],cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
  for(let i=0;i<C.length-1;i++){const a=C[Math.max(0,i-1)],b=C[i],c=C[i+1],d=C[Math.min(C.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/.5);
   for(let k=0;k<n;k++){const t=k/n;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}out.push(C[C.length-1]);return out};
-const TRAIL=[[CGX,64],[CGX,50],[-125,32],[-117,14],[-105,-2],[-88,-14],[-70,-22],[-50,-30],[-30,-38],[-10,-40],[14,-40],[34,-46],[56,-52],[78,-50],[98,-38],[112,-20],[121,0],[125,22],[AGX-1,42],[AGX,52],[AGX,64]];
+const TRAIL=[[CGX,64],[CGX,50],[-125,32],[-117,14],[-105,-2],[-88,-14],[-70,-22],[-50,-30],[-30,-38],[-10,-40],[14,-40],[34,-46],[56,-52],[78,-38],[92,-30],[112,-20],[121,0],[125,22],[AGX-1,42],[AGX,52],[AGX,64]];
 const TP=crSpline(TRAIL);
-const SPURS=[[[-50,-30],[-54,-52],[-62,-76],[-58,-100],[-62,-124]],[[56,-52],[62,-74],[74,-96],[82,-112],[86,-124]],[[112,-20],[104,-14],[95,-11]]].map(crSpline);
+const SPURS=[[[-50,-30],[-54,-52],[-62,-76],[-58,-100],[-62,-124]],[[-30,-38],[-36,-70],[-26,-105],[-34,-140],[-22,-172],[-16,-205]],[[92,-30],[84,-12],[78,8]]].map(crSpline);
 const PATHS=[TP,...SPURS];
 // ---------- the Inkrun: a stream running north to south through the middle ----------
 const sx=z=>10+6*Math.sin(z*.05)+3*Math.sin(z*.13+.6);
 const streamD=(x,z)=>Math.abs(x-sx(z));
 const WATERY=-.38;
-// the Inkmire: a black pond with ragged shores
-const MIRE={x:74,z:-4,rx:17,rz:10};
-const mireE=(x,z)=>{const nx=(x-MIRE.x)/MIRE.rx,nz=(z-MIRE.z)/MIRE.rz,a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(1+.13*Math.sin(3*a+1)+.08*Math.sin(5*a+2))};
+// the Marsh: black bog pools with ragged shores
+const MIRES=[{x:74,z:-4,rx:15,rz:9},{x:104,z:-66,rx:13,rz:9},{x:70,z:-104,rx:15,rz:8},{x:126,z:-120,rx:11,rz:13},{x:92,z:-150,rx:14,rz:8},{x:140,z:-34,rx:9,rz:12}];const MIRE=MIRES[0];
+const mireE1=(M,x,z)=>{const nx=(x-M.x)/M.rx,nz=(z-M.z)/M.rz,a=Math.atan2(nz,nx);return Math.hypot(nx,nz)/(1+.13*Math.sin(3*a+1+M.x)+.08*Math.sin(5*a+2+M.z))};
+const mireE=(x,z)=>{let m=9;for(const M of MIRES){const e=mireE1(M,x,z);if(e<m)m=e}return m};
 // ---------- grids: distance to the trail (TDM: the lit main trail only), and the height field ----------
 const GW=X1-X0+1,GD=Z1-Z0+1,TD=new Float32Array(GW*GD).fill(99),TDM=new Float32Array(GW*GD).fill(99);
 for(const path of PATHS)for(const [px,pz] of path){const ix=Math.round(px-X0),iz=Math.round(pz-Z0),G=path===TP?[TD,TDM]:[TD];for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const x=ix+a,z=iz+b;if(x<0||z<0||x>=GW||z>=GD)continue;const d=Math.hypot(x+X0-px,z+Z0-pz),k=z*GW+x;for(const g of G)if(d<g[k])g[k]=d}}
 const gridAt=(G,x,z)=>{const fx=Math.max(0,Math.min(GW-1.001,x-X0)),fz=Math.max(0,Math.min(GD-1.001,z-Z0)),ix=fx|0,iz=fz|0,u=fx-ix,v=fz-iz,k=iz*GW+ix;return(G[k]*(1-u)+G[k+1]*u)*(1-v)+(G[k+GW]*(1-u)+G[k+GW+1]*u)*v};
 const trailD=(x,z)=>gridAt(TD,x,z),mainD=(x,z)=>gridAt(TDM,x,z);
-const THK=[{x:-136,z:-56,r:14,n:'The Briar Hollow',gap:0},{x:-20,z:-104,r:13,n:'The Thornrows',gap:1.6},{x:40,z:22,r:11,n:'The Snarl',gap:-1.7}];
+const THK=[{x:-136,z:-56,r:14,n:'The Briar Hollow',gap:0},{x:-96,z:-142,r:13,n:'The Thornrows',gap:.8},{x:-140,z:4,r:11,n:'The Snarl',gap:-.4}];
+const ARENA={x:-6,z:-246,r:46};
 function hRaw(x,z){let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
-  // Needle Ridge: broken stony ridges
-  {const w=sstep(70,30,Math.hypot(x-84,(z+130)*.9));h+=w*(2.2+2.4*Math.abs(Math.sin(x*.09+z*.05))+1.2*Math.sin(z*.17))}
+  // the prairie rolls in long, low swells; the meadows are gentler than the woods
+  {const p=sstep(-168,-190,z);h=h*(1-p*.75)+p*(1.2+1.6*Math.sin(x*.025+1)*Math.sin(z*.03)+.5*Math.sin(x*.07-z*.05));const ar=Math.hypot(x-ARENA.x,z-ARENA.z);h=h*sstep(ARENA.r*.5,ARENA.r,ar)+.6*(1-sstep(ARENA.r*.5,ARENA.r,ar))}
   h=h*(.35+.65*sstep(2,7.5,trailD(x,z)));
   for(const g of[CGX,AGX]){const d=Math.hypot(x-g,(z-60)*.8);h=h*sstep(5,14,d)+.35*(1-sstep(5,14,d))}
   for(const t of THK){const d=Math.hypot(x-t.x,z-t.z)/t.r;if(d<.6)h=h*sstep(.2,.6,d)+.5*(1-sstep(.2,.6,d))}
@@ -467,7 +470,7 @@ const RELICS=[];
 // signposts on the trail
 const signTxt=[];function post(x,z,ry,a,b){const y=H(x,z);add(box(.12,2.4,.12,inkMat),x,y+1.2,z);const s1=sign2(a),s2=sign2(b);const g=add(new THREE.Group(),x,y+1.9,z);g.rotation.y=ry;add(new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),s1),.95,0,.07,g);add(new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),s2),-.95,-.6,.07,g);circl(x,z,.25)}
 function sign2(t){const tt=tex(256,64,(c,w,h)=>{c.fillStyle='#f3eee2';c.fillRect(0,0,w,h);c.strokeStyle='#141210';c.lineWidth=5;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#141210';c.font='30px "IM Fell English SC",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,w/2,h/2+2)});tt.wrapS=tt.wrapT=THREE.ClampToEdgeWrapping;signTxt.push([tt,t]);return new THREE.MeshBasicMaterial({map:tt,side:THREE.DoubleSide})}
-post(-121,34,0,'Academy →','← Illumina');post(-46,-25,0,'Mossdeep ↑','Academy →');post(62,-46,0,'Needle Ridge ↑','Academy →');post(116,-15,0,'Inkmire ←','Academy ↓');
+post(-121,34,0,'Academy →','← Illumina');post(-46,-25,0,'Hollow Oak ↑','Academy →');post(-25,-33,0,'Great Prairie ↑','Academy →');post(96,-26,0,'Bog pools ↓','Academy →');
 // thickets: rings of bramble round a clearing, one gap, eyes in the dark
 const EYES=[];
 for(const t of THK){LMK.push({x:t.x,z:t.z,n:t.n,thk:1});
@@ -481,36 +484,67 @@ for(const t of THK){LMK.push({x:t.x,z:t.z,n:t.n,thk:1});
   for(let i=0;i<10;i++){const a=t.gap+R(-.25,.25),r=t.r*R(.6,1.4);clr(t.x+Math.cos(a)*r,t.z+Math.sin(a)*r,1.3)}}
 const inThicket=(x,z)=>THK.find(t=>Math.hypot(x-t.x,z-t.z)<t.r*.95);
 
-// ---------- the forest itself: each wood grows its own way ----------
+// ---------- the wood itself: each region grows its own way ----------
 clr(CGX,58,6);clr(AGX,58,6);
-const GROW={eaves:{n:.75,line:.62,puff:.3,s:[.85,1.15],birch:1},briar:{n:.9,line:.7,puff:.15,s:[.8,1.15],bare:1},moss:{n:1.1,line:.12,puff:.7,s:[1.3,1.95]},needle:{n:.55,line:.1,puff:.06,s:[.75,1.05]},mire:{n:.55,line:.8,puff:.08,s:[.8,1.2],bare:1}};
-{let n=0;for(let i=0;i<150000&&n<3300;i++){const x=RS(X0+1,X1-1),z=RS(Z0+1,BZ+2);const td=trailD(x,z);if(td<3.1||streamD(x,z)<2.8||mireE(x,z)<1.15||z>58&&td<8)continue;
+const GROW={eaves:{n:.75,line:.62,puff:.3,s:[.85,1.15]},thick:{n:1.15,line:.42,puff:.42,s:[.9,1.6],bare:.4},meadow:{n:0},marsh:{n:.45,line:.85,puff:.06,s:[.8,1.2],bare:1},prairie:{n:0}};
+{let n=0;for(let i=0;i<150000&&n<2700;i++){const x=RS(X0+1,X1-1),z=RS(-180,BZ+2);const td=trailD(x,z);if(td<3.1||streamD(x,z)<2.8||mireE(x,z)<1.15||z>58&&td<8)continue;
   const A=areaAt(x,z),G=GROW[A.k];if(rnd()>G.n)continue;
   const tk=THK.find(t=>Math.hypot(x-t.x,z-t.z)<t.r*1.12);if(tk&&Math.hypot(x-tk.x,z-tk.z)<tk.r*.74)continue;
-  if(td<6&&rnd()<.55)continue;const kind=rnd(),big=A.k==='moss'&&kind>=G.line,sp=kind<G.line?1.7:big?3.6:2.4;if(!freeAt(x,z,sp))continue;
-  const s=RS(G.s[0],G.s[1])*(z>50?.85:1);kind<G.line?lineTree(x,z,A.k==='moss'?1:s,G.bare?1:0):kind<G.line+G.puff?puffTree(x,z,s):pine(x,z,s);n++}}
-for(let i=0,m=0;i<16000&&m<620;i++){const x=RS(X0,X1),z=RS(Z0,BZ),A=areaAt(x,z);if(A.k!=='moss'&&A.k!=='eaves'&&rnd()<.7)continue;const td=trailD(x,z);if(td<2||streamD(x,z)<2.5||mireE(x,z)<1.1||inThicket(x,z))continue;if(!freeAt(x,z,.6))continue;fern(x,z,RS(.7,A.k==='moss'?1.6:1.2));m++}
-for(let i=0,m=0;i<12000&&m<240;i++){const x=RS(X0,X1),z=RS(Z0,BZ),A=areaAt(x,z);if(A.k!=='moss'&&rnd()<.8)continue;if(trailD(x,z)<2.6||streamD(x,z)<2.5||!freeAt(x,z,.6))continue;mushroom(x,z,RS(.4,A.k==='moss'?1.3:.8));m++}
-for(let i=0,m=0;i<9000&&m<150;i++){const x=RS(X0,X1),z=RS(Z0,BZ),A=areaAt(x,z);if(A.k!=='needle'&&rnd()<.75)continue;if(trailD(x,z)<2.8||streamD(x,z)<3||mireE(x,z)<1.2||!freeAt(x,z,1.4))continue;const s=RS(.5,A.k==='needle'?2:1.1);boulder(x,z,s,.65,RS(0,6));circl(x,z,s*.85);m++}
-for(let i=0,m=0;i<9000&&m<170;i++){const x=RS(X0,X1),z=RS(Z0,BZ);if(areaAt(x,z).k!=='briar')continue;if(trailD(x,z)<3||!freeAt(x,z,1))continue;bramble(x,z,RS(.7,1.2),rnd()<.5);m++}
+  if(td<6&&rnd()<.55)continue;const kind=rnd(),big=A.k==='thick'&&kind>=G.line&&kind<G.line+G.puff&&rnd()<.4,sp=kind<G.line?1.7:big?3.6:2.4;if(!freeAt(x,z,sp))continue;
+  const s=RS(G.s[0],G.s[1])*(z>50?.85:1);kind<G.line?lineTree(x,z,big?1:s,G.bare&&rnd()<G.bare?1:0):kind<G.line+G.puff?puffTree(x,z,big?s*1.3:s):pine(x,z,s);n++}}
+// sycamores: very tall pale trunks mottled with ink, broad crowns high overhead
+const SYC=[];const sycT=tex(128,256,(c,w,h)=>{c.fillStyle='#efe9da';c.fillRect(0,0,w,h);for(let i=0;i<46;i++){c.fillStyle=['#141210','#3a352d','#8a8172'][i%3];c.beginPath();const x=R(0,w),y=R(0,h);c.ellipse(x,y,R(6,22),R(10,34),R(-.4,.4),0,7);c.fill()}
+  c.strokeStyle='#141210';c.lineWidth=3;for(const x of[2,w-2]){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}},1,3);
+const sycM=new THREE.MeshBasicMaterial({map:sycT}),sycTrunkM=[],sycLimbM=[];
+function sycamore(x,z,s=1){const y=H(x,z)-.2,h=RS(15,21)*s,rb=RS(.45,.62)*s;D.position.set(x,y,z);D.rotation.set(0,RS(0,6),0);D.scale.set(rb,h,rb);sycTrunkM.push(M4());
+  for(let i=0;i<4;i++){const a=i*1.57+RS(-.4,.4),len=RS(4,6.5)*s;D.position.set(x,y+h*RS(.72,.9),z);D.rotation.set(0,a,RS(.55,.85),'YXZ');D.scale.set(rb*.42,len,rb*.42);sycLimbM.push(M4());
+    const tx=x+Math.sin(a)*Math.sin(RS(.55,.85))*len*.9,tz=z+Math.cos(a)*Math.sin(.7)*len*.9;for(let k=0;k<3;k++){const r=RS(1.3,2.1)*s;D.position.set(tx+RS(-1.8,1.8),y+h+RS(-.5,2.5)*s,tz+RS(-1.8,1.8));D.rotation.set(0,RS(0,6),0);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.05);puffOM.push(M4())}}
+  {const r=RS(2,2.6)*s;D.position.set(x,y+h+RS(2,3.5)*s,z);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.05);puffOM.push(M4())}
+  shadowAt(x,z,3.2*s,5.5*s);circl(x,z,.75*s);SYC.push({x,z})}
+{let n=0;for(let i=0;i<20000&&n<55;i++){const x=RS(-60,60),z=RS(-178,24);if(areaAt(x,z).k!=='meadow'||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,15))continue;sycamore(x,z,RS(.9,1.15));n++}
+ n=0;for(let i=0;i<8000&&n<16;i++){const x=RS(X0+10,X1-10),z=RS(Z0+10,-190);if(Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r+8||trailD(x,z)<4||streamD(x,z)<4||!freeAt(x,z,30))continue;sycamore(x,z,RS(1,1.25));n++}}
+for(let i=0,m=0;i<16000&&m<560;i++){const x=RS(X0,X1),z=RS(-180,BZ),A=areaAt(x,z);if(A.k!=='thick'&&A.k!=='eaves')continue;if(A.k==='eaves'&&rnd()<.6)continue;const td=trailD(x,z);if(td<2||streamD(x,z)<2.5||mireE(x,z)<1.1||inThicket(x,z))continue;if(!freeAt(x,z,.6))continue;fern(x,z,RS(.7,A.k==='thick'?1.6:1.2));m++}
+for(let i=0,m=0;i<12000&&m<200;i++){const x=RS(X0,X1),z=RS(-180,BZ),A=areaAt(x,z);if(A.k!=='thick'&&rnd()<.85)continue;if(A.k==='prairie')continue;if(trailD(x,z)<2.6||streamD(x,z)<2.5||!freeAt(x,z,.6))continue;mushroom(x,z,RS(.4,A.k==='thick'?1.3:.8));m++}
+for(let i=0,m=0;i<9000&&m<110;i++){const x=RS(X0,X1),z=RS(Z0,BZ),A=areaAt(x,z);if(A.k==='marsh'||A.k==='meadow'&&rnd()<.7)continue;if(A.k==='prairie'&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r)continue;if(trailD(x,z)<2.8||streamD(x,z)<3||mireE(x,z)<1.2||!freeAt(x,z,1.4))continue;const s=RS(.5,A.k==='prairie'?1.8:1.1);boulder(x,z,s,.65,RS(0,6));circl(x,z,s*.85);m++}
+for(let i=0,m=0;i<9000&&m<190;i++){const x=RS(X0,X1),z=RS(-180,BZ);if(areaAt(x,z).k!=='thick')continue;if(trailD(x,z)<3||!freeAt(x,z,1))continue;bramble(x,z,RS(.7,1.2),rnd()<.5);m++}
 // fallen logs
-for(let i=0,m=0;i<6000&&m<30;i++){const x=RS(X0+5,X1-5),z=RS(Z0+5,BZ-6),a=RS(0,6.28),L0=RS(3.5,6);const ok=[-.5,0,.5].every(f=>{const px=x+Math.sin(a)*L0*f,pz=z+Math.cos(a)*L0*f;return trailD(px,pz)>3&&streamD(px,pz)>3&&mireE(px,pz)>1.2&&freeAt(px,pz,.6)});if(!ok)continue;
+for(let i=0,m=0;i<6000&&m<30;i++){const x=RS(X0+5,X1-5),z=RS(-180,BZ-6),a=RS(0,6.28),L0=RS(3.5,6);if(areaAt(x,z).k==='marsh')continue;const ok=[-.5,0,.5].every(f=>{const px=x+Math.sin(a)*L0*f,pz=z+Math.cos(a)*L0*f;return trailD(px,pz)>3&&streamD(px,pz)>3&&mireE(px,pz)>1.2&&freeAt(px,pz,.6)});if(!ok)continue;
   const gg=add(new THREE.Group(),x,H(x,z)+.3,z),l=add(hatchOut(new THREE.CylinderGeometry(.34,.4,L0,10),1.06),0,0,0,gg);l.rotation.x=Math.PI/2;gg.rotation.y=a;
   for(const f of[-.4,0,.4])circl(x+Math.sin(a)*L0*f,z+Math.cos(a)*L0*f,.45);m++}
-// reeds round the Inkmire, lily pads on it, drowned trees standing in it
-for(let i=0;i<260;i++){const a=RS(0,6.283),k=RS(.9,1.25),x=MIRE.x+Math.cos(a)*MIRE.rx*k,z=MIRE.z+Math.sin(a)*MIRE.rz*k;if(trailD(x,z)<2)continue;for(let j=0;j<6;j++){const gx=x+RS(-.4,.4),gz=z+RS(-.4,.4);D.position.set(gx,Math.max(H(gx,gz),WATERY),gz);D.rotation.set(0,RS(0,6),RS(-.25,.25),'YXZ');D.scale.set(1.3,RS(2,3.4),1.3);bladeM.push(M4())}}
-for(let i=0;i<9;i++){const a=RS(0,6.283),k=RS(.2,.7),x=MIRE.x+Math.cos(a)*MIRE.rx*k,z=MIRE.z+Math.sin(a)*MIRE.rz*k;const h=RS(4,7),g=add(new THREE.Group(),x,WATERY,z);add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.3,h,6),inkMat),0,h/2,0,g);for(let b=0;b<3;b++){const l=add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.08,RS(1.2,2.4),5),inkMat),0,h*RS(.5,.9),0,g);l.rotation.set(0,RS(0,6),RS(.6,1.2)*(b%2?1:-1),'YXZ')}}
-for(let i=0;i<26;i++){const a=RS(0,6.283),k=RS(.1,.8),x=MIRE.x+Math.cos(a)*MIRE.rx*k,z=MIRE.z+Math.sin(a)*MIRE.rz*k,p=add(new THREE.Mesh(new THREE.CircleGeometry(RS(.35,.6),14,.3,5.6),paperMat),x,WATERY+.03,z);p.rotation.x=-Math.PI/2;p.rotation.z=RS(0,6);add(new THREE.Mesh(new THREE.RingGeometry(.58,.66,14,1,.3,5.6),inkMat),0,0,.002,p).scale.setScalar(p.geometry.parameters.radius/.6)}
-{const m=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float uT;uniform float uCol;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;void main(){vec2 p=gl_FragCoord.xy;float k=step(abs(fract((p.x-p.y)/5.)-.5),.32);float r=step(abs(fract(length(vW.xz-vec2(${MIRE.x}.,${MIRE.z}.))*.7-uT*.15)-.5),.03);
+// the bog pools: reeds round each, lily pads on them, drowned trees standing in them
+const mireMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vW;varying vec2 vC;attribute vec2 ctr;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vC=ctr;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uT;uniform float uCol;uniform vec3 uPaper;uniform vec3 uInk;varying vec3 vW;varying vec2 vC;void main(){vec2 p=gl_FragCoord.xy;float k=step(abs(fract((p.x-p.y)/5.)-.5),.32);float r=step(abs(fract(length(vW.xz-vC)*.7-uT*.15)-.5),.03);
    gl_FragColor=vec4(mix(mix(uInk*1.6+.08,vec3(.1,.16,.2),uCol),mix(uPaper,vec3(.4,.55,.6),uCol),max(r,k*.12)),1.);}`});
- const g=new THREE.CircleGeometry(1,64);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z)*(1+.13*Math.sin(3*a+1)+.08*Math.sin(5*a+2))*1.06;p.setXYZ(i,MIRE.x+Math.cos(a)*r*MIRE.rx,WATERY,MIRE.z+Math.sin(a)*r*MIRE.rz)}add(new THREE.Mesh(g,m)).renderOrder=1}
+for(const M of MIRES){
+ for(let i=0;i<Math.round(M.rx*M.rz*.9);i++){const a=RS(0,6.283),k=RS(.9,1.25),x=M.x+Math.cos(a)*M.rx*k,z=M.z+Math.sin(a)*M.rz*k;if(trailD(x,z)<2)continue;for(let j=0;j<6;j++){const gx=x+RS(-.4,.4),gz=z+RS(-.4,.4);D.position.set(gx,Math.max(H(gx,gz),WATERY),gz);D.rotation.set(0,RS(0,6),RS(-.25,.25),'YXZ');D.scale.set(1.3,RS(2,3.4),1.3);bladeM.push(M4())}}
+ for(let i=0;i<Math.round(M.rx*.45);i++){const a=RS(0,6.283),k=RS(.2,.7),x=M.x+Math.cos(a)*M.rx*k,z=M.z+Math.sin(a)*M.rz*k;const h=RS(4,7),g=add(new THREE.Group(),x,WATERY,z);add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.3,h,6),inkMat),0,h/2,0,g);for(let b=0;b<3;b++){const l=add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.08,RS(1.2,2.4),5),inkMat),0,h*RS(.5,.9),0,g);l.rotation.set(0,RS(0,6),RS(.6,1.2)*(b%2?1:-1),'YXZ')}}
+ for(let i=0;i<Math.round(M.rx*1.4);i++){const a=RS(0,6.283),k=RS(.1,.8),x=M.x+Math.cos(a)*M.rx*k,z=M.z+Math.sin(a)*M.rz*k,p=add(new THREE.Mesh(new THREE.CircleGeometry(RS(.35,.6),14,.3,5.6),paperMat),x,WATERY+.03,z);p.rotation.x=-Math.PI/2;p.rotation.z=RS(0,6);add(new THREE.Mesh(new THREE.RingGeometry(.58,.66,14,1,.3,5.6),inkMat),0,0,.002,p).scale.setScalar(p.geometry.parameters.radius/.6)}
+ const g=new THREE.CircleGeometry(1,64);g.rotateX(-Math.PI/2);const p=g.attributes.position,ctr=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z)*(1+.13*Math.sin(3*a+1+M.x)+.08*Math.sin(5*a+2+M.z))*1.06;p.setXYZ(i,M.x+Math.cos(a)*r*M.rx,WATERY,M.z+Math.sin(a)*r*M.rz);ctr.push(M.x,M.z)}
+ g.setAttribute('ctr',new THREE.Float32BufferAttribute(ctr,2));add(new THREE.Mesh(g,mireMat)).renderOrder=1}
+// a boardwalk out over the first pool, at the end of the marsh path
+{const M=MIRES[0];for(let k=0;k<12;k++){const z=M.z+M.rz*1.3-k*.9,x=M.x+4;if(k>9)break;const p=add(new THREE.Mesh(new THREE.BoxGeometry(2,.12,.75),plankMat),x,.05,z);for(const sd of[-1,1])add(box(.12,1,.12,inkMat),x+sd*1,-.2,z)}}
 // lanterns of the Order along the main trail (the lit trail is the safe way; the side paths are not lit)
 {let acc=0;for(let i=1;i<TP.length;i++){acc+=Math.hypot(TP[i][0]-TP[i-1][0],TP[i][1]-TP[i-1][1]);if(acc<16)continue;acc=0;const a=TP[i-1],b=TP[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),sd=(i%2?1:-1),x=b[0]-dz/l*2.4*sd,z=b[1]+dx/l*2.4*sd;
-  if(streamD(x,z)<3||b[1]>55||!freeAt(x,z,.4))continue;const y=H(x,z);add(box(.1,2.4,.1,inkMat),x,y+1.2,z);add(box(.6,.08,.08,inkMat),x+.25*sd,y+2.35,z);add(box(.3,.36,.3,glowMat),x+.5*sd,y+2.05,z);add(box(.38,.06,.38,inkMat),x+.5*sd,y+2.26,z);circl(x,z,.2)}}
-// grass and leaf-litter: thick off the trail, nothing on it
-for(let i=0;i<9000;i++){const x=RS(X0,X1),z=RS(Z0,BZ);const td=trailD(x,z);if(td<1.9||streamD(x,z)<1.9||mireE(x,z)<1.05)continue;if(rnd()>Math.min(1,(td-1.9)/3))continue;const ry=RS(0,6);
+  if(streamD(x,z)<3||mireE(x,z)<1.2||b[1]>55||!freeAt(x,z,.4))continue;const y=H(x,z);add(box(.1,2.4,.1,inkMat),x,y+1.2,z);add(box(.6,.08,.08,inkMat),x+.25*sd,y+2.35,z);add(box(.3,.36,.3,glowMat),x+.5*sd,y+2.05,z);add(box(.38,.06,.38,inkMat),x+.5*sd,y+2.26,z);circl(x,z,.2)}}
+// short grass and leaf-litter in the woods (the meadows and prairie get the tall streaming grass instead)
+for(let i=0;i<9000;i++){const x=RS(X0,X1),z=RS(-180,BZ);const k=areaAt(x,z).k;if(k==='meadow'||k==='prairie')continue;const td=trailD(x,z);if(td<1.9||streamD(x,z)<1.9||mireE(x,z)<1.05)continue;if(rnd()>Math.min(1,(td-1.9)/3))continue;const ry=RS(0,6);
   for(let j=0;j<4;j++){const gx=x+RS(-.25,.25),gz=z+RS(-.25,.25);D.position.set(gx,H(gx,gz),gz);D.rotation.set(0,ry+j,RS(-.5,.5),'YXZ');D.scale.set(1,RS(.5,1.1),1);bladeM.push(M4())}}
+// ---------- tall streaming grass: laid out around you as you go, swept in long waves by the wind ----------
+const TGN=16000,tgGeo=new THREE.ConeGeometry(.045,1,3);tgGeo.translate(0,.5,0);
+const uRide={value:1.4};
+const tgMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uInk:U.uInk,uP:{value:new THREE.Vector2()},uR:uRide,uCol:U.uCol},side:THREE.DoubleSide,
+ vertexShader:`uniform float uT;uniform vec2 uP;uniform float uR;varying float vH;void main(){float top=clamp(position.y,0.,1.);vH=top;top*=top;vec4 b=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
+  float ph=dot(b.xz,vec2(.17,.07))-uT*1.9;float gust=sin(ph)*.5+.5;gust=gust*gust;vec2 wd=normalize(vec2(1.,.4));w.xz+=wd*(gust*.9+sin(uT*2.3+b.x*.9+b.z*.7)*.08)*top*(w.y-b.y);w.y-=gust*.25*top;
+  vec2 d=b.xz-uP;float dist=length(d);float push=smoothstep(uR,uR*.2,dist);vec2 dir=dist>.001?d/dist:vec2(0.);w.xz+=dir*push*.9*top*(w.y-b.y)*.7;w.y-=push*.5*top;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 uInk;uniform float uCol;varying float vH;void main(){gl_FragColor=vec4(mix(uInk,mix(vec3(.42,.5,.22),vec3(.86,.78,.42),vH),uCol),1.);}`});
+const tgMesh=new THREE.InstancedMesh(tgGeo,tgMat,TGN);tgMesh.count=0;tgMesh.frustumCulled=false;scene.add(tgMesh);
+const hash2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
+const tgOK=(x,z)=>{const k=areaAt(x,z).k;if(k!=='meadow'&&k!=='prairie')return false;if(trailD(x,z)<1.7||streamD(x,z)<2.2||mireE(x,z)<1.1)return false;const n=Math.sin(x*.07+1)*Math.sin(z*.06)+.5*Math.sin(x*.19-z*.13);return n>(k==='prairie'?-.75:-.35)};
+let tgCX=1e9,tgCZ=1e9;
+function tallGrassTick(){if(Math.hypot(P.x-tgCX,P.z-tgCZ)<3)return;tgCX=P.x;tgCZ=P.z;let n=0;const R0=31,cx=Math.round(P.x),cz=Math.round(P.z);
+  for(let iz=-R0;iz<=R0;iz++)for(let ix=-R0;ix<=R0;ix++){if(ix*ix+iz*iz>R0*R0)continue;const gx=cx+ix,gz=cz+iz;if(!tgOK(gx,gz))continue;
+    for(let j=0;j<3&&n<TGN;j++){const h=hash2(gx+j*.37,gz-j*.61),x=gx+(h-.5),z=gz+(hash2(gz+j,gx-j)-.5);const y=H(x,z);D.position.set(x,y-.05,z);D.rotation.set((h-.5)*.24,h*6.28,0);D.scale.set(1+h,1.3+h*1.3,1+h);D.updateMatrix();tgMesh.setMatrixAt(n++,D.matrix)}}
+  tgMesh.count=n;tgMesh.instanceMatrix.needsUpdate=true}
 function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach((x,i)=>m.setMatrixAt(i,x));m.renderOrder=order;m.frustumCulled=false;scene.add(m);return m}
 {const tg=new THREE.CylinderGeometry(.45,1,1,6);tg.translate(0,.5,0);inst(tg,barkMat,trunkM);
  const bg=new THREE.CylinderGeometry(.5,1,1,4);bg.translate(0,.5,0);inst(bg,barkMat,branchM);
@@ -522,6 +556,7 @@ function inst(geo,mat,arr,order=0){if(!arr.length)return;const m=new THREE.Insta
  const fg=new THREE.PlaneGeometry(.22,1.1);fg.translate(0,.55,0);inst(fg,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}),fernM);
  const blg=new THREE.BoxGeometry(.045,.55,.045);blg.translate(0,.27,0);inst(blg,new THREE.MeshBasicMaterial({color:INK}),bladeM)}
 inst(shG,shadowMat,shM,1);
+{const g=new THREE.CylinderGeometry(.7,1,1,10);g.translate(0,.5,0);inst(g,sycM,sycTrunkM);const lg=new THREE.CylinderGeometry(.5,1,1,7);lg.translate(0,.5,0);inst(lg,sycM,sycLimbM)}
 
 // ---------- hero ----------
 const hero=add(new THREE.Group(),0,0,6);const heroBody=add(new THREE.Group(),0,0,0,hero);
@@ -584,7 +619,8 @@ function drawWood(g,N){const [M,s]=mkM(N),k=N/236;g.fillStyle='#f3eee2';g.fillRe
   g.fillStyle='rgba(20,18,16,.55)';for(const c of circles){if(c.r<.3||c.r>1)continue;const [a,b]=M(c.x,c.z);g.fillRect(a-.6*k,b-.6*k,1.3*k,1.3*k)}
   for(const t of THK){const [a,b]=M(t.x,t.z);g.save();g.beginPath();g.arc(a,b,t.r*s,0,7);g.clip();g.strokeStyle='rgba(20,18,16,.6)';g.lineWidth=1*k;for(let i=-60;i<60;i+=3)g.beginPath(),g.moveTo(a+i*k,b-60*k),g.lineTo(a+i*k+60*k,b+60*k),g.stroke();g.restore();g.strokeStyle='#141210';g.lineWidth=1.6*k;g.beginPath();g.arc(a,b,t.r*s,0,7);g.stroke()}
   g.strokeStyle='#141210';g.lineWidth=2.4*k;g.beginPath();for(let z=Z0;z<=BZ+2;z+=2){const [a,b]=M(sx(z),z);z===Z0?g.moveTo(a,b):g.lineTo(a,b)}g.stroke();
-  {g.save();g.beginPath();for(let i=0;i<=64;i++){const a=i/64*6.283,r=1+.13*Math.sin(3*a+1)+.08*Math.sin(5*a+2),[u,v]=M(MIRE.x+Math.cos(a)*r*MIRE.rx,MIRE.z+Math.sin(a)*r*MIRE.rz);i?g.lineTo(u,v):g.moveTo(u,v)}g.fillStyle='#141210';g.fill();g.restore()}
+  for(const Q of MIRES){g.beginPath();for(let i=0;i<=64;i++){const a=i/64*6.283,r=1+.13*Math.sin(3*a+1+Q.x)+.08*Math.sin(5*a+2+Q.z),[u,v]=M(Q.x+Math.cos(a)*r*Q.rx,Q.z+Math.sin(a)*r*Q.rz);i?g.lineTo(u,v):g.moveTo(u,v)}g.fillStyle='#141210';g.fill()}
+  {const [a,b]=M(ARENA.x,ARENA.z),[c]=M(ARENA.x+ARENA.r,ARENA.z);g.setLineDash([6*k,5*k]);g.strokeStyle='#141210';g.lineWidth=2*k;g.beginPath();g.arc(a,b,c-a,0,7);g.stroke();g.setLineDash([])}
   for(const path of PATHS){const main=path===TP;g.lineWidth=(main?5:3.4)*k;g.strokeStyle='#141210';g.setLineDash(main?[]:[4*k,3*k]);g.beginPath();path.forEach((p,i)=>{const [a,b]=M(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke();g.setLineDash([]);if(main){g.lineWidth=2.6*k;g.strokeStyle='#f3eee2';g.stroke()}}
   g.fillStyle='#141210';{const [a,b]=M(X0,WALLZ-.8),[c]=M(-80,0);g.fillRect(a,b,c-a,3*k);const [d]=M(80,0),[e]=M(X1,0);g.fillRect(d,b,e-d,3*k)}
   for(const L of LMK){if(L.thk)continue;const [a,b]=M(L.x,L.z);g.beginPath();g.moveTo(a,b-4*k);g.lineTo(a+4*k,b);g.lineTo(a,b+4*k);g.lineTo(a-4*k,b);g.closePath();g.fill()}}
@@ -593,8 +629,8 @@ function arrow(g,a,b,ang,k){g.save();g.translate(a,b);g.rotate(ang);g.fillStyle=
 const wbase=document.createElement('canvas');wbase.width=wbase.height=1360;
 function drawMini(){const [M,sc]=mkM(1360),[a,b]=M(P.x,P.z),win=70*sc;mx.fillStyle='#f3eee2';mx.fillRect(0,0,236,236);mx.drawImage(wbase,a-win/2,b-win/2,win,win,0,0,236,236);arrow(mx,118,118,Math.atan2(P.fx,-P.fz),1)}
 const BN=680,bm=$('bigmap'),bx=bm.getContext('2d');bm.width=bm.height=BN;
-function drawBig(){bx.drawImage(wbase,0,0,BN,BN);const [M]=mkM(BN);for(const A of AREAS){if(A.x==null)continue;const [a,b]=M(A.x+({briar:-8,moss:-10,needle:12}[A.k]||0),A.z+({mire:-14,moss:-22,needle:-22,briar:18}[A.k]||0));bx.font='italic 30px "IM Fell English",serif';bx.textAlign='center';bx.textBaseline='middle';bx.strokeStyle='#f3eee2';bx.lineWidth=9;bx.strokeText(A.n,a,b);bx.fillStyle='#6b6255';bx.fillText(A.n,a,b)}{const [a,b]=M(0,44);bx.strokeText('The Eaves',a,b);bx.fillText('The Eaves',a,b)}bx.font='24px "IM Fell English SC",serif';bx.textBaseline='middle';bx.lineJoin='round';
-  const lab=[...LMK,{x:CGX,z:WALLZ+1,n:'Illumina ↓'},{x:AGX,z:WALLZ+1,n:'Fontman Academy ↓'},{x:sx(30)+2,z:30,n:'the Inkrun'},{x:MIRE.x,z:MIRE.z+MIRE.rz+3,n:'the black pond',al:'b'}];
+function drawBig(){bx.drawImage(wbase,0,0,BN,BN);const [M]=mkM(BN);for(const A of AREAS){if(A.x==null)continue;const [a,b]=M(A.x,A.z+({marsh:-16,meadow:20,thick:24}[A.k]||0));bx.font='italic 30px "IM Fell English",serif';bx.textAlign='center';bx.textBaseline='middle';bx.strokeStyle='#f3eee2';bx.lineWidth=9;bx.strokeText(A.n,a,b);bx.fillStyle='#6b6255';bx.fillText(A.n,a,b)}{const [a,b]=M(0,44);bx.strokeText('The Eaves',a,b);bx.fillText('The Eaves',a,b)}bx.font='24px "IM Fell English SC",serif';bx.textBaseline='middle';bx.lineJoin='round';
+  const lab=[...LMK,{x:CGX,z:WALLZ+1,n:'Illumina ↓'},{x:AGX,z:WALLZ+1,n:'Fontman Academy ↓'},{x:sx(30)+2,z:30,n:'the Inkrun'},{x:MIRE.x,z:MIRE.z+MIRE.rz+3,n:'the bog pools',al:'b'},{x:ARENA.x,z:ARENA.z+ARENA.r*.6,n:save.beat_press?'where the Press fell':'THE GREAT PRESS',al:'b'}];
   for(const L of lab){const [a,b]=M(L.x,L.z),right=a>BN*.6;let x2=right?a-10:a+10,ty=b+(L.z>60?-18:0);bx.textAlign=right?'right':'left';const tk=THK.find(q=>q.n===L.n);if(tk){x2=a;ty=b+tk.r*mkM(BN)[1]+16;bx.textAlign='center'}else if(L.al==='b'){x2=a;ty=b+20;bx.textAlign='center'}else if(L.al==='a'){x2=a;ty=b-20;bx.textAlign='center'}bx.strokeStyle='#f3eee2';bx.lineWidth=7;bx.strokeText(L.n,x2,ty);bx.fillStyle='#141210';bx.fillText(L.n,x2,ty)}
   const [a,b]=M(P.x,P.z);arrow(bx,a,b,Math.atan2(P.fx,-P.fz),2)}
 function openMap(){if(busy||!started)return;$('places').hidden=false;joy=null;stick.style.display='none';busy=true;drawBig()}
@@ -726,7 +762,7 @@ const KINDS={
    else{if(e.aggro&&d<5.5)e.st='hunt'}}}
 };
 const TIPS={thornling:'rolls at you in packs',lasher:'rooted; keep out of its reach',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
-const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],briar:[['thornling',4],['lasher',3],['stalker',1]],moss:[['sporecap',4],['sapslug',2],['stalker',2]],needle:[['quillhog',4],['barkback',2],['moth',1]],mire:[['bogleaper',4],['sapslug',2],['moth',2]]};
+const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
 const CRE=[];
 function creatureOK(x,z){return x>X0+3&&x<X1-3&&z>Z0+3&&z<BZ-1&&streamD(x,z)>1.8&&mireE(x,z)>.95&&mainD(x,z)>2.6}
@@ -741,16 +777,16 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead)return;e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead)return;if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback')toast('A Barkback falls','it leaves a deep pool of ink');if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
+function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback')toast('A Barkback falls','it leaves a deep pool of ink');if(e.k==='press')for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
   const nearGate=Math.min(Math.hypot(P.x-CGX,P.z-60),Math.hypot(P.x-AGX,P.z-60))<26;if(nearGate)return;
-  const nest=THK.find(t=>Math.hypot(P.x-t.x,P.z-t.z)<t.r*1.7);const cap=nest?12:9;if(CRE.length>=cap)return;
+  const nest=THK.find(t=>Math.hypot(P.x-t.x,P.z-t.z)<t.r*1.7);const inArena=Math.hypot(P.x-ARENA.x,P.z-ARENA.z)<ARENA.r*1.6,pr=areaAt(P.x,P.z).k==='prairie';const cap=nest?12:inArena?0:pr?4:9;if(CRE.filter(q=>!q.guardOf).length>=cap)return;
   let x,z,k;if(nest&&Math.random()<.7){const ks=NEST[nest.n];k=ks[(Math.random()*ks.length)|0];const a=R(0,6.28),r=R(.3,.8)*nest.r;x=nest.x+Math.cos(a)*r;z=nest.z+Math.sin(a)*r;if(Math.hypot(x-P.x,z-P.z)<7)return}
-  else{let ok=false;for(let tries=0;tries<12&&!ok;tries++){const a=R(0,6.28),r=R(17,27);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;ok=creatureOK(x,z)&&mainD(x,z)>6&&Math.min(Math.hypot(x-CGX,z-60),Math.hypot(x-AGX,z-60))>24}if(!ok)return;
+  else{let ok=false;for(let tries=0;tries<12&&!ok;tries++){const a=R(0,6.28),r=R(17,27);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;ok=creatureOK(x,z)&&mainD(x,z)>6&&Math.hypot(x-ARENA.x,z-ARENA.z)>ARENA.r+6&&Math.min(Math.hypot(x-CGX,z-60),Math.hypot(x-AGX,z-60))>24}if(!ok)return;
    const pool=POOL[areaAt(x,z).k];let w=0;for(const p of pool)w+=p[1];let r=Math.random()*w;for(const p of pool){r-=p[1];if(r<=0){k=p[0];break}}}
   const D0=KINDS[k],n=D0.grp[0]+((Math.random()*(D0.grp[1]-D0.grp[0]+1))|0);for(let i=0;i<n;i++){const sx2=x+R(-1.5,1.5)*(i?1:0),sz2=z+R(-1.5,1.5)*(i?1:0);if(creatureOK(sx2,sz2))spawn(k,sx2,sz2)}}
 
@@ -760,9 +796,9 @@ function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
     if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);toast(e.d.n,TIPS[e.k])}
     const gy=e.d.fly?H(e.x,e.z):H(e.x,e.z);e.g.position.set(e.x,gy+e.y,e.z);placeShadow(e.sh,e.x,e.z,e.r*1.6,e.r*2);
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
-    if(e.d.touch&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker'))hurt(e,1,e.d.knock&&e.st==='charge'?'knock':'')}
+    if(e.d.touch&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,e.d.knock&&e.st==='charge'?'knock':'')}
   for(let i=TELE.length-1;i>=0;i--){const t=TELE[i],f=(T-t.t0)/t.dur;t.fill.scale.setScalar(Math.min(1,f)*t.r);if(f>=1){if(Math.hypot(P.x-t.x,P.z-t.z)<t.r+.2&&JP.y<.9)hurt(t.from,t.dmg,t.eff);if(t.onHit)t.onHit();ringFx(t.x,t.z,t.r,.3);scene.remove(t.g);TELE.splice(i,1)}}
-  for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;
+  for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;if(p.spin)p.m.rotation.x+=p.spin*dt;
     let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3)}
     if(!done&&Math.hypot(P.x-p.x,P.z-p.z)<p.r+.4&&(!p.grav||p.y<gy+1.6)&&JP.y<1){hurt(p,p.dmg||1,p.sap?'slow':'');done=true}
     if(done){scene.remove(p.m);PROJ.splice(i,1)}}
@@ -822,8 +858,72 @@ function guardianTick(dt){for(const p of GPED){p.g.rotation.y+=dt;const y=H(p.x,
     if(e.st==='sleep'){e.g.visible=true;if(Math.random()<dt*1.2){const zm=add(new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({map:ZZ,transparent:true,depthWrite:false})),e.x+R(-.5,.5),H(e.x,e.z)+e.d.scale*2.4,e.z);const t0=T;FX.push(()=>{const f=(T-t0)/2;zm.position.y+=.015;zm.material.opacity=1-f;zm.lookAt(camera.position);if(f>=1){scene.remove(zm);return true}})}
       if(inside||e.hitT){e.st='idle';e.cd=T+1.2;toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
     else{e.aggroT=T+999;if(Math.hypot(P.x-t.x,P.z-t.z)>t.r*2.3){e.leash=(e.leash||0)+dt;if(e.leash>4){e.x=t.x;e.z=t.z;e.hp=e.d.hp;e.st='sleep';e.hitT=0;e.leash=0}}else e.leash=0}}
-  const boss=CRE.find(e=>e.guardOf&&e.st!=='sleep'&&e.dP<40);bossBar(boss||null)}
-function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=JSON.parse(localStorage.getItem(VALEK)||'null')||{max:S.max,cap:S.cap,jars:S.jars,ink:S.ink,papers:[],pigs:{},PW};o.got=[...new Set([...(o.got||[]),it])];if(it==='heartseed'){S.max=Math.min(12,S.max+1);o.max=S.max;S.hp=S.max;renderHearts()}localStorage.setItem(VALEK,JSON.stringify(o))}catch(_){}
+  pressTick();const boss=CRE.find(e=>e.guardOf&&e.st!=='sleep'&&e.st!=='print'&&e.dP<(e.k==='press'?80:40));bossBar(boss||null)}
+// ---------- THE GREAT PRESS: a printing machine the size of a house, loose on the prairie, printing and printing ----------
+RELIC_IT.goldensort={n:'The Golden Sort',col:0xe8b84a,glow:0xffe7a0,lines:['A single letter of gilded type, the first ever cast. It is heavy, and warm.','One more heart, and one more jar. (Both, everywhere.)']};
+const sheetT=tex(64,88,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.strokeStyle='#141210';c.lineWidth=2;c.strokeRect(1,1,w-2,h-2);c.fillStyle='#141210';c.font='bold 30px Georgia,serif';c.textAlign='center';c.fillText('Aa',w/2,32);for(let y=44;y<82;y+=6){let x=7;while(x<w-8){const l=R(3,12);c.fillRect(x,y,Math.min(l,w-8-x),2);x+=l+3}}});
+const sheetM=new THREE.MeshBasicMaterial({map:sheetT,side:THREE.DoubleSide}),sheetG=new THREE.PlaneGeometry(.9,1.25);
+const LYING=[];function looseSheet(x,y,z,vx,vy,vz){const m=add(new THREE.Mesh(sheetG,sheetM),x,y,z);m.rotation.set(R(0,6),R(0,6),R(0,6));const sp=R(-6,6);let land=false;
+  FX.push(dt=>{if(land)return true;vy-=6*dt;vx*=1-dt*.8;vz*=1-dt*.8;m.position.x+=vx*dt;m.position.y+=Math.max(vy,-2.2)*dt;m.position.z+=vz*dt;m.rotation.x+=sp*dt;m.rotation.z+=sp*.6*dt;const gy=H(m.position.x,m.position.z);
+    if(m.position.y<gy+.06){m.position.y=gy+.06;m.rotation.set(-Math.PI/2,0,R(0,6));land=true;LYING.push(m);if(LYING.length>90)scene.remove(LYING.shift());return true}})}
+KINDS.press={n:'THE GREAT PRESS',hp:260,r:4,sp:3.2,ink:9,grp:[1,1],touch:1,knock:1,dmg:2,boss:1,scale:1,
+ build(e){const b=e.b,I=inkMat,hb=(w,h,d,x,y,z,par=b)=>{const g=hatchOut(new THREE.BoxGeometry(w,h,d),1.03);return add(g,x,y,z,par)};
+  e.ch=add(new THREE.Group(),0,0,0,b);const ch=e.ch;
+  hb(7,3,5,0,4.6,0,ch);for(const sd of[-1,1]){add(box(.5,6.2,.5,I),sd*3.3,6.4,1.9,ch);add(box(.5,6.2,.5,I),sd*3.3,6.4,-1.9,ch);add(box(.5,.5,4.3,I),sd*3.3,9.3,0,ch)}
+  add(box(7.4,.9,1.1,I),0,9.7,0,ch);// the crown, with its name in type
+  {const t=tex(512,64,(c,w,h)=>{c.fillStyle='#f3eee2';c.fillRect(0,0,w,h);c.fillStyle='#141210';c.font='bold 44px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('THE GREAT PRESS',w/2,h/2+2)});add(new THREE.Mesh(new THREE.PlaneGeometry(6.6,.8),new THREE.MeshBasicMaterial({map:t})),0,9.7,.56,ch)}
+  // two gauge-eyes and the output slot of a mouth
+  e.gauges=[-1,1].map(sd=>{const g=add(new THREE.Group(),sd*1.6,5.4,2.52,ch);add(new THREE.Mesh(new THREE.CircleGeometry(.72,28),paperMat),0,0,0,g);add(new THREE.Mesh(new THREE.RingGeometry(.72,.86,28),I),0,0,.01,g);const nd=add(new THREE.Group(),0,0,.02,g);add(box(.08,.62,.02,I),0,.3,0,nd);return nd});
+  e.mouth=add(box(5,.5,.2,I),0,3.7,2.55,ch);add(box(5.6,.12,1.6,I),0,3.35,3.2,ch);
+  e.platen=add(new THREE.Group(),0,7.2,0,ch);add(box(5.6,.7,3.6,I),0,0,0,e.platen);add(box(.25,2.2,.25,I),0,1.4,0,e.platen);
+  e.rollers=[0,1,2].map(i=>{const r=add(new THREE.Group(),0,5.9+i*.0,-.6+i*1.1,ch);r.position.y=6.2;const cy=add(new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,5.8,14),paperMat),0,0,0,r);cy.rotation.z=Math.PI/2;for(let k=0;k<6;k++){const s=add(box(5.8,.07,.07,I),0,Math.cos(k)*.43,Math.sin(k)*.43,r)}return r});
+  hb(4.5,1.4,2.2,0,6.9,-3.4,ch);for(let k=0;k<7;k++)add(box(4.3,.03,2.1,paperMat),0,7.62+k*.09,-3.4,ch);// the paper stack it feeds from
+  e.stack=add(new THREE.Group(),-2.6,9.6,-1.5,ch);add(new THREE.Mesh(new THREE.CylinderGeometry(.4,.5,2.4,10),I),0,1.2,0,e.stack);
+  // six iron legs, scuttling
+  e.legs=[];for(const sd of[-1,1])for(const z of[-1.9,0,1.9]){const hip=add(new THREE.Group(),sd*3.4,4.2,z,b),up=add(new THREE.Group(),0,0,0,hip);add(box(.4,.4,.4,I),0,0,0,hip);add(box(2.2,.32,.32,I),sd*1.1,0,0,up);
+   const kn=add(new THREE.Group(),sd*2.2,0,0,up);add(box(.34,4.6,.34,I),0,-2.2,0,kn);add(new THREE.Mesh(new THREE.ConeGeometry(.35,.6,6),I),0,-4.6,0,kn).rotation.x=Math.PI;up.rotation.z=sd*.55;kn.rotation.z=-sd*.55;e.legs.push({up,kn,sd,ph:(z+2)*1.1+(sd>0?Math.PI:0)})}
+  e.smoke=0;e.stamp=0},
+ tick(e,dt){const d=e.dP,mob=MT.k==='steed';
+  // the press never stops working: the platen stamps, rollers turn, sheets fly from its mouth
+  const rate=e.st==='print'?.9:e.st==='jam'?0:2.2;e.stamp+=dt*rate*4;e.platen.position.y=7.2-Math.max(0,Math.sin(e.stamp*Math.PI))*1.1;e.rollers.forEach((r,i)=>r.rotation.x+=dt*rate*(i%2?-6:6));
+  e.gauges.forEach((g,i)=>g.rotation.z=Math.sin(T*(e.st==='jam'?17:3)+i)*(e.st==='jam'?1.4:.5));
+  if(e.st!=='jam'&&Math.random()<dt*(e.st==='print'?1.6:5)){const a=e.g.rotation.y;looseSheet(e.x+Math.sin(a)*3.4,4,e.z+Math.cos(a)*3.4,Math.sin(a+R(-.6,.6))*R(4,9),R(3,6),Math.cos(a+R(-.6,.6))*R(4,9))}
+  e.smoke-=dt;if(e.smoke<=0){e.smoke=e.st==='jam'?.06:.25;const w=new THREE.Vector3(-2.6,12.2,-1.5);e.g.localToWorld(w);const m=add(new THREE.Mesh(eyeP,e.st==='jam'?inkMat:hatchMat),w.x,w.y,w.z);m.scale.setScalar(.4);const t0=T;FX.push(()=>{const f=(T-t0)/2.2;m.position.y+=.03;m.position.x+=.01;m.scale.setScalar(.4+f*1.6);if(f>=1){scene.remove(m);return true}})}
+  let walk=0;
+  if(e.st==='print'){face(e,e.aP,dt,.5);if(Math.hypot(P.x-ARENA.x,P.z-ARENA.z)<ARENA.r*.85)e.wake=1}
+  else if(e.st==='wind'){walk=0;e.ch.rotation.x=-.12*Math.min(1,(T-e.t0)/.4);face(e,e.aP,dt,6);if(T>e.t){e.st='charge';e.t=T+2.2;e.la=e.aP;e.hitP=S.hp}}
+  else if(e.st==='charge'){walk=3;e.ch.rotation.x=.1;let dl=e.aP-e.la;dl=Math.atan2(Math.sin(dl),Math.cos(dl));e.la+=clamp(dl,-1.7*dt,1.7*dt);step(e,Math.sin(e.la),Math.cos(e.la),16,dt);face(e,e.la,dt,10);
+    if(S.hp<e.hitP){e.st='idle';e.cd=T+.6;e.ch.rotation.x=0}else if(T>e.t||e.bumped){e.st='jam';e.t=T+2.8;e.ch.rotation.x=.05;S.shake=.7;ringFx(e.x,e.z,6);toast('Paper jam!','hit it while it’s stuck')}}
+  else if(e.st==='jam'){e.ch.position.x=Math.sin(T*50)*.08;if(T>e.t){e.st='idle';e.cd=T+.4;e.ch.position.x=0;e.ch.rotation.x=0}}
+  else if(e.st==='volley'){face(e,e.aP,dt,8);if(T>e.t2){e.t2=T+.07;e.k2=(e.k2||0)+1;const lead=mob?.35:.2,tx=P.x+P.fx*(MT.k?14:6)*lead*(d/28),tz=P.z+P.fz*(MT.k?14:6)*lead*(d/28),a=Math.atan2(tx-e.x,tz-e.z)+R(-.12,.12);
+     const m=new THREE.Mesh(sheetG,sheetM);shoot(e.x+Math.sin(a)*3.5,1,e.z+Math.cos(a)*3.5,a,28,{mesh:m,r:.5,life:1.8,spin:22});if(e.k2>=18){e.st='idle';e.k2=0;e.cd=T+.7}}}
+  else if(e.st==='type'){if(T>e.t){e.st='idle';e.cd=T+.5}}
+  else{// pick the next attack quickly: it never lets up
+   face(e,e.aP,dt,3);if(T>e.cd){const n=e.n=(e.n||0)+1,c=n%4;
+    if(c===1){e.st='volley';e.t2=T+.3}
+    else if(c===2){e.st='wind';e.t0=T;e.t=T+.45}
+    else if(c===3){e.st='type';e.t=T+1.6;const a=e.aP;for(let i=1;i<=12;i++){const x=e.x+Math.sin(a)*(3+i*3.1),z=e.z+Math.cos(a)*(3+i*3.1);setTimeout(()=>{if(!e.dead)tele(x,z,2.3,.38,1,'',e,()=>typeBlock(x,z))},i*70)}}
+    else{e.st='type';e.t=T+1.2;inkFlood(e)}}
+   else if(d>16){step(e,e.ux,e.uz,e.sp,dt);walk=1}}
+  e.legs.forEach((L,i)=>{const a=T*(walk?walk*6:1.2)+L.ph;L.up.rotation.z=L.sd*(.55+Math.max(0,Math.sin(a))*(walk?.35:.05));L.up.rotation.y=Math.cos(a)*(walk?.35:.05)})}};
+function typeBlock(x,z){const t=tex(64,64,(c,w,h)=>{c.fillStyle='#141210';c.fillRect(0,0,w,h);c.fillStyle='#f3eee2';c.font='bold 48px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('ABCDEFGHKMRSTW'[(Math.random()*14)|0],w/2,h/2+3)});
+  const g=add(new THREE.Group(),x,H(x,z)+6,z);add(new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),[inkMat,inkMat,new THREE.MeshBasicMaterial({map:t}),inkMat,inkMat,inkMat]),0,0,0,g);const t0=T,gy=H(x,z);
+  FX.push(()=>{const f=(T-t0)/.15;g.position.y=gy+.8+Math.max(0,1-f)*6;if(T-t0>1.2){scene.remove(g);return true}});inkBurst(x,gy+.5,z,8)}
+function inkFlood(e){const ring=add(new THREE.Mesh(new THREE.RingGeometry(.86,1,64),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide,transparent:true,opacity:.9,depthWrite:false})),e.x,H(e.x,e.z)+.2,e.z);ring.rotation.x=-Math.PI/2;ring.renderOrder=3;
+  const ring2=add(new THREE.Mesh(new THREE.RingGeometry(.97,1,64),new THREE.MeshBasicMaterial({color:0xb3261e,side:THREE.DoubleSide,transparent:true,depthWrite:false})),0,0,.01,ring);
+  const t0=T,ox=e.x,oz=e.z;let hit=false;toast('Ink flood!','leap it');FX.push(()=>{const r=(T-t0)*13;ring.scale.setScalar(Math.max(.1,r));ring.position.y=H(ox,oz)+.2;ring.material.opacity=.9*(1-r/36);
+    if(!hit&&Math.abs(Math.hypot(P.x-ox,P.z-oz)-r)<1.1&&JP.y<.7){hit=true;hurt({x:ox,z:oz},1,'knock')}if(r>36){scene.remove(ring);return true}})}
+// a gilded plinth appears where the Press falls
+const PRESS_PED={x:ARENA.x,z:ARENA.z,g:null};
+function pressTick(){if(save.beat_press){if(!PRESS_PED.g&&!save.took_goldensort){const x=PRESS_PED.x,z=PRESS_PED.z,y=H(x,z);add(texBox(1.4,1.1,1.4,stoneT,.6,.4),x,y+.55,z);const g=add(new THREE.Group(),x,y+1.8,z);
+    const t=tex(64,64,(c,w,h)=>{c.fillStyle='#e8b84a';c.fillRect(0,0,w,h);c.fillStyle='#141210';c.font='bold 50px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Q',w/2,h/2+3)});add(new THREE.Mesh(new THREE.BoxGeometry(.5,.7,.5),[new THREE.MeshBasicMaterial({color:0xe8b84a}),new THREE.MeshBasicMaterial({color:0xe8b84a}),new THREE.MeshBasicMaterial({map:t}),new THREE.MeshBasicMaterial({color:0xe8b84a}),new THREE.MeshBasicMaterial({color:0xe8b84a}),new THREE.MeshBasicMaterial({color:0xe8b84a})]),0,0,0,g);
+    const glo=add(new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0xffe7a0,transparent:true,opacity:.4,depthWrite:false})),x,y+1.8,z);PRESS_PED.g=g;GPED.push({G:{item:'goldensort'},g,glo,x,z});
+    spots.push({x,z:z+1.6,r:2,kind:'item',key:'took_goldensort',guard:'press',name:RELIC_IT.goldensort.n,lines:RELIC_IT.goldensort.lines});circl(x,z,.9)}return}
+  let e=CRE.find(q=>q.k==='press');const dA=Math.hypot(P.x-ARENA.x,P.z-ARENA.z);
+  if(!e){if(dA>95)return;e=spawn('press',ARENA.x,ARENA.z);e.guardOf='press';e.st='print';e.g.scale.setScalar(1)}
+  e.aggroT=T+999;if(e.st==='print'){if(e.wake){e.wake=0;e.st='idle';e.cd=T+1.2;S.shake=.8;toast('THE GREAT PRESS',MT.k==='steed'?'it’s fast. keep galloping':'far too fast on foot: call your steed (4)');ringFx(e.x,e.z,8)}}
+  else if(dA>ARENA.r*2.1){e.leash=(e.leash||0)+1/60;if(e.leash>5){e.x=ARENA.x;e.z=ARENA.z;e.hp=e.d.hp;e.st='print';e.leash=0}}else e.leash=0}
+function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=JSON.parse(localStorage.getItem(VALEK)||'null')||{max:S.max,cap:S.cap,jars:S.jars,ink:S.ink,papers:[],pigs:{},PW};o.got=[...new Set([...(o.got||[]),it])];if(it==='heartseed'||it==='goldensort'){S.max=Math.min(12,S.max+1);o.max=S.max;S.hp=S.max;renderHearts()}if(it==='goldensort'){S.cap++;o.cap=S.cap;renderJars()}localStorage.setItem(VALEK,JSON.stringify(o))}catch(_){}
   const p=GPED.find(q=>q.G.item===it);if(p){p.g.visible=false;p.glo.visible=false}showBanner(RELIC_IT[it].n,'a relic of Inkwood')}
 // soak: stand in a fallen creature's ink to draw it into your jars
 let soaking=false;
@@ -960,7 +1060,7 @@ function dismount(quiet){if(!MT.k)return true;const k=MT.k;
   const g=MT.g;if(MT.p&&MT.p.world){const w=MT.p.world;setTimeout(()=>scene.remove(w),350)}inkBurst(P.x,1+H(P.x,P.z),P.z,14);const t0=T;FX.push(()=>{const f=(T-t0)/.35;g.scale.setScalar(Math.max(.01,1-f));if(f>=1){scene.remove(g);return true}});
   MT.k=null;MT.g=null;MT.p=null;P.gy=H(P.x,P.z);snap=false;setBeastUI();return true}
 // movement rules while riding
-function mountSpeed(base){return MT.k?BEAST[MT.k].sp*(MT.k==='steed'&&inThicket(P.x,P.z)?.65:1)*(T<S.slowT?.6:1):base}
+function mountSpeed(base){return MT.k?(MT.k==='steed'&&areaAt(P.x,P.z).k==='prairie'?17/14:1)*BEAST[MT.k].sp*(MT.k==='steed'&&inThicket(P.x,P.z)?.65:1)*(T<S.slowT?.6:1):base}
 function mountMove(o,ox,oz){if(!MT.k){collide(o,.42);return}
   if(MT.k==='eagle'){o.x=clamp(o.x,X0+3,X1-3);o.z=clamp(o.z,Z0+3,BZ-1);if(MT.land&&MT.alt-H(o.x,o.z)<3){const tmp={x:o.x,z:o.z};collide(tmp,.5);o.x=tmp.x;o.z=tmp.z}return}
   if(MT.k==='dolphin'){if(!inWater(o.x,oz))o.x=ox;if(!inWater(o.x,o.z))o.z=oz;return}
@@ -1000,7 +1100,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   heroBody.position.y=moving&&!MT.k?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
   mountTick(dt,moving,spd);robeTick(dt,moving,t);inkSteps(dt,moving&&!MT.k,(x,z)=>onBridge(x,z)??H(x,z));feet.forEach((f,i)=>{f.visible=moving&&!MT.k;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
-  placeShadow(heroSh,P.x,P.z,MT.k?1.6:.8,MT.k?2.4:1.25);heroSh.position.y=(MT.k?(MT.k==='dolphin'?WATERY:H(P.x,P.z)):P.gy)+.07;
+  tgMat.uniforms.uP.value.set(P.x,P.z);uRide.value=MT.k==='steed'?2.6:1.4;tallGrassTick();placeShadow(heroSh,P.x,P.z,MT.k?1.6:.8,MT.k?2.4:1.25);heroSh.position.y=(MT.k?(MT.k==='dolphin'?WATERY:H(P.x,P.z)):P.gy)+.07;
   for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06}
   for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.2;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
   for(const e of EYES){const b=Math.sin(t*.7+e.ph),near2=Math.hypot(P.x-e.t.x,P.z-e.t.z)<e.t.r*1.5;e.g.scale.y=b>.96||!near2&&b>.2?.08:1;e.g.lookAt(P.x,e.g.position.y,P.z)}
@@ -1025,7 +1125,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 applyColour(0);requestAnimationFrame(frame);
 if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 </body>
