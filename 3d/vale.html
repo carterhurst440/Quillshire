@@ -514,7 +514,15 @@ const rockM=hatchM('#d2bd96');
    // the wood, just over the wall
    for(let i=0;i<14;i++){const tx=R(390,420),tz=R(-222,-208),h=R(5,9),tg=add(new THREE.Group(),tx,Y,tz);add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,h,6),inkMat),0,h/2,0,tg);for(let b=0;b<4;b++){const l=add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.06,R(1,2.4),5),inkMat),0,h*R(.45,.9),0,tg);l.rotation.set(0,R(0,6),R(.5,1)*(b%2?1:-1),'YXZ')}}
    solids.push({x0:389,z0:z-.6,x1:420,z1:z+.6});
-   spots.push({x:gx,z:z+2.4,r:2.8,name:'The rear gate',label:'Open · Inkwood',href:'/3d/inkwood?from=academy',lines:['The Academy’s rear gate, out to Inkwood.']})}
+}
+  // --- the front gate at the top of the Great Stair: barred, chained, by order of the Masters ---
+  {const x=341.6,iv=hatchM('#eee6d2'),zc=(SZ0+SZ1)/2,wd=SZ1-SZ0;for(const z of[SZ0-.6,SZ1+.6]){add(hatchOut(new THREE.BoxGeometry(2,7.4,2),1.04,iv),x,Y+3.7,z);add(new THREE.Mesh(new THREE.ConeGeometry(1.3,2.2,4),inkMat),x,Y+8.5,z).rotation.y=Math.PI/4}
+   for(let z=SZ0+.3;z<SZ1;z+=.5){add(box(.12,5,.12,inkMat),x,Y+2.5,z);add(new THREE.Mesh(new THREE.ConeGeometry(.1,.35,4),inkMat),x,Y+5.15,z)}for(const y of[.8,2.6,4.4])add(box(.16,.14,wd,inkMat),x,Y+y,zc);
+   for(let k=0;k<18;k++){const l=add(new THREE.Mesh(new THREE.TorusGeometry(.13,.035,4,10),inkMat),x-.22,Y+2.2+Math.sin(k/17*Math.PI)*-.4,zc-1.9+k*.22);l.rotation.y=Math.PI/2;if(k%2)l.rotation.x=Math.PI/2}
+   add(box(.25,.6,.5,new THREE.MeshBasicMaterial({color:0x8a6a1f})),x-.3,Y+1.8,zc);
+   const c=document.createElement('canvas');c.width=256;c.height=64;const x2=c.getContext('2d');x2.fillStyle='#f3eee2';x2.fillRect(0,0,256,64);x2.strokeStyle='#141210';x2.lineWidth=5;x2.strokeRect(3,3,250,58);x2.fillStyle='#141210';x2.textAlign='center';x2.font='bold 22px Helvetica,Arial,sans-serif';x2.fillText('FRONT GATE · CLOSED',128,28);x2.font='italic 15px Georgia,serif';x2.fillText('by order of the Masters',128,50);
+   const pl=add(new THREE.Mesh(new THREE.PlaneGeometry(4.2,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})),x-.12,Y+6.2,zc);pl.rotation.y=-Math.PI/2;
+   spots.push({x:x-2.6,z:zc,r:3.4,name:'The Academy’s front gate',lines:['Barred and chained. A brass plate: FRONT GATE CLOSED BY ORDER OF THE MASTERS UNTIL THE COLOUR RETURNS.','Through the bars you can see the Ivory Tower. There must be another way in: around the back, through the woods behind the capital.']})}
   // --- the Divide: a low wall straight down the quad, with a sign for each side ---
   {const z=SMZ;add(hatchOut(new THREE.BoxGeometry(37,1.1,.9),1.03,stone),371,Y+.55,z);for(let x=353;x<=389;x+=1.2){add(box(.06,1.1,.06,inkMat),x,Y+1.65,z);add(new THREE.Mesh(new THREE.ConeGeometry(.1,.3,4),inkMat),x,Y+2.3,z)}add(box(37,.06,.06,inkMat),371,Y+1.9,z);solids.push({x0:352.5,z0:z-.6,x1:389.5,z1:z+.6});
    const sign=(txt1,txt2,font,zz,ry)=>{const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');x.fillStyle='#f3eee2';x.fillRect(0,0,512,160);x.strokeStyle='#141210';x.lineWidth=8;x.strokeRect(6,6,500,148);x.fillStyle='#141210';x.textAlign='center';x.font=font.replace('S',46);x.fillText(txt1,256,70);x.font=font.replace('S',26);x.fillText(txt2,256,118);
@@ -1063,7 +1071,7 @@ $('bmclose').onclick=()=>openMap(false);$('bigmap').addEventListener('pointerdow
 function drawMini(){mx.drawImage(mbase,0,0);const [a,b]=mp(P.x,P.z);mx.fillStyle='#a3161a';mx.beginPath();mx.arc(a,b,5,0,7);mx.fill();mx.strokeStyle='#141210';mx.lineWidth=2;mx.stroke()}
 
 // ---------- world rules ----------
-const STAIRR=[{x0:296,x1:342.3,y0:SZ0+.5,y1:SZ1-.5},{x0:342,x1:391,y0:STZ0,y1:STZ1},{x0:389,x1:418,y0:-203.4,y1:STZ1}];
+const STAIRR=[{x0:296,x1:340.6,y0:SZ0+.5,y1:SZ1-.5}];
 const inVale=(x,z,m=0)=>inRect({x0:u(SVA.x0),x1:u(SVA.x1),y0:u(SVA.y0),y1:u(SVA.y1)},x,z,m)||inRect({x0:u(SVB.x0),x1:u(SVB.x1),y0:u(SVB.y0),y1:u(SVB.y1)},x,z,m)||STAIRR.some(r=>inRect(r,x,z,m));
 function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=rad+c.r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}
   for(const s of solids){const cx=Math.max(s.x0,Math.min(o.x,s.x1)),cz=Math.max(s.z0,Math.min(o.z,s.z1)),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d<rad&&d>1e-4){o.x=cx+dx/d*rad;o.z=cz+dz/d*rad}}

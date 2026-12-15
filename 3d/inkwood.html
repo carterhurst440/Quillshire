@@ -609,11 +609,8 @@ function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){const f=dlg.s.onEnd
   dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;let lastLabel='';
 spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capital?from=inkwood',lines:[]});
-{const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/vale?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press?'exit':'door'});
- Object.defineProperty(sp,'lines',{get:()=>save.beat_press?[]:['The rear gate is chained from the inside. Through the bars a Fontman shakes his head.','“Not while the Press is loose out there. Nobody comes in, nobody goes out.”']});spots.push(sp);
- const n=person('A Fontman gatekeeper',AGX+5,58.5,'goggles',[],'print');const gs=spots.find(q=>q.npc===n);
- Object.defineProperty(gs,'lines',{get:()=>save.beat_press?['You stopped it. You actually stopped it.','Come in, come in. The Academy owes you, and the Masters will want to meet whoever silenced the Great Press.']:
-  ['That’s our Great Press out there. The master printer of the Academy. It printed every book we own.','When the colour went out of the ink, it kept printing. Black and white, all day, every page, for years.','One morning it broke its bolts and walked out into the grass. It hasn’t stopped printing since.','Lightning seizes its gears, if you can get close. Nobody on foot ever has. You’d want a horse.']})}
+{const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/academy?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press?'exit':'door'});
+ Object.defineProperty(sp,'lines',{get:()=>save.beat_press?[]:['The Academy’s rear gate. Nobody guards it; nobody has needed to, with the Press loose on this road.','Every time you reach for the latch, the ground shakes and the printing gets closer. Not yet.']});spots.push(sp)}
 $('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
 
 // ---------- colour ----------
