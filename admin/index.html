@@ -53,6 +53,17 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--soft)"><div style="background:var(--paper);border:1.6px solid var(--ink);padding:26px;width:min(340px,90vw);text-align:center">
+<h1 style="font-size:40px">Admin</h1><p class="tag">sign in to reach the workshop</p>
+<input id="gem" type="email" placeholder="email" style="width:100%;font:inherit;padding:6px;margin:12px 0 6px;border:1.5px solid var(--ink)"><input id="gpw" type="password" placeholder="password" style="width:100%;font:inherit;padding:6px;border:1.5px solid var(--ink)">
+<p id="gnote" style="min-height:22px;font-style:italic"></p><button id="gin" style="font:inherit;padding:6px 22px;border:1.6px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer">Sign in</button>
+<p><a href="/" style="color:var(--ink)">← back to the game</a></p></div></div>
+<script src="/js/vendor/supabase.js"></script><script src="/js/config.js"></script><script>
+(async()=>{const cfg=window.QS_CONFIG,sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true}}),$=id=>document.getElementById(id);
+ async function check(){const {data:{session}}=await sb.auth.getSession();const u=session&&session.user;if(!u||u.is_anonymous)return;const {data:p}=await sb.from('profiles').select('is_admin').eq('id',u.id).maybeSingle();if(p&&p.is_admin){$('gate').remove();sessionStorage.setItem('qs3d-admin','1')}else $('gnote').textContent='This account is not an admin.'}
+ $('gin').onclick=async()=>{$('gnote').textContent='Signing in…';const {error}=await sb.auth.signInWithPassword({email:$('gem').value.trim(),password:$('gpw').value});$('gnote').textContent=error?error.message:'';if(!error)check()};
+ check()})();
+</script>
 <main class="plate">
   <svg class="crest" viewBox="0 0 64 58" fill="none" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 54h52M9 54V27C9 15 19 7 32 7s23 8 23 20v27"/><path d="M17 54V32a6 6 0 0 1 12 0v22M35 54V32a6 6 0 0 1 12 0v22M24 17a8 8 0 0 1 16 0"/><path d="M32 2v5"/></svg>
   <h1>Welcome to Quillshire</h1>

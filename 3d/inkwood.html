@@ -100,9 +100,11 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #bset button{font:16px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;padding:5px 11px;cursor:pointer}#bset button.on{background:var(--ink);color:var(--paper)}
 #bset .plist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#bset .pl{border:2px solid var(--c,var(--ink));border-radius:12px;padding:2px 10px;font-size:15px}#bset .pl i{opacity:.55;font-size:12px}#bset .pl.you{background:var(--ink);color:var(--paper)}
 #bset .step button{padding:2px 10px;margin-left:2px}#bset .inv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#bset .code{font:700 22px Georgia,serif;letter-spacing:.2em;border:2px dashed var(--ink);padding:2px 10px}#bset .inv small{width:100%;opacity:.6;font-style:italic}
+#bset .alt{display:block;width:100%;margin-top:8px;font-size:15px;background:none}#bset .note{text-align:center;font-style:italic;opacity:.75}#bset .back{display:block;text-align:center;margin-top:10px;color:var(--ink);font-size:14px;opacity:.7}#bset button:disabled{opacity:.45}
 #bset .go{display:block;width:100%;margin-top:16px;background:var(--ink);color:var(--paper);font-size:21px;padding:10px}
 #hidtag{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);font:italic 14px 'IM Fell English',serif;color:var(--ink);opacity:.6;pointer-events:none;text-shadow:0 0 4px var(--paper)}#hidtag[hidden]{display:none}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
+#arcover .lb{margin:12px auto 4px;max-width:260px;text-align:left;font-size:15px}#arcover .lb b{display:block;text-align:center;font:400 17px "IM Fell English SC",serif}#arcover .lb ol{margin:4px 0 0;padding-left:22px}#arcover .lb li{display:flex;justify-content:space-between}#arcover .lb li.me{font-weight:700}#arcover .lb i{font-style:normal}
 #arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
 #toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 108px);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;z-index:12;background:none;border:0;box-shadow:none;padding:0;max-width:72vw;color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper);white-space:normal}
 #toast.on{opacity:.9;transform:translateX(-50%)}
@@ -149,7 +151,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
@@ -774,7 +776,7 @@ function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){const f=dlg.s.onEnd
 $('act').onclick=act;$('dlg').onclick=act;let lastLabel='';
 spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capital?from=inkwood',lines:[]});
 // admins (sandbox, opened with ?admin=1 from the admin homepage) can always open the rear gate
-const ADMIN=(()=>{try{if(new URLSearchParams(location.search).get('admin')==='1')sessionStorage.setItem('qs3d-admin','1');return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return new URLSearchParams(location.search).get('admin')==='1'}})();
+const ADMIN=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return new URLSearchParams(location.search).get('admin')==='1'}})();
 {const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/academy?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press||ADMIN?'exit':'door'});
  Object.defineProperty(sp,'lines',{get:()=>save.beat_press||ADMIN?[]:['The Academy’s rear gate. Nobody guards it; nobody has needed to, with the Press loose on this road.','Every time you reach for the latch, the ground shakes and the printing gets closer. Not yet.']});spots.push(sp)}
 $('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
@@ -989,7 +991,7 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead)return;if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead)return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
 function killE(e){e.dead=true;if(BRW)BRW.kill(e);else if(ARC)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
@@ -1005,7 +1007,7 @@ function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
 function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
   for(const e of [...CRE]){const dx=P.x-e.x,dz=P.z-e.z;e.dP=Math.hypot(dx,dz);e.ux=dx/(e.dP||1);e.uz=dz/(e.dP||1);e.aP=Math.atan2(dx,dz);
     e.aggro=!S.dead&&!safe&&(e.dP<(e.d.fly?16:13)||T<(e.aggroT||0)&&e.dP<26);e.bumped=0;e.d.tick(e,dt);if(e.dead)continue;
-    if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);e.k!=="rival"&&toast(e.d.n,TIPS[e.k])}
+    if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);!["rival","remote"].includes(e.k)&&toast(e.d.n,TIPS[e.k])}
     const gy=e.d.fly?H(e.x,e.z):H(e.x,e.z);e.g.position.set(e.x,gy+e.y,e.z);placeShadow(e.sh,e.x,e.z,e.r*1.6,e.r*2);
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
     if(e.d.touch&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,e.d.knock&&e.st==='charge'?'knock':'')}
@@ -1068,7 +1070,7 @@ function guardianTick(dt){for(const p of GPED){p.g.rotation.y+=dt;const y=H(p.x,
     if(!e){if(Math.hypot(P.x-t.x,P.z-t.z)>60)continue;e=spawn(G.k,t.x,t.z);e.guardOf=G.item;e.st='sleep';e.g.rotation.y=t.gap+Math.PI/2}
     const inside=Math.hypot(P.x-t.x,P.z-t.z)<t.r*.8;
     if(e.st==='sleep'){e.g.visible=true;if(Math.random()<dt*1.2){const zm=add(new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({map:ZZ,transparent:true,depthWrite:false})),e.x+R(-.5,.5),H(e.x,e.z)+e.d.scale*2.4,e.z);const t0=T;FX.push(()=>{const f=(T-t0)/2;zm.position.y+=.015;zm.material.opacity=1-f;zm.lookAt(camera.position);if(f>=1){scene.remove(zm);return true}})}
-      if(inside||e.hitT){e.st='idle';e.cd=T+1.2;e.k!=="rival"&&toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
+      if(inside||e.hitT){e.st='idle';e.cd=T+1.2;!["rival","remote"].includes(e.k)&&toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
     else{e.aggroT=T+999;if(Math.hypot(P.x-t.x,P.z-t.z)>t.r*2.3){e.leash=(e.leash||0)+dt;if(e.leash>4){e.x=t.x;e.z=t.z;e.hp=e.d.hp;e.st='sleep';e.hitT=0;e.leash=0}}else e.leash=0}}
   if(!ARC)pressTick();const boss=CRE.find(e=>(e.guardOf||e.arcBoss)&&e.st!=='sleep'&&e.st!=='print'&&e.dP<(e.k==='press'?80:40));bossBar(boss||null)}
 // ---------- THE GREAT PRESS: a printing machine the size of a house, loose on the prairie, printing and printing ----------
@@ -1180,12 +1182,12 @@ function wadeTick(dt,moving,wet){if(wet&&!wasWet){for(let k=0;k<12;k++)wDrop(P.x
   else{f.vy-=14*dt;f.m.position.x+=f.vx*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;if(f.m.position.y<f.fl){scene.remove(f.m);WFX.splice(i,1)}}}}
 const FLICKINK=.05,flickCost=b=>b<=0?.05:b===1?.14:.2,ROCKINK=.3;function inkLeft(){return S.jars*1.6+S.ink}
 function payInk(c){if(S.ink>=c){S.ink-=c}else if(S.jars>0){S.jars--;S.ink+=1.6-c}else return false;renderJars();return true}
-function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','soak up a puddle to flick again')}inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,lock:lk,y0:1.05+P.gy+JP.y})}}
+function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','soak up a puddle to flick again')}inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,lock:lk,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
 function rocket(a,tg,d){const m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:1.8,y0:1.1+P.gy+JP.y})}
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
-  damage:(e,d)=>hurtE(e,(BRW&&e.k==='rival')?(d>=20?3:d>=4.5?2:1):d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
-function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1]}
+  damage:(e,d)=>hurtE(e,(BRW&&(e.k==='rival'||e.k==='remote'))?(d>=20?3:d>=4.5?2:1):d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
+function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1];if(BRW&&BRW.online)NET.cast(c,L)}
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
 let flickHeld=false;
 function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flickHeld||keys.j);
@@ -1373,7 +1375,10 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
  spawnOne(k){for(let t=0;t<12;t++){const a=R(0,6.283),r=R(16,21),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(Math.hypot(x-P.x,z-P.z)<8||!creatureOK(x,z))continue;
    const n=k==='moth'?4:k==='thornling'?3:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
  done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · the boss is down':''));heal(this.round%5===0?2:0);this.hud()},
- end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`}});
+ end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;const pe=$('arcover').querySelector('p');pe.innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`;
+  // the world board: send the run, then show the top ten
+  if(window.QS&&QS.enabled){const sc=this.score,rd=this.round;(async()=>{try{await QSNet.init();await QS.submitRun('inkwood',sc,rd,0);const L=await QS.leaderboard('inkwood',10);const me=QSNet.me;
+   pe.insertAdjacentHTML('beforeend','<div class="lb"><b>World board</b><ol>'+L.map(r=>`<li${me&&r.display_name===me.name?' class="me"':''}><span>${String(r.display_name).replace(/[<&]/g,'')}</span><i>${(+r.best).toLocaleString()}</i></li>`).join('')+'</ol></div>')}catch(e){}})()}}});
 const rootG=new THREE.ConeGeometry(.22,1,5);rootG.translate(0,.5,0);
 function rootBurst(x,z,r){if(!ARC||ARC.over)return;S.shake=Math.max(S.shake||0,.25);for(let k=0;k<7;k++){const a=k/7*6.283+R(-.3,.3),d=R(.2,r*.85),px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,m=add(new THREE.Mesh(rootG,inkMat),px,H(px,pz)-.2,pz);m.rotation.set(R(-.35,.35),0,R(-.35,.35));const hh=R(1.2,2.4);let t=0;m.scale.set(1,.01,1);FX.push(dt=>{t+=dt;const k2=t<.12?t/.12:t<.6?1:Math.max(0,1-(t-.6)/.3);m.scale.set(1,hh*k2+.01,1);if(t>.9){scene.remove(m);return true}})}}
 // ================= INK BRAWL (?arcade=1&pvp=1): you against three rivals, each with a way of fighting =================
@@ -1446,19 +1451,19 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  spend(e){const ord={sniper:['black','yellow','black','heart','red','black'],rusher:['black','red','heart','black','blue','red'],trickster:['black','red','yellow','heart','black','blue']}[RIV[e.slot].type];for(const k of ord){let lvl,cost,mx;if(k==='heart'){lvl=e.hb2;cost=lvl+1;mx=3}else if(k==='black'){lvl=e.PW.black;cost=COST.black[lvl+1]||9;mx=4}else{lvl=e.PW[k];cost=COST.col[lvl]||9;mx=3}if(lvl>=mx)continue;if(e.jars-cost<1)return;e.jars-=cost;if(k==='heart'){e.hb2++;e.max++;e.hp++}else e.PW[k]++;ringFx(e.x,e.z,1.4,.3);return}},
  kill(e){if(e.k!=='rival')return;if(e.pud)scene.remove(e.pud);if(e.jars>0)inkPool(e.x+.8,e.z,Math.min(3,e.jars*.8));scene.remove(e.bar,e.tag);if(e.aim)scene.remove(e.aim);const by=e.lastBy||'the wood';this.score[by]=(this.score[by]|0)+1;if(by==='You'){toast('You blotted '+e.name,this.score.You+' of '+this.goal);S.shake=.5}
    this.slot[e.slot]=null;this.respawnT[e.slot]=T+3.5;this.hud()},
- pdie(){S.dead=true;joy=null;stick.style.display='none';hero.visible=false;this.deaths++;const spill=S.jars;for(const k of['black','red','yellow','blue'])PW[k]=0;ARC.hb=0;S.max=3;S.jars=0;S.ink=0;renderSpecs();renderJars();if(typeof renderUp==='function')renderUp();if(spill>0)inkPool(P.x+1.2,P.z,Math.min(3,spill*.8));const by=S.lastBy||'the wood';if(by!=='the wood')this.score[by]=(this.score[by]|0)+1;inkBurst(P.x,1+P.gy,P.z,30,true);inkPool(P.x,P.z,1.6);
+ pdie(){if(this.online)this.online.send('ko',{by:S.lastBy||'the wood'});S.dead=true;joy=null;stick.style.display='none';hero.visible=false;this.deaths++;const spill=S.jars;for(const k of['black','red','yellow','blue'])PW[k]=0;ARC.hb=0;S.max=3;S.jars=0;S.ink=0;renderSpecs();renderJars();if(typeof renderUp==='function')renderUp();if(spill>0)inkPool(P.x+1.2,P.z,Math.min(3,spill*.8));const by=S.lastBy||'the wood';if(by!=='the wood')this.score[by]=(this.score[by]|0)+1;inkBurst(P.x,1+P.gy,P.z,30,true);inkPool(P.x,P.z,1.6);
    toast('Blotted by '+by,'your powers are wiped · back in a moment');this.hud();setTimeout(()=>{if(this.ended)return;let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(0,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&CRE.every(o=>Math.hypot(o.x-x,o.z-z)>10))break}P.x=x;P.z=z;snap=true;S.hp=S.max;S.dead=false;S.inv=2.2;hero.visible=true;renderHearts();S.jars=2;S.ink=0;renderJars();renderUp();ringFx(x,z,2.4,.5)},2600)},
- hud(){const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const m=Math.max(0,Math.ceil(this.mode==='time'?this.t:this.el||0));$('arc').innerHTML=`<b>${(m/60|0)}:${String(m%60).padStart(2,'0')}${this.mode==='time'?' left':' · first to '+this.goal}</b><span>${this.score.You} KO</span><i>${L.map(([n,v])=>n==='You'?`<u>you ${v}</u>`:`${n} ${v}`).join(' · ')}</i>`},
- tick(dt){if(this.ended||!this.ready)return;this.t-=dt;this.el=(this.el||0)+dt;rustleTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h;if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
+ hud(){const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const m=Math.max(0,Math.ceil(this.mode==='time'?this.t:this.el||0));$('arc').innerHTML=`<b>${(m/60|0)}:${String(m%60).padStart(2,'0')}${this.mode==='time'?' left':' · first to '+this.goal}</b><span>${this.score[this.online?QSNet.me.name:'You']|0} KO</span><i>${L.map(([n,v])=>n===(this.online?QSNet.me.name:'You')?`<u>you ${v}</u>`:`${n} ${v}`).join(' · ')}</i>`},
+ tick(dt){if(this.ended||!this.ready)return;this.t-=dt;this.el=(this.el||0)+dt;if(this.online){this.ns=(this.ns||0)-dt;if(this.ns<=0){this.ns=.08;NET.state()}}rustleTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h&&!(o.k==='remote'&&o.dead);if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
    for(let i=0;i<RIV.length;i++)if(!this.slot[i]&&T>(this.respawnT[i]||0))this.spawnRival(i);
    if(CRE.filter(o=>o.k!=='rival').length<4&&Math.random()<dt*.5){const k=['thornling','moth','sporecap','quillhog'][(Math.random()*4)|0];const a=R(0,6.283),r=R(10,ARR-3),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-P.x,z-P.z)>8)for(let i=0;i<(k==='moth'?3:1);i++){const c=spawn(k,x+R(-1,1)*(i?1:0),z+R(-1,1)*(i?1:0));c.aggroT=0}}
    for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
-     if(!done&&!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&JP.y<1){hurt({x:p.x,z:p.z,rname:p.own.name},1);done=true}
-     if(!done)for(const o of CRE){if(o===p.own||o.dead)continue;if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.3){hurtE(o,1,{x:p.x,z:p.z,rname:p.own.name});done=true;break}}
+     if(!done&&!p.vis&&!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&JP.y<1){hurt({x:p.x,z:p.z,rname:p.own.name},1);done=true}
+     if(!done&&!p.vis)for(const o of CRE){if(o===p.own||o.dead)continue;if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.3){hurtE(o,1,{x:p.x,z:p.z,rname:p.own.name});done=true;break}}
      if(done){inkBurst(p.x,H(p.x,p.z)+1,p.z,3);scene.remove(p.m);RP.splice(i,1)}}
    if(this.t<=0||Object.values(this.score).some(v=>v>=this.goal))this.end()},
- end(){this.ended=true;ARC.over=true;started=false;const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const place=L.findIndex(q=>q[0]==='You')+1;try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(this.score.You>(o.brawl|0)){o.brawl=this.score.You;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o))}}catch(_){}
-   $('arcover').querySelector('h1').textContent=place===1?'Last ink standing':'The brawl is over';$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`You placed <b>${place}</b> of ${L.length} · <b>${this.score.You}</b> KOs · blotted ${this.deaths}×<br><i>${L.map(([n,v])=>(n==='You'?'<b>you</b>':n)+' '+v).join(' · ')}</i>`}};
+ end(){if(this.online&&this.online.isHost())this.online.send('end',{score:this.score});this.ended=true;ARC.over=true;started=false;const MK=this.online?QSNet.me.name:'You',MY=this.score[MK]|0;const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const place=L.findIndex(q=>q[0]===MK)+1;try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(MY>(o.brawl|0)){o.brawl=MY;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o))}}catch(_){}
+   $('arcover').querySelector('h1').textContent=place===1?'Last ink standing':'The brawl is over';$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`You placed <b>${place}</b> of ${L.length} · <b>${MY}</b> KOs · blotted ${this.deaths}×<br><i>${L.map(([n,v])=>(n===MK?'<b>you</b>':String(n).replace(/[<&]/g,''))+' '+v).join(' · ')}</i>`}};
  for(const I of RIV)BRW.score[I.name]=0;
  var GRING=new THREE.Mesh(new THREE.RingGeometry(.55,.62,28),new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.5,depthTest:false,side:THREE.DoubleSide}));GRING.rotation.x=-Math.PI/2;GRING.renderOrder=31;GRING.visible=false;scene.add(GRING);
  // tall-grass patches to hide in — the same wind-swept prairie grass, grown thick and over your head
@@ -1509,22 +1514,70 @@ function jarsTick(dt){if(!ARC||ARC.over)return;jarT-=dt;if(jarT<=0){jarT=R(16,28
   for(let i=IJARS.length-1;i>=0;i--){const j=IJARS[i];j.jar.position.y=.9+Math.sin(T*2.4+j.x)*.12;j.jar.rotation.y+=dt*1.2;j.ring.scale.setScalar(1+Math.sin(T*3)*.08);let who=null;
     if(!S.dead&&Math.hypot(P.x-j.x,P.z-j.z)<1.2&&S.jars<S.cap)who=P;if(!who&&BRW)for(const o of CRE)if(o.k==='rival'&&!o.dead&&o.jars<3&&Math.hypot(o.x-j.x,o.z-j.z)<1.2){who=o;break}
     if(who){if(who===P){S.jars++;renderJars();renderUp();toast('A jar of ink','')}else who.jars++;inkBurst(j.x,1,j.z,12);scene.remove(j.g);IJARS.splice(i,1)}}}
-// ---- the brawl's waiting room: choose the rules, see who's in, invite friends, then start ----
-if(BRW){BRW.ready=false;const C={mode:'ko',ko:10,min:3,bots:3};const code=(()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=L[(Math.random()*L.length)|0];return new URLSearchParams(location.search).get('room')||s})();
+// ---- the brawl's waiting room: play with friends (a room you share by code or link) or practise against bots ----
+// Online, each player's own game is in charge of their own hearts: when you hit someone, your game tells theirs.
+const REM=new Map();let NETR=null;if(location.hash==='#test')window.__net={set r(v){NETR=v},REM,get NET(){return NET}};
+KINDS.remote={n:'Player',hp:3,r:.5,sp:0,ink:0,grp:[1,1],build:KINDS.rival.build,
+  tick(e,dt){const k=Math.min(1,dt*10);e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;if(e.fx||e.fz)face(e,Math.atan2(e.fx,e.fz),dt,12);
+    e.g.visible=!e.dead;const mv=Math.hypot(e.tx-e.x,e.tz-e.z)>.05||e.mv;e.v=mv?5:0;
+    if(e.sl){e.sk=(e.sk||0)+dt;const ee=Math.min(1,e.sk/.18);e.y+=(-2.1*ee-e.y)*Math.min(1,dt*14);if(typeof rivalPud==='function'){e.slideT=T-.3;rivalPud(e,ee,.3)}}else{e.sk=0;if(e.pud)e.pud.visible=false;e.y=(e.jy||0)+Math.abs(Math.sin(T*9+e.ph))*.12*(mv?1:0)}
+    if(e.rv)e.reveal=T+.25;
+    const f=Math.max(0,e.hp/e.max);e.bar.position.set(e.x,H(e.x,e.z)+2.35+Math.max(0,e.y),e.z);e.barF.scale.x=Math.max(.001,f)*1.6;e.barF.position.x=-(1-f)*.8;e.tag.position.set(e.x,H(e.x,e.z)+2.85+Math.max(0,e.y),e.z);
+    const hid=!seenBy(e,P.x,P.z)||e.sl||e.dead;e.bar.visible=e.tag.visible=!hid}};
+function remoteFor(id){let e=REM.get(id);if(e&&!e.dead_removed)return e;const pl=NETR&&NETR.players.get(id);if(!pl)return null;
+  e=spawn('remote',ARENA.x,ARENA.z);e.nid=id;e.name=pl.name;e.col=new THREE.Color(pl.col);e.sash.material.color.copy(e.col);e.hp=e.max=3;e.tx=e.x;e.tz=e.z;e.ph=R(0,6);
+  e.bar=new THREE.Group();const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x141210,depthTest:false}));bg.scale.set(1.75,.2,1);bg.renderOrder=21;e.bar.add(bg);
+  e.barF=new THREE.Sprite(new THREE.SpriteMaterial({color:pl.col,depthTest:false}));e.barF.scale.set(1.6,.12,1);e.barF.renderOrder=22;e.bar.add(e.barF);scene.add(e.bar);e.tag=rtag(e.name,pl.col);scene.add(e.tag);REM.set(id,e);return e}
+function dropRemote(id){const e=REM.get(id);if(!e)return;e.dead=true;e.dead_removed=true;scene.remove(e.g,e.bar,e.tag);if(e.sh)scene.remove(e.sh);if(e.pud)scene.remove(e.pud);const i=CRE.indexOf(e);if(i>=0)CRE.splice(i,1);REM.delete(id)}
+const NET={
+  hit(e,d){if(!NETR||e.dead||e.sl)return;NETR.send('dmg',{to:e.nid,d,by:QSNet.me.name,x:P.x,z:P.z});inkBurst(e.x,H(e.x,e.z)+1,e.z,6);e.reveal=T+1.2},
+  shot(angles,lock,y0){if(NETR)NETR.send('shot',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+(y0||0).toFixed(2),a:angles.map(a=>+a.toFixed(3)),l:lock&&lock.nid?lock.nid:lock===P?QSNet.me.id:''})},
+  cast(c,L){if(!NETR)return;const tg=nearestFoe(P.x,P.z,21);NETR.send('cast',{id:QSNet.me.id,c,L,x:+P.x.toFixed(2),z:+P.z.toFixed(2),tx:tg?+tg.x.toFixed(2):P.x,tz:tg?+tg.z.toFixed(2):P.z})},
+  state(){if(!NETR)return;NETR.send('s',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),fx:+P.fx.toFixed(2),fz:+P.fz.toFixed(2),jy:+(P.gy+JP.y-H(P.x,P.z)).toFixed(2),hp:S.hp,mx:S.max,dd:S.dead?1:0,sl:S.rollT&&T-S.rollT<.7?1:0,rv:T<(S.reveal||0)?1:0,mv:Math.hypot(P.mx||0,P.mz||0)>.1?1:0})},
+  on:{
+    s(p){const e=remoteFor(p.id);if(!e)return;e.tx=p.x;e.tz=p.z;e.fx=p.fx;e.fz=p.fz;e.jy=p.jy;e.hp=Math.max(.01,p.hp);e.max=p.mx;e.sl=!!p.sl;e.rv=!!p.rv;e.mv=!!p.mv;
+      if(p.dd&&!e.dead){e.dead=true}else if(!p.dd&&e.dead){e.dead=false;e.x=e.tx;e.z=e.tz}},
+    shot(p){const e=REM.get(p.id);if(!e)return;const lk=p.l===QSNet.me.id?P:REM.get(p.l)||null;for(const a of p.a){rdart(e,a,26,.75,lk);const d=RP[RP.length-1];d.vis=true;d.x=p.x;d.z=p.z}},
+    cast(p){const e=REM.get(p.id);const x=p.tx,z=p.tz;if(p.c==='red'){if(p.L===1){inkBurst(x,H(x,z)+1,z,14);ringFx(x,z,1.4,.4)}else{tele(x,z,p.L===3?3.6:1.4,.8,0,null,{x,z});setTimeout(()=>{for(let k=0;k<14;k++)inkBurst(x+R(-1.5,1.5),.5,z+R(-1.5,1.5),2)},800)}}
+      else if(p.c==='yellow'){zapLine(p.x,p.z,x,z)}else if(p.c==='blue'&&e){ringFx(e.x,e.z,2,.5);inkBurst(e.x,H(e.x,e.z)+1,e.z,10)}},
+    dmg(p){if(p.to!==QSNet.me.id||S.dead||!BRW||!BRW.ready||BRW.ended)return;if(S.rollT&&T-S.rollT<.74)return;hurt({x:p.x,z:p.z,rname:p.by},p.d)},
+    ko(p){if(!BRW)return;if(p.by&&p.by!=='the wood')BRW.score[p.by]=(BRW.score[p.by]|0)+1;BRW.hud()},
+    end(p){if(!BRW||BRW.ended)return;if(p.score)BRW.score=p.score;BRW.end()},
+    start(p){BRW.beginOnline(p)}
+  }};
+if(BRW){BRW.ready=false;const C={mode:'ko',ko:10,min:3,bots:3};const prm=new URLSearchParams(location.search);let tab=prm.get('room')||!(window.QS&&QS.enabled)?(prm.get('room')?'friends':'bots'):'friends';
+ const gen=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=L[(Math.random()*L.length)|0];return s};let code=(prm.get('room')||gen()).toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);let netErr='';
  const el=$('bset');el.hidden=false;
- const draw=()=>{const seg=(k,opts)=>opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${C[k]==v?'on':''}">${l}</button>`).join('');
-  el.querySelector('.bwrap').innerHTML=`<h1>Ink Brawl</h1><p class="sub">every hood for itself · same rules for everyone</p>
-   <div class="row"><b>Win by</b><div class="seg">${seg('mode',[['ko','First to KOs'],['time','Most KOs in time']])}</div></div>
-   ${C.mode==='ko'?`<div class="row"><b>KOs to win</b><div class="seg">${seg('ko',[[5,'5'],[10,'10'],[15,'15'],[20,'20']])}</div></div>`:`<div class="row"><b>Time</b><div class="seg">${seg('min',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[8,'8 min']])}</div></div>`}
-   <div class="row"><b>Players</b><div class="plist"><span class="pl you">you</span>${RIV.slice(0,C.bots).map(I=>`<span class="pl" style="--c:${I.col}">${I.name} <i>bot</i></span>`).join('')}<span class="step"><button data-b="-1">−</button><button data-b="1">+</button></span></div></div>
-   <div class="row"><b>Invite</b><div class="inv"><span class="code">${code}</span><button data-inv>Copy invite link</button><small>friends who open the link join this room</small></div></div>
-   <button class="go" data-go>Start the brawl</button>`};
- draw();
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){C[b.dataset.k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;draw();return}
-  if(b.dataset.b){C.bots=Math.max(1,Math.min(RIV.length,C.bots+(+b.dataset.b)));draw();return}
+ const esc=s=>String(s).replace(/[<&>"]/g,'');
+ const draw=()=>{const seg=(k,opts,dis)=>opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${C[k]==v?'on':''}" ${dis?'disabled':''}>${l}</button>`).join('');
+  const host=tab==='friends'?(NETR&&NETR.isHost()):true,hostName=NETR&&NETR.host&&NETR.players.get(NETR.host)?NETR.players.get(NETR.host).name:'';
+  const rules=`<div class="row"><b>Win by</b><div class="seg">${seg('mode',[['ko','First to KOs'],['time','Most KOs in time']],!host)}</div></div>
+   ${C.mode==='ko'?`<div class="row"><b>KOs to win</b><div class="seg">${seg('ko',[[5,'5'],[10,'10'],[15,'15'],[20,'20']],!host)}</div></div>`:`<div class="row"><b>Time</b><div class="seg">${seg('min',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[8,'8 min']],!host)}</div></div>`}`;
+  let body='';
+  if(tab==='friends'){const pl=NETR?[...NETR.players.values()].sort((a,b)=>a.t-b.t):[];
+   body=`<div class="row"><b>Room</b><div class="inv"><span class="code">${code}</span><button data-inv>Invite friends</button><small>friends who open the link land in this room</small></div></div>
+    <div class="row"><b>In the room</b><div class="plist">${pl.length?pl.map(p=>`<span class="pl${p.me?' you':''}" style="--c:${p.col}">${esc(p.name)}${p.id===NETR.host?' <i>host</i>':''}</span>`).join(''):'<i>joining…</i>'}</div></div>${rules}
+    ${netErr?`<p class="note">${netErr}</p>`:''}${host?`<button class="go" data-ogo ${pl.length<2?'disabled':''}>${pl.length<2?'Waiting for friends…':'Start the brawl'}</button>`:`<p class="note">${NETR?'Waiting for '+(esc(hostName)||'the host')+' to start…':'Connecting…'}</p>`}
+    <button class="alt" data-tab="bots">Practise against bots instead</button>`}
+  else body=`${rules}<div class="row"><b>Players</b><div class="plist"><span class="pl you">you</span>${RIV.slice(0,C.bots).map(I=>`<span class="pl" style="--c:${I.col}">${I.name} <i>bot</i></span>`).join('')}<span class="step"><button data-b="-1">−</button><button data-b="1">+</button></span></div></div>
+    <button class="go" data-go>Start the brawl</button>${window.QS&&QS.enabled?'<button class="alt" data-tab="friends">Play with friends instead</button>':''}`;
+  el.querySelector('.bwrap').innerHTML=`<h1>Ink Brawl</h1><p class="sub">${tab==='friends'?'a room for you and your friends':'practice · you against bots'}</p>${body}<a class="back" href="/3d/lobby">← back to the lobby</a>`};
+ const join=async()=>{if(NETR)return;history.replaceState(null,'','/3d/inkwood?arcade=1&pvp=1&room='+code+location.hash);try{await QSNet.askName();NETR=QSNet.room(code,Object.assign({presence:()=>{draw();if(BRW.ready&&BRW.online){if(NETR.isHost()){const pl=[...NETR.players.values()].sort((a,b)=>a.t-b.t);NETR.send('start',{mode:BRW.mode,ko:BRW.goal,min:Math.ceil(BRW.t/60),ids:pl.map(q=>q.id),names:pl.map(q=>q.name)})}for(const id of [...REM.keys()])if(!NETR.players.has(id))dropRemote(id)}}},NET.on));await NETR.joined;
+   // a match already running: ask the host to resend the rules
+   draw()}catch(e){netErr='Could not reach the room. Check your connection.';draw()}};
+ draw();if(tab==='friends')join();
+ BRW.beginOnline=p=>{if(BRW.ready)return;RIV.length=0;BRW.online=NETR;BRW.score={};for(const n of p.names)BRW.score[n]=0;BRW.mode=p.mode;BRW.goal=p.mode==='ko'?p.ko:Infinity;BRW.t=p.mode==='time'?p.min*60:Infinity;BRW.el=0;
+   const i=Math.max(0,p.ids.indexOf(QSNet.me.id)),a=i/Math.max(1,p.ids.length)*6.283;P.x=ARENA.x+Math.sin(a)*ARR*.55;P.z=ARENA.z+Math.cos(a)*ARR*.55;snap=true;
+   for(const id of p.ids)if(id!==QSNet.me.id)remoteFor(id);BRW.ready=true;el.hidden=true;BRW.hud();showBanner('Ink Brawl',p.mode==='ko'?'first to '+p.ko+' KOs':p.min+' minutes · most KOs wins')};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.tab){tab=b.dataset.tab;if(tab==='friends')join();draw();return}
+  if(b.dataset.k){C[b.dataset.k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;draw();return}
+  if(b.dataset.b){C.bots=Math.max(1,Math.min(5,C.bots+(+b.dataset.b)));draw();return}
   if(b.hasAttribute('data-inv')){const url=location.origin+'/3d/inkwood?arcade=1&pvp=1&room='+code;(navigator.share?navigator.share({title:'Ink Brawl',text:'Join my Ink Brawl · room '+code,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}).catch(()=>{b.textContent=url}));return}
-  if(b.hasAttribute('data-go')){RIV.length=C.bots;BRW.score={You:0};for(const I of RIV)BRW.score[I.name]=0;BRW.mode=C.mode;BRW.goal=C.mode==='ko'?C.ko:Infinity;BRW.t=C.mode==='time'?C.min*60:Infinity;BRW.el=0;BRW.ready=true;el.hidden=true;BRW.hud();
+  if(b.hasAttribute('data-ogo')&&NETR&&NETR.isHost()){const pl=[...NETR.players.values()].sort((a,b)=>a.t-b.t);const p={mode:C.mode,ko:C.ko,min:C.min,ids:pl.map(q=>q.id),names:pl.map(q=>q.name)};NETR.send('start',p);BRW.beginOnline(p);return}
+  if(b.hasAttribute('data-go')){if(NETR){NETR.leave();NETR=null;history.replaceState(null,'','/3d/inkwood?arcade=1&pvp=1')}RIV.length=C.bots;BRW.score={You:0};for(const I of RIV)BRW.score[I.name]=0;BRW.mode=C.mode;BRW.goal=C.mode==='ko'?C.ko:Infinity;BRW.t=C.mode==='time'?C.min*60:Infinity;BRW.el=0;BRW.ready=true;el.hidden=true;BRW.hud();
    showBanner('Ink Brawl',C.mode==='ko'?'first to '+C.ko+' KOs':C.min+' minutes · most KOs wins');setTimeout(()=>toast('Same rules for everyone','soak ink, buy upgrades, slide'),1800)}})}
+
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*(ARR+1),z=ARENA.z+Math.cos(a)*(ARR+1);pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
 function renderUp(){advSync()}
 // ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
