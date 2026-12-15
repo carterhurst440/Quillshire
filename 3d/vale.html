@@ -115,6 +115,11 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 @media(pointer:coarse){#bFlick kbd{display:none}}
 #act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 34px);background:var(--ink);color:var(--paper)}
 #act[hidden]{display:none}
+#arc{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;background:rgba(243,238,226,.88);border:2px solid var(--ink);border-radius:3px 10px 4px 9px;padding:2px 14px 4px;box-shadow:3px 3px 0 var(--ink)}#arc[hidden]{display:none}
+#arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
+#arcweb{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 72px);z-index:7;font:17px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:7px 16px;border-radius:3px 9px 4px 10px;cursor:pointer;animation:awp 1.4s ease-in-out infinite}#arcweb[hidden]{display:none}
+@keyframes awp{50%{transform:translateX(-50%) scale(1.07)}}
+#arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
 #toast{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:28px "IM Fell English SC",serif;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
 #toast small{display:block;font:italic 16px "IM Fell English",serif;white-space:normal;max-width:min(86vw,420px);margin:4px auto 0}
@@ -167,6 +172,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="banner"><b></b><i></i></div><div id="fade"></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <div id="toast"></div>
+<div id="arc" hidden></div>
+<div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="settings" class="card" hidden><div><h1 style="font-size:30px;margin:0 0 10px">Settings</h1><label class="tg"><input type="checkbox" id="sFull"> Show the full upgrade tree<small>Every path and every step, not just the next ones.</small></label><div class="row"><button id="setDone">Done</button></div></div></div>
 <div id="powers" hidden><div><h3>Powers</h3><div class="row"><button id="pFresh">Fresh</button><button id="pMax">All maxed</button></div><div id="plist2"></div><button id="pDone">Done</button></div></div>
@@ -182,6 +189,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script>
 <script>
+const ARC=new URLSearchParams(location.search).get('arcade')==='1'?{}:null;
+
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
 const pr=Math.min(devicePixelRatio||1,2);
@@ -648,8 +657,8 @@ function buildGuardian(){const G=new THREE.Group();const o={G};
   return o}
 GUARD.m=buildGuardian();add(GUARD.m.G,GX,0,GZ);GUARD.m.head.rotation.x=.5;
 GUARD.motes=[];for(let i=0;i<22;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),glowMat),GX,0,GZ);GUARD.motes.push({m,ph:R(0,1),a:R(0,6.28),r:R(.8,6)})}
-const GHP=220;let boss=null,bossWon=false;const ROOTS=[],HS=[],LASH=[],NOVA=[],BEAM=[],FALL=[];
-function guardianDone(){return S.got.includes('guardian')}
+let GHP=220;let boss=null,bossWon=false;const ROOTS=[],HS=[],LASH=[],NOVA=[],BEAM=[],FALL=[];
+function guardianDone(){return ARC?!ARC.inBoss:S.got.includes('guardian')}
 const goldM=new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide});
 function bossStart(){boss={k:'guardian',g:GUARD.m.G,parts:[],sh:new THREE.Mesh(shG(),shadowMat),x:GX,z:GZ,r:3.4,hp:GHP,sp:0,ph:0,born:T-2,hit:-9,cd:1e9,boss:1,
     wake:T,next:T+3.2,last:'',summon:T+16,fury:0,pose:{rear:0,flare:1,spin:0,tilt:0},spinV:0};scene.add(boss.sh);enemies.push(boss);
@@ -739,13 +748,13 @@ function bossTick(dt){if(!inSilo()){if(boss){const i=enemies.indexOf(boss);if(i>
       if(Math.random()<dt*20)burstC(GX+Math.sin(a)*R(6,30),.4,GZ+Math.cos(a)*R(6,30),'yellow',1,.9);const ca=Math.cos(a),sa=Math.sin(a),rx=P.x-GX,rz=P.z-GZ,along=rx*sa+rz*ca,perp=rx*ca-rz*sa;if(along>5&&Math.abs(perp)<1.3&&T>(B.hitT||0)){B.hitT=T+.6;hurt()}}
     if(age>4.2){scene.remove(B.g,B.shaft);BEAM.splice(j,1);e.pose.tilt=0}}}
 function tickFall(dt){for(let j=FALL.length-1;j>=0;j--){const f=FALL[j];if(f.drag){f.vx*=Math.pow(.3,dt);f.vz*=Math.pow(.3,dt);f.vy=Math.max(-1.4,f.vy-6*dt)}f.m.position.x+=(f.vx+Math.sin(T*f.sp+f.ph)*.8)*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;f.m.rotation.set(Math.sin(T*f.sp+f.ph)*.8,T*f.sp,0);if(f.m.position.y<.1){scene.remove(f.m);FALL.splice(j,1)}}}
-function bossWin(e){bossWon=true;S.got.push('guardian');$('bossbar').hidden=true;for(const L of[ROOTS,HS,LASH,NOVA,BEAM,SWEEP])for(const r of L)scene.remove(r.g||r.m,r.o||r.shaft||r.m);ROOTS.length=HS.length=LASH.length=NOVA.length=BEAM.length=SWEEP.length=0;for(const en of enemies.slice())if(en!==e){en.dead=true}
+function bossWin(e){bossWon=true;if(!ARC)S.got.push('guardian');$('bossbar').hidden=true;for(const L of[ROOTS,HS,LASH,NOVA,BEAM,SWEEP])for(const r of L)scene.remove(r.g||r.m,r.o||r.shaft||r.m);ROOTS.length=HS.length=LASH.length=NOVA.length=BEAM.length=SWEEP.length=0;for(const en of enemies.slice())if(en!==e){en.dead=true}
   // the last bloom: every petal lets go and drifts down; a column of gold rises out of the spring
   for(let k=0;k<70;k++){const pm=add(new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),petM),GX+R(-5,5),R(9,17),GZ+R(-4,4));pm.scale.set(1,.15,.6);FALL.push({m:pm,vy:-R(.7,1.6),vx:R(-1.2,1.2),vz:R(-.4,1.4),sp:R(1,3),ph:R(0,6)})}
   const col=add(new THREE.Mesh(new THREE.CylinderGeometry(5.5,6,60,32,1,true),new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide})),GX,30,GZ);setTimeout(()=>scene.remove(col),5000);
   
-  for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1.2;showBanner('The Guardian rests','the Yellow Spring runs gold again');
-  makePick({id:'ypig',k:'pigment',pc:'gamboge',yellow:1,master:1,n:'The Yellow Pigment',x:GX,z:GZ+8,lines:'The first pigment, warm as a lamp. Yellow powers wake in your quill.'});invSave();boss=null}
+  for(let k=0;k<40;k++)burstC(GX+R(-4,4),R(2,14),GZ+R(-3,3),'yellow',2,1.4);S.shake=1.2;showBanner('The Guardian rests',ARC?'Round '+ARC.round+' cleared':'the Yellow Spring runs gold again');
+  if(ARC){boss=null;ARC.bossDown();return}makePick({id:'ypig',k:'pigment',pc:'gamboge',yellow:1,master:1,n:'The Yellow Pigment',x:GX,z:GZ+8,lines:'The first pigment, warm as a lamp. Yellow powers wake in your quill.'});invSave();boss=null}
 function worksTick(dt){if(ACAD.clock){ACAD.clock[0].rotation.z=-T*.02;ACAD.clock[1].rotation.z=-T*.24}for(const b of BELTS)b.offset.y-=dt*.9;for(const s of SMOKE){const f=(T*.12+s.ph)%1;s.m.position.y=18.4+f*9;s.m.position.x=WX-26-5.5+f*3.5+Math.sin(T+s.ph*9)*.4;s.m.scale.setScalar(.5+f*1.6);s.m.visible=f<.95}
   bossTick(dt)}
 function goTo(fn,t,s){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{fn();for(const e of enemies.slice())scene.remove(e.g,e.sh);enemies.length=0;snap=true;setTimeout(()=>{$('fade').classList.remove('on');leaving=false;showBanner(t,s)},250)},750)}
@@ -966,7 +975,7 @@ function spawn(k,x,z){const c=CR[k],m=build(k);m.g.position.set(x,0,z);scene.add
 const POSTS=[[-62,-246],[206,-188],[28,-118],[284,-176]].map(([x,z])=>({x,z,e:null,deadAt:0}));
 const onStair=(x,z)=>x>301&&z>STZ0-1.5&&z<STZ1+1.5;
 function spawnNear(k){const sb=mode==='sand';for(let i=0;i<20;i++){const a=R(0,6.28),d=sb?R(9,14):R(18,28);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(sb){const dx=x-AX,dz=z-AZ,l=Math.hypot(dx,dz);if(l>AR-2){x=AX+dx/l*(AR-2);z=AZ+dz/l*(AR-2)}}else if(!inVale(x,z,-2)||onStair(x,z)||ellipses.some(q=>((x-q.x)/q.rx)**2+((z-q.z)/q.rz)**2<1.3))continue;const e=spawn(k,x,z);if(k==='inkmite')for(let j=0;j<2;j++)spawn(k,x+R(-1.4,1.4),z+R(-1.4,1.4)).born=T-R(0,.2);return e}}
-function killE(e,i){if(e.post)e.post.deadAt=T;if(e.trail)e.trail.forEach(q=>scene.remove(q.m));if(e.lane)scene.remove(e.lane);if(e.arc)scene.remove(e.arc);
+function killE(e,i){if(ARC)ARC.kill(e);if(e.post)e.post.deadAt=T;if(e.trail)e.trail.forEach(q=>scene.remove(q.m));if(e.lane)scene.remove(e.lane);if(e.arc)scene.remove(e.arc);
   if(e.k==='sentinel'){splat(e.x,SENT3.sky,e.z,30,1.4);S.shake=Math.max(S.shake||0,.3);ring(e.x,e.z,3,'#141210',.5,.3)}
   if(e.boss){enemies.splice(i,1);scene.remove(e.sh);scene.remove(e.g);puddle(e.x,e.z+7,2.6,10);splat(e.x,8,e.z,40,2.2);bossWin(e);return}scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,{splotch:1.7,sentinel:2,wraith:1.8,quillback:1.4,inkmite:.45}[e.k]||.9,{splotch:3,sentinel:6,wraith:5,quillback:3,inkmite:.4}[e.k]||1);
   if(e.k==='splotch'){spawn('drip',e.x-.8,e.z).born=T-.6;spawn('drip',e.x+.8,e.z+.3).born=T-.6}}
@@ -1039,7 +1048,7 @@ const PLACES=[['Nibwick Gate',0,u(NIBY)-5],['Wildflower Meadows',u((ZONES.flower
 $('plist').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 $('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=PLACES[+b.dataset.i];P.x=p[1];P.z=p[2];snap=true;for(const en of enemies.slice())scene.remove(en.g,en.sh);enemies.length=0;$('places').hidden=true;toast(p[0])};
 $('mini').onclick=()=>openMap(true);$('pclose').onclick=()=>{$('places').hidden=true};
-let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(near.go==='silo'){goTo(()=>{P.x=IX;P.z=IZ+28;P.fx=0;P.fz=-1;bossReset()},'The Old Silo','the Ancient Spring');return}if(near.go==='out'){goTo(()=>{P.x=OS.x;P.z=OS.z+6.9;P.fx=0;P.fz=1;bossReset()},'The Grain Works','Vale Grain Co.');return}if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
+let near=null,dlgI=-1,leaving=false;$('act').onclick=()=>{if(!near||leaving)return;if(ARC&&near.go){toast('Not now','the round is not over');return}if(near.go==='silo'){goTo(()=>{P.x=IX;P.z=IZ+28;P.fx=0;P.fz=-1;bossReset()},'The Old Silo','the Ancient Spring');return}if(near.go==='out'){goTo(()=>{P.x=OS.x;P.z=OS.z+6.9;P.fx=0;P.fz=1;bossReset()},'The Grain Works','Vale Grain Co.');return}if(near.href){leaving=true;$('act').hidden=true;$('fade').classList.add('on');setTimeout(()=>{location.href=near.href},800);return}dlgI=(dlgI+1)%near.lines.length;toast(near.name,near.lines[dlgI])};
 const keys={};let flickHeld=false,jumpQ=false;addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='e')$('act').click();if(k===' '){e.preventDefault();jumpQ=true}});
 for(const [id,dn,up] of[['bFlick',()=>{flickHeld=true},()=>{flickHeld=false}]]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');dn()});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');up()})}addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
@@ -1084,8 +1093,8 @@ function collide(o,rad){for(const c of circles){const dx=o.x-c.x,dz=o.z-c.z,d=Ma
   if(Math.hypot(o.x-AX,o.z-AZ)<AR+30){const dx=o.x-AX,dz=o.z-AZ,l=Math.hypot(dx,dz);if(l>AR-.5){o.x=AX+dx/l*(AR-.5);o.z=AZ+dz/l*(AR-.5)}return}
   if(!inVale(o.x,o.z)){const A=[[u(SVA.x0),u(SVA.x1),u(SVA.y0),u(SVA.y1)],[u(SVB.x0),u(SVB.x1),u(SVB.y0),u(SVB.y1)],...STAIRR.map(r=>[r.x0,r.x1,r.y0,r.y1])].map(([a,b,c,d])=>[Math.max(a,Math.min(b,o.x)),Math.max(c,Math.min(d,o.z))]);
     const [p]=A.sort((p,q)=>Math.hypot(p[0]-o.x,p[1]-o.z)-Math.hypot(q[0]-o.x,q[1]-o.z));o.x=p[0];o.z=p[1]}}
-function hurt(){if(S.inv>0)return;if(S.ward>0){S.ward--;S.inv=.6;ring(P.x,P.z,1.6,new THREE.Color('#6b2c7a'),.4,.3+P.gy);return}if(T<S.shield){S.inv=.4;ring(P.x,P.z,1.6,'#2846c8',.3,.9);return}S.inv=1.2;if(S.god){splat(P.x,1,P.z,5,.7);return}S.hp--;hpDirty=true;splat(P.x,1,P.z,9);
-  if(S.hp<=0){toast('Blotted out','The page turns. You wake where you started.');S.hp=S.max;hpDirty=true;S.respawn=true}}
+function hurt(){if(S.inv>0||(ARC&&ARC.over))return;if(S.ward>0){S.ward--;S.inv=.6;ring(P.x,P.z,1.6,new THREE.Color('#6b2c7a'),.4,.3+P.gy);return}if(T<S.shield){S.inv=.4;ring(P.x,P.z,1.6,'#2846c8',.3,.9);return}S.inv=1.2;if(S.god){splat(P.x,1,P.z,5,.7);return}S.hp--;hpDirty=true;splat(P.x,1,P.z,9);
+  if(S.hp<=0&&ARC){S.hp=0;hpDirty=true;ARC.end();return}if(S.hp<=0){toast('Blotted out','The page turns. You wake where you started.');S.hp=S.max;hpDirty=true;S.respawn=true}}
 const PX=.058;let camD=20;const CAMDIR=new THREE.Vector3(0,15,13).normalize();
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=32;camera.far=600;camera.updateProjectionMatrix();
   camD=Math.max(22,w*PX)/(2*Math.tan(THREE.MathUtils.degToRad(16))*camera.aspect)}
@@ -1372,7 +1381,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(S.ink>=1.6){if(S.jars<S.cap){S.ink-=1.6;S.jars++;hpDirty=true;satPing();toast('A jar fills with ink',canAdvance()?'Tap UPGRADE by your jars':'Keep filling: the next step costs more');invSave();advSync()}else{S.ink=0;hpDirty=true;if(T>(S.fullSaid||0)){S.fullSaid=T+12;toast('Your jars are full','Spend them on an upgrade, or find a master jar')}}}
   if(S.respawn){S.respawn=false;for(const e of enemies)scene.remove(e.g,e.sh);enemies.length=0;for(const g of globs)scene.remove(g.m);globs.length=0;if(mode==='sand'){P.x=AX;P.z=AZ+8}else{P.x=0;P.z=u(NIBY)-5}snap=true}
   for(const m of mills)m.hub.rotation.z+=m.sp*dt;
-  worksTick(dt);pickTick(dt);buffTick(dt);
+  if(ARC&&started)ARC.tick(dt);worksTick(dt);pickTick(dt);buffTick(dt);
   // spots and labels
   near=null;for(const s of spots)if(Math.hypot(P.x-s.x,P.z-s.z)<s.r){near=s;break}
   const lab=leaving?'':near?(near.label||near.name):'';if($('act').textContent!==lab){$('act').textContent=lab;$('act').hidden=!lab;dlgI=-1}
@@ -1386,8 +1395,8 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
 // =================== items, the satchel and the upgrade web ===================
 const BUFF={};const JARINK=1.6;
 const SAVEK='qs3d-vale-inv';
-function invSave(){try{localStorage.setItem(SAVEK,JSON.stringify({max:S.max,cap:S.cap,jars:S.jars,ink:S.ink,papers:S.papers,pigs:S.pigs,got:S.got,PW}))}catch(_){}}
-(function invLoad(){Object.assign(S,{max:3,cap:1,papers:[],pigs:{},got:[],ward:0});try{const o=JSON.parse(localStorage.getItem(SAVEK)||'null');if(o){for(const k of['max','cap','jars','ink','papers','pigs','got'])if(o[k]!=null)S[k]=o[k];if(o.PW)Object.assign(PW,o.PW);S.hp=S.max}}catch(_){}})();
+function invSave(){if(ARC)return;try{localStorage.setItem(SAVEK,JSON.stringify({max:S.max,cap:S.cap,jars:S.jars,ink:S.ink,papers:S.papers,pigs:S.pigs,got:S.got,PW}))}catch(_){}}
+(function invLoad(){Object.assign(S,{max:3,cap:ARC?3:1,papers:[],pigs:{},got:[],ward:0});if(ARC){S.jars=0;S.ink=0;S.hp=3;return}try{const o=JSON.parse(localStorage.getItem(SAVEK)||'null');if(o){for(const k of['max','cap','jars','ink','papers','pigs','got'])if(o[k]!=null)S[k]=o[k];if(o.PW)Object.assign(PW,o.PW);S.hp=S.max}}catch(_){}})();
 // art (from the 2D game)
 const PIGS={ochre:{n:'Ochre',c:'#c9952c',p:'Sunstep',d:'Run much faster for 30 seconds.'},viridian:{n:'Viridian',c:'#2f8a5a',p:'Regrowth',d:'Restore one quill.'},ultramarine:{n:'Ultramarine',c:'#2f4fb3',p:'Clear Sight',d:'Reveal hidden things for 30 seconds.'},vermilion:{n:'Vermilion',c:'#d2412e',p:'Ember Trail',d:'Your footsteps burn enemies for 20 seconds.'},verdigris:{n:'Verdigris',c:'#3f9e8c',p:'Thornward',d:'A ring of brambles hurts anything close, for 15 seconds.'},prussian:{n:'Prussian Blue',c:'#1f3d6b',p:'Deep Freeze',d:'Freeze every enemy on screen for 4 seconds.'},gamboge:{n:'Gamboge',c:'#e8a317',p:'Spark',d:'Lightning leaps between the five nearest enemies.'},tyrian:{n:'Tyrian Purple',c:'#66023c',p:'Royal Ward',d:'A shield absorbs the next three hits.'},rosemadder:{n:'Rose Madder',c:'#d95f7a',p:'Charm',d:'Nearby creatures stop fighting for 15 seconds.'},leadwhite:{n:'Lead White',c:'#e9e4d6',p:'Blank Page',d:'Erase every minor enemy on screen.'}};
 const IL={
@@ -1563,8 +1572,27 @@ function resetBasic(){Object.assign(S,{max:3,hp:3,cap:1,jars:0,ink:0,papers:[],p
   for(const o of PK.slice()){scene.remove(o.g)}PK.length=0;for(const pk of PICKS)makePick(pk);toggleSat(false);openWeb(false);hpDirty=true;renderPowers();invSave();sbxOpen(false);if(!GUARD.m.G.parent)add(GUARD.m.G,GX,0,GZ);toast('Back to basics','3 hearts, 1 jar, no items or upgrades. Every relic is back in the Vale.')}
 $('bReset').onclick=()=>resetBasic();
 renderPowers();applyColour(0);
+// ================= ARCADE: rounds in the sandbox ring; every fifth, the Guardian in the Old Silo =================
+const ARCK=['drip','inkmite','spitter','mole','thistle','splotch','quillback','wraith','sentinel'];
+function arcBest(){try{return(JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{}).vale|0}catch(_){return 0}}
+function arcSaveBest(v){try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(v>(o.vale|0)){o.vale=v;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o));return true}}catch(_){}return false}
+if(ARC)Object.assign(ARC,{round:0,score:0,left:0,brk:3.5,over:false,inBoss:false,best:arcBest(),
+ hud(){$('arc').innerHTML=`<b>Round ${this.round||1}</b><span>${this.score.toLocaleString()}</span><i>best ${Math.max(this.best,this.score).toLocaleString()}</i>`;},
+ start(n){this.round=n;this.hp=1+n*.18;this.spd=1+Math.min(.45,n*.03);this.hud();
+  if(n%5===0){const cyc=n/5-1;GHP=Math.round(220*(1+cyc*.5));this.inBoss=true;goTo(()=>{P.x=IX;P.z=IZ+28;P.fx=0;P.fz=-1;bossReset()},'Round '+n,'the Guardian wakes'+(cyc?' · stronger':''));return}
+  this.left=6+n*3;this.cap=Math.min(16,4+n);this.next=T+1;showBanner('Round '+n,n===1?'the page fills with ink':n<ARCK.length?'new: '+CR[ARCK[n]].n:'they keep coming')},
+ kill(e){if(e.boss)return;this.score+=Math.round(CR[e.k].hp*12*(1+this.round*.3));this.hud()},
+ bossDown(){this.inBoss=false;this.score+=1500*(1+(this.round/5-1)/2);heal(2);this.hud();setTimeout(()=>goTo(()=>{P.x=AX;P.z=AZ+8;P.fx=0;P.fz=-1;bossReset()},'Round '+this.round+' cleared','back to the ring'),2600);this.brk=7},
+ tick(dt){if(this.over||leaving)return;
+  if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0)this.start(this.round+1);return}
+  if(this.inBoss)return;const live=enemies.filter(e=>!e.dead).length;
+  if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.3,.9-this.round*.035);const pool=ARCK.slice(0,Math.min(ARCK.length,this.round+1));const e=spawnNear(pool[(Math.random()*pool.length)|0]);if(e)for(const q of enemies)if(!q.arcS){q.arcS=1;q.hp*=this.hp;q.max=q.hp;q.sp*=this.spd}this.left--}
+  if(this.left<=0&&live===0){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+150*this.round);this.hud()}},
+ end(){this.over=true;started=false;const nb=arcSaveBest(this.score);$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`}});
+if(ARC){$('start').hidden=true;started=true;setMode('sand');$('place').textContent='The Vale';$('sub').textContent='';$('sbx').hidden=true;$('arc').hidden=false;ARC.hud();
+$('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'};setInterval(()=>ARC.hud(),700)}
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__t={P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started},get T(){return T},puddle,puddles};
+if(location.hash==="#test")window.__t={ARC,damage,get GHP(){return GHP},P,gY,goTo,ATK,get boss(){return boss},IX,IZ,OS,BW,LK,get stuck(){return stuck},PW,cds,renderPowers,cast,scene,FX,pow,get colT(){return colT},set colT(v){colT=v},P,spawn,spawnNear,setMode,get enemies(){return enemies},S,set frozen(v){started=!v},set camD(v){camD=v},get camD(){return camD},camera,get started(){return started},get T(){return T},puddle,puddles};
 }
 </script>
 </body>

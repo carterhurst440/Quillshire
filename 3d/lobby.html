@@ -46,7 +46,7 @@ button.on{background:var(--ink);color:var(--paper)}
 #specs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #specs b{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--paper);border:1.6px solid var(--ink);font:700 12px/16px 'IM Fell English',serif;color:var(--ink);text-align:center}
 #specs button.cd svg .blob{filter:saturate(.35) brightness(1.12)}
-#act{z-index:5}
+#act{z-index:5}#lfade{position:fixed;inset:0;background:#f3eee2;opacity:0;pointer-events:none;transition:opacity .55s;z-index:30}#lfade.on{opacity:1}
 #start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(243,238,226,.72);z-index:20;padding:20px;text-align:center}#start[hidden]{display:none}
 #start h1{font:400 44px/1 'IM Fell English SC',serif;margin:0 0 6px}#start h2{font:italic 400 19px 'IM Fell English',serif;margin:0 0 16px}#start p{max-width:420px;margin:0 auto 18px}
 #start button{background:var(--ink);color:var(--paper);font-size:21px;padding:10px 26px}
@@ -56,7 +56,7 @@ button.on{background:var(--ink);color:var(--paper)}
 <div id="vig"></div>
 <div id="hud"><b>The Origin Well</b><i>where every creature begins</i><div id="hearts"></div></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
-<button id="act" hidden></button>
+<button id="act" hidden></button><div id="lfade"></div>
 <div id="banner"><b></b><i></i></div><div id="stage"></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="draw" hidden role="dialog" aria-label="Draw or write a creature"><div>
@@ -108,6 +108,18 @@ for(let i=0;i<13;i++){const a=i/13*6.283+.12;if(Math.abs(Math.atan2(Math.sin(a-M
 // two lintel stones over the south opening, like a door into the circle
 {const z=11.5;for(const s of[-1,1]){add(hatchOut(new THREE.BoxGeometry(1.3,4.4,1),1.05,stoneM),s*2.1,2.2,z);circles.push({x:s*2.1,z,r:.8})}add(hatchOut(new THREE.BoxGeometry(5.6,.9,1.1),1.04,stoneM),0,4.85,z)}
 // ---------- the origin ink well ----------
+
+// ---- arcade springs: step into a land's pigment and fight rounds until you're blotted out ----
+const SPR=[{id:'vale',n:'The Vale',href:'/3d/vale?arcade=1',x:-15,z:19,c:'#e8b21a'},{id:'inkwood',n:'Inkwood',href:'/3d/inkwood?arcade=1',x:15,z:19,c:'#4f9e3f'}];
+{let best={};try{best=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{}}catch(_){}
+ for(const sp of SPR){add(hatchOut(new THREE.CylinderGeometry(3,3.3,.5,36),1.03,stoneM),sp.x,.25,sp.z);add(hatchOut(new THREE.TorusGeometry(2.6,.3,8,36),1.05,stoneM),sp.x,.55,sp.z).rotation.x=Math.PI/2;
+  const col=new THREE.Color(sp.c);sp.m=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uC:{value:col}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float uT;uniform vec3 uC;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q);float w=step(abs(fract(r*3.-uT*.45)-.5),.06);gl_FragColor=vec4(mix(uC,vec3(1.,.97,.85),w*.55+(1.-r)*.25),1.);}`});
+  const pool=add(new THREE.Mesh(new THREE.CircleGeometry(2.45,40),sp.m),sp.x,.56,sp.z);pool.rotation.x=-Math.PI/2;
+  sp.glow=add(new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,5,28,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide})),sp.x,3,sp.z);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=192;const g=cv.getContext('2d');g.fillStyle='rgba(243,238,226,.92)';g.strokeStyle='#141210';g.lineWidth=6;g.beginPath();g.roundRect(8,8,496,176,22);g.fill();g.stroke();
+  g.fillStyle='#141210';g.textAlign='center';g.font='64px "IM Fell English SC", Georgia, serif';g.fillText(sp.n,256,86);g.font='italic 40px "IM Fell English", Georgia, serif';g.fillText(best[sp.id]?'best '+(+best[sp.id]).toLocaleString():'arcade · no runs yet',256,148);
+  const lab=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));lab.scale.set(7.6,2.85,1);lab.renderOrder=9;add(lab,sp.x,6.6,sp.z);circles.push({x:sp.x,z:sp.z,r:3.4})}}
 const WELL={x:0,z:0,r:2.6};
 {const t=tex(256,128,(x,w,h)=>{x.fillStyle='#ded5bf';x.fillRect(0,0,w,h);for(let r=0;r<3;r++){let px=r%2?-20:0;while(px<w){const sw=R(36,56);x.strokeStyle='#141210';x.lineWidth=2;x.strokeRect(px+2,r*42+2,sw-4,38);px+=sw}}},6,1);
  add(new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,1.4,32,1,true),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})),0,.7,0);add(hatchOut(new THREE.TorusGeometry(3.1,.32,8,40),1.04,stoneM),0,1.42,0).rotation.x=Math.PI/2;
@@ -489,7 +501,7 @@ ${RIG_EX.replace('ATKS',JSON.stringify(EX_ATKS[(Math.random()*EX_ATKS.length)|0]
   stage('');if(!spec){showBanner('The well couldn’t picture it','try different words, or draw it');return}
   riseRig(spec,m)}
 // ---------- the loop ----------
-const act=$('act');act.onclick=()=>{if(!near||busy||S.dead)return;busy=true;$('draw').hidden=false;joy=null;stick.style.display='none';act.hidden=true;flickHeld=false};
+const act=$('act');act.onclick=()=>{if(!near||busy||S.dead)return;if(near!=='well'){const sp=SPR.find(q=>q.id===near);busy=true;act.hidden=true;$('lfade').classList.add('on');setTimeout(()=>{location.href=sp.href},600);return}busy=true;$('draw').hidden=false;joy=null;stick.style.display='none';act.hidden=true;flickHeld=false};
 let near=null,last=performance.now(),T=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.uT.value=T;
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(joy){ix=joy.dx;iz=joy.dy}const ml=Math.hypot(ix,iz);if(ml>1){ix/=ml;iz/=ml}
@@ -508,7 +520,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     else{if(!PEN.fell){PEN.fell=true;ripple(2);inkBurst(0,1.2,0,5)}d.scale.setScalar(.06);d.position.set(0,tipY-.02,0)}}
   for(let i=FX.length-1;i>=0;i--)if(FX[i].u(dt))FX.splice(i,1);
   creatureTick(dt);quillTick(dt);
-  near=Math.hypot(P.x,P.z)<5.8&&!S.dead?'well':null;const lab=near&&started&&!busy?'Draw a creature':'';if(act.textContent!==lab){act.textContent=lab;act.hidden=!lab}
+  near=Math.hypot(P.x,P.z)<5.8&&!S.dead?'well':null;for(const sp of SPR)if(!S.dead&&Math.hypot(P.x-sp.x,P.z-sp.z)<4.6)near=sp.id;const spn=SPR.find(q=>q.id===near);const lab=near&&started&&!busy?(spn?'Enter · '+spn.n:'Draw a creature'):'';if(act.textContent!==lab){act.textContent=lab;act.hidden=!lab}
   const look=new THREE.Vector3(P.x,0,P.z-1.5),tgt=look.clone().addScaledVector(CAMDIR,camD);if(!started){tgt.x+=Math.sin(T*.2)*3}if(snap){cam.copy(tgt);snap=false}else cam.lerp(tgt,Math.min(1,dt*4.5));
   S.shake=Math.max(0,S.shake-dt*1.6);camera.position.copy(cam).add(new THREE.Vector3(R(-1,1),R(-1,1),0).multiplyScalar(S.shake*.35));camera.lookAt(cam.x-CAMDIR.x*camD,0,cam.z-CAMDIR.z*camD);
   renderer.render(scene,camera)}
