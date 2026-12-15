@@ -81,6 +81,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #beasts{position:fixed;left:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);display:none;flex-direction:column;gap:10px;z-index:4}body.go #beasts{display:flex}
 #beasts button{width:52px;height:52px;border-radius:50%;border:2.2px solid var(--ink);background:var(--paper);box-shadow:2px 3px 0 var(--ink);padding:9px;touch-action:none;cursor:pointer;min-height:0}
 #beasts svg{width:100%;height:100%;fill:var(--ink)}#beasts button.on{background:var(--ink)}#beasts button.on svg{fill:var(--paper)}
+#quest{margin-top:6px;font:italic 15px 'IM Fell English',serif;background:rgba(243,238,226,.85);border:1.5px solid var(--ink);border-radius:3px 8px 4px 7px;padding:2px 8px;display:inline-block}#quest[hidden]{display:none}
+#beasts button.lock{opacity:.45}
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-6px);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;z-index:12;background:var(--paper);border:2px solid var(--ink);border-radius:4px 10px 5px 9px;padding:6px 16px;box-shadow:3px 4px 0 var(--ink);max-width:80vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font:400 20px "IM Fell English SC",serif}#toast i{font-size:14px;opacity:.8}
 #pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);z-index:4}
@@ -102,7 +104,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="place"><b>Inkwood</b><i>the old trail</i></div>
 <canvas id="mini" hidden width="236" height="236" aria-label="Map of Inkwood. Tap to open the big map."></canvas>
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
-<div id="hud2"><div id="hearts"></div><div id="jars"></div></div>
+<div id="hud2"><div id="hearts"></div><div id="jars"></div><div id="quest" hidden></div></div>
 <div id="toast"></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
@@ -600,7 +602,7 @@ const SAVE='qs3d-inkwood';let save={};try{save=JSON.parse(localStorage.getItem(S
 const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(_){}};
 for(const r of RELICS)if(save[r.key]){r.g.visible=false}
 let near=null,dlg=null,snap=false,busy=false;
-function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').hidden=true;lastLabel=''}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
+function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){const f=dlg.s.onEnd;dlg=null;$('dlg').hidden=true;lastLabel='';if(f)f()}else $('dlg').querySelector('p').textContent=dlg.s.lines[dlg.i];return}
   if(!near)return;const sp=near;
   if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';keys.w=keys.a=keys.s=keys.d=0;for(const g of GATES)if(g.gx===sp.gx)g.open=1;setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   if(sp.kind==='item'){if(sp.guard){if(!save[sp.key])relicGot(sp.key)}else{if(!save[sp.key]){S.cap++;valeSave();renderJars()}const r=RELICS.find(q=>q.key===sp.key);if(r)r.g.visible=false;showBanner('A master jar','one more jar of ink, kept')}save[sp.key]=1;store()}
@@ -826,7 +828,7 @@ function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
 function hurtE(e,d,from){if(e.dead)return;if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback')toast('A Barkback falls','it leaves a deep pool of ink');if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
+function killE(e){e.dead=true;inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
@@ -834,7 +836,7 @@ function spawner(dt){spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   const nest=THK.find(t=>Math.hypot(P.x-t.x,P.z-t.z)<t.r*1.7);const inArena=Math.hypot(P.x-ARENA.x,P.z-ARENA.z)<ARENA.r*1.6,pr=areaAt(P.x,P.z).k==='prairie';const cap=nest?12:inArena?0:pr?4:9;if(CRE.filter(q=>!q.guardOf).length>=cap)return;
   let x,z,k;if(nest&&Math.random()<.7){const ks=NEST[nest.n];k=ks[(Math.random()*ks.length)|0];const a=R(0,6.28),r=R(.3,.8)*nest.r;x=nest.x+Math.cos(a)*r;z=nest.z+Math.sin(a)*r;if(Math.hypot(x-P.x,z-P.z)<7)return}
   else{let ok=false;for(let tries=0;tries<12&&!ok;tries++){const a=R(0,6.28),r=R(17,27);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;ok=creatureOK(x,z)&&mainD(x,z)>6&&Math.hypot(x-ARENA.x,z-ARENA.z)>ARENA.r+6&&Math.min(Math.hypot(x-CGX,z-60),Math.hypot(x-AGX,z-60))>24}if(!ok)return;
-   const pool=POOL[areaAt(x,z).k];let w=0;for(const p of pool)w+=p[1];let r=Math.random()*w;for(const p of pool){r-=p[1];if(r<=0){k=p[0];break}}}
+   const pool=POOL[areaAt(x,z).k].concat(save.q_steed===1&&(save.sap|0)<3&&/thick|meadow/.test(areaAt(x,z).k)?[['barkback',4]]:[]);let w=0;for(const p of pool)w+=p[1];let r=Math.random()*w;for(const p of pool){r-=p[1];if(r<=0){k=p[0];break}}}
   const D0=KINDS[k],n=D0.grp[0]+((Math.random()*(D0.grp[1]-D0.grp[0]+1))|0);for(let i=0;i<n;i++){const sx2=x+R(-1.5,1.5)*(i?1:0),sz2=z+R(-1.5,1.5)*(i?1:0);if(creatureOK(sx2,sz2))spawn(k,sx2,sz2)}}
 
 function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
@@ -1095,8 +1097,8 @@ function beastMesh(k){const g=new THREE.Group(),p={},I=inkMat,rim=(m,s=1.1)=>{co
       for(let i=0;i<5;i++){const f=add(box(.12,.04,.7,I),sd*(.55+i*.13),0,-.35-i*.04,o);f.rotation.y=sd*(-.1-i*.12)}for(let i=0;i<4;i++)add(box(.03,.07,.6,paperMat),sd*(.25+i*.24),.02,-.05,w);return{w,o,sd}});
     for(const sd of[-1,1])add(new THREE.Mesh(new THREE.ConeGeometry(.05,.3,4),I),sd*.14,-.25,.15,body).rotation.x=Math.PI}
   return{g,p}}
-function setBeastUI(){document.querySelectorAll('#beasts [data-b]').forEach(b=>{b.classList.toggle('on',b.dataset.b===MT.k);b.setAttribute('aria-pressed',String(b.dataset.b===MT.k))})}
-function summon(k){if(!started||busy||S.dead)return;if(MT.k===k){dismount();return}if(MT.k){if(!dismount(true))return}
+function setBeastUI(){document.querySelectorAll('#beasts [data-b]').forEach(b=>{b.classList.toggle('lock',b.dataset.b==='steed'&&save.q_steed!==3);b.classList.toggle('on',b.dataset.b===MT.k);b.setAttribute('aria-pressed',String(b.dataset.b===MT.k))})}
+function summon(k){if(!started||busy||S.dead)return;if(k==='steed'&&save.q_steed!==3&&!Q.filling){toast('No steed yet','Ode at the woodcutter’s camp has one, if you can help him');return}if(MT.k===k){dismount();return}if(MT.k){if(!dismount(true))return}
   if(k==='dolphin'){let best=null,bd=7;for(let a=0;a<6.28;a+=.15)for(let r=0;r<=7;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(r<bd&&(mireE(x,z)<.85||streamD(x,z)<1.2)){bd=r;best=[x,z]}}
     if(!best){toast('No water here','the dolphin needs the Inkmire or the stream');return}P.x=best[0];P.z=best[1]}
   if(k==='steed'&&inWater(P.x,P.z))return toast('Too wet','call the steed on dry ground');
@@ -1130,7 +1132,36 @@ function mountTick(dt,moving,spd){if(!MT.k)return;const k=MT.k,p=MT.p,g=MT.g;MT.
  $('beasts').innerHTML=Object.keys(ICON).map(k=>`<button data-b="${k}" aria-label="${BEAST[k].n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></button>`).join('');
  $('beasts').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(b){e.preventDefault();e.stopPropagation();summon(b.dataset.b)}});
  addEventListener('keydown',e=>{const k={'4':'steed','5':'dolphin','6':'eagle'}[e.key];if(k)summon(k)})}
-function combatTick(dt){T+=dt;if(!started)return;spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
+// ================= QUEST: Heartwood for a Faded Steed (Ode, the woodcutter) =================
+// q_steed: 0 not asked · 1 gathering heartwood sap · 3 the steed is yours
+const Q={camp:{x:-93.4,z:22.2},horse:null,fill:0,filling:false};
+const fadedMat=new THREE.ShaderMaterial({uniforms:Object.assign({},HU2,{uPR:U.uPR,uFill:{value:0}}),vertexShader:horseMat.vertexShader.replace('void main(){','varying float vY;void main(){').replace('gl_Position=projectionMatrix*viewMatrix*w;','vY=w.y;gl_Position=projectionMatrix*viewMatrix*w;'),
+ fragmentShader:`uniform vec3 uInk;uniform float uPR;uniform float uFill;uniform float uT;varying float vY;void main(){vec2 p=gl_FragCoord.xy/uPR;float k=step(abs(fract((p.x+p.y)/5.)-.5),.16)+step(abs(fract((p.x-p.y)/9.)-.5),.05);
+  float solid=step(vY,uFill);if(k<.5&&solid<.5)discard;gl_FragColor=vec4(uInk,1.);}`});
+function campHorse(){if(save.q_steed===3||Q.horse)return;const b=beastMesh('steed'),g=b.g;scene.add(g);const y=H(Q.camp.x,Q.camp.z);g.position.set(Q.camp.x,y,Q.camp.z);g.rotation.y=-1.2;g.scale.setScalar(BEAST.steed.sc);
+  const sw=m=>{if(m.isMesh&&m.material===horseMat)m.material=fadedMat};g.traverse(sw);b.p.world.traverse(sw);Q.horse=b;fadedMat.uniforms.uFill.value=y-1;
+  // a hitching post and a short rope
+  const px=Q.camp.x-2.2,pz=Q.camp.z+1.2;add(box(.16,1.5,.16,inkMat),px,H(px,pz)+.75,pz);add(box(.5,.1,.1,inkMat),px,H(px,pz)+1.4,pz);circl(px,pz,.2);circl(Q.camp.x,Q.camp.z,1.1)}
+const SAPS=[];
+function dropSap(x,z){const g=add(new THREE.Group(),x,H(x,z)+.8,z);add(new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),new THREE.MeshBasicMaterial({color:0xd98a1a})),0,0,0,g).scale.set(1,1.35,1);
+  add(new THREE.Mesh(new THREE.ConeGeometry(.15,.3,10),new THREE.MeshBasicMaterial({color:0xd98a1a})),0,.32,0,g);const glo=add(new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0xffc56a,transparent:true,opacity:.35,depthWrite:false})),0,0,-.05,g);SAPS.push({g,glo,x,z})}
+function questLine(){const el=$('quest');const q=save.q_steed|0;if(q===1){el.hidden=false;el.textContent=`Heartwood sap ${Math.min(3,save.sap|0)}/3`+((save.sap|0)>=3?' · return to Ode':'')}else el.hidden=true}
+function questTick(dt){if(Q.horse){const h=Q.horse;if(!MT.k||MT.k!=='steed')horseTick(h.p,h.g,dt,false,0);
+    if(Q.filling){Q.fill=Math.min(1,Q.fill+dt*.45);fadedMat.uniforms.uFill.value=H(Q.camp.x,Q.camp.z)-.2+Q.fill*3.4;if(Math.random()<dt*20)inkBurst(Q.camp.x+R(-1,1),H(Q.camp.x,Q.camp.z)+Q.fill*2.6,Q.camp.z+R(-1,1),2);
+      if(Q.fill>=1){Q.filling=false;scene.remove(h.g);scene.remove(h.p.world);Q.horse=null;save.q_steed=3;store();setBeastUI();questLine();P.x=Q.camp.x+1.6;P.z=Q.camp.z-.6;summon('steed');showBanner('The Ink Steed','she is yours now')}}}
+  for(let i=SAPS.length-1;i>=0;i--){const s=SAPS[i];s.g.position.y=H(s.x,s.z)+.8+Math.sin(T*3+i)*.12;s.g.rotation.y+=dt*2;s.glo.lookAt(camera.position);s.glo.material.opacity=.25+.15*Math.sin(T*4);
+    if(Math.hypot(P.x-s.x,P.z-s.z)<1.4){scene.remove(s.g);SAPS.splice(i,1);save.sap=(save.sap|0)+1;store();questLine();toast('Heartwood sap',(save.sap>=3?'3/3 · take it back to Ode':save.sap+'/3'))}}}
+// Ode's words change with the quest
+{const n=npcs.find(q=>q.name.startsWith('Ode'));const sp=spots.find(q=>q.npc===n);
+ Object.defineProperty(sp,'lines',{get:()=>{const q=save.q_steed|0,s=save.sap|0;
+  if(q===3)return['She’s yours. Ride east; the Press can’t catch her.','Bring her back to see me some time. She likes the camp.'];
+  if(q===1&&s>=3)return['That’s heartwood. Smell it: old as the trees it came from.','Hold it out to her. Go on. Watch.'];
+  if(q===1)return['Three drops of heartwood sap. Barkbacks carry it in their cores; they roam the Thickets and the Meadows.','Mind the slam. When they rear back, get out of the way.'];
+  return['Mind yourself. The trail’s safe; the Order lit it and nobody’s cut it since.','See my girl there? My father drew her, the year I was born. Fastest thing in the wood.','Since the colour went she’s faded to a sketch. Can’t run, can barely stand.','Heartwood would fill her out: the deep ink in a Barkback’s core. Three drops.','Bring me three, and she’s yours. Honest. The road east needs a rider more than it needs a woodcutter.']}});
+ sp.onEnd=()=>{const q=save.q_steed|0;if(q===0){save.q_steed=1;save.sap=save.sap|0;store();questLine();toast('Quest: Heartwood for a Faded Steed','fell Barkbacks for three drops of sap')}
+   else if(q===1&&(save.sap|0)>=3&&!Q.filling){Q.filling=true;Q.fill=0;S.shake=.3;toast('The ink rises','she fills from the hooves up')}}}
+campHorse();questLine();setBeastUI();
+function combatTick(dt){T+=dt;if(!started)return;questTick(dt);spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
   S.inv=Math.max(0,S.inv-dt);heroBody.visible=S.inv<=0||Math.sin(T*40)>-.3;S.shake=Math.max(0,S.shake-dt*1.6);
   if(Math.random()<dt*6)renderJars()}
@@ -1175,7 +1206,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 applyColour(0);requestAnimationFrame(frame);
 if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 </body>
