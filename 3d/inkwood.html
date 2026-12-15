@@ -1184,7 +1184,7 @@ function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;if(T>(S.dryT
 function rocket(a,tg,d){const m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:1.8,y0:1.1+P.gy+JP.y})}
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
-  damage:(e,d)=>hurtE(e,d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
+  damage:(e,d)=>hurtE(e,(BRW&&e.k==='rival')?(d>=20?3:d>=4.5?2:1):d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
 function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1]}
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
 let flickHeld=false;
@@ -1398,7 +1398,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
     const f=Math.max(0,e.hp/e.max);e.bar.position.set(e.x,H(e.x,e.z)+2.35+Math.max(0,e.y),e.z);e.barF.scale.x=Math.max(.001,f)*1.6;e.barF.position.x=-(1-f)*.8;e.tag.position.set(e.x,H(e.x,e.z)+2.85+Math.max(0,e.y),e.z);
     const hid=!seenBy(e,P.x,P.z)||T<e.slideT+.74;e.bar.visible=e.tag.visible=!hid;
     // the ink slide: sink, tunnel, pop back up
-    const sk=T-e.slideT;if(sk<.74){const sink=sk<.18?sk/.18:sk<.56?1:Math.max(0,1-(sk-.56)/.18);const ee=sink*sink*(3-2*sink);e.y=-2.1*ee;if(sk>.16&&sk<.58)step(e,e.sdx,e.sdz,14,dt);if(Math.random()<dt*20)inkBurst(e.x,H(e.x,e.z)+.2,e.z,1);if(sk>.56&&!e.popped){e.popped=1;inkBurst(e.x,H(e.x,e.z)+.6,e.z,14)}e.v=0;return}
+    const sk=T-e.slideT;if(e.pud)e.pud.visible=false;if(sk<.74){const sink=sk<.18?sk/.18:sk<.56?1:Math.max(0,1-(sk-.56)/.18);const ee=sink*sink*(3-2*sink);e.y=-2.1*ee;rivalPud(e,ee,sk);if(sk>.16&&sk<.58)step(e,e.sdx,e.sdz,14,dt);if(Math.random()<dt*20)inkBurst(e.x,H(e.x,e.z)+.2,e.z,1);if(sk>.56&&!e.popped){e.popped=1;inkBurst(e.x,H(e.x,e.z)+.6,e.z,14)}e.v=0;return}
     // soak ink: walk into a puddle to fill jars, then spend them like you do
     if(e.jars>0)BRW.spend(e);
     const tg=BRW.target(e);
@@ -1414,7 +1414,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
       // flick: bursts of homing darts, like yours, with a breath between
       if(sees&&d<15&&T>e.cd&&rPay(e)){if(e.burst<=0){e.burst=R(3,6)|0}const n=Math.min(2,e.PW.black)+1,a0=Math.atan2(dx,dz);for(let i=0;i<n;i++)rdart(e,a0+(i-(n-1)/2)*.14,26,.75,tg);e.burst--;e.cd=T+(e.burst>0?.26:R(.7,1.3))}
       // red: an ink strike on the target
-      if(sees&&e.PW.red>0&&T>e.cds.red&&d<13){e.cds.red=T+pow().SPCD.red[e.PW.red-1]+R(.5,2);const r=1.6+e.PW.red*.5,x=tg.x,z=tg.z,dm=e.PW.red>=3?2:1;
+      if(sees&&e.PW.red>0&&T>e.cds.red&&d<13){e.cds.red=T+pow().SPCD.red[e.PW.red-1]+R(.5,2);const r=1.6+e.PW.red*.5,x=tg.x,z=tg.z,dm=e.PW.red>=3?3:2;
         tele(x,z,r,.7,tg===P?dm:0,null,{x,z,rname:e.name},()=>{for(const o of CRE)if(o!==e&&!o.dead&&Math.hypot(o.x-x,o.z-z)<r+o.r*.5)hurtE(o,dm,{x,z,rname:e.name});for(let k=0;k<10;k++)inkBurst(x+R(-r,r)*.6,.4,z+R(-r,r)*.6,2)})}
       // yellow: a lightning zap, a short charge then it lands
       if(sees&&e.PW.yellow>0&&T>e.cds.yellow&&d<11&&!e.zap){e.cds.yellow=T+pow().SPCD.yellow[e.PW.yellow-1]+R(.5,2);e.zap={t:T+.35,tg,dm:e.PW.yellow>=3?2:1}}}
@@ -1423,6 +1423,10 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
     if(T>e.slideCd){for(const d of DARTS){if(Math.hypot(d.x-e.x,d.z-e.z)<3.2&&(d.vx*(e.x-d.x)+d.vz*(e.z-d.z))>0&&Math.random()<.5){const l=Math.hypot(d.vx,d.vz)||1,s2=Math.random()<.5?-1:1;e.sdx=-d.vz/l*s2;e.sdz=d.vx/l*s2;e.slideT=T;e.slideCd=T+3.5;e.popped=0;inkBurst(e.x,H(e.x,e.z)+.4,e.z,10);return}}}
     if(mx||mz)step(e,mx,mz,sp,dt);else e.v=0;const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1);e.str*=-1}
     if(!tg&&(mx||mz))face(e,Math.atan2(mx,mz),dt,8);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3)}};
+// a sliding rival shows as the same churning ink puddle you do
+function rivalPud(e,ee,sk){if(!e.pud){e.pud=new THREE.Mesh(new THREE.CircleGeometry(1,56),inkMat);e.pud.rotation.x=-Math.PI/2;scene.add(e.pud);const p=e.pud.geometry.attributes.position;e.pa=[];for(let i=0;i<p.count;i++)e.pa.push(Math.atan2(p.getY(i),p.getX(i)),Math.hypot(p.getX(i),p.getY(i)))}
+  const p=e.pud.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=e.pa[i*2],r0=e.pa[i*2+1];if(r0<.01)continue;const r=r0*(1+.16*Math.sin(a*5+T*17+e.ph)+.1*Math.sin(a*3-T*11+1.3)+.07*Math.sin(a*8+T*23));p.setXY(i,Math.cos(a)*r,Math.sin(a)*r)}p.needsUpdate=true;
+  e.pud.visible=ee>.02&&!e.dead&&seenBy(e,P.x,P.z);const a=Math.atan2(e.sdx||0,e.sdz||1);e.pud.position.set(e.x+Math.sin(T*23)*.06,H(e.x,e.z)+.05,e.z+Math.cos(T*19)*.06);e.pud.rotation.z=-a;e.pud.scale.set((.45+ee*.25)*(1+Math.sin(T*30)*.06),(.55+ee*.35)*(sk>.18&&sk<.56?1.3:1),1)}
 function zapLine(x0,z0,x1,z1){const pts=[];const n=9;for(let i=0;i<=n;i++){const t=i/n;pts.push(new THREE.Vector3(x0+(x1-x0)*t+(i&&i<n?R(-.4,.4):0),H(x0,z0)+1.1+(i&&i<n?R(-.3,.3):0),z0+(z1-z0)*t+(i&&i<n?R(-.4,.4):0)))}
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe0ac12}));scene.add(ln);let t=0;FX.push(dt=>{t+=dt;if(t>.18){scene.remove(ln);return true}});inkBurst(x1,H(x1,z1)+1,z1,6)}
 function rPay(e){const c=flickCost(e.PW.black);if(e.ink>=c){e.ink-=c;return true}if(e.jars>0){e.jars--;e.ink+=1.6-c;return true}return false}
@@ -1440,7 +1444,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
    ringFx(x,z,2.2,.5);inkBurst(x,1,z,14);this.slot[i]=e;return e},
  hit(e){},
  spend(e){const ord={sniper:['black','yellow','black','heart','red','black'],rusher:['black','red','heart','black','blue','red'],trickster:['black','red','yellow','heart','black','blue']}[RIV[e.slot].type];for(const k of ord){let lvl,cost,mx;if(k==='heart'){lvl=e.hb2;cost=lvl+1;mx=3}else if(k==='black'){lvl=e.PW.black;cost=COST.black[lvl+1]||9;mx=4}else{lvl=e.PW[k];cost=COST.col[lvl]||9;mx=3}if(lvl>=mx)continue;if(e.jars-cost<1)return;e.jars-=cost;if(k==='heart'){e.hb2++;e.max++;e.hp++}else e.PW[k]++;ringFx(e.x,e.z,1.4,.3);return}},
- kill(e){if(e.k!=='rival')return;if(e.jars>0)inkPool(e.x+.8,e.z,Math.min(3,e.jars*.8));scene.remove(e.bar,e.tag);if(e.aim)scene.remove(e.aim);const by=e.lastBy||'the wood';this.score[by]=(this.score[by]|0)+1;if(by==='You'){toast('You blotted '+e.name,this.score.You+' of '+this.goal);S.shake=.5}
+ kill(e){if(e.k!=='rival')return;if(e.pud)scene.remove(e.pud);if(e.jars>0)inkPool(e.x+.8,e.z,Math.min(3,e.jars*.8));scene.remove(e.bar,e.tag);if(e.aim)scene.remove(e.aim);const by=e.lastBy||'the wood';this.score[by]=(this.score[by]|0)+1;if(by==='You'){toast('You blotted '+e.name,this.score.You+' of '+this.goal);S.shake=.5}
    this.slot[e.slot]=null;this.respawnT[e.slot]=T+3.5;this.hud()},
  pdie(){S.dead=true;joy=null;stick.style.display='none';hero.visible=false;this.deaths++;const spill=S.jars;for(const k of['black','red','yellow','blue'])PW[k]=0;ARC.hb=0;S.max=3;S.jars=0;S.ink=0;renderSpecs();renderJars();if(typeof renderUp==='function')renderUp();if(spill>0)inkPool(P.x+1.2,P.z,Math.min(3,spill*.8));const by=S.lastBy||'the wood';if(by!=='the wood')this.score[by]=(this.score[by]|0)+1;inkBurst(P.x,1+P.gy,P.z,30,true);inkPool(P.x,P.z,1.6);
    toast('Blotted by '+by,'your powers are wiped · back in a moment');this.hud();setTimeout(()=>{if(this.ended)return;let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(0,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&CRE.every(o=>Math.hypot(o.x-x,o.z-z)>10))break}P.x=x;P.z=z;snap=true;S.hp=S.max;S.dead=false;S.inv=2.2;hero.visible=true;renderHearts();S.jars=2;S.ink=0;renderJars();renderUp();ringFx(x,z,2.4,.5)},2600)},
