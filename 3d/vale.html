@@ -1540,12 +1540,13 @@ function renderTree(){const has=S.jars>0;let h=`<defs><radialGradient id="wbg"><
   $('wsvg').innerHTML=h;WN=N}
 // costs: deeper steps take more jars, so a bigger jar store (found in the world) is needed to reach them
 const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[0,3,4]};
-function stepCost(act,lvl){return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
+function stepCost(act,lvl){if(act==='heart')return lvl+1;return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
 let fullTree=false;try{fullTree=localStorage.getItem('qs3d-fulltree')==='1'}catch(_){}
 function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
   if(PW.black<4){const i=PW.black+1;L.push({a:-90,act:'black',lvl:i,c:'#141210',i:WICO[FICO[i]],nm:`Flick · ${FLICKN[i]}`,sd:['','fire two darts','fire three darts','hold to charge a homing rocket','hold to charge three rockets'][i],centre:1})}
   for(const c of['red','yellow','blue'])if(PW[c]<3){const i=PW[c];L.push({a:WANG[c],act:c,lvl:i,c:EL[c],i:SICON[SPI[c][i]],nm:`${cap(c)} ${i+1} · ${SPN[c][i]}`,sd:i?`replaces ${SPN[c][i-1]}`:SPD[c][i].split(':')[0]})}
   for(const [k,a,b] of MIXES)if(PW[a]>=3&&PW[b]>=3&&PW[k]<3){const i=PW[k];L.push({a:WMANG[k],act:k,lvl:i,c:EL[k],i:WICO[MICO[k]],nm:`${MIXN[k][0]} ${i+1}`,sd:MIXN[k][i+1]})}
+  if(ARC&&(ARC.hb|0)<3){const i=ARC.hb|0;L.push({a:90,act:'heart',lvl:i,c:'#b3261e',i:SICON.heal,nm:'Heart '+(i+1)+' of 3',sd:'one more heart, filled'})}
   for(const s of L)s.cost=stepCost(s.act,s.lvl);return L}
 const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
 function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c;$('jar').classList.toggle('canup',c)}
@@ -1567,7 +1568,7 @@ function renderWeb(){$('web').hidden=!webOpen;$('jar').classList.toggle('ready',
   $('wsvg').innerHTML=h;WN=L}
 
 let webSel=null,WN=[];
-function webBuy(a){const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
+function webBuy(a){if(a==='heart'){const i=ARC?ARC.hb|0:3;if(i>=3)return;const c=i+1;if(S.jars<c)return;S.jars-=c;ARC.hb=i+1;S.max++;S.hp=Math.min(S.max,S.hp+1);hpDirty=true;toast('One more heart',ARC.hb<3?'the next costs '+(ARC.hb+1)+' jars':'your heart store is full');webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb();return}const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
   if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(SPN[a][PW[a]-1],SPD[a][PW[a]-1])}else{PW[a]++;toast(MIXN[a][0]+' '+PW[a],MIXN[a][PW[a]])}
   S.jars-=cost;hpDirty=true;burstC(P.x,1+P.gy,P.z,a==='black'?'black':a,22);ring(P.x,P.z,2.2,new THREE.Color(EL[a]||'#141210'),.6,.3+P.gy);S.shake=Math.max(S.shake||0,.35);renderPowers();invSave();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
 function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
@@ -1594,10 +1595,10 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,brk:3.5,over:false,inBoss:false
  hazard(dt){for(let i=this.HZ.length-1;i>=0;i--){const h=this.HZ[i];h.t+=dt;const f=Math.min(1,h.t/h.dur);h.fill.scale.setScalar(Math.max(.01,f*h.r));
    if(f>=1){scene.remove(h.g);this.HZ.splice(i,1);if(Math.hypot(P.x-h.x,P.z-h.z)<h.r+.2&&P.h<.9)hurt();splat(h.x,.4,h.z,18,1.3);ring(h.x,h.z,h.r,'#141210',.4);S.shake=Math.max(S.shake||0,.22);
     const col=add(new THREE.Mesh(new THREE.CylinderGeometry(h.r*.35,h.r*.6,1,14,1,true),inkMat),h.x,0,h.z);let t=0;const gz=()=>{t+=.016;const k=t<.1?t/.1:Math.max(0,1-(t-.1)/.35);col.scale.set(1,k*3.6+.01,1);col.position.y=k*1.8;if(t<.45)requestAnimationFrame(gz);else scene.remove(col)};gz()}}
-  if(this.inBoss||this.round<3||T<this.hz||leaving)return;this.hz=T+Math.max(2,7.5-this.round*.28);if(!this.hzTold){this.hzTold=1;toast('The furrows stir','ink bursts where red rings bloom · jump or move')}
-  const n=Math.min(4,1+(this.round/4|0));for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;const l=Math.hypot(x-AX,z-AZ);if(l>AR-1){x=AX+(x-AX)/l*(AR-1);z=AZ+(z-AZ)/l*(AR-1)}const r=R(1.7,2.4);
+  if(this.inBoss||this.round<11||T<this.hz||leaving)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);if(!this.hzTold){this.hzTold=1;toast('The furrows stir','ink bursts where red rings bloom · jump or move')}
+  const n=Math.min(4,1+((this.round-10)/4|0));for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;const l=Math.hypot(x-AX,z-AZ);if(l>AR-1){x=AX+(x-AX)/l*(AR-1);z=AZ+(z-AZ)/l*(AR-1)}const r=R(1.7,2.4);
    const g=add(new THREE.Group(),x,.07,z);g.rotation.x=-Math.PI/2;const e2=add(new THREE.Mesh(new THREE.RingGeometry(.94,1,40),new THREE.MeshBasicMaterial({color:0xb3261e,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false})),0,0,0,g);e2.scale.setScalar(r);
-   const fill=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})),0,0,.01,g);this.HZ.push({g,fill,x,z,r,t:0,dur:Math.max(.75,1.25-this.round*.02)})}},
+   const fill=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})),0,0,.01,g);this.HZ.push({g,fill,x,z,r,t:0,dur:Math.max(.75,1.25-(this.round-10)*.03)})}},
  tick(dt){if(this.over||leaving)return;this.hazard(dt);
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0)this.start(this.round+1);return}
   if(this.inBoss)return;const live=enemies.filter(e=>!e.dead).length;

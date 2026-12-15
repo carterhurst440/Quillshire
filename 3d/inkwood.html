@@ -1192,8 +1192,8 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
   if(b){const k=ARCB[((n/5)-1)%ARCB.length],cyc=Math.floor((n/5-1)/ARCB.length);const a=Math.atan2(P.x-ARENA.x,P.z-ARENA.z)+Math.PI,x=ARENA.x+Math.sin(a)*14,z=ARENA.z+Math.cos(a)*14;const e=spawn(k,x,z);e.arcBoss=1;e.aggroT=T+999;e.st='idle';e.cd=T+2;e.hp*=1+cyc*.6;e.max=e.hp;this.boss=e;
     showBanner('Round '+n,KINDS[k].n+(k==='press'?' · ride!':''));S.shake=.6}else showBanner('Round '+n,n===1?'the ring closes':ARCK[Math.min(ARCK.length-1,n)]&&n<ARCK.length?'new: '+KINDS[ARCK[n]].n:'they keep coming');this.hud()},
  kill(e){if(e.arcBoss){this.score+=1500*(1+Math.floor(this.round/5-1)/2);this.boss=null}else this.score+=Math.round(KINDS[e.k].hp*12*(1+this.round*.3));this.hud()},
- hz:0,hazard(){if(this.round<3||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-this.round*.28);const n=Math.min(4,1+(this.round/4|0));if(this.round===3&&!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
-  for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-this.round*.02),1,null,{x,z},()=>rootBurst(x,z,r))}},
+ hz:0,hazard(){if(this.round<11||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);const n=Math.min(4,1+((this.round-10)/4|0));if(!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
+  for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-(this.round-10)*.03),1,null,{x,z},()=>rootBurst(x,z,r))}},
  tick(dt){if(this.over)return;this.hazard();const live=CRE.filter(e=>!e.dead).length;
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0){this.start(this.round+1)}return}
   if(this.round%5===0){if(T>this.trick&&live<4){this.trick=T+9;for(let i=0;i<2;i++)this.spawnOne('thornling')}if(!this.boss&&live===0){this.done()}return}
@@ -1231,11 +1231,12 @@ let webForce=false;function openWeb(on){webOpen=on===undefined?!webOpen:on;webSe
 var JARP='M-1.8-7H1.8V-5.6Q4-4.4 4-2V2.6Q4 3.6 3 3.6H-3Q-4 3.6-4 2.6V-2Q-4-4.4-1.8-5.6Z';
 // costs: deeper steps take more jars, so a bigger jar store (found in the world) is needed to reach them
 const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[0,3,4]};
-function stepCost(act,lvl){return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
+function stepCost(act,lvl){if(act==='heart')return lvl+1;return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
 const fullTree=false;
 function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
   if(PW.black<4){const i=PW.black+1;L.push({a:-90,act:'black',lvl:i,c:'#141210',i:WICO[FICO[i]],nm:`Flick · ${FLICKN[i]}`,sd:['','fire two darts','fire three darts','hold to charge a homing rocket','hold to charge three rockets'][i],centre:1})}
   for(const c of['red','yellow','blue'])if(PW[c]<3){const i=PW[c];L.push({a:WANG[c],act:c,lvl:i,c:WEL[c],i:WSICON[WSPI[c][i]],nm:`${cap(c)} ${i+1} · ${WSPN[c][i]}`,sd:i?`replaces ${WSPN[c][i-1]}`:SPD[c][i].split(':')[0]})}
+  if(ARC&&(ARC.hb|0)<3){const i=ARC.hb|0;L.push({a:90,act:'heart',lvl:i,c:'#b3261e',i:WSICON.heal,nm:'Heart '+(i+1)+' of 3',sd:'one more heart, filled'})}
   for(const s of L)s.cost=stepCost(s.act,s.lvl);return L}
 const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
 function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c||!ARC}
@@ -1257,7 +1258,7 @@ function renderWeb(){$('web').hidden=!webOpen;advSync();if(!webOpen)return;
   $('wsvg').innerHTML=h;WN=L}
 
 let webSel=null,WN=[];
-function webBuy(a){const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
+function webBuy(a){if(a==='heart'){const i=ARC?ARC.hb|0:3;if(i>=3)return;const c=i+1;if(S.jars<c)return;S.jars-=c;ARC.hb=i+1;S.max++;S.hp=Math.min(S.max,S.hp+1);renderHearts();renderJars();toast('One more heart',ARC.hb<3?'the next costs '+(ARC.hb+1)+' jars':'your heart store is full');webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb();return}const lvl=a==='black'?PW.black+1:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
   if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(WSPN[a][PW[a]-1],SPD[a][PW[a]-1])}
   S.jars-=cost;renderJars();S.shake=Math.max(S.shake||0,.35);renderSpecs();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
 function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
