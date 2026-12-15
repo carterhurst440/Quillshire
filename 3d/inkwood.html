@@ -852,7 +852,7 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead)return;e.lastBy=from&&from.rname||'You';if(e.k==='rival'){e.reveal=T+1.2;if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
 function killE(e){e.dead=true;if(BRW)BRW.kill(e);else if(ARC)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
@@ -1014,7 +1014,7 @@ function poolsTick(dt){soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=
   if(Math.random()<dt*.5)valeSave()}
 // ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
 const DARTS=[];const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);
-function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(e.k==='rival'&&BRW&&hidden(e)&&d>3.5)continue;if(d<bd&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
+function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(BRW&&hidden(e)&&d>SEE)continue;if(d<bd&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a)}return{a,tg}}
 const RET=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.RingGeometry(.86,1,12,1,k*Math.PI/2+.25,Math.PI/2-.5),rm);RET.add(a)}RET.rotation.x=-Math.PI/2;RET.visible=false;scene.add(RET)}
 function roll(){if(!ARC||!started||S.dead||busy||dlg||MT.k||T<(S.rollCd||0))return;let dx=P.mx||0,dz=P.mz||0;if(Math.hypot(dx,dz)<.15){dx=P.fx;dz=P.fz}const l=Math.hypot(dx,dz)||1;kb.x=dx/l*26;kb.z=dz/l*26;P.fx=dx/l;P.fz=dz/l;S.inv=Math.max(S.inv||0,.42);S.rollCd=T+1.1;S.rollT=T;inkBurst(P.x,.5+P.gy,P.z,8)}
@@ -1226,14 +1226,14 @@ function rtag(name,col){const cv=document.createElement('canvas');cv.width=256;c
 // cover: trees stop darts; ink bushes hide whoever stands in them
 const BUSH=[];const coverAt=(x,z)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L)if(Math.hypot(c.x-x,c.z-z)<c.r+.15)return true;return false};
 const inBush=(x,z)=>BUSH.some(b=>Math.hypot(b.x-x,b.z-z)<b.r);
-const hidden=(o)=>o===P?inBush(P.x,P.z)&&T>(S.reveal||0):inBush(o.x,o.z)&&T>(o.reveal||0);
+const SEE=2.2;const hidden=(o)=>o===P?inBush(P.x,P.z)&&T>(S.reveal||0):inBush(o.x,o.z)&&T>(o.reveal||0);
 KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
   build(e){const hb=add(new THREE.Group(),0,0,0,e.b);add(new THREE.Mesh(drapeG,inkMat),0,0,0,hb);const f=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:PAPER})),0,1.3,.27,hb);f.scale.set(.095,.14,.06);
     const sash=add(new THREE.Mesh(new THREE.TorusGeometry(.38,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff})),0,.95,0,hb);sash.rotation.x=Math.PI/2;e.sash=sash;e.hb=hb},
   tick(e,dt){if(!BRW)return;const I=RIV[e.slot],tg=BRW.target(e);
     // health bar + tag ride above, unrotated
     const f=Math.max(0,e.hp/e.max);e.bar.position.set(e.x,H(e.x,e.z)+2.35+e.y,e.z);e.barF.scale.x=Math.max(.001,f)*1.6;e.barF.position.x=-(1-f)*.8;e.tag.position.set(e.x,H(e.x,e.z)+2.85+e.y,e.z);
-    const hid=hidden(e)&&Math.hypot(P.x-e.x,P.z-e.z)>3.5;e.g.visible=!hid;e.bar.visible=e.tag.visible=!hid;
+    const hid=hidden(e)&&Math.hypot(P.x-e.x,P.z-e.z)>SEE;e.bar.visible=e.tag.visible=!hid;
     if(e.wind){e.sash.scale.setScalar(1+Math.sin(T*40)*.25+.35)}else e.sash.scale.setScalar(1);
     if(e.aim){e.aim.visible=!!(e.wind&&tg);if(e.aim.visible){const p=e.aim.geometry.attributes.position;p.setXYZ(0,e.x,H(e.x,e.z)+1,e.z);p.setXYZ(1,tg.x,H(tg.x,tg.z)+1,tg.z);p.needsUpdate=true}}
     if(!tg){e.v=0;return}const dx=tg.x-e.x,dz=tg.z-e.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
@@ -1246,7 +1246,7 @@ KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
     step(e,mx,mz,sp,dt);const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1);e.str*=-1}
     face(e,Math.atan2(dx,dz),dt,10);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3);
     // shots: a visible wind-up (sash flares, the sniper draws an aim line), then release
-    const sees=!hidden(tg)||d<3.5;
+    const sees=!hidden(tg)||d<SEE;
     if(!e.wind&&T>e.cd&&sees){const reach=I.type==='sniper'?20:I.type==='rusher'?7:14;if(d<reach){e.wind=T+(I.type==='sniper'?.6:I.type==='rusher'?.25:.35);e.wt=tg}}
     if(e.wind&&T>=e.wind){e.wind=0;const t2=e.wt;if(t2&&!(t2!==P&&t2.dead)){const a=Math.atan2(t2.x-e.x,t2.z-e.z);
       if(I.type==='sniper'){rdart(e,a,32,.8);e.cd=T+R(1.5,2)*e.rate}else if(I.type==='rusher'){for(let i=-2;i<=2;i++)rdart(e,a+i*.17,19,.42);e.cd=T+R(.9,1.3)*e.rate}else{rdart(e,a,20);rdart(e,a+.2,20);e.cd=T+R(1.1,1.6)*e.rate}}}
@@ -1254,8 +1254,8 @@ KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
       tele(x,z,r,1.1,1,null,{x,z,rname:e.name},()=>{for(const o of CRE)if(o.k==='rival'&&o!==e&&Math.hypot(o.x-x,o.z-z)<r)hurtE(o,2,{x,z,rname:e.name});for(let k=0;k<8;k++)inkBurst(x+R(-r,r)*.6,.4,z+R(-r,r)*.6,2)})}}}};
 var BRW=null;
 if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},respawnT:{},
- target(e){if(T<e.tsel&&e.tg&&(e.tg===P?!S.dead&&!(hidden(P)&&Math.hypot(P.x-e.x,P.z-e.z)>3.5):!e.tg.dead))return e.tg;e.tsel=T+R(1.5,3.5);let best=null,bv=1e9;
-   if(!S.dead&&!busy){const d=Math.hypot(P.x-e.x,P.z-e.z);if(!hidden(P)||d<3.5){best=P;bv=d*R(.8,1.15)}}
+ target(e){if(T<e.tsel&&e.tg&&(e.tg===P?!S.dead&&!(hidden(P)&&Math.hypot(P.x-e.x,P.z-e.z)>SEE):!e.tg.dead))return e.tg;e.tsel=T+R(1.5,3.5);let best=null,bv=1e9;
+   if(!S.dead&&!busy){const d=Math.hypot(P.x-e.x,P.z-e.z);if(!hidden(P)||d<SEE){best=P;bv=d*R(.8,1.15)}}
    for(const o of CRE){if(o===e||o.dead)continue;if(o.k==='rival'&&hidden(o))continue;let d=Math.hypot(o.x-e.x,o.z-e.z);if(o.k!=='rival')d*=2.4;d*=R(.85,1.2);if(d<bv){bv=d;best=o}}e.tg=best;return best},
  spawnRival(i){const I=RIV[i];let x,z;for(let t=0;t<20;t++){const a=R(0,6.283),r=R(ARR*.5,ARR-2);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(Math.hypot(x-P.x,z-P.z)>12&&creatureOK(x,z)&&!coverAt(x,z))break}
    const e=spawn('rival',x,z);e.name=I.name;e.col=new THREE.Color(I.col);e.slot=i;e.sash.material.color.copy(e.col);e.lvl=Math.min(3,(this.score[e.name]|0)/3|0);e.hp=e.max=I.hp+e.lvl;e.sp=I.sp;e.rate=1-e.lvl*.08;
@@ -1271,7 +1271,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  pdie(){S.dead=true;joy=null;stick.style.display='none';hero.visible=false;this.deaths++;const by=S.lastBy||'the wood';if(by!=='the wood')this.score[by]=(this.score[by]|0)+1;inkBurst(P.x,1+P.gy,P.z,30,true);inkPool(P.x,P.z,1.6);
    toast('Blotted by '+by,'back in a moment');this.hud();setTimeout(()=>{if(this.ended)return;let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(0,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&CRE.every(o=>Math.hypot(o.x-x,o.z-z)>10))break}P.x=x;P.z=z;snap=true;S.hp=S.max;S.dead=false;S.inv=2.2;hero.visible=true;renderHearts();ringFx(x,z,2.4,.5)},2600)},
  hud(){const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const m=Math.max(0,Math.ceil(this.t));$('arc').innerHTML=`<b>${(m/60|0)}:${String(m%60).padStart(2,'0')} · first to ${this.goal}</b><span>${this.score.You} KO</span><i>${L.map(([n,v])=>n==='You'?`<u>you ${v}</u>`:`${n} ${v}`).join(' · ')}</i>`},
- tick(dt){if(this.ended)return;this.t-=dt;if(Math.random()<dt*3)this.hud();
+ tick(dt){if(this.ended)return;this.t-=dt;for(const o of CRE){const h=hidden(o)&&Math.hypot(P.x-o.x,P.z-o.z)>SEE;o.g.visible=!h;if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
    for(let i=0;i<RIV.length;i++)if(!this.slot[i]&&T>(this.respawnT[i]||0))this.spawnRival(i);
    if(CRE.filter(o=>o.k!=='rival').length<4&&Math.random()<dt*.5){const k=['thornling','moth','sporecap','quillhog'][(Math.random()*4)|0];const a=R(0,6.283),r=R(10,ARR-3),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-P.x,z-P.z)>8)for(let i=0;i<(k==='moth'?3:1);i++){const c=spawn(k,x+R(-1,1)*(i?1:0),z+R(-1,1)*(i?1:0));c.aggroT=0}}
    for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z);
@@ -1285,8 +1285,8 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  for(const I of RIV)BRW.score[I.name]=0;
  var GRING=new THREE.Mesh(new THREE.RingGeometry(.55,.62,28),new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.5,depthTest:false,side:THREE.DoubleSide}));GRING.rotation.x=-Math.PI/2;GRING.renderOrder=31;GRING.visible=false;scene.add(GRING);
  // tall-grass patches to hide in — the same wind-swept prairie grass, grown thick and over your head
- for(const [an,r] of[[.6,26],[1.9,18],[2.9,27],[3.9,10],[4.8,24],[5.7,15],[.0,17]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r,br=R(2.8,3.6);if(coverAt(x,z))continue;BUSH.push({x,z,r:br});
-   const N=560,im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.7);D2.scale.set(w,R(1.7,2.3)*(1-edge*edge*.45),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
+ for(const [an,r,br] of[[.55,24,6],[2.0,19,5.5],[3.0,26,6.5],[4.05,11,4.5],[4.95,24,6],[5.85,16,5],[1.2,6,3.6]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});
+   const N=Math.round(br*br*48),im=new THREE.InstancedMesh(tgGeo,tgMat,N),D2=new THREE.Object3D();for(let k=0;k<N;k++){const a=R(0,6.283),d=Math.sqrt(Math.random())*br,px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d,edge=d/br;D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.08,.08),R(0,6.28),R(-.08,.08));const w=R(1,1.7);D2.scale.set(w,R(1.7,2.3)*(1-edge*edge*.45),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
  // your darts are stopped by trees too, and firing gives away a bush
  RIV.forEach((I,k)=>setTimeout(()=>toast(I.name,I.line),1800+k*2600));
 }
