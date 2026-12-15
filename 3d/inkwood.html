@@ -316,10 +316,10 @@ for(const path of PATHS)for(const [px,pz] of path){const ix=Math.round(px-X0),iz
 const gridAt=(G,x,z)=>{const fx=Math.max(0,Math.min(GW-1.001,x-X0)),fz=Math.max(0,Math.min(GD-1.001,z-Z0)),ix=fx|0,iz=fz|0,u=fx-ix,v=fz-iz,k=iz*GW+ix;return(G[k]*(1-u)+G[k+1]*u)*(1-v)+(G[k+GW]*(1-u)+G[k+GW+1]*u)*v};
 const trailD=(x,z)=>gridAt(TD,x,z),mainD=(x,z)=>gridAt(TDM,x,z);
 const THK=[{x:-136,z:-56,r:14,n:'The Briar Hollow',gap:0},{x:-96,z:-142,r:13,n:'The Thornrows',gap:.8},{x:-140,z:4,r:11,n:'The Snarl',gap:-.4}];
-const ARENA={x:222,z:-76,r:46};
+const PVPA=/[?&]arcade=1/.test(location.search)&&/[?&]pvp=1/.test(location.search);const ARENA={x:222,z:-76,r:PVPA?74:46};
 function hRaw(x,z){let h=1.3+1.1*Math.sin(x*.045+.3)*Math.cos(z*.05)+.7*Math.sin(x*.11+z*.08)+.35*Math.sin(x*.23-z*.19);
   // the prairie rolls in long, low swells; the meadows are gentler than the woods
-  {const p=sstep(140,168,x);h=h*(1-p*.75)+p*(1.2+1.6*Math.sin(x*.025+1)*Math.sin(z*.03)+.5*Math.sin(x*.07-z*.05));const ar=Math.hypot(x-ARENA.x,z-ARENA.z);h=h*sstep(ARENA.r*.5,ARENA.r,ar)+.6*(1-sstep(ARENA.r*.5,ARENA.r,ar))}
+  {const p=sstep(140,168,x);h=h*(1-p*.75)+p*(1.2+1.6*Math.sin(x*.025+1)*Math.sin(z*.03)+.5*Math.sin(x*.07-z*.05));const ar=Math.hypot(x-ARENA.x,z-ARENA.z);h=h*sstep(ARENA.r*.5,ARENA.r,ar)+.6*(1-sstep(ARENA.r*.5,ARENA.r,ar));if(PVPA){const hx=x-(ARENA.x+38),hz=z-(ARENA.z-38),hd=Math.hypot(hx*.9,hz);h+=5.2*sstep(24,9,hd)*(1+.08*Math.sin(x*.4)*Math.cos(z*.37))}}
   h=h*(.35+.65*sstep(2,7.5,trailD(x,z)));
   for(const g of[CGX,AGX]){const d=Math.hypot(x-g,(z-60)*.8);h=h*sstep(5,14,d)+.35*(1-sstep(5,14,d))}
   for(const t of THK){const d=Math.hypot(x-t.x,z-t.z)/t.r;if(d<.6)h=h*sstep(.2,.6,d)+.5*(1-sstep(.2,.6,d))}
@@ -529,11 +529,25 @@ function sycamore(x,z,s=1){const y=H(x,z)-.2,h=RS(15,21)*s,rb=RS(.45,.62)*s;D.po
   {const r=RS(2,2.6)*s;D.position.set(x,y+h+RS(2,3.5)*s,z);D.scale.setScalar(r);puffM.push(M4());D.scale.setScalar(r*1.05);puffOM.push(M4())}
   shadowAt(x,z,3.2*s,5.5*s);circl(x,z,.75*s);SYC.push({x,z})}
 // arcade: the prairie ring becomes a sycamore glade — a wall of tall trees round the edge, a few to dodge round inside
-var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?44:22;
-if(ARCQ){for(let k=0;k<(PVPQ?40:26);k++){const an=k/(PVPQ?40:26)*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
+var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?64:22;
+if(ARCQ){for(let k=0;k<(PVPQ?58:26);k++){const an=k/(PVPQ?58:26)*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
  if(PVPQ){for(const [an,r] of[[1.2,29],[2.3,21],[3.4,31],[4.4,18],[5.4,27],[.2,12],[2.8,39],[5.0,39],[3.9,40]]){if(Math.cos(an)*r>6)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1,1.2))}
   // boulders to duck behind
-  for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-26,28,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95)}
+  for(const [dx,dz,s] of[[-22,-14,1.7],[30,16,1.9],[-4,-26,1.5],[20,-30,1.6],[-34,-8,1.4],[2,32,1.5],[-4,48,1.3],[36,-18,1.4]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95)}
+  // ---- regions of the big brawl ground ----
+  // the wood thicket (north-west): a close stand of sycamores with brush between
+  for(const [dx,dz,s] of[[-40,-40,1.2],[-46,-33,1.1],[-34,-47,1.25],[-49,-46,1.15],[-37,-30,1],[-44,-52,1.1],[-30,-38,1.05],[-52,-38,1.2],[-41,-46,.95],[-27,-46,1],[-55,-28,1.1],[-33,-55,1.1]]){const x=ARENA.x+dx+RS(-.6,.6),z=ARENA.z+dz+RS(-.6,.6);sycamore(x,z,s)}
+  for(const [dx,dz,s] of[[-38,-36,1.2],[-45,-41,1],[-31,-43,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.7,RS(0,6));circl(x,z,s*.9)}
+  // the hill (north-east): rocks on its flanks and a lone tree on top
+  sycamore(ARENA.x+38,ARENA.z-38,1.35);for(const [dx,dz,s] of[[26,-30,1.6],[46,-26,1.4],[30,-50,1.5],[50,-44,1.3],[36,-24,1.1]]){const x=ARENA.x+dx,z=ARENA.z+dz;boulder(x,z,s,.8,RS(0,6));circl(x,z,s*.95)}
+  // the farm (south-west): fenced crop rows tall enough to hide in, a scarecrow and a shed
+  {const FX0=ARENA.x-54,FX1=ARENA.x-26,FZ0=ARENA.z+18,FZ1=ARENA.z+36;window.FARM={x0:FX0,x1:FX1,z0:FZ0,z1:FZ1};
+   const post=(x,z)=>{const m=add(box(.22,1.3,.22,plankMat),x,H(x,z)+.55,z);add(box(.3,1.4,.3,outMat),x,H(x,z)+.55,z)};
+   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);for(const y of[.55,1.0]){const r=add(box(.1,.12,L,plankMat),(x0+x1)/2,H((x0+x1)/2,(z0+z1)/2)+y,(z0+z1)/2);r.rotation.y=a}};
+   const fence=(x0,z0,x1,z1,gap)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/3);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(gap&&Math.abs(t-gap)<.12)continue;post(x,z);if(i<n){const t2=(i+1)/n;if(gap&&Math.abs(t2-gap)<.12)continue;rail(x,z,x0+(x1-x0)*t2,z0+(z1-z0)*t2)}}};
+   fence(FX0-1,FZ0-1,FX1+1,FZ0-1,.5);fence(FX1+1,FZ0-1,FX1+1,FZ1+1,.6);fence(FX0-1,FZ1+1,FX1+1,FZ1+1,.3);fence(FX0-1,FZ0-1,FX0-1,FZ1+1,.45);
+   {const x=ARENA.x-40,z=ARENA.z+27;add(box(.18,2.6,.18,plankMat),x,H(x,z)+1.2,z);const arm=add(box(2,.16,.16,plankMat),x,H(x,z)+1.9,z);const hd=add(new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),paperMat),x,H(x,z)+2.55,z);add(new THREE.Mesh(new THREE.ConeGeometry(.55,.6,10),inkMat),x,H(x,z)+3,z);add(new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.06,14),inkMat),x,H(x,z)+2.72,z);circl(x,z,.4)}
+   {const x=ARENA.x-22,z=ARENA.z+44,w=6,d=4.5;add(box(w,3,d,plankMat),x,H(x,z)+1.5,z);add(box(w+.15,3.1,d+.15,outMat),x,H(x,z)+1.5,z);const rf=add(new THREE.Mesh(new THREE.CylinderGeometry(.01,d*.8,2,4,1),hatchMat),x,H(x,z)+4,z);rf.rotation.y=Math.PI/4;rf.scale.set(w/d*1.05,1,1.05);add(box(1.3,2,.1,inkMat),x,H(x,z)+1,z+d/2+.06);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)circl(x+i*w/3,z+j*d/3,1.3)}}
   // a fallen sycamore log
   {const x=ARENA.x-14,z=ARENA.z+30,a=.5,L=8;const lg=add(new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,L,14),sycT?new THREE.MeshBasicMaterial({map:sycT}):hatchMat),x,H(x,z)+.5,z);lg.rotation.set(0,a,Math.PI/2);const lo=add(new THREE.Mesh(lg.geometry,outMat),x,H(x,z)+.5,z);lo.rotation.copy(lg.rotation);lo.scale.setScalar(1.06);
    for(let k=-3;k<=3;k++)circl(x+Math.cos(a)*k*1.15,z-Math.sin(a)*k*1.15,.75)}
@@ -541,33 +555,31 @@ if(ARCQ){for(let k=0;k<(PVPQ?40:26);k++){const an=k/(PVPQ?40:26)*6.283+RS(-.08,.
   const inBushQ=(x,z)=>[[.55,31,6],[2.0,25,5.5],[3.0,34,6.5],[4.05,14,4.5],[4.95,31,6],[5.85,21,5],[1.2,8,3.6],[3.7,30,5],[1.65,38,5]].some(([an,r,br])=>Math.hypot(ARENA.x+Math.sin(an)*r-x,ARENA.z+Math.cos(an)*r-z)<br+.5),coverQ=(x,z)=>{const L=CG.get(cgk(x,z));return !!L&&L.some(c=>!c.water&&Math.hypot(c.x-x,c.z-z)<c.r+.3)};
   {const PX=ARENA.x+6,PZ=ARENA.z-12,RX=7.5,RZ=5;window.POND={x:PX,z:PZ,rx:RX,rz:RZ};const pk=a=>1+Math.sin(a*3+1)*.07+Math.sin(a*5)*.04;const sh=new THREE.Shape();for(let i=0;i<=64;i++){const a=i/64*6.283,k=pk(a);const px=Math.sin(a)*RX*k,pz=Math.cos(a)*RZ*k;i?sh.lineTo(px,-pz):sh.moveTo(px,-pz)}
    const WV=`varying vec3 vW;varying vec2 vF;attribute vec2 flow;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vF=flow;gl_Position=projectionMatrix*viewMatrix*w;}`;
-   const WF=`uniform float uT;varying vec3 vW;varying vec2 vF;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-    void main(){float depth=vF.x;float t=uT;vec3 deep=vec3(.05,.26,.8),shal=vec3(.2,.52,.93),foam=vec3(.97,.96,.92);vec3 c=mix(shal,deep,smoothstep(0.,1.,depth));
-     float rip=smoothstep(.05,0.,abs(fract(vF.y*1.6-t*.35+sin(vW.x*.5+t)*.08)-.5)-.44)*.35;
-     vec2 g=floor(vW.xz*1.3+vec2(t*.15,0.));vec2 cf=fract(vW.xz*1.3+vec2(t*.15,0.))-.5;float sp=step(.9,h(g))*smoothstep(.12,.03,abs(cf.x)*.6+abs(cf.y)*1.6)*(.5+.5*sin(t*3.+h(g+3.)*20.));float sl=smoothstep(.04,0.,abs(fract(vW.x*.35+vW.z*.9-t*.05)-.5)-.47)*.25*depth;
-     c=mix(c,foam,clamp(rip+sp*.8+sl,0.,1.));c=mix(mix(foam,shal,.45),c,smoothstep(.0,.05,depth));gl_FragColor=vec4(c,1.);}`;
-   const wMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT},vertexShader:WV,fragmentShader:WF});
+   const WF=`uniform float uT;uniform vec3 uPaper;uniform vec3 uInk;uniform float uCol;varying vec3 vW;varying vec2 vF;void main(){vec2 q=(vW.xz-vec2(${PX.toFixed(2)},${PZ.toFixed(2)}))/vec2(${RX.toFixed(2)},${RZ.toFixed(2)});float r=length(q),a=atan(q.y,q.x);
+     float ln=step(abs(fract(r*4.-uT*.25)-.5),.04)*step(.35,fract(a*2.3+floor(r*4.-uT*.25)*.61))*step(r,.9);
+     vec3 wat=mix(uPaper,vec3(.5,.74,.88),uCol);gl_FragColor=vec4(mix(wat,mix(uInk,vec3(.13,.28,.48),uCol),ln),1.);}`;
+   const wMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:WV,fragmentShader:WF});
    const g=new THREE.ShapeGeometry(sh,8);g.rotateX(-Math.PI/2);{const p=g.attributes.position,fl=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const q=Math.hypot(p.getX(i)/RX,p.getZ(i)/RZ);fl[i*2]=Math.min(1,Math.max(0,1-q)*2.6);fl[i*2+1]=q*3}g.setAttribute('flow',new THREE.BufferAttribute(fl,2))}
-   const pm2=new THREE.Mesh(g,wMat);pm2.position.set(PX,H(PX,PZ)+.06,PZ);pm2.renderOrder=1;scene.add(pm2);const rimg=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2a4f7a,side:THREE.DoubleSide,transparent:true,opacity:.35,depthWrite:false}));rimg.position.set(PX,H(PX,PZ)+.03,PZ);rimg.scale.set(1.025,1,1.035);scene.add(rimg);
+   const pm2=new THREE.Mesh(g,wMat);pm2.position.set(PX,H(PX,PZ)+.06,PZ);pm2.renderOrder=1;scene.add(pm2);const edgeMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 uInk;uniform float uCol;void main(){gl_FragColor=vec4(mix(uInk,vec3(.13,.28,.48),uCol),1.);}`});const rimg=new THREE.Mesh(g,edgeMat);rimg.position.set(PX,H(PX,PZ)+.03,PZ);rimg.scale.set(1.025,1,1.035);scene.add(rimg);
    for(let ix=-RX;ix<=RX;ix+=1.6)for(let iz=-RZ;iz<=RZ;iz+=1.6){if((ix/RX)**2+(iz/RZ)**2<.8)circl(PX+ix,PZ+iz,1.1,{water:1})}
    // lily pads
    for(const [lx,lz,lr] of[[-3,1.5,.7],[2.5,-2,.55],[4,1.8,.45],[-1,-2.6,.5]]){const pad=new THREE.Mesh(new THREE.CircleGeometry(lr,18,.35,5.9),new THREE.ShaderMaterial({uniforms:{uCol:U.uCol},vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uCol;void main(){gl_FragColor=vec4(mix(vec3(.93,.92,.86),vec3(.3,.62,.28),uCol),1.);}`}));pad.rotation.x=-Math.PI/2;pad.rotation.z=R(0,6);pad.position.set(PX+lx,H(PX,PZ)+.09,PZ+lz);scene.add(pad);
      const po=new THREE.Mesh(new THREE.CircleGeometry(lr*1.15,18,.35,5.9),new THREE.MeshBasicMaterial({color:INK}));po.rotation.copy(pad.rotation);po.position.set(PX+lx,H(PX,PZ)+.08,PZ+lz);scene.add(po)}
    // the creek: out of the pond's west shore, winding to the trees
-   const CK=new THREE.CatmullRomCurve3([[-1.6,-12.3],[-6,-14.5],[-11,-17.5],[-18,-17.8],[-26,-18.6],[-34,-17],[-42,-19],[-52,-18]].map(([x,z])=>new THREE.Vector3(ARENA.x+x,0,ARENA.z+z)));window.CREEK=CK;
-   const NS=140,pos=[],fl=[],idx=[];for(let i=0;i<=NS;i++){const u=i/NS,pt=CK.getPointAt(u),tg=CK.getTangentAt(u),nx=-tg.z,nz=tg.x,w=(1.25-u*.35)*(1+Math.sin(u*23)*.12);for(const sd of[-1,1]){const x=pt.x+nx*w*sd,z=pt.z+nz*w*sd;pos.push(x,H(x,z)+.07,z);fl.push(sd<0?0:.55,u*40)}if(i){const b=(i-1)*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}
+   const CK=new THREE.CatmullRomCurve3([[-1.6,-12.3],[-6,-14.5],[-11,-17.5],[-18,-17.8],[-26,-18.6],[-34,-17],[-42,-19],[-52,-18],[-62,-20],[-74,-19]].map(([x,z])=>new THREE.Vector3(ARENA.x+x,0,ARENA.z+z)));window.CREEK=CK;
+   const NS=140,pos=[],fl=[],idx=[];for(let i=0;i<=NS;i++){const u=i/NS,pt=CK.getPointAt(u),tg=CK.getTangentAt(u),nx=-tg.z,nz=tg.x,w=(2.3-u*.2)*(1+Math.sin(u*23)*.1);for(const sd of[-1,1]){const x=pt.x+nx*w*sd,z=pt.z+nz*w*sd;pos.push(x,H(x,z)+.07,z);fl.push(sd<0?0:.55,u*CK.getLength()/2.5)}if(i){const b=(i-1)*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}
    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg.setAttribute('flow',new THREE.Float32BufferAttribute(fl,2));cg.setIndex(idx);
    // the creek's depth runs bank→middle→bank
    {const f=cg.attributes.flow;for(let i=0;i<f.count;i++)f.setX(i,0)}
-   const cMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT},vertexShader:`varying vec3 vW;varying float vS;varying float vU;attribute vec2 flow;attribute float side;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vS=side;vU=flow.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`uniform float uT;varying vec3 vW;varying float vS;varying float vU;void main(){float m=1.-abs(vS*2.-1.);vec3 deep=vec3(.12,.38,.82),shal=vec3(.4,.7,.96),foam=vec3(.97,.96,.92);vec3 c=mix(shal,deep,smoothstep(.1,.9,m));
-     float st=smoothstep(.06,0.,abs(fract(vU*.5-uT*.9+sin(vS*6.+vU)*.15)-.5)-.42)*m;c=mix(c,foam,st*.6);c=mix(mix(foam,shal,.45),c,smoothstep(0.,.15,m));gl_FragColor=vec4(c,1.);}`});
+   const cMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,vertexShader:`varying vec2 vUv;attribute vec2 flow;attribute float side;void main(){vUv=vec2(side,flow.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float uT;uniform vec3 uPaper;uniform vec3 uInk;uniform float uCol;varying vec2 vUv;void main(){float s=vUv.y*2.2-uT*.9;float ln=step(abs(fract(s+sin(vUv.x*9.+vUv.y*3.)*.15)-.5),.035)*step(.25,fract(vUv.x*3.1+floor(s)*.37));
+     float edge=step(.9,abs(vUv.x-.5)*2.);vec3 wat=mix(uPaper,vec3(.55,.78,.9),uCol);gl_FragColor=vec4(mix(wat,mix(uInk,vec3(.15,.3,.5),uCol),max(ln,edge)),1.);}`});
    {const sd=new Float32Array(cg.attributes.position.count);for(let i=0;i<sd.length;i++)sd[i]=i%2;cg.setAttribute('side',new THREE.BufferAttribute(sd,1))}
    const cm=new THREE.Mesh(cg,cMat);cm.renderOrder=1;cm.frustumCulled=false;scene.add(cm);
-   {const pos2=[];for(let i=0;i<=NS;i++){const u=i/NS,pt=CK.getPointAt(u),tg=CK.getTangentAt(u),nx=-tg.z,nz=tg.x,w=(1.25-u*.35)*(1+Math.sin(u*23)*.12)+.06;for(const sd of[-1,1]){const x=pt.x+nx*w*sd,z=pt.z+nz*w*sd;pos2.push(x,H(x,z)+.04,z)}}const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute(pos2,3));og.setIndex(idx);const om=new THREE.Mesh(og,new THREE.MeshBasicMaterial({color:0x2a4f7a,side:THREE.DoubleSide,transparent:true,opacity:.35,depthWrite:false}));om.frustumCulled=false;scene.add(om)}
+
    // flowers on the banks: inked outlines on paper, true colours in colour mode
    {const fs=new THREE.Shape();for(let i=0;i<=60;i++){const a=i/60*6.283,r=.2*(1+.5*Math.cos(a*5));const x=Math.sin(a)*r,y=Math.cos(a)*r;i?fs.lineTo(x,y):fs.moveTo(x,y)}const fg=new THREE.ShapeGeometry(fs);fg.rotateX(-Math.PI/2);
-    const spots=[];for(let i=0;i<46;i++){const a=R(0,6.283),k=pk(a)*R(1.18,1.7);spots.push([PX+Math.sin(a)*RX*k,PZ+Math.cos(a)*RZ*k])}for(let i=0;i<54;i++){const u=R(.03,.9),pt=CK.getPointAt(u),tg=CK.getTangentAt(u),sd=Math.random()<.5?-1:1,o=R(1.6,3);spots.push([pt.x-tg.z*o*sd,pt.z+tg.x*o*sd])}
+    const spots=[];for(let i=0;i<46;i++){const a=R(0,6.283),k=pk(a)*R(1.18,1.7);spots.push([PX+Math.sin(a)*RX*k,PZ+Math.cos(a)*RZ*k])}for(let i=0;i<54;i++){const u=R(.03,.85),pt=CK.getPointAt(u),tg=CK.getTangentAt(u),sd=Math.random()<.5?-1:1,o=R(2.8,4.3);spots.push([pt.x-tg.z*o*sd,pt.z+tg.x*o*sd])}
     const ok=spots.filter(([x,z])=>!inBushQ(x,z)&&!coverQ(x,z));const n=ok.length,pal=[[.95,.45,.62],[.98,.82,.25],[.62,.42,.9],[.97,.97,.95],[.95,.55,.3]];
     const fm=new THREE.InstancedMesh(fg,new THREE.ShaderMaterial({uniforms:{uCol:U.uCol},vertexShader:`attribute vec3 aC;varying vec3 vC;void main(){vC=aC;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uCol;varying vec3 vC;void main(){gl_FragColor=vec4(mix(vec3(.96,.95,.9),vC,uCol),1.);}`}),n);
     const fo=new THREE.InstancedMesh(fg,new THREE.MeshBasicMaterial({color:INK}),n),fc=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{uCol:U.uCol},vertexShader:`void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uCol;void main(){gl_FragColor=vec4(mix(vec3(.08,.07,.07),vec3(.98,.78,.15),uCol),1.);}`}),n);
@@ -1279,8 +1291,8 @@ function rtag(name,col){const cv=document.createElement('canvas');cv.width=256;c
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));s.scale.set(3.4,.85,1);s.renderOrder=20;return s}
 // cover: trees stop darts; ink bushes hide whoever stands in them
 const BUSH=[];const coverAt=(x,z)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L)if(!c.water&&Math.hypot(c.x-x,c.z-z)<c.r+.15)return true;return false};
-const inBush=(x,z)=>BUSH.some(b=>Math.hypot(b.x-x,b.z-z)<b.r);
-const SEE=2.2;const bushOf=(x,z)=>BUSH.findIndex(b=>Math.hypot(b.x-x,b.z-z)<b.r);const seenBy=(o,vx,vz)=>{const ox=o===P?P.x:o.x,oz=o===P?P.z:o.z;if(!hidden(o)||Math.hypot(ox-vx,oz-vz)<SEE)return true;const b=bushOf(vx,vz);return b>=0&&b===bushOf(ox,oz)};const hidden=(o)=>o===P?inBush(P.x,P.z)&&T>(S.reveal||0):inBush(o.x,o.z)&&T>(o.reveal||0);
+const inB1=(b,x,z)=>b.rect?x>b.rect[0]&&x<b.rect[1]&&z>b.rect[2]&&z<b.rect[3]:Math.hypot(b.x-x,b.z-z)<b.r;const inBush=(x,z)=>BUSH.some(b=>inB1(b,x,z));
+const SEE=2.2;const bushOf=(x,z)=>BUSH.findIndex(b=>inB1(b,x,z));const seenBy=(o,vx,vz)=>{const ox=o===P?P.x:o.x,oz=o===P?P.z:o.z;if(!hidden(o)||Math.hypot(ox-vx,oz-vz)<SEE)return true;const b=bushOf(vx,vz);return b>=0&&b===bushOf(ox,oz)};const hidden=(o)=>o===P?inBush(P.x,P.z)&&T>(S.reveal||0):inBush(o.x,o.z)&&T>(o.reveal||0);
 KINDS.rival={n:'Rival',hp:6,r:.5,sp:5,ink:2.6,grp:[1,1],
   build(e){const hb=add(new THREE.Group(),0,0,0,e.b);add(new THREE.Mesh(drapeG,inkMat),0,0,0,hb);const f=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:PAPER})),0,1.3,.27,hb);f.scale.set(.095,.14,.06);
     const sash=add(new THREE.Mesh(new THREE.TorusGeometry(.38,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff})),0,.95,0,hb);sash.rotation.x=Math.PI/2;e.sash=sash;e.hb=hb},
@@ -1363,6 +1375,13 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
    const n=Math.round(br*30),im=new THREE.InstancedMesh(tgGeo,tgMat,n),D2=new THREE.Object3D();for(let k=0;k<n;k++){const a=k/n*6.283+R(-.04,.04),e=1+Math.sin(a*3+ph)*.09+Math.sin(a*7+ph*2)*.045+Math.sin(a*13+ph)*.02,d=br*e+R(.05,.3),px=x+Math.sin(a)*d,pz=z+Math.cos(a)*d;
      D2.position.set(px,H(px,pz)-.05,pz);D2.rotation.set(R(-.12,.12),R(0,6.28),R(-.12,.12));const w=R(1.1,1.7);D2.scale.set(w,R(1.8,2.25),w);D2.updateMatrix();im.setMatrixAt(k,D2.matrix)}im.frustumCulled=false;scene.add(im)}
  for(const [an,r,br] of[[.55,31,6],[2.0,25,5.5],[3.0,34,6.5],[4.05,14,4.5],[4.95,31,6],[5.85,21,5],[1.2,8,3.6],[3.7,30,5],[1.65,38,5]]){const x=ARENA.x+Math.sin(an)*r,z=ARENA.z+Math.cos(an)*r;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
+ // more patches out in the wider ground, and brush in the thicket
+ for(const [dx,dz,br] of[[52,8,5.5],[40,38,6],[8,-54,5],[-36,-36,3.4],[-46,-47,3],[-28,-50,2.8],[56,-10,4],[20,56,4.5]]){const x=ARENA.x+dx,z=ARENA.z+dz;BUSH.push({x,z,r:br});grassPatch(x,z,br)}
+ // the farm's crops: tall rows you can hide in, like the grass
+ if(window.FARM){const F=FARM;BUSH.push({rect:[F.x0,F.x1,F.z0,F.z1],x:(F.x0+F.x1)/2,z:(F.z0+F.z1)/2,r:4});const pts=[];for(let z=F.z0+.6;z<F.z1;z+=1.5)for(let x=F.x0+.3;x<F.x1;x+=.32)pts.push([x+R(-.08,.08),z+R(-.15,.15)]);
+  const im=new THREE.InstancedMesh(tgGeo,tgMat,pts.length*2),D2=new THREE.Object3D();let k=0;for(const [x,z] of pts)for(let j=0;j<2;j++){D2.position.set(x+R(-.1,.1),H(x,z)-.05,z+R(-.12,.12));D2.rotation.set(R(-.06,.06),R(0,6),R(-.06,.06));const w=R(1.4,2);D2.scale.set(w,R(2.1,2.6),w);D2.updateMatrix();im.setMatrixAt(k++,D2.matrix)}im.frustumCulled=false;scene.add(im);
+  // furrows between the rows
+  for(let z=F.z0+1.35;z<F.z1;z+=1.5){const f=add(new THREE.Mesh(new THREE.PlaneGeometry(F.x1-F.x0,.35),new THREE.MeshBasicMaterial({color:0x6a6156,transparent:true,opacity:.35,depthWrite:false})),(F.x0+F.x1)/2,H((F.x0+F.x1)/2,z)+.04,z);f.rotation.x=-Math.PI/2}}
  // who's rustling: you and anything moving inside a patch
  var rustleTick=()=>{let i=0;const put=(x,z,v)=>{if(i<4){RUST[i].set(x,z,v);i++}};if(!S.dead&&inBush(P.x,P.z))put(P.x,P.z,Math.min(1,.25+Math.hypot(P.mx||0,P.mz||0)));for(const o of CRE)if(!o.dead&&inBush(o.x,o.z))put(o.x,o.z,Math.min(1,(o.v||0)/4));for(;i<4;i++)RUST[i].set(0,0,0)};
  // your darts are stopped by trees too, and firing gives away a bush
