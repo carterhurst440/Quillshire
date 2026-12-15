@@ -609,8 +609,10 @@ function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){const f=dlg.s.onEnd
   dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;let lastLabel='';
 spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capital?from=inkwood',lines:[]});
-{const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/academy?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press?'exit':'door'});
- Object.defineProperty(sp,'lines',{get:()=>save.beat_press?[]:['The Academy’s rear gate. Nobody guards it; nobody has needed to, with the Press loose on this road.','Every time you reach for the latch, the ground shakes and the printing gets closer. Not yet.']});spots.push(sp)}
+// admins (sandbox, opened with ?admin=1 from the admin homepage) can always open the rear gate
+const ADMIN=(()=>{try{if(new URLSearchParams(location.search).get('admin')==='1')sessionStorage.setItem('qs3d-admin','1');return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return new URLSearchParams(location.search).get('admin')==='1'}})();
+{const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/academy?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press||ADMIN?'exit':'door'});
+ Object.defineProperty(sp,'lines',{get:()=>save.beat_press||ADMIN?[]:['The Academy’s rear gate. Nobody guards it; nobody has needed to, with the Press loose on this road.','Every time you reach for the latch, the ground shakes and the printing gets closer. Not yet.']});spots.push(sp)}
 $('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
 
 // ---------- colour ----------
