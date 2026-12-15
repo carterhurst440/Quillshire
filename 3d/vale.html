@@ -658,7 +658,7 @@ function buildGuardian(){const G=new THREE.Group();const o={G};
 GUARD.m=buildGuardian();add(GUARD.m.G,GX,0,GZ);GUARD.m.head.rotation.x=.5;
 GUARD.motes=[];for(let i=0;i<22;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),glowMat),GX,0,GZ);GUARD.motes.push({m,ph:R(0,1),a:R(0,6.28),r:R(.8,6)})}
 let GHP=220;let boss=null,bossWon=false;const ROOTS=[],HS=[],LASH=[],NOVA=[],BEAM=[],FALL=[];
-function guardianDone(){return ARC?!ARC.inBoss:S.got.includes('guardian')}
+function guardianDone(){return ARC?true:S.got.includes('guardian')}
 const goldM=new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide});
 function bossStart(){boss={k:'guardian',g:GUARD.m.G,parts:[],sh:new THREE.Mesh(shG(),shadowMat),x:GX,z:GZ,r:3.4,hp:GHP,sp:0,ph:0,born:T-2,hit:-9,cd:1e9,boss:1,
     wake:T,next:T+3.2,last:'',summon:T+16,fury:0,pose:{rear:0,flare:1,spin:0,tilt:0},spinV:0};scene.add(boss.sh);enemies.push(boss);
@@ -984,7 +984,7 @@ const onStair=(x,z)=>x>301&&z>STZ0-1.5&&z<STZ1+1.5;
 function spawnNear(k){const sb=mode==='sand';for(let i=0;i<20;i++){const a=R(0,6.28),d=sb?R(9,14):R(18,28);let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(sb){const dx=x-AX,dz=z-AZ,l=Math.hypot(dx,dz);if(l>AR-2){x=AX+dx/l*(AR-2);z=AZ+dz/l*(AR-2)}}else if(!inVale(x,z,-2)||onStair(x,z)||ellipses.some(q=>((x-q.x)/q.rx)**2+((z-q.z)/q.rz)**2<1.3))continue;const e=spawn(k,x,z);if(k==='inkmite')for(let j=0;j<2;j++)spawn(k,x+R(-1.4,1.4),z+R(-1.4,1.4)).born=T-R(0,.2);return e}}
 function killE(e,i){if(ARC)ARC.kill(e);if(e.post)e.post.deadAt=T;if(e.trail)e.trail.forEach(q=>scene.remove(q.m));if(e.lane)scene.remove(e.lane);if(e.arc)scene.remove(e.arc);
   if(e.k==='sentinel'){splat(e.x,SENT3.sky,e.z,30,1.4);S.shake=Math.max(S.shake||0,.3);ring(e.x,e.z,3,'#141210',.5,.3)}
-  if(e.boss){enemies.splice(i,1);scene.remove(e.sh);scene.remove(e.g);puddle(e.x,e.z+7,2.6,10);splat(e.x,8,e.z,40,2.2);bossWin(e);return}scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,{splotch:1.7,sentinel:2,wraith:1.8,quillback:1.4,inkmite:.45}[e.k]||.9,{splotch:3,sentinel:6,wraith:5,quillback:3,inkmite:.4}[e.k]||1);
+  if(e.boss){enemies.splice(i,1);scene.remove(e.sh);scene.remove(e.g);puddle(e.x,e.z+7,2.6,10);splat(e.x,8,e.z,40,2.2);bossWin(e);return}scene.remove(e.g,e.sh);enemies.splice(i,1);splat(e.x,.6,e.z,e.k==='splotch'?24:12,e.k==='splotch'?1.5:1);puddle(e.x,e.z,({splotch:1.7,sentinel:2,wraith:1.8,quillback:1.4,inkmite:.45}[e.k]||.9)*(e.big?1.8:1),({splotch:3,sentinel:6,wraith:5,quillback:3,inkmite:.4}[e.k]||1)*(e.big?5:1));
   if(e.k==='splotch'){spawn('drip',e.x-.8,e.z).born=T-.6;spawn('drip',e.x+.8,e.z+.3).born=T-.6}}
 const dotG=new THREE.SphereGeometry(1,8,6);
 function splat(x,y,z,n,s=1){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(dotG,inkMat),x,y,z);const sc=R(.06,.16)*s;m.scale.setScalar(sc);const a=R(0,6.28),v=R(2,6);bits.push({m,s:sc,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:R(3,7),life:1.5,land:0})}}
@@ -1253,7 +1253,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   if(started&&mode==='vale'&&S.roam&&!inSilo()){roamT-=dt;const cap=7;if(roamT<=0&&enemies.filter(e=>!e.post).length<cap){roamT=R(1.2,2.4);const pool=[['drip',.36],['mole',.14],['thistle',.11],['spitter',.12],['splotch',.1],['inkmite',.1],['quillback',.09],['wraith',.05]];let r=Math.random()*pool.reduce((a,q)=>a+q[1],0),k='drip';for(const [kk,w] of pool){if((r-=w)<0){k=kk;break}}spawnNear(k)}}
   if(started&&mode==='vale')for(const q of POSTS){if(q.e&&enemies.includes(q.e))continue;if(q.deadAt&&(T-q.deadAt<90||Math.hypot(P.x-q.x,P.z-q.z)<35))continue;q.deadAt=0;q.e=spawn('sentinel',q.x,q.z);q.e.post=q;q.e.born=T-1}
   // creatures
-  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e||e.dead)continue;let dx=P.x-e.x,dz=P.z-e.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const age=T-e.born,grow=Math.min(1,age/.6);
+  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e||e.dead)continue;let dx=P.x-e.x,dz=P.z-e.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const age=T-e.born,grow=Math.min(1,age/.6)*(e.big||1);
     if(e.k==='sentinel'){sentTick(e,dt);continue}
     if(mode==='vale'&&d>70&&!e.boss&&!e.post){scene.remove(e.g,e.sh);enemies.splice(i,1);continue}
     let mvx=0,mvz=0,sp=e.sp*(T<(e.slowT||0)?(PW.green>=3?.15:.5):1)*(T<(e.frz||0)?0:1);const hop=Math.abs(Math.sin(T*(e.k==='splotch'?3.5:6.5)+e.ph));
@@ -1587,10 +1587,10 @@ function arcSaveBest(v){try{const o=JSON.parse(localStorage.getItem('qs3d-arcade
 if(ARC)Object.assign(ARC,{round:0,score:0,left:0,brk:3.5,over:false,inBoss:false,best:arcBest(),
  hud(){$('arc').innerHTML=`<b>Round ${this.round||1}</b><span>${this.score.toLocaleString()}</span><i>best ${Math.max(this.best,this.score).toLocaleString()}</i>`;},
  start(n){this.round=n;this.hp=1+n*.18;this.spd=1+Math.min(.45,n*.03);this.hud();
-  if(n%5===0){const cyc=n/5-1;GHP=Math.round(220*(1+cyc*.5));this.inBoss=true;goTo(()=>{P.x=IX;P.z=IZ+28;P.fx=0;P.fz=-1;bossReset()},'Round '+n,'the Guardian wakes'+(cyc?' · stronger':''));return}
+  if(n%5===0){const G=['quillback','splotch','thistle','spitter','mole','wraith'],k=G[(n/5-1)%G.length],cyc=Math.floor((n/5-1)/G.length);const a=Math.atan2(P.x-AX,P.z-AZ)+Math.PI,x=AX+Math.sin(a)*13,z=AZ+Math.cos(a)*13;const e=spawn(k,x,z),big=k==='splotch'||k==='quillback'?2.4:2.9;e.big=big;e.r*=big*.85;e.sp*=.8;e.hp=e.max=Math.round(CR[k].hp*(k==='wraith'?9:14)*(1+n*.08)*(1+cyc*.5));e.hidden=false;e.bigName='The Great '+CR[k].n;this.giant=e;this.inBoss=true;splat(x,1,z,40,1.6);ring(x,z,6,'#141210',.7);S.shake=.8;$('bossbar').hidden=false;$('bossbar').querySelector('b').textContent=e.bigName;showBanner('Round '+n,e.bigName+' appears');return}
   this.left=6+n*3;this.cap=Math.min(16,4+n);this.next=T+1;showBanner('Round '+n,n===1?'the page fills with ink':n<ARCK.length?'new: '+CR[ARCK[n]].n:'they keep coming')},
- kill(e){if(e.boss)return;this.score+=Math.round(CR[e.k].hp*12*(1+this.round*.3));this.hud()},
- bossDown(){this.inBoss=false;this.score+=1500*(1+(this.round/5-1)/2);heal(2);this.hud();setTimeout(()=>goTo(()=>{P.x=AX;P.z=AZ+8;P.fx=0;P.fz=-1;bossReset()},'Round '+this.round+' cleared','back to the ring'),2600);this.brk=7},
+ kill(e){if(e.boss)return;if(e===this.giant){this.giant=null;$('bossbar').hidden=true;this.bossDown();return}this.score+=Math.round(CR[e.k].hp*12*(1+this.round*.3));this.hud()},
+ bossDown(){this.inBoss=false;this.score+=1500*(1+(this.round/5-1)/2);heal(2);this.hud();showBanner('Round '+this.round+' cleared','the giant falls');this.brk=5},
  HZ:[],hz:0,
  hazard(dt){for(let i=this.HZ.length-1;i>=0;i--){const h=this.HZ[i];h.t+=dt;const f=Math.min(1,h.t/h.dur);h.fill.scale.setScalar(Math.max(.01,f*h.r));
    if(f>=1){scene.remove(h.g);this.HZ.splice(i,1);if(Math.hypot(P.x-h.x,P.z-h.z)<h.r+.2&&P.h<.9)hurt();splat(h.x,.4,h.z,18,1.3);ring(h.x,h.z,h.r,'#141210',.4);S.shake=Math.max(S.shake||0,.22);
@@ -1601,7 +1601,7 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,brk:3.5,over:false,inBoss:false
    const fill=add(new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})),0,0,.01,g);this.HZ.push({g,fill,x,z,r,t:0,dur:Math.max(.75,1.25-(this.round-10)*.03)})}},
  tick(dt){if(this.over||leaving)return;this.hazard(dt);
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0)this.start(this.round+1);return}
-  if(this.inBoss)return;const live=enemies.filter(e=>!e.dead).length;
+  if(this.inBoss){const g=this.giant;if(g)$('bfill').style.width=Math.max(0,g.hp/g.max*100)+'%';const lv=enemies.filter(e=>!e.dead&&e!==g).length;if(T>(this.trick||0)&&lv<3){this.trick=T+7;spawnNear('drip')}return}const live=enemies.filter(e=>!e.dead).length;
   if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.3,.9-this.round*.035);const pool=ARCK.slice(0,Math.min(ARCK.length,this.round+1));const e=spawnNear(pool[(Math.random()*pool.length)|0]);if(e)for(const q of enemies)if(!q.arcS){q.arcS=1;q.hp*=this.hp;q.max=q.hp;q.sp*=this.spd}this.left--}
   if(this.left<=0&&live===0){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+150*this.round);this.hud()}},
  end(){this.over=true;started=false;const nb=arcSaveBest(this.score);$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`}});
