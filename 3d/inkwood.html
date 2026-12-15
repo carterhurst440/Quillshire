@@ -78,6 +78,9 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:170px}#hearts svg{width:24px;height:22px}
 #jars{display:flex;gap:2px;margin-top:5px}#jars svg{width:22px;height:22px}
 #bossbar{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 192px);transform:translateX(-50%);width:min(300px,64vw);text-align:center;z-index:6;pointer-events:none}#bossbar[hidden]{display:none}#bossbar b{display:block;font:400 17px "IM Fell English SC",serif;text-shadow:0 0 6px #f3eee2}#bossbar span{display:block;height:10px;border:2px solid var(--ink);border-radius:2px 6px 3px 5px;background:var(--paper);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:#b3261e}
+#beasts{position:fixed;left:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);display:none;flex-direction:column;gap:10px;z-index:4}body.go #beasts{display:flex}
+#beasts button{width:52px;height:52px;border-radius:50%;border:2.2px solid var(--ink);background:var(--paper);box-shadow:2px 3px 0 var(--ink);padding:9px;touch-action:none;cursor:pointer;min-height:0}
+#beasts svg{width:100%;height:100%;fill:var(--ink)}#beasts button.on{background:var(--ink)}#beasts button.on svg{fill:var(--paper)}
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-6px);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s,transform .4s;z-index:12;background:var(--paper);border:2px solid var(--ink);border-radius:4px 10px 5px 9px;padding:6px 16px;box-shadow:3px 4px 0 var(--ink);max-width:80vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font:400 20px "IM Fell English SC",serif}#toast i{font-size:14px;opacity:.8}
 #pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);z-index:4}
@@ -101,6 +104,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
 <div id="hud2"><div id="hearts"></div><div id="jars"></div></div>
 <div id="toast"></div>
+<div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <button id="act" hidden></button>
@@ -629,10 +633,10 @@ function renderHearts(){$('hearts').innerHTML=Array.from({length:S.max},(_,i)=>`
 function renderJars(){const J='M7 3h10v3l2 3v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9l2-3z';let h='';for(let i=0;i<S.cap;i++){const f=i<S.jars?1:i===S.jars?Math.min(1,S.ink/1.6):0,y=21-f*12;
   h+=`<svg viewBox="0 0 24 24"><clipPath id="jc${i}"><path d="${J}"/></clipPath><rect x="0" y="${y}" width="24" height="24" fill="#141210" clip-path="url(#jc${i})"/><path d="${J}" fill="none" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`}$('jars').innerHTML=h}
 const kb={x:0,z:0};
-function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
+function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;if(MT.k==='eagle'&&MT.alt-H(P.x,P.z)>2)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
-function die(){S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
+function die(){if(MT.k){scene.remove(MT.g);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
   setTimeout(()=>{for(const e of CRE)scene.remove(e.g,e.sh);CRE.length=0;for(const p of PROJ)scene.remove(p.m);PROJ.length=0;const g=Math.abs(P.x-CGX)<Math.abs(P.x-AGX)?CGX:AGX;P.x=g;P.z=59;P.fx=0;P.fz=-1;S.hp=S.max;S.dead=false;S.inv=2;renderHearts();snap=true;$('fade').classList.remove('on');setTimeout(()=>$('fade').classList.remove('slow'),900)},1300)}
 // ---------- effects ----------
 const dotG=new THREE.SphereGeometry(1,6,4);
@@ -868,6 +872,72 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
  const b=$('bFlick');const dn=e=>{e.preventDefault();e.stopPropagation();flickHeld=true;b.classList.add('on')},up=()=>{flickHeld=false;b.classList.remove('on')};b.addEventListener('pointerdown',dn);for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,up);
  addEventListener('keydown',e=>{const k={'1':'red','2':'yellow','3':'blue'}[e.key];if(k)cast(k)})}
 renderHearts();renderJars();
+const standOK=(x,z)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L)if(Math.hypot(c.x-x,c.z-z)<c.r+.45)return false;return x>X0+2&&x<X1-2&&z>Z0+2&&z<BZ};
+// ================= INK BEASTS: a steed to gallop, a dolphin to swim, an eagle to fly =================
+const MT={k:null,g:null,p:null,s:0,want:0,alt:0,fuel:0,ph:0,land:false};
+const inWater=(x,z)=>mireE(x,z)<.95||streamD(x,z)<1.55;
+const BEAST={steed:{n:'Ink Steed',seat:2.05,sp:14,sc:1.15},dolphin:{n:'Ink Dolphin',seat:.62,sp:10,sc:1.3},eagle:{n:'Ink Eagle',seat:.8,sp:13,sc:1.3}};
+function beastMesh(k){const g=new THREE.Group(),p={},I=inkMat,rim=(m,s=1.1)=>{const r=new THREE.Mesh(m.geometry,rimMat);r.scale.setScalar(s);m.add(r);return m};
+  const W=k==='dolphin',blob=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(eyeP,W?hatchMat:I),x,y,z,par);m.scale.set(sx,sy,sz);if(W){const o=new THREE.Mesh(eyeP,outMat);o.scale.setScalar(1.08);m.add(o);return m}return rim(m,1.07)};
+  const eye=(par,x,y,z,s=.06)=>{add(new THREE.Mesh(eyeP,paperMat),x,y,z,par).scale.setScalar(s);add(new THREE.Mesh(eyeP,I),x+Math.sign(x)*s*.35,y,z+s*.3,par).scale.setScalar(s*.5)};
+  if(k==='steed'){const body=add(new THREE.Group(),0,1.45,0,g);p.body=body;blob(body,0,0,0,.4,.38,.95);blob(body,0,.04,.66,.38,.4,.4);blob(body,0,.02,-.62,.38,.38,.4);
+    const neck=add(new THREE.Group(),0,.22,.8,body);neck.rotation.x=.62;rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,1.05,10),I),0,.5,0,neck));p.neck=neck;
+    const head=add(new THREE.Group(),0,1.02,.02,neck);head.rotation.x=.55;p.head=head;blob(head,0,0,.16,.16,.17,.36);blob(head,0,-.05,.48,.12,.12,.16);
+    for(const sd of[-1,1]){add(new THREE.Mesh(new THREE.ConeGeometry(.055,.24,5),I),sd*.08,.2,-.02,head).rotation.z=sd*-.2;eye(head,sd*.14,.06,.22,.05)}
+    p.mane=[];for(let i=0;i<7;i++){const m=add(new THREE.Group(),0,.18+i*.13,-.13,neck);const s=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.42,4),I),0,0,-.18,m);s.rotation.x=-Math.PI/2-.2;p.mane.push(m)}
+    p.tail=add(new THREE.Group(),0,.2,-.95,body);for(let i=0;i<5;i++){const s=add(new THREE.Mesh(new THREE.ConeGeometry(.06,1.05,4),I),(i-2)*.05,-.45,-.1,p.tail);s.rotation.x=.35+i*.05;s.rotation.z=(i-2)*.07}
+    p.legs=[];for(const [x,z,ph] of[[-.2,.64,0],[.2,.64,Math.PI],[-.2,-.62,Math.PI],[.2,-.62,0]]){const th=add(new THREE.Group(),x,-.18,z,body);rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,.62,7),I),0,-.31,0,th));const sh=add(new THREE.Group(),0,-.6,0,th);rim(add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.6,6),I),0,-.3,0,sh));add(box(.14,.08,.18,I),0,-.62,.03,sh);p.legs.push({th,sh,ph})}}
+  if(k==='dolphin'){const body=add(new THREE.Group(),0,0,0,g);p.body=body;blob(body,0,0,0,.42,.38,1.15);blob(body,0,.02,.95,.24,.22,.45);
+    add(new THREE.Mesh(new THREE.PlaneGeometry(.38,1.8),paperMat),0,-.33,.15,body).rotation.x=Math.PI/2;eye(body,-.25,.08,.9,.06);eye(body,.25,.08,.9,.06);
+    const fin=rim(add(new THREE.Mesh(new THREE.ConeGeometry(.16,.55,4),I),0,.48,-.1,body));fin.rotation.x=-.5;fin.scale.z=.3;
+    for(const sd of[-1,1]){const f=add(new THREE.Mesh(new THREE.ConeGeometry(.1,.5,4),I),sd*.4,-.18,.35,body);f.rotation.set(.9,0,sd*1.2);f.scale.z=.3}
+    p.tail=add(new THREE.Group(),0,0,-1,body);{const tc=add(new THREE.Mesh(new THREE.ConeGeometry(.24,1,8),hatchMat),0,0,-.45,p.tail);tc.rotation.x=-Math.PI/2;const o=new THREE.Mesh(tc.geometry,outMat);o.scale.setScalar(1.1);tc.add(o)}
+    const fl=add(new THREE.Group(),0,0,-.95,p.tail);for(const sd of[-1,1]){const f=add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,3),I),sd*.25,0,-.05,fl);f.rotation.set(Math.PI/2,0,sd*-1.9);f.scale.set(1,1,.25)}p.fl=fl}
+  if(k==='eagle'){const body=add(new THREE.Group(),0,.2,0,g);p.body=body;blob(body,0,0,0,.36,.32,.78);const hd=add(new THREE.Group(),0,.3,.72,body);p.head=hd;blob(hd,0,0,0,.23,.22,.25);
+    const bk=add(new THREE.Mesh(new THREE.ConeGeometry(.08,.3,6),paperMat),0,-.04,.28,hd);bk.rotation.x=Math.PI/2+.4;for(const sd of[-1,1])eye(hd,sd*.15,.06,.12,.06);
+    const tl=add(new THREE.Mesh(new THREE.CircleGeometry(.6,12,-.6,1.2),I),0,.02,-.8,body);tl.rotation.set(-Math.PI/2,0,-Math.PI/2);
+    p.wings=[-1,1].map(sd=>{const w=add(new THREE.Group(),sd*.3,.15,.05,body);const inner=add(box(1.2,.06,.75,I),sd*.6,0,0,w);const o=add(new THREE.Group(),sd*1.2,0,0,w);add(box(.9,.05,.6,I),sd*.45,0,-.05,o);
+      for(let i=0;i<5;i++){const f=add(box(.12,.04,.7,I),sd*(.55+i*.13),0,-.35-i*.04,o);f.rotation.y=sd*(-.1-i*.12)}for(let i=0;i<4;i++)add(box(.03,.07,.6,paperMat),sd*(.25+i*.24),.02,-.05,w);return{w,o,sd}});
+    for(const sd of[-1,1])add(new THREE.Mesh(new THREE.ConeGeometry(.05,.3,4),I),sd*.14,-.25,.15,body).rotation.x=Math.PI}
+  return{g,p}}
+function setBeastUI(){document.querySelectorAll('#beasts [data-b]').forEach(b=>{b.classList.toggle('on',b.dataset.b===MT.k);b.setAttribute('aria-pressed',String(b.dataset.b===MT.k))})}
+function summon(k){if(!started||busy||S.dead)return;if(MT.k===k){dismount();return}if(MT.k){if(!dismount(true))return}
+  if(k==='dolphin'){let best=null,bd=7;for(let a=0;a<6.28;a+=.15)for(let r=0;r<=7;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(r<bd&&(mireE(x,z)<.85||streamD(x,z)<1.2)){bd=r;best=[x,z]}}
+    if(!best){toast('No water here','the dolphin needs the Inkmire or the stream');return}P.x=best[0];P.z=best[1]}
+  if(k==='steed'&&inWater(P.x,P.z))return toast('Too wet','call the steed on dry ground');
+  const b=beastMesh(k);scene.add(b.g);MT.k=k;MT.g=b.g;MT.p=b.p;MT.s=0;MT.want=1;MT.ph=0;MT.land=false;MT.alt=P.gy;MT.fuel=22;if(k==='eagle')MT.alt=H(P.x,P.z);
+  inkBurst(P.x,1+P.gy,P.z,18);ringFx(P.x,P.z,2.6);toast(BEAST[k].n,{steed:'gallop · tap to leap',dolphin:'swim the black water · tap to leap',eagle:'fly over the wood · tap to climb · it tires in time'}[k]);setBeastUI()}
+function dismount(quiet){if(!MT.k)return true;const k=MT.k;
+  if(k==='dolphin'){let best=null,bd=5;for(let a=0;a<6.28;a+=.2)for(let r=1;r<=5;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!inWater(x,z)&&mireE(x,z)>1.05&&streamD(x,z)>1.9&&standOK(x,z)&&r<bd){bd=r;best=[x,z]}}
+    if(!best){toast('Swim to the shore','the dolphin can’t carry you onto land');return false}P.x=best[0];P.z=best[1]}
+  if(k==='eagle'&&!MT.land&&!quiet){MT.land=true;toast('Coming down','the eagle looks for a clearing');return false}
+  if(k==='eagle'&&quiet){let ok=standOK(P.x,P.z)&&!inWater(P.x,P.z);if(!ok)for(let r=1;r<8&&!ok;r+=.5)for(let a=0;a<6.28&&!ok;a+=.3){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(standOK(x,z)&&!inWater(x,z)&&trailD(x,z)<99){P.x=x;P.z=z;ok=true}}}
+  const g=MT.g;inkBurst(P.x,1+H(P.x,P.z),P.z,14);const t0=T;FX.push(()=>{const f=(T-t0)/.35;g.scale.setScalar(Math.max(.01,1-f));if(f>=1){scene.remove(g);return true}});
+  MT.k=null;MT.g=null;MT.p=null;P.gy=H(P.x,P.z);snap=false;setBeastUI();return true}
+// movement rules while riding
+function mountSpeed(base){return MT.k?BEAST[MT.k].sp*(MT.k==='steed'&&inThicket(P.x,P.z)?.65:1)*(T<S.slowT?.6:1):base}
+function mountMove(o,ox,oz){if(!MT.k){collide(o,.42);return}
+  if(MT.k==='eagle'){o.x=clamp(o.x,X0+3,X1-3);o.z=clamp(o.z,Z0+3,BZ-1);if(MT.land&&MT.alt-H(o.x,o.z)<3){const tmp={x:o.x,z:o.z};collide(tmp,.5);o.x=tmp.x;o.z=tmp.z}return}
+  if(MT.k==='dolphin'){if(!inWater(o.x,oz))o.x=ox;if(!inWater(o.x,o.z))o.z=oz;return}
+  collide(o,.62)}
+function mountGround(){if(MT.k==='dolphin')return WATERY+.02;if(MT.k==='eagle')return MT.alt;return null}
+function mountTick(dt,moving,spd){if(!MT.k)return;const k=MT.k,p=MT.p,g=MT.g;MT.s+=(MT.want-MT.s)*Math.min(1,dt*7);g.scale.setScalar(Math.max(.01,MT.s)*BEAST[k].sc);
+  const v=moving?1:0;MT.ph+=dt*(moving?spd*.9:1.2);
+  if(k==='eagle'){const gh=H(P.x,P.z),cruise=gh+8.6;MT.fuel-=dt;if(MT.fuel<=0&&!MT.land){MT.land=true;toast('The eagle tires','it glides down to rest')}
+    const want=MT.land?gh+.05:cruise+(MT.boost||0);MT.boost=Math.max(0,(MT.boost||0)-dt*2.5);MT.alt+=(want-MT.alt)*Math.min(1,dt*(MT.land?1.6:1.2));
+    if(MT.land&&MT.alt-gh<.35){dismount(true);return}
+    const flap=MT.land?.15:(moving?.55:.9);p.wings.forEach(({w,o,sd})=>{const a=Math.sin(T*(moving?7:9))*flap;w.rotation.z=sd*a;o.rotation.z=sd*a*.8});p.body.rotation.x=moving?.15:0;p.body.position.y=.2+Math.sin(T*7)*.08}
+  if(k==='steed'){const gal=moving?1:0;for(const l of p.legs){const s=Math.sin(MT.ph*1.4+l.ph);l.th.rotation.x=s*.7*gal;l.sh.rotation.x=Math.max(0,-Math.cos(MT.ph*1.4+l.ph))*.9*gal}
+    p.body.position.y=1.45+Math.abs(Math.sin(MT.ph*1.4))*.12*gal;p.body.rotation.x=Math.sin(MT.ph*1.4)*.05*gal;p.neck.rotation.x=.62+Math.sin(MT.ph*1.4+1)*.1*gal+Math.sin(T*1.5)*.03;
+    p.tail.rotation.x=.3+gal*.7+Math.sin(T*6)*.1;p.mane.forEach((m,i)=>m.rotation.x=gal*.5+Math.sin(T*9+i)*.15*gal+Math.sin(T*2+i)*.05)}
+  if(k==='dolphin'){p.body.rotation.x=Math.sin(MT.ph*1.2)*.12*(.3+v);p.tail.rotation.x=Math.sin(MT.ph*1.2+1)*.35*(.3+v);p.fl.rotation.x=Math.sin(MT.ph*1.2+1.8)*.4;
+    if(moving&&Math.random()<dt*8){const m=add(new THREE.Mesh(dotG,paperMat),P.x-P.fx*1.4+R(-.3,.3),WATERY+.1,P.z-P.fz*1.4+R(-.3,.3));m.scale.setScalar(R(.06,.12));const t0=T,vy=R(1.5,3);FX.push(dt2=>{const f=(T-t0)/.5;m.position.y=WATERY+.1+vy*f*(1-f)*2;if(f>=1){scene.remove(m);return true}})}
+    if(JP.landed2){JP.landed2=0;ringFx(P.x,P.z,2.2);for(let i=0;i<10;i++){const m=add(new THREE.Mesh(dotG,paperMat),P.x,WATERY+.2,P.z);m.scale.setScalar(.09);const a=R(0,6.28),sp2=R(1,3);let vy=R(3,5);FX.push(dt2=>{vy-=14*dt2;m.position.x+=Math.cos(a)*sp2*dt2;m.position.z+=Math.sin(a)*sp2*dt2;m.position.y+=vy*dt2;if(m.position.y<WATERY){scene.remove(m);return true}})}}}
+  g.position.set(P.x,(mountGround()??P.gy)+(k==='dolphin'?JP.y*.85:JP.y),P.z);g.rotation.y=hero.rotation.y;if(k==='dolphin')g.rotation.x=-JP.vy*.03}
+{const ICON={steed:'M6 21L8.5 12C8.5 7.5 11.5 4 16 4L19.5 2.5L18.5 6C20.5 7.5 21 10.5 19 12.5L15.5 11.5L13.5 14.5L14.5 21Z',dolphin:'M2.5 14C6 8 13 6.5 18.5 8.5L20.5 5L21 9.5C22.3 10.6 22.3 12 21 13C17 15.5 11 16.5 7 15.3L3.5 18.5L4 15Z',eagle:'M1.5 9.5C5.5 8.5 9 10 12 12.3C15 10 18.5 8.5 22.5 9.5C19.5 10.8 16.5 12.8 14.3 14.5L13.3 18.5H10.7L9.7 14.5C7.5 12.8 4.5 10.8 1.5 9.5Z'};
+ $('beasts').innerHTML=Object.keys(ICON).map(k=>`<button data-b="${k}" aria-label="${BEAST[k].n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></button>`).join('');
+ $('beasts').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(b){e.preventDefault();e.stopPropagation();summon(b.dataset.b)}});
+ addEventListener('keydown',e=>{const k={'4':'steed','5':'dolphin','6':'eagle'}[e.key];if(k)summon(k)})}
 function combatTick(dt){T+=dt;if(!started)return;spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
   S.inv=Math.max(0,S.inv-dt);heroBody.visible=S.inv<=0||Math.sin(T*40)>-.3;S.shake=Math.max(0,S.shake-dt*1.6);
@@ -880,15 +950,15 @@ function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · 
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}
-  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),spd=(tk?4.6:6.4)*(T<S.slowT?.5:1);
-  if(moving||Math.abs(kb.x)+Math.abs(kb.z)>.05){const o={x:P.x+(moving?mvx*spd:0)*dt+kb.x*dt,z:P.z+(moving?mvz*spd:0)*dt+kb.z*dt};collide(o,.42);P.x=o.x;P.z=o.z;if(moving){P.fx=mvx;P.fz=mvz}}kb.x*=Math.max(0,1-dt*8);kb.z*=Math.max(0,1-dt*8);P.h=JP.y;combatTick(dt);
-  if(jumpQ){jumpQ=false;if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0}}
-  const gy=onBridge(P.x,P.z)??H(P.x,P.z);P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y,P.z);
+  const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1));
+  if(moving||Math.abs(kb.x)+Math.abs(kb.z)>.05){const o={x:P.x+(moving?mvx*spd:0)*dt+kb.x*dt,z:P.z+(moving?mvz*spd:0)*dt+kb.z*dt};mountMove(o,P.x,P.z);P.x=o.x;P.z=o.z;if(moving){P.fx=mvx;P.fz=mvz}}kb.x*=Math.max(0,1-dt*8);kb.z*=Math.max(0,1-dt*8);P.h=JP.y;combatTick(dt);
+  if(jumpQ){jumpQ=false;if(MT.k==='eagle'){if(!MT.land)MT.boost=3.5}else if(JP.y<=.001&&!dlg&&!busy&&started)JP.vy=MT.k==='steed'?19:MT.k==='dolphin'?15:17.2}if(JP.vy||JP.y>0){JP.vy-=52*dt;JP.y+=JP.vy*dt;if(JP.y<=0){JP.y=0;JP.vy=0;if(MT.k==='dolphin')JP.landed2=1}}
+  const gy=mountGround()??onBridge(P.x,P.z)??H(P.x,P.z);P.gy+=(gy-P.gy)*Math.min(1,dt*16);if(Math.abs(gy-P.gy)>3)P.gy=gy;hero.position.set(P.x,P.gy+JP.y*(MT.k==='dolphin'?.85:1)+(MT.k?BEAST[MT.k].seat*MT.s:0),P.z);
   let dr=Math.atan2(P.fx,P.fz)-hero.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.rotation.y+=dr*Math.min(1,dt*14);
-  heroBody.position.y=moving?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
+  heroBody.position.y=moving&&!MT.k?.04+Math.abs(Math.sin(t*11))*.09:0;heroBody.rotation.x=moving?.03:0;
   heroBody.scale.set(1,moving?1:1+Math.sin(t*2)*.012,1);drape.rotation.y=moving?Math.sin(t*11)*.06:0;
-  robeTick(dt,moving,t);inkSteps(dt,moving,(x,z)=>onBridge(x,z)??H(x,z));feet.forEach((f,i)=>{f.visible=moving;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
-  placeShadow(heroSh,P.x,P.z,.8,1.25);heroSh.position.y=P.gy+.07;
+  mountTick(dt,moving,spd);robeTick(dt,moving,t);inkSteps(dt,moving&&!MT.k,(x,z)=>onBridge(x,z)??H(x,z));feet.forEach((f,i)=>{f.visible=moving&&!MT.k;f.position.z=Math.sin(t*11+i*Math.PI)*.22;f.position.y=.03+Math.max(0,Math.cos(t*11+i*Math.PI))*.06});
+  placeShadow(heroSh,P.x,P.z,MT.k?1.6:.8,MT.k?2.4:1.25);heroSh.position.y=(MT.k?(MT.k==='dolphin'?WATERY:H(P.x,P.z)):P.gy)+.07;
   for(const n of npcs){const d=Math.hypot(P.x-n.x,P.z-n.z);const want=d<5?Math.atan2(P.x-n.x,P.z-n.z):Math.sin(t*.4+n.ph)*.6;let r=want-n.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));n.g.rotation.y+=r*Math.min(1,dt*5);n.b.position.y=Math.abs(Math.sin(t*1.6+n.ph))*.06}
   for(const f of flames){f.scale.y=1+Math.sin(t*13+f.id)*.2;f.scale.x=1+Math.sin(t*9+f.id*2)*.1}
   for(const e of EYES){const b=Math.sin(t*.7+e.ph),near2=Math.hypot(P.x-e.t.x,P.z-e.t.z)<e.t.r*1.5;e.g.scale.y=b>.96||!near2&&b>.2?.08:1;e.g.lookAt(P.x,e.g.position.y,P.z)}
@@ -897,7 +967,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   // walls thin out when you're close behind them
   const fo=P.z>WALLZ-13?.22:1;for(const m of wallFade){const tgt=m.__min?Math.max(fo,m.__min):fo;m.opacity+=(tgt-m.opacity)*Math.min(1,dt*6)}
   // nearest thing to talk to or use
-  let best=null,bd=1e9;for(const s of spots){if(s.kind==='item'&&save[s.key])continue;if(s.guard&&!save['beat_'+s.guard])continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
+  let best=null,bd=1e9;if(!(MT.k==='eagle'))for(const s of spots){if(s.kind==='item'&&save[s.key])continue;if(s.guard&&!save['beat_'+s.guard])continue;const x=s.npc?s.npc.x:s.x,z=s.npc?s.npc.z:s.z,d=Math.hypot(P.x-x,P.z-z);if(d<s.r&&d<bd){bd=d;best=s}}
   near=started&&!busy?best:null;const label=near&&!dlg?(near.kind==='npc'?'Talk · '+near.name.split(',')[0]:near.kind==='exit'?'Open · '+near.name:near.kind==='item'?'Take · '+near.name:near.name):'';
   if(label!==lastLabel){lastLabel=label;$('act').textContent=label;$('act').hidden=!label}
   if(dlg&&Math.hypot(P.x-(dlg.s.npc?dlg.s.npc.x:dlg.s.x),P.z-(dlg.s.npc?dlg.s.npc.z:dlg.s.z))>dlg.s.r+1.5){dlg=null;$('dlg').hidden=true}
@@ -913,7 +983,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 applyColour(0);requestAnimationFrame(frame);
 if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(location.hash==='#test')window.__t={GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 </body>
