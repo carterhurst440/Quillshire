@@ -545,10 +545,10 @@ if(ARCQ){for(let k=0;k<(PVPQ?40:26);k++){const an=k/(PVPQ?40:26)*6.283+RS(-.08,.
     void main(){float depth=vF.x;float t=uT;vec3 deep=vec3(.05,.26,.8),shal=vec3(.2,.52,.93),foam=vec3(.97,.96,.92);vec3 c=mix(shal,deep,smoothstep(0.,1.,depth));
      float rip=smoothstep(.05,0.,abs(fract(vF.y*1.6-t*.35+sin(vW.x*.5+t)*.08)-.5)-.44)*.35;
      vec2 g=floor(vW.xz*1.3+vec2(t*.15,0.));vec2 cf=fract(vW.xz*1.3+vec2(t*.15,0.))-.5;float sp=step(.9,h(g))*smoothstep(.12,.03,abs(cf.x)*.6+abs(cf.y)*1.6)*(.5+.5*sin(t*3.+h(g+3.)*20.));float sl=smoothstep(.04,0.,abs(fract(vW.x*.35+vW.z*.9-t*.05)-.5)-.47)*.25*depth;
-     c=mix(c,foam,clamp(rip+sp*.8+sl,0.,1.));c=mix(foam,c,smoothstep(.0,.06,depth));gl_FragColor=vec4(c,1.);}`;
+     c=mix(c,foam,clamp(rip+sp*.8+sl,0.,1.));c=mix(mix(foam,shal,.45),c,smoothstep(.0,.05,depth));gl_FragColor=vec4(c,1.);}`;
    const wMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT},vertexShader:WV,fragmentShader:WF});
    const g=new THREE.ShapeGeometry(sh,8);g.rotateX(-Math.PI/2);{const p=g.attributes.position,fl=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const q=Math.hypot(p.getX(i)/RX,p.getZ(i)/RZ);fl[i*2]=Math.min(1,Math.max(0,1-q)*2.6);fl[i*2+1]=q*3}g.setAttribute('flow',new THREE.BufferAttribute(fl,2))}
-   const pm2=new THREE.Mesh(g,wMat);pm2.position.set(PX,H(PX,PZ)+.06,PZ);pm2.renderOrder=1;scene.add(pm2);const rimg=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}));rimg.position.set(PX,H(PX,PZ)+.03,PZ);rimg.scale.set(1.06,1,1.08);scene.add(rimg);
+   const pm2=new THREE.Mesh(g,wMat);pm2.position.set(PX,H(PX,PZ)+.06,PZ);pm2.renderOrder=1;scene.add(pm2);const rimg=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2a4f7a,side:THREE.DoubleSide,transparent:true,opacity:.35,depthWrite:false}));rimg.position.set(PX,H(PX,PZ)+.03,PZ);rimg.scale.set(1.025,1,1.035);scene.add(rimg);
    for(let ix=-RX;ix<=RX;ix+=1.6)for(let iz=-RZ;iz<=RZ;iz+=1.6){if((ix/RX)**2+(iz/RZ)**2<.8)circl(PX+ix,PZ+iz,1.1,{water:1})}
    // lily pads
    for(const [lx,lz,lr] of[[-3,1.5,.7],[2.5,-2,.55],[4,1.8,.45],[-1,-2.6,.5]]){const pad=new THREE.Mesh(new THREE.CircleGeometry(lr,18,.35,5.9),new THREE.ShaderMaterial({uniforms:{uCol:U.uCol},vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uCol;void main(){gl_FragColor=vec4(mix(vec3(.93,.92,.86),vec3(.3,.62,.28),uCol),1.);}`}));pad.rotation.x=-Math.PI/2;pad.rotation.z=R(0,6);pad.position.set(PX+lx,H(PX,PZ)+.09,PZ+lz);scene.add(pad);
@@ -561,10 +561,10 @@ if(ARCQ){for(let k=0;k<(PVPQ?40:26);k++){const an=k/(PVPQ?40:26)*6.283+RS(-.08,.
    {const f=cg.attributes.flow;for(let i=0;i<f.count;i++)f.setX(i,0)}
    const cMat=new THREE.ShaderMaterial({uniforms:{uT:U.uT},vertexShader:`varying vec3 vW;varying float vS;varying float vU;attribute vec2 flow;attribute float side;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vS=side;vU=flow.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`uniform float uT;varying vec3 vW;varying float vS;varying float vU;void main(){float m=1.-abs(vS*2.-1.);vec3 deep=vec3(.12,.38,.82),shal=vec3(.4,.7,.96),foam=vec3(.97,.96,.92);vec3 c=mix(shal,deep,smoothstep(.1,.9,m));
-     float st=smoothstep(.06,0.,abs(fract(vU*.5-uT*.9+sin(vS*6.+vU)*.15)-.5)-.42)*m;c=mix(c,foam,st*.6);c=mix(foam,c,smoothstep(0.,.22,m));gl_FragColor=vec4(c,1.);}`});
+     float st=smoothstep(.06,0.,abs(fract(vU*.5-uT*.9+sin(vS*6.+vU)*.15)-.5)-.42)*m;c=mix(c,foam,st*.6);c=mix(mix(foam,shal,.45),c,smoothstep(0.,.15,m));gl_FragColor=vec4(c,1.);}`});
    {const sd=new Float32Array(cg.attributes.position.count);for(let i=0;i<sd.length;i++)sd[i]=i%2;cg.setAttribute('side',new THREE.BufferAttribute(sd,1))}
    const cm=new THREE.Mesh(cg,cMat);cm.renderOrder=1;cm.frustumCulled=false;scene.add(cm);
-   {const pos2=[];for(let i=0;i<=NS;i++){const u=i/NS,pt=CK.getPointAt(u),tg=CK.getTangentAt(u),nx=-tg.z,nz=tg.x,w=(1.25-u*.35)*(1+Math.sin(u*23)*.12)+.14;for(const sd of[-1,1]){const x=pt.x+nx*w*sd,z=pt.z+nz*w*sd;pos2.push(x,H(x,z)+.04,z)}}const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute(pos2,3));og.setIndex(idx);const om=new THREE.Mesh(og,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}));om.frustumCulled=false;scene.add(om)}
+   {const pos2=[];for(let i=0;i<=NS;i++){const u=i/NS,pt=CK.getPointAt(u),tg=CK.getTangentAt(u),nx=-tg.z,nz=tg.x,w=(1.25-u*.35)*(1+Math.sin(u*23)*.12)+.06;for(const sd of[-1,1]){const x=pt.x+nx*w*sd,z=pt.z+nz*w*sd;pos2.push(x,H(x,z)+.04,z)}}const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute(pos2,3));og.setIndex(idx);const om=new THREE.Mesh(og,new THREE.MeshBasicMaterial({color:0x2a4f7a,side:THREE.DoubleSide,transparent:true,opacity:.35,depthWrite:false}));om.frustumCulled=false;scene.add(om)}
    // flowers on the banks: inked outlines on paper, true colours in colour mode
    {const fs=new THREE.Shape();for(let i=0;i<=60;i++){const a=i/60*6.283,r=.2*(1+.5*Math.cos(a*5));const x=Math.sin(a)*r,y=Math.cos(a)*r;i?fs.lineTo(x,y):fs.moveTo(x,y)}const fg=new THREE.ShapeGeometry(fs);fg.rotateX(-Math.PI/2);
     const spots=[];for(let i=0;i<46;i++){const a=R(0,6.283),k=pk(a)*R(1.18,1.7);spots.push([PX+Math.sin(a)*RX*k,PZ+Math.cos(a)*RZ*k])}for(let i=0;i<54;i++){const u=R(.03,.9),pt=CK.getPointAt(u),tg=CK.getTangentAt(u),sd=Math.random()<.5?-1:1,o=R(1.6,3);spots.push([pt.x-tg.z*o*sd,pt.z+tg.x*o*sd])}
@@ -912,7 +912,7 @@ function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
 function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
   for(const e of [...CRE]){const dx=P.x-e.x,dz=P.z-e.z;e.dP=Math.hypot(dx,dz);e.ux=dx/(e.dP||1);e.uz=dz/(e.dP||1);e.aP=Math.atan2(dx,dz);
     e.aggro=!S.dead&&!safe&&(e.dP<(e.d.fly?16:13)||T<(e.aggroT||0)&&e.dP<26);e.bumped=0;e.d.tick(e,dt);if(e.dead)continue;
-    if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);toast(e.d.n,TIPS[e.k])}
+    if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);e.k!=="rival"&&toast(e.d.n,TIPS[e.k])}
     const gy=e.d.fly?H(e.x,e.z):H(e.x,e.z);e.g.position.set(e.x,gy+e.y,e.z);placeShadow(e.sh,e.x,e.z,e.r*1.6,e.r*2);
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
     if(e.d.touch&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,e.d.knock&&e.st==='charge'?'knock':'')}
@@ -975,7 +975,7 @@ function guardianTick(dt){for(const p of GPED){p.g.rotation.y+=dt;const y=H(p.x,
     if(!e){if(Math.hypot(P.x-t.x,P.z-t.z)>60)continue;e=spawn(G.k,t.x,t.z);e.guardOf=G.item;e.st='sleep';e.g.rotation.y=t.gap+Math.PI/2}
     const inside=Math.hypot(P.x-t.x,P.z-t.z)<t.r*.8;
     if(e.st==='sleep'){e.g.visible=true;if(Math.random()<dt*1.2){const zm=add(new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshBasicMaterial({map:ZZ,transparent:true,depthWrite:false})),e.x+R(-.5,.5),H(e.x,e.z)+e.d.scale*2.4,e.z);const t0=T;FX.push(()=>{const f=(T-t0)/2;zm.position.y+=.015;zm.material.opacity=1-f;zm.lookAt(camera.position);if(f>=1){scene.remove(zm);return true}})}
-      if(inside||e.hitT){e.st='idle';e.cd=T+1.2;toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
+      if(inside||e.hitT){e.st='idle';e.cd=T+1.2;e.k!=="rival"&&toast(e.d.n,TIPS[e.k]);seen.add(e.k);S.shake=.5;ringFx(e.x,e.z,5)}}
     else{e.aggroT=T+999;if(Math.hypot(P.x-t.x,P.z-t.z)>t.r*2.3){e.leash=(e.leash||0)+dt;if(e.leash>4){e.x=t.x;e.z=t.z;e.hp=e.d.hp;e.st='sleep';e.hitT=0;e.leash=0}}else e.leash=0}}
   if(!ARC)pressTick();const boss=CRE.find(e=>(e.guardOf||e.arcBoss)&&e.st!=='sleep'&&e.st!=='print'&&e.dP<(e.k==='press'?80:40));bossBar(boss||null)}
 // ---------- THE GREAT PRESS: a printing machine the size of a house, loose on the prairie, printing and printing ----------
