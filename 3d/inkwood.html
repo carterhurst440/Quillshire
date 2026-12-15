@@ -1200,7 +1200,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,P.gy+.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
   // lock-on reticle under whoever your flick will chase
   {const tg=started&&!S.dead?nearestFoe(P.x,P.z,15):null;if(tg){RET.visible=true;RET.position.set(tg.x,H(tg.x,tg.z)+.08,tg.z);RET.scale.setScalar(tg.r*(tg.big?1:1.6)+.5);RET.rotation.z+=dt*2}else RET.visible=false}
-  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{const dx=d.lock.x-d.x,dz=d.lock.z-d.z,want=Math.atan2(dx,dz);let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*16-d.vx)*k;d.vz+=(dz/l*16-d.vz)*k}}
+  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{const dx=d.lock.x-d.x,dz=d.lock.z-d.z,want=Math.atan2(dx,dz);let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){d.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*16-d.vx)*k;d.vz+=(dz/l*16-d.vz)*k}}
     d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.position.y=Math.max(H(d.x,d.z)+1.05,d.y0||0);d.m.rotation.y=Math.atan2(d.vx,d.vz);
     let hit=null;for(const e of CRE)if(Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
     let wood=!!(BRW&&coverAt(d.x,d.z,d.m.position.y));
@@ -1461,7 +1461,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  tick(dt){if(this.ended||!this.ready)return;this.t-=dt;this.el=(this.el||0)+dt;if(this.online){this.ns=(this.ns||0)-dt;if(this.ns<=0){this.ns=.08;NET.state()}}rustleTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h&&!(o.k==='remote'&&o.dead);if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
    for(let i=0;i<RIV.length;i++)if(!this.slot[i]&&T>(this.respawnT[i]||0))this.spawnRival(i);
    if(CRE.filter(o=>o.k!=='rival').length<4&&Math.random()<dt*.5){const k=['thornling','moth','sporecap','quillhog'][(Math.random()*4)|0];const a=R(0,6.283),r=R(10,ARR-3),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-P.x,z-P.z)>8)for(let i=0;i<(k==='moth'?3:1);i++){const c=spawn(k,x+R(-1,1)*(i?1:0),z+R(-1,1)*(i?1:0));c.aggroT=0}}
-   for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
+   for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&p.vis&&Math.hypot(p.lock.x-p.x,p.lock.z-p.z)<.8){p.life=0}if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){p.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
      if(!done&&!p.vis&&!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&JP.y<1){hurt({x:p.x,z:p.z,rname:p.own.name},1);done=true}
      if(!done&&!p.vis)for(const o of CRE){if(o===p.own||o.dead)continue;if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.3){hurtE(o,1,{x:p.x,z:p.z,rname:p.own.name});done=true;break}}
      if(done){inkBurst(p.x,H(p.x,p.z)+1,p.z,3);scene.remove(p.m);RP.splice(i,1)}}
@@ -1507,16 +1507,20 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
 }
 const IWELLS=[];function wellsTick(){}
 // ---- ink jars: every so often one turns up somewhere on the ground; walk over it for a full jar (rivals can grab them too) ----
-const IJARS=[];let jarT=0;window.IJARS=IJARS;
+const IJARS=[];let jarT=0;const JARGLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,240,190,1)');gr.addColorStop(.35,'rgba(255,205,90,.55)');gr.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();window.IJARS=IJARS;
 function dropJar(){let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(4,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&!(window.wadeAt&&wadeAt(x,z))&&!(typeof inBush==='function'&&inBush(x,z))&&Math.hypot(x-P.x,z-P.z)>8)break}
-  const g=add(new THREE.Group(),x,H(x,z),z);const jar=add(new THREE.Group(),0,.9,0,g);
-  const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.7,16),paperMat),0,0,0,jar);add(new THREE.Mesh(gl.geometry,outMat),0,0,0,jar).scale.set(1.12,1.06,1.12);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.42,16),inkMat),0,-.1,0,jar);add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.18,12),hatchMat),0,.44,0,jar);
-  const ring=add(new THREE.Mesh(new THREE.RingGeometry(.7,.82,28),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})),0,.06,0,g);ring.rotation.x=-Math.PI/2;
-  inkBurst(x,1,z,10);ringFx(x,z,1.6,.4);IJARS.push({g,jar,ring,x,z,t0:T})}
+  const g=add(new THREE.Group(),x,H(x,z),z);const jar=add(new THREE.Group(),0,1.6,0,g);jar.scale.setScalar(1.7);
+  const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.7,16),paperMat),0,0,0,jar);add(new THREE.Mesh(gl.geometry,outMat),0,0,0,jar).scale.set(1.14,1.08,1.14);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.46,16),inkMat),0,-.08,0,jar);add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.18,12),hatchMat),0,.44,0,jar);
+  // it glows: a warm halo round the jar, a soft shaft of light, motes rising, a pulsing ring below
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:JARGLOW,color:0xffa21f,transparent:true,depthWrite:false,opacity:.95}));halo.scale.set(3.4,3.4,1);halo.position.y=1.6;g.add(halo);
+  const beam=add(new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,5,20,1,true),new THREE.MeshBasicMaterial({color:0xffb52e,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})),0,2.5,0,g);
+  const motes=[];for(let k=0;k<8;k++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xf08a00})),0,0,0,g);motes.push({m,a:R(0,6.28),r:R(.5,1),t:R(0,1)})}
+  const ring=add(new THREE.Mesh(new THREE.RingGeometry(.75,1.05,32),new THREE.MeshBasicMaterial({color:0xf09000,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false})),0,.07,0,g);ring.rotation.x=-Math.PI/2;
+  inkBurst(x,1,z,10);ringFx(x,z,1.6,.4);IJARS.push({g,jar,ring,halo,beam,motes,x,z,t0:T})}
 function jarsTick(dt){if(!ARC||ARC.over)return;jarT-=dt;if(jarT<=0){jarT=R(16,28);if(IJARS.length<(BRW?3:2))dropJar()}
-  for(let i=IJARS.length-1;i>=0;i--){const j=IJARS[i];j.jar.position.y=.9+Math.sin(T*2.4+j.x)*.12;j.jar.rotation.y+=dt*1.2;j.ring.scale.setScalar(1+Math.sin(T*3)*.08);let who=null;
-    if(!S.dead&&Math.hypot(P.x-j.x,P.z-j.z)<1.2&&S.jars<S.cap)who=P;if(!who&&BRW)for(const o of CRE)if(o.k==='rival'&&!o.dead&&o.jars<3&&Math.hypot(o.x-j.x,o.z-j.z)<1.2){who=o;break}
+  for(let i=IJARS.length-1;i>=0;i--){const j=IJARS[i];j.jar.position.y=1.6+Math.sin(T*2.4+j.x)*.22;j.jar.rotation.y+=dt*1.4;j.ring.scale.setScalar(1+Math.sin(T*3)*.12);j.halo.position.y=j.jar.position.y;const pl=.75+Math.sin(T*4+j.x)*.25;j.halo.material.opacity=pl;j.halo.scale.setScalar(3+pl);j.beam.material.opacity=.18+pl*.15;for(const q of j.motes){q.t=(q.t+dt*.5)%1;q.m.position.set(Math.cos(q.a+T)*q.r,q.t*3.2,Math.sin(q.a+T)*q.r);q.m.scale.setScalar(1-q.t)}let who=null;
+    if(!S.dead&&Math.hypot(P.x-j.x,P.z-j.z)<1.4&&S.jars<S.cap)who=P;if(!who&&BRW)for(const o of CRE)if(o.k==='rival'&&!o.dead&&o.jars<3&&Math.hypot(o.x-j.x,o.z-j.z)<1.2){who=o;break}
     if(who){if(who===P){S.jars++;renderJars();renderUp();toast('A jar of ink','')}else who.jars++;inkBurst(j.x,1,j.z,12);scene.remove(j.g);IJARS.splice(i,1)}}}
 // ---- the brawl's waiting room: play with friends (a room you share by code or link) or practise against bots ----
 // Online, each player's own game is in charge of their own hearts: when you hit someone, your game tells theirs.
@@ -1537,10 +1541,10 @@ const NET={
   hit(e,d){if(!NETR||e.dead||e.sl)return;NETR.send('dmg',{to:e.nid,d,by:QSNet.me.name,x:P.x,z:P.z});inkBurst(e.x,H(e.x,e.z)+1,e.z,6);e.reveal=T+1.2},
   shot(angles,lock,y0){if(NETR)NETR.send('shot',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+(y0||0).toFixed(2),a:angles.map(a=>+a.toFixed(3)),l:lock&&lock.nid?lock.nid:lock===P?QSNet.me.id:''})},
   cast(c,L){if(!NETR)return;const tg=nearestFoe(P.x,P.z,21);NETR.send('cast',{id:QSNet.me.id,c,L,x:+P.x.toFixed(2),z:+P.z.toFixed(2),tx:tg?+tg.x.toFixed(2):P.x,tz:tg?+tg.z.toFixed(2):P.z})},
-  state(){if(!NETR)return;NETR.send('s',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),fx:+P.fx.toFixed(2),fz:+P.fz.toFixed(2),jy:+(P.gy+JP.y-H(P.x,P.z)).toFixed(2),hp:S.hp,mx:S.max,dd:S.dead?1:0,sl:S.rollT&&T-S.rollT<.7?1:0,rv:T<(S.reveal||0)?1:0,mv:Math.hypot(P.mx||0,P.mz||0)>.1?1:0})},
+  state(){if(!NETR)return;NETR.send('s',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),fx:+P.fx.toFixed(2),fz:+P.fz.toFixed(2),jy:+(P.gy+JP.y-H(P.x,P.z)).toFixed(2),hp:S.hp,mx:S.max,dd:S.dead?1:0,sl:S.rollT&&T-S.rollT<.7?1:0,rv:T<(S.reveal||0)?1:0,j:S.jars,mv:Math.hypot(P.mx||0,P.mz||0)>.1?1:0})},
   on:{
-    s(p){const e=remoteFor(p.id);if(!e)return;e.tx=p.x;e.tz=p.z;e.fx=p.fx;e.fz=p.fz;e.jy=p.jy;e.hp=Math.max(.01,p.hp);e.max=p.mx;e.sl=!!p.sl;e.rv=!!p.rv;e.mv=!!p.mv;
-      if(p.dd&&!e.dead){e.dead=true}else if(!p.dd&&e.dead){e.dead=false;e.x=e.tx;e.z=e.tz}},
+    s(p){const e=remoteFor(p.id);if(!e)return;e.tx=p.x;e.tz=p.z;e.fx=p.fx;e.fz=p.fz;e.jy=p.jy;e.hp=Math.max(.01,p.hp);e.max=p.mx;e.sl=!!p.sl;e.rv=!!p.rv;e.mv=!!p.mv;e.jars=p.j|0;
+      if(p.dd&&!e.dead){e.dead=true;inkPool(e.x,e.z,Math.min(3.2,2+(e.jars|0)*.8));inkBurst(e.x,H(e.x,e.z)+1,e.z,24)}else if(!p.dd&&e.dead){e.dead=false;e.x=e.tx;e.z=e.tz}},
     shot(p){const e=REM.get(p.id);if(!e)return;const lk=p.l===QSNet.me.id?P:REM.get(p.l)||null;for(const a of p.a){rdart(e,a,26,.75,lk);const d=RP[RP.length-1];d.vis=true;d.x=p.x;d.z=p.z}},
     cast(p){const e=REM.get(p.id);const x=p.tx,z=p.tz;if(p.c==='red'){if(p.L===1){inkBurst(x,H(x,z)+1,z,14);ringFx(x,z,1.4,.4)}else{tele(x,z,p.L===3?3.6:1.4,.8,0,null,{x,z});setTimeout(()=>{for(let k=0;k<14;k++)inkBurst(x+R(-1.5,1.5),.5,z+R(-1.5,1.5),2)},800)}}
       else if(p.c==='yellow'){zapLine(p.x,p.z,x,z)}else if(p.c==='blue'&&e){ringFx(e.x,e.z,2,.5);inkBurst(e.x,H(e.x,e.z)+1,e.z,10)}},
