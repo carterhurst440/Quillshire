@@ -1133,7 +1133,7 @@ function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=
   const p=GPED.find(q=>q.G.item===it);if(p){p.g.visible=false;p.glo.visible=false}showBanner(RELIC_IT[it].n,'a relic of Inkwood')}
 // soak: stand in a fallen creature's ink to draw it into your jars
 let soaking=false;
-function poolsTick(dt){if(typeof wellsTick==='function')wellsTick(dt);soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.45||q.amt<=0)continue;const take=Math.min(q.amt,dt*.9);q.amt-=take;o.ink+=take;while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}
+function poolsTick(dt){if(typeof jarsTick==='function')jarsTick(dt);soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.45||q.amt<=0)continue;const take=Math.min(q.amt,dt*.9);q.amt-=take;o.ink+=take;while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}
   const life=Math.min(1,q.amt/q.a0)*Math.min(1,(12-age)/3),rad=q.r*Math.sqrt(Math.max(.05,life));
   if(!done&&!S.dead&&Math.hypot(P.x-q.x,P.z-q.z)<rad+.45&&JP.y<.3&&MT.k!=='eagle'){const take=Math.min(q.amt,dt*.9);q.amt-=take;S.ink+=take;soaking=sk=true;
     if(sips.length<140)for(let k=0;k<4;k++)if(Math.random()<dt*30){const a=R(0,6.28),rr=rad*R(.75,1.4),x=q.x+Math.cos(a)*rr,z=q.z+Math.sin(a)*rr,y=H(x,z)+.12;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}
@@ -1172,9 +1172,9 @@ function wadeTick(dt,moving,wet){if(wet&&!wasWet){for(let k=0;k<12;k++)wDrop(P.x
  if(wet&&wPrevJ>.05&&JP.y<=0){for(let k=0;k<16;k++)wDrop(P.x,P.z,2);wRipple(P.x,P.z,2.3);wRipple(P.x,P.z,1.3)}wPrevJ=JP.y;wasWet=wet;
  for(let i=WFX.length-1;i>=0;i--){const f=WFX[i];if(f.ring){f.t+=dt;const q=f.t/f.d;f.m.scale.setScalar(.2+q*f.r);f.m.material.opacity=.8*(1-q);if(q>=1){scene.remove(f.m);f.m.material.dispose();WFX.splice(i,1)}}
   else{f.vy-=14*dt;f.m.position.x+=f.vx*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;if(f.m.position.y<f.fl){scene.remove(f.m);WFX.splice(i,1)}}}}
-const FLICKINK=.12;function inkLeft(){return S.jars*1.6+S.ink}
+const FLICKINK=.05,flickCost=b=>b<=0?.05:b===1?.14:.2,ROCKINK=.3;function inkLeft(){return S.jars*1.6+S.ink}
 function payInk(c){if(S.ink>=c){S.ink-=c}else if(S.jars>0){S.jars--;S.ink+=1.6-c}else return false;renderJars();return true}
-function flickNow(){if(ARC&&!payInk(FLICKINK)){S.cd=.4;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','soak up a puddle to flick again')}inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,lock:lk,y0:1.05+P.gy+JP.y})}}
+function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','soak up a puddle to flick again')}inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,lock:lk,y0:1.05+P.gy+JP.y})}}
 function rocket(a,tg,d){const m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:1.8,y0:1.1+P.gy+JP.y})}
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
@@ -1184,7 +1184,7 @@ const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshB
 let flickHeld=false;
 function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flickHeld||keys.j);
   if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
-  else{if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,2+S.charge*3);S.cd=.4}S.charge=0;S.hold0=0}
+  else{if(S.charge>.15&&ARC&&!payInk(ROCKINK*((PW.black|0)>=4?2:1))){S.charge=0;S.hold0=0;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','not enough for a rocket')}}else if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,2+S.charge*3);S.cd=.4}S.charge=0;S.hold0=0}
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,P.gy+.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
   // lock-on reticle under whoever your flick will chase
   {const tg=started&&!S.dead?nearestFoe(P.x,P.z,15):null;if(tg){RET.visible=true;RET.position.set(tg.x,H(tg.x,tg.z)+.08,tg.z);RET.scale.setScalar(tg.r*(tg.big?1:1.6)+.5);RET.rotation.z+=dt*2}else RET.visible=false}
@@ -1382,7 +1382,7 @@ function rtag(name,col){const cv=document.createElement('canvas');cv.width=256;c
 const BUSH=[];const coverAt=(x,z,y)=>{const L=CG.get(cgk(x,z));if(L)for(const c of L){if(c.water||Math.hypot(c.x-x,c.z-z)>=c.r+.15)continue;if(y!=null&&c.top!=null&&y-H(c.x,c.z)>c.top+.2)continue;return true}return false};
 const inB1=(b,x,z)=>b.rect?x>b.rect[0]&&x<b.rect[1]&&z>b.rect[2]&&z<b.rect[3]:Math.hypot(b.x-x,b.z-z)<b.r;const inBush=(x,z)=>BUSH.some(b=>inB1(b,x,z));
 const SEE=2.2;const bushOf=(x,z)=>BUSH.findIndex(b=>inB1(b,x,z));const seenBy=(o,vx,vz)=>{const ox=o===P?P.x:o.x,oz=o===P?P.z:o.z;if(!hidden(o)||Math.hypot(ox-vx,oz-vz)<SEE)return true;const b=bushOf(vx,vz);return b>=0&&b===bushOf(ox,oz)};const hidden=(o)=>o===P?inBush(P.x,P.z)&&T>(S.reveal||0):inBush(o.x,o.z)&&T>(o.reveal||0);
-KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:0,grp:[1,1],
+KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
   build(e){const hb=add(new THREE.Group(),0,0,0,e.b);add(new THREE.Mesh(drapeG,inkMat),0,0,0,hb);const f=add(new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:PAPER})),0,1.3,.27,hb);f.scale.set(.095,.14,.06);
     const sash=add(new THREE.Mesh(new THREE.TorusGeometry(.38,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff})),0,.95,0,hb);sash.rotation.x=Math.PI/2;e.sash=sash;e.hb=hb},
   // a rival plays by your rules: hearts, jars, flick levels, the three colours, the ink slide — and nothing else
@@ -1398,7 +1398,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:0,grp:[1,1],
     if(e.PW.blue>0&&e.hp<e.max&&T>e.cds.blue){e.cds.blue=T+pow().SPCD.blue[e.PW.blue-1];e.hp=Math.min(e.max,e.hp+(e.PW.blue>=2?2:1));ringFx(e.x,e.z,1.6,.4);inkBurst(e.x,H(e.x,e.z)+1,e.z,10)}
     let mx=0,mz=0,sp=6.4*(window.wadeAt&&wadeAt(e.x,e.z)?.62:1);
     // go for ink when nobody's close
-    const dry=e.jars*1.6+e.ink<FLICKINK*3;const pool=[...POOLS.filter(q=>q.amt>.1),...(e.jars<3?IWELLS:[])].sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];const pd=pool?Math.hypot(pool.x-e.x,pool.z-e.z):99;const thr=tg?Math.hypot(tg.x-e.x,tg.z-e.z):99;
+    const dry=e.jars*1.6+e.ink<FLICKINK*3;const pool=[...POOLS.filter(q=>q.amt>.1),...(e.jars<3?IJARS:[])].sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];const pd=pool?Math.hypot(pool.x-e.x,pool.z-e.z):99;const thr=tg?Math.hypot(tg.x-e.x,tg.z-e.z):99;
     if(pool&&(dry&&pd<45||e.jars<3&&pd<16&&(thr>9||!tg))){const dx=pool.x-e.x,dz=pool.z-e.z,l=Math.hypot(dx,dz)||1;if(l>.5){mx=dx/l;mz=dz/l}}
     else if(tg){const dx=tg.x-e.x,dz=tg.z-e.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;if(T>e.sw){e.sw=T+R(.7,2);e.str=(Math.random()<.5?-1:1)*R(.5,1)}
       const lo=I.range[0],hi=I.range[1],rad=d>hi?1:d<lo?-1:0;mx=ux*rad-uz*e.str;mz=uz*rad+ux*e.str;face(e,Math.atan2(dx,dz),dt,10);
@@ -1417,7 +1417,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:0,grp:[1,1],
     if(!tg&&(mx||mz))face(e,Math.atan2(mx,mz),dt,8);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3)}};
 function zapLine(x0,z0,x1,z1){const pts=[];const n=9;for(let i=0;i<=n;i++){const t=i/n;pts.push(new THREE.Vector3(x0+(x1-x0)*t+(i&&i<n?R(-.4,.4):0),H(x0,z0)+1.1+(i&&i<n?R(-.3,.3):0),z0+(z1-z0)*t+(i&&i<n?R(-.4,.4):0)))}
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe0ac12}));scene.add(ln);let t=0;FX.push(dt=>{t+=dt;if(t>.18){scene.remove(ln);return true}});inkBurst(x1,H(x1,z1)+1,z1,6)}
-function rPay(e){if(e.ink>=FLICKINK){e.ink-=FLICKINK;return true}if(e.jars>0){e.jars--;e.ink+=1.6-FLICKINK;return true}return false}
+function rPay(e){const c=flickCost(e.PW.black);if(e.ink>=c){e.ink-=c;return true}if(e.jars>0){e.jars--;e.ink+=1.6-c;return true}return false}
 var BRW=null;
 if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},respawnT:{},
  target(e){if(T<e.tsel&&e.tg&&(e.tg===P?!S.dead&&seenBy(P,e.x,e.z):!e.tg.dead))return e.tg;e.tsel=T+R(1.5,3.5);let best=null,bv=1e9;
@@ -1484,22 +1484,19 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  // your darts are stopped by trees too, and firing gives away a bush
  setTimeout(()=>toast('Three rivals, your rules','they soak ink, buy upgrades and slide just like you'),1800);
 }
-// ---- ink wells: stand at one to refill your jars (rivals use them too) ----
-const IWELLS=[];
-if(ARC){const spots=ARC.pvp?[[20,-2],[-14,0],[29,-45],[8,34]]:[[0,-7],[5,8]];
- const wm=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float uT;uniform vec3 uInk;uniform vec3 uPaper;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q),a=atan(q.y,q.x);float sw=step(abs(fract(r*3.5-uT*.5+a*.32)-.5),.05)*step(r,.85);gl_FragColor=vec4(mix(uInk,uPaper,sw*.8),1.);}`});
- for(const [dx,dz] of spots){const x=ARENA.x+dx,z=ARENA.z+dz,y=H(x,z);const g=add(new THREE.Group(),x,y,z);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.4,.75,24,1,true),hatchMat),0,.37,0,g);add(new THREE.Mesh(new THREE.CylinderGeometry(1.32,1.48,.8,24,1,true),outMat),0,.37,0,g);
-  const rim=add(new THREE.Mesh(new THREE.TorusGeometry(1.3,.16,8,28),hatchMat),0,.76,0,g);rim.rotation.x=Math.PI/2;const ro=add(new THREE.Mesh(rim.geometry,outMat),0,.76,0,g);ro.rotation.x=Math.PI/2;ro.scale.setScalar(1.08);
-  const ink=add(new THREE.Mesh(new THREE.CircleGeometry(1.18,32),wm),0,.62,0,g);ink.rotation.x=-Math.PI/2;
-  // a little quill post so you can spot one from afar
-  add(box(.08,2.2,.08,inkMat),1.25,1.1,0,g);const flag=add(new THREE.Mesh(new THREE.ConeGeometry(.22,.7,4),inkMat),1.25,2.4,0,g);flag.rotation.z=Math.PI;
-  circl(x,z,1.35,{top:.85});IWELLS.push({x,z,g})}}
-function wellsTick(dt){if(!IWELLS.length)return;for(const w of IWELLS){
-  if(!S.dead&&Math.hypot(P.x-w.x,P.z-w.z)<2.7){const room=S.cap*1.6-(S.jars*1.6+S.ink);if(room>.01){const take=Math.min(room,dt*1.1);S.ink+=take;renderJars();
-    if(sips.length<140&&Math.random()<dt*40){const a=R(0,6.28),rr=R(.2,1),x=w.x+Math.cos(a)*rr,z=w.z+Math.sin(a)*rr,y=H(x,z)+.7;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}}}
-  if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-w.x,o.z-w.z)>2.7)continue;const room=3*1.6-(o.jars*1.6+o.ink);if(room>0){o.ink+=Math.min(room,dt*1.1);while(o.ink>=1.6&&o.jars<3){o.ink-=1.6;o.jars++}}}}}
+const IWELLS=[];function wellsTick(){}
+// ---- ink jars: every so often one turns up somewhere on the ground; walk over it for a full jar (rivals can grab them too) ----
+const IJARS=[];let jarT=0;window.IJARS=IJARS;
+function dropJar(){let x,z;for(let t=0;t<30;t++){const a=R(0,6.283),r=R(4,ARR-4);x=ARENA.x+Math.sin(a)*r;z=ARENA.z+Math.cos(a)*r;if(!coverAt(x,z)&&!(window.wadeAt&&wadeAt(x,z))&&!(typeof inBush==='function'&&inBush(x,z))&&Math.hypot(x-P.x,z-P.z)>8)break}
+  const g=add(new THREE.Group(),x,H(x,z),z);const jar=add(new THREE.Group(),0,.9,0,g);
+  const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.7,16),paperMat),0,0,0,jar);add(new THREE.Mesh(gl.geometry,outMat),0,0,0,jar).scale.set(1.12,1.06,1.12);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.42,16),inkMat),0,-.1,0,jar);add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.18,12),hatchMat),0,.44,0,jar);
+  const ring=add(new THREE.Mesh(new THREE.RingGeometry(.7,.82,28),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})),0,.06,0,g);ring.rotation.x=-Math.PI/2;
+  inkBurst(x,1,z,10);ringFx(x,z,1.6,.4);IJARS.push({g,jar,ring,x,z,t0:T})}
+function jarsTick(dt){if(!ARC||ARC.over)return;jarT-=dt;if(jarT<=0){jarT=R(16,28);if(IJARS.length<(BRW?3:2))dropJar()}
+  for(let i=IJARS.length-1;i>=0;i--){const j=IJARS[i];j.jar.position.y=.9+Math.sin(T*2.4+j.x)*.12;j.jar.rotation.y+=dt*1.2;j.ring.scale.setScalar(1+Math.sin(T*3)*.08);let who=null;
+    if(!S.dead&&Math.hypot(P.x-j.x,P.z-j.z)<1.2&&S.jars<S.cap)who=P;if(!who&&BRW)for(const o of CRE)if(o.k==='rival'&&!o.dead&&o.jars<3&&Math.hypot(o.x-j.x,o.z-j.z)<1.2){who=o;break}
+    if(who){if(who===P){S.jars++;renderJars();renderUp();toast('A jar of ink','')}else who.jars++;inkBurst(j.x,1,j.z,12);scene.remove(j.g);IJARS.splice(i,1)}}}
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*(ARR+1),z=ARENA.z+Math.cos(a)*(ARR+1);pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
 function renderUp(){advSync()}
 // ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
