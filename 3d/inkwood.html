@@ -1462,7 +1462,7 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
  hz:0,hazard(){if(this.round<11||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);const n=Math.min(4,1+((this.round-10)/4|0));if(!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
   for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-(this.round-10)*.03),1,null,{x,z},()=>rootBurst(x,z,r))}},
  tick(dt){if(this.over)return;this.hazard();const LV=CRE.filter(e=>!e.dead);
-  for(const e of LV){const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR-1){e.x=ARENA.x+dx/l*(ARR-2.5);e.z=ARENA.z+dz/l*(ARR-2.5)}}
+  for(const e of LV){const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}
   if(this.round&&this.brk<=0&&this.left<=0&&LV.length&&LV.length<=3){if(!this.lone)this.lone=T;else if(T-this.lone>18){this.lone=T;for(const e of LV)if(!e.arcBoss){const a=R(0,6.283);if(creatureOK(P.x+Math.sin(a)*7,P.z+Math.cos(a)*7)){e.x=P.x+Math.sin(a)*7;e.z=P.z+Math.cos(a)*7;e.under=0;inkBurst(e.x,1,e.z,10)}}}}else this.lone=0;
   if(this.round%5===0&&this.brk<=0&&!this.boss&&this.bossSeen)for(const e of LV){inkBurst(e.x,1,e.z,12);hurtE(e,9999,{x:e.x,z:e.z})}
   const live=CRE.filter(e=>!e.dead).length;
@@ -1503,7 +1503,7 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
     const f=Math.max(0,e.hp/e.max);e.bar.position.set(e.x,H(e.x,e.z)+2.35+Math.max(0,e.y),e.z);e.barF.scale.x=Math.max(.001,f)*1.6;e.barF.position.x=-(1-f)*.8;e.tag.position.set(e.x,H(e.x,e.z)+2.85+Math.max(0,e.y),e.z);
     const hid=!seenBy(e,P.x,P.z)||T<e.slideT+.74;e.bar.visible=e.tag.visible=!hid;
     // the ink slide: sink, tunnel, pop back up
-    const sk=T-e.slideT;if(e.pud)e.pud.visible=false;if(sk<.74){const sink=sk<.18?sk/.18:sk<.56?1:Math.max(0,1-(sk-.56)/.18);const ee=sink*sink*(3-2*sink);e.y=-2.1*ee;rivalPud(e,ee,sk);if(sk>.16&&sk<.58)step(e,e.sdx,e.sdz,14,dt);if(Math.random()<dt*20)inkBurst(e.x,H(e.x,e.z)+.2,e.z,1);if(sk>.56&&!e.popped){e.popped=1;inkBurst(e.x,H(e.x,e.z)+.6,e.z,14)}e.v=0;return}
+    const sk=T-e.slideT;if(e.pud)e.pud.visible=false;if(sk<.74){const sink=sk<.18?sk/.18:sk<.56?1:Math.max(0,1-(sk-.56)/.18);const ee=sink*sink*(3-2*sink);e.y=-2.1*ee;rivalPud(e,ee,sk);if(sk>.16&&sk<.58){step(e,e.sdx,e.sdz,14,dt);const qx=e.x-ARENA.x,qz=e.z-ARENA.z,ql=Math.hypot(qx,qz);if(ql>ARR-1.5){e.x=ARENA.x+qx/ql*(ARR-1.5);e.z=ARENA.z+qz/ql*(ARR-1.5)}}if(Math.random()<dt*20)inkBurst(e.x,H(e.x,e.z)+.2,e.z,1);if(sk>.56&&!e.popped){e.popped=1;inkBurst(e.x,H(e.x,e.z)+.6,e.z,14)}e.v=0;return}
     // soak ink: walk into a puddle to fill jars, then spend them like you do
     if(e.jars>0)BRW.spend(e);
     const tg=BRW.target(e);
@@ -1525,8 +1525,9 @@ KINDS.rival={n:'Rival',hp:3,r:.5,sp:6.4,ink:2,grp:[1,1],
       if(sees&&e.PW.yellow>0&&T>e.cds.yellow&&d<11&&!e.zap){e.cds.yellow=T+pow().SPCD.yellow[e.PW.yellow-1]+R(.5,2);e.zap={t:T+.35,tg,dm:1}}}
     if(e.zap){e.sash.scale.setScalar(1.3+Math.sin(T*50)*.2);if(T>=e.zap.t){const z0=e.zap;e.zap=null;e.sash.scale.setScalar(1);if(!(z0.tg!==P&&z0.tg.dead)&&!(z0.tg===P&&S.dead)){const tx=z0.tg.x,tz=z0.tg.z;if(Math.hypot(tx-e.x,tz-e.z)<12){zapLine(e.x,e.z,tx,tz);if(z0.tg===P)hurt({x:e.x,z:e.z,rname:e.name},z0.dm);else hurtE(z0.tg,z0.dm,{x:e.x,z:e.z,rname:e.name})}}}}
     // the slide: dodge darts coming in
-    if(T>e.slideCd){for(const d of DARTS){if(Math.hypot(d.x-e.x,d.z-e.z)<3.2&&(d.vx*(e.x-d.x)+d.vz*(e.z-d.z))>0&&Math.random()<.5){const l=Math.hypot(d.vx,d.vz)||1,s2=Math.random()<.5?-1:1;e.sdx=-d.vz/l*s2;e.sdz=d.vx/l*s2;e.slideT=T;e.slideCd=T+3.5;e.popped=0;inkBurst(e.x,H(e.x,e.z)+.4,e.z,10);return}}}
-    if(mx||mz)step(e,mx,mz,sp,dt);else e.v=0;const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1);e.str*=-1}
+    if(T>e.slideCd){for(const d of DARTS){if(Math.hypot(d.x-e.x,d.z-e.z)<3.2&&(d.vx*(e.x-d.x)+d.vz*(e.z-d.z))>0&&Math.random()<.5){const l=Math.hypot(d.vx,d.vz)||1;let s2=Math.random()<.5?-1:1;{const ix=ARENA.x-e.x,iz=ARENA.z-e.z;if(Math.hypot(ix,iz)>ARR-12&&(-d.vz*s2*ix+d.vx*s2*iz)<0)s2=-s2}e.sdx=-d.vz/l*s2;e.sdz=d.vx/l*s2;e.slideT=T;e.slideCd=T+3.5;e.popped=0;inkBurst(e.x,H(e.x,e.z)+.4,e.z,10);return}}}
+    {const ex=e.x-ARENA.x,ez=e.z-ARENA.z,el=Math.hypot(ex,ez);if(el>ARR-7&&(mx||mz)){const w=Math.min(1.5,(el-(ARR-7))/3);mx-=ex/el*w;mz-=ez/el*w;const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;if(T>(e.strT||0)&&el>ARR-3){e.str*=-1;e.strT=T+1.5}}}
+    if(mx||mz)step(e,mx,mz,sp,dt);else e.v=0;const ox=e.x-ARENA.x,oz=e.z-ARENA.z,l=Math.hypot(ox,oz);if(l>ARR-1){e.x=ARENA.x+ox/l*(ARR-1);e.z=ARENA.z+oz/l*(ARR-1)}
     if(!tg&&(mx||mz))face(e,Math.atan2(mx,mz),dt,8);e.y=Math.abs(Math.sin(T*9+e.ph))*.12*Math.min(1,e.v/3);if(e.hb)e.hb.rotation.z=Math.sin(T*9+e.ph)*.06*Math.min(1,e.v/3)}};
 // a sliding rival shows as the same churning ink puddle you do
 function rivalPud(e,ee,sk){if(!e.pud){e.pud=new THREE.Mesh(new THREE.CircleGeometry(1,56),inkMat);e.pud.rotation.x=-Math.PI/2;scene.add(e.pud);const p=e.pud.geometry.attributes.position;e.pa=[];for(let i=0;i<p.count;i++)e.pa.push(Math.atan2(p.getY(i),p.getX(i)),Math.hypot(p.getX(i),p.getY(i)))}
