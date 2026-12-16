@@ -1299,7 +1299,7 @@ function beastMesh(k){const g=new THREE.Group(),p={},I=inkMat,rim=(m,s=1.1)=>{co
     for(const sd of[-1,1])add(new THREE.Mesh(new THREE.ConeGeometry(.05,.3,4),I),sd*.14,-.25,.15,body).rotation.x=Math.PI}
   return{g,p}}
 function setBeastUI(){document.querySelectorAll('#beasts [data-b]').forEach(b=>{b.classList.toggle('lock',b.dataset.b==='steed'&&save.q_steed!==3);b.classList.toggle('on',b.dataset.b===MT.k);b.setAttribute('aria-pressed',String(b.dataset.b===MT.k))})}
-function summon(k){if(!started||busy||S.dead)return;if(ARC&&ARC.pvp)return;if(ARC&&k!=='steed'){toast('Not here','only the steed runs in the arcade');return}if(k==='steed'&&save.q_steed!==3&&!Q.filling){toast('No steed yet','Ode at the woodcutter’s camp has one, if you can help him');return}if(MT.k===k){dismount();return}if(MT.k){if(!dismount(true))return}
+function summon(k){if(!started||busy||S.dead)return;if(ARC)return;if(false){toast('Not here','only the steed runs in the arcade');return}if(k==='steed'&&save.q_steed!==3&&!Q.filling){toast('No steed yet','Ode at the woodcutter’s camp has one, if you can help him');return}if(MT.k===k){dismount();return}if(MT.k){if(!dismount(true))return}
   if(k==='dolphin'){let best=null,bd=7;for(let a=0;a<6.28;a+=.15)for(let r=0;r<=7;r+=.5){const x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(r<bd&&(mireE(x,z)<.85||streamD(x,z)<1.2)){bd=r;best=[x,z]}}
     if(!best){toast('No water here','the dolphin needs the Inkmire or the stream');return}P.x=best[0];P.z=best[1]}
   if(k==='steed'&&inWater(P.x,P.z))return toast('Too wet','call the steed on dry ground');
@@ -1330,7 +1330,7 @@ function mountTick(dt,moving,spd){if(!MT.k)return;const k=MT.k,p=MT.p,g=MT.g;MT.
     if(JP.landed2){JP.landed2=0;ringFx(P.x,P.z,2.2);for(let i=0;i<10;i++){const m=add(new THREE.Mesh(dotG,paperMat),P.x,WATERY+.2,P.z);m.scale.setScalar(.09);const a=R(0,6.28),sp2=R(1,3);let vy=R(3,5);FX.push(dt2=>{vy-=14*dt2;m.position.x+=Math.cos(a)*sp2*dt2;m.position.z+=Math.sin(a)*sp2*dt2;m.position.y+=vy*dt2;if(m.position.y<WATERY){scene.remove(m);return true}})}}}
   g.position.set(P.x,(mountGround()??P.gy)+(k==='dolphin'?JP.y*.85:JP.y),P.z);g.rotation.y=hero.rotation.y;if(k==='dolphin')g.rotation.x=-JP.vy*.03;if(k==='steed')horseTick(p,g,dt,moving,spd)}
 {const ICON={steed:'M6 21L8.5 12C8.5 7.5 11.5 4 16 4L19.5 2.5L18.5 6C20.5 7.5 21 10.5 19 12.5L15.5 11.5L13.5 14.5L14.5 21Z',dolphin:'M2.5 14C6 8 13 6.5 18.5 8.5L20.5 5L21 9.5C22.3 10.6 22.3 12 21 13C17 15.5 11 16.5 7 15.3L3.5 18.5L4 15Z',eagle:'M1.5 9.5C5.5 8.5 9 10 12 12.3C15 10 18.5 8.5 22.5 9.5C19.5 10.8 16.5 12.8 14.3 14.5L13.3 18.5H10.7L9.7 14.5C7.5 12.8 4.5 10.8 1.5 9.5Z'};
- $('beasts').innerHTML=Object.keys(ICON).filter(k=>!ARC||(k==='steed'&&!ARC.pvp)).map(k=>`<button data-b="${k}" aria-label="${BEAST[k].n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></button>`).join('');
+ $('beasts').innerHTML=Object.keys(ICON).filter(k=>!ARC).map(k=>`<button data-b="${k}" aria-label="${BEAST[k].n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg></button>`).join('');
  $('beasts').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(b){e.preventDefault();e.stopPropagation();summon(b.dataset.b)}});
  addEventListener('keydown',e=>{const k={'4':'steed','5':'dolphin','6':'eagle'}[e.key];if(k)summon(k)})}
 // ================= QUEST: Heartwood for a Faded Steed (Ode, the woodcutter) =================
