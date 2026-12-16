@@ -1454,16 +1454,16 @@ campHorse();questLine();setBeastUI();
 // ================= ARCADE: endless rounds in the prairie ring, a boss every fifth =================
 // each round has its own creature: the headliner fills most of the wave, with a few earlier faces mixed in. Every 5th round is a giant.
 const ARCR=['drip','thornling','inkmite','moth','sporecap','spitter','bogleaper','quillhog','mole','lasher','sapslug','thistle','stalker','splotch','barkback','rollbale'];
-function arcHead(n){const i=n-1-Math.floor(n/5);return i<ARCR.length?[ARCR[i]]:[ARCR[(i*7)%ARCR.length],ARCR[(i*7+5)%ARCR.length]]}
-function arcSeen(n){const i=n-1-Math.floor(n/5);return ARCR.slice(0,Math.min(ARCR.length,i))}
+function arcHead(n){const i=n-1,L=ARCR.length;if(i<L)return[ARCR[i]];const c=i<L*2?2:3;return Array.from({length:c},(_,j)=>ARCR[(i*7+j*5)%L]).filter((k,j,a)=>a.indexOf(k)===j)}
+function arcSeen(n){const i=n-1;return ARCR.slice(0,Math.min(ARCR.length,i))}
 const ARCK=ARCR,ARCB=['bogleaper','splotch','thornling','rollbale','sporecap','quillhog','spitter','lasher','barkback','moth','stalker'],BIGN={splotch:'The Great Splotch',rollbale:'The Great Rollbale',spitter:'The Great Spitter',bogleaper:'The Great Bogleaper',thornling:'The Great Thornling',sporecap:'The Great Sporecap',quillhog:'The Great Quillhog',lasher:'The Great Lasher',barkback:'The Great Barkback',moth:'The Great Moth',stalker:'The Great Stalker'};
 function arcBest(){try{return(JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{}).inkwood|0}catch(_){return 0}}
 function arcSaveBest(v){try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(v>(o.inkwood|0)){o.inkwood=v;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o));return true}}catch(_){}return false}
 if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:null,over:false,best:arcBest(),
  hud(){$('arc').innerHTML=`<b>Round ${this.round||1}</b><span>${this.score.toLocaleString()}</span><i>best ${Math.max(this.best,this.score).toLocaleString()}</i>`},
- start(n){this.round=n;this.bossSeen=0;this.lone=0;const b=n%5===0;this.left=b?0:5+n*3;this.cap=Math.min(18,5+n);this.next=T+1;this.hp=1+n*.16;this.spd=1+Math.min(.5,n*.03);this.trick=T+8;
+ start(n){this.round=n;this.bossSeen=0;this.lone=0;const b=false;this.left=b?0:5+n*3;this.cap=Math.min(18,5+n);this.next=T+1;this.hp=1+n*.16;this.spd=1+Math.min(.5,n*.03);this.trick=T+8;
   if(b){const k=ARCB[((n/5)-1)%ARCB.length],cyc=Math.floor((n/5-1)/ARCB.length);const a=Math.atan2(P.x-ARENA.x,P.z-ARENA.z)+Math.PI,x=ARENA.x+Math.sin(a)*14,z=ARENA.z+Math.cos(a)*14;const e=spawn(k,x,z);e.arcBoss=1;e.aggroT=T+999;e.cd=T+2;const big=k==='moth'?3.4:k==='barkback'?2.2:2.8;e.big=big;e.g.scale.multiplyScalar(big);e.r*=big*.8;e.sp*=.8;e.hp=Math.round(KINDS[k].hp*(k==='barkback'||k==='stalker'?7:12)*(1+n*.08)*(1+cyc*.5));e.max=e.hp;e.bigName=BIGN[k];this.bossSeen=1;if(k==='stalker')e.st='hunt';this.boss=e;inkBurst(x,1,z,40);ringFx(x,z,6,.8);
-    showBanner('Round '+n,BIGN[k]+' appears');S.shake=.8}else {const hd=arcHead(n);this.head=hd;showBanner('Round '+n,hd.map(k=>KINDS[k].n).join(' & ')+' · '+(hd.length>1?'together now':TIPS[hd[0]]||''))}this.hud()},
+    showBanner('Round '+n,BIGN[k]+' appears');S.shake=.8}else {const hd=arcHead(n);this.head=hd;showBanner('Round '+n,hd.map(k=>KINDS[k].n).join(' & ')+' · '+(hd.length>2?'all at once':hd.length>1?'together now':TIPS[hd[0]]||''))}this.hud()},
  kill(e){if(e.arcBoss){this.score+=1500*(1+Math.floor(this.round/5-1)/2);this.boss=null}else this.score+=Math.round(KINDS[e.k].hp*12*(1+this.round*.3));this.hud()},
  hz:0,hazard(){if(this.round<11||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);const n=Math.min(4,1+((this.round-10)/4|0));if(!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
   for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-(this.round-10)*.03),1,null,{x,z},()=>rootBurst(x,z,r))}},
@@ -1473,12 +1473,12 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
   if(this.round%5===0&&this.brk<=0&&!this.boss&&this.bossSeen)for(const e of LV){inkBurst(e.x,1,e.z,12);hurtE(e,9999,{x:e.x,z:e.z})}
   const live=CRE.filter(e=>!e.dead).length;
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0){this.start(this.round+1)}return}
-  if(this.round%5===0){if(T>this.trick&&live<4){this.trick=T+9;for(let i=0;i<2;i++)this.spawnOne('thornling')}if(!this.boss&&live===0){this.done()}return}
+  if(false){if(T>this.trick&&live<4){this.trick=T+9;for(let i=0;i<2;i++)this.spawnOne('thornling')}if(!this.boss&&live===0){this.done()}return}
   if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.25,.8-this.round*.03);const seen=arcSeen(this.round),hd=this.head||arcHead(this.round),k=seen.length&&Math.random()<.25?seen[(Math.random()*seen.length)|0]:hd[(Math.random()*hd.length)|0];this.spawnOne(k);this.left--}
   if(this.left<=0&&live===0)this.done()},
  spawnOne(k){for(let t=0;t<12;t++){const a=R(0,6.283),r=R(16,21),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(Math.hypot(x-P.x,z-P.z)<8||!creatureOK(x,z))continue;
    const n=k==='moth'?4:k==='thornling'||k==='inkmite'?3:k==='drip'?2:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
- done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · the boss is down':''));heal(this.round%5===0?2:0);this.hud()},
+ done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · a heart mended':''));heal(this.round%5===0?2:0);this.hud()},
  end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;const pe=$('arcover').querySelector('p');pe.innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`;
   // the world board: send the run, then show the top ten
   if(window.QS&&QS.enabled){const sc=this.score,rd=this.round,esc=v=>String(v).replace(/[<&]/g,'');pe.insertAdjacentHTML('beforeend','<div class="lb"><b>World board</b><i class="lbw" style="display:block;text-align:center;opacity:.6">sending your score…</i></div>');const box=pe.querySelector('.lb');(async()=>{try{const me=await QSNet.init();const ok=await QS.submitRun('inkwood',sc,rd,0);const B=await QS.runBoard('inkwood',sc,10),rid=typeof ok==='number'?ok:null;
