@@ -193,7 +193,7 @@ inst(bladeG,bladeMat,BL);inst(cropGeo('wheat'),cropMat('1.6','0.6'),WH);inst(cro
 
 // ---- arcade springs: step into a land's pigment and fight rounds until you're blotted out ----
 const SPR=[{id:'inkwood',n:'Arcade',href:'/3d/inkwood?arcade=1',x:-14,z:20,c:'#e8b21a'},{id:'brawl',n:'Arena',href:'/3d/inkwood?arcade=1&pvp=1',x:14,z:20,c:'#d93a2b'}];
-{let best={};try{best=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{}}catch(_){}
+{let best={};try{best=JSON.parse(localStorage.getItem('qs3d-arcade-best2')||'{}')||{}}catch(_){}
  for(const sp of SPR){add(hatchOut(new THREE.CylinderGeometry(3,3.3,.5,36),1.03,stoneM),sp.x,.25,sp.z);add(hatchOut(new THREE.TorusGeometry(2.6,.3,8,36),1.05,stoneM),sp.x,.55,sp.z).rotation.x=Math.PI/2;
   const col=new THREE.Color(sp.c);sp.m=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uC:{value:col}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`uniform float uT;uniform vec3 uC;varying vec2 vUv;void main(){vec2 q=vUv*2.-1.;float r=length(q);float w=step(abs(fract(r*3.-uT*.45)-.5),.06);gl_FragColor=vec4(mix(uC,vec3(1.,.97,.85),w*.55+(1.-r)*.25),1.);}`});
