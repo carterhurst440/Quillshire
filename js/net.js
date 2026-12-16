@@ -90,10 +90,10 @@
   }
 
   // ---- a brawl room: presence for who's in it, broadcast for everything that happens ----
-  function room(code, h) {
+  function room(code, h, kind = 'brawl') {
     let ch = null; const r = { code, players: new Map(), host: null, ready: false };
     r.joined = init().then(m => new Promise((ok, fail) => {
-      ch = m.client.channel('brawl:' + code, { config: { presence: { key: m.id }, broadcast: { self: false } } });
+      ch = m.client.channel(kind + ':' + code, { config: { presence: { key: m.id }, broadcast: { self: false } } });
       ch.on('presence', { event: 'sync' }, () => {
         const st = ch.presenceState(); r.players.clear();
         for (const [id, metas] of Object.entries(st)) { const meta = metas[0] || {}; r.players.set(id, { id, name: meta.name || 'Wanderer', col: meta.col || colOf(id), t: meta.t || 0, me: id === m.id }); }
@@ -101,7 +101,7 @@
         r.host = [...r.players.values()].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))[0]?.id || null;
         h.presence && h.presence(r);
       });
-      for (const ev of ['start', 's', 'shot', 'cast', 'dmg', 'ko', 'end', 'pick']) ch.on('broadcast', { event: ev }, ({ payload }) => h[ev] && h[ev](payload));
+      for (const ev of new Set(['start', 's', 'shot', 'cast', 'dmg', 'ko', 'end', 'pick', ...Object.keys(h).filter(k => k !== 'presence')])) ch.on('broadcast', { event: ev }, ({ payload }) => h[ev] && h[ev](payload));
       ch.subscribe(async s => { if (s === 'SUBSCRIBED') { await ch.track({ name: m.name || 'Wanderer', col: m.col, t: Date.now() }); r.ready = true; ok(r); } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') fail(new Error(s)); });
     }));
     r.send = (event, payload) => { if (ch && r.ready) ch.send({ type: 'broadcast', event, payload }); };

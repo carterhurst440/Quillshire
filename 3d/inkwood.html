@@ -798,6 +798,7 @@ addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 function showBanner(t,s){const b=$('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
 const FROM=new URLSearchParams(location.search).get('from');
 // ?arcade=1: a fresh run in the prairie ring; nothing is read from or written to the story save
+var COOP=null;const COOPQ=/[?&]arcade=1/.test(location.search)&&!/pvp=1/.test(location.search)?new URLSearchParams(location.search).get('coop'):null;
 const ARC=new URLSearchParams(location.search).get('arcade')==='1'?{pvp:new URLSearchParams(location.search).get('pvp')==='1'}:null;
 const SAVE='qs3d-inkwood';let save={};try{save=ARC?{q_steed:3,beat_press:1,took_goldensort:1,oakjar:1}:JSON.parse(localStorage.getItem(SAVE)||'{}')||{}}catch(_){}
 const store=()=>{if(ARC)return;try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(_){}};
@@ -883,7 +884,7 @@ const kb={x:0,z:0};
 function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;S.lastBy=from&&from.rname;if(MT.k==='eagle'&&MT.alt-H(P.x,P.z)>2)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
-function die(){if(BRW){BRW.pdie();return}if(ARC){S.dead=true;joy=null;stick.style.display='none';ARC.end();return}if(MT.k){scene.remove(MT.g);if(MT.p&&MT.p.world)scene.remove(MT.p.world);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
+function die(){if(BRW){BRW.pdie();return}if(ARC&&COOP&&COOP.started){COOP.down();return}if(ARC){S.dead=true;joy=null;stick.style.display='none';ARC.end();return}if(MT.k){scene.remove(MT.g);if(MT.p&&MT.p.world)scene.remove(MT.p.world);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
   setTimeout(()=>{for(const e of CRE)scene.remove(e.g,e.sh);CRE.length=0;for(const p of PROJ)scene.remove(p.m);PROJ.length=0;const g=Math.abs(P.x-CGX)<Math.abs(P.x-AGX)?CGX:AGX;P.x=g;P.z=59;P.fx=0;P.fz=-1;S.hp=S.max;S.dead=false;S.inv=2;renderHearts();snap=true;$('fade').classList.remove('on');setTimeout(()=>$('fade').classList.remove('slow'),900)},1300)}
 // ---------- effects ----------
 const dotG=new THREE.SphereGeometry(1,6,4);
@@ -893,11 +894,11 @@ function ringFx(x,z,r,dur=.45,col=INK){const m=add(new THREE.Mesh(new THREE.Ring
   FX.push(()=>{const f=(T-t0)/dur;m.scale.setScalar(.2+f*r);m.material.opacity=1-f;if(f>=1){scene.remove(m);m.geometry.dispose();return true}})}
 // a warning on the ground that fills, then strikes
 const TELE=[];const teleG=new THREE.CircleGeometry(1,40);
-function tele(x,z,r,dur,dmg,eff,from,onHit){const y=H(x,z)+.1,g=add(new THREE.Group(),x,y,z);g.rotation.x=-Math.PI/2;const edge=add(new THREE.Mesh(new THREE.RingGeometry(.94,1,40),new THREE.MeshBasicMaterial({color:0xb3261e,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false})),0,0,0,g);edge.scale.setScalar(r);
+function tele(x,z,r,dur,dmg,eff,from,onHit){if(COOP&&COOP.started){if(!COOP.host&&!COOP.netIn)return;if(COOP.host&&NETR)NETR.send('tl',{x:+x.toFixed(2),z:+z.toFixed(2),r:+r.toFixed(2),dur:+dur.toFixed(2),dmg,eff:eff||''})}const y=H(x,z)+.1,g=add(new THREE.Group(),x,y,z);g.rotation.x=-Math.PI/2;const edge=add(new THREE.Mesh(new THREE.RingGeometry(.94,1,40),new THREE.MeshBasicMaterial({color:0xb3261e,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false})),0,0,0,g);edge.scale.setScalar(r);
   const fill=add(new THREE.Mesh(teleG,polyMat),0,0,.01,g);fill.renderOrder=2;TELE.push({g,fill,x,z,r,t0:T,dur,dmg,eff,from:from||{x,z},onHit})}
 // projectiles thrown by creatures
 const PROJ=[];
-function shoot(x,y,z,a,sp,o){const m=o.mesh||add(new THREE.Mesh(dotG,inkMat));m.position.set(x,y,z);scene.add(m);if(!o.mesh)m.scale.setScalar(o.r||.18);m.rotation.y=a;PROJ.push(Object.assign({m,x,y,z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:o.vy||0,life:o.life||1.6,dmg:1,r:.35},o))}
+function shoot(x,y,z,a,sp,o){if(COOP&&COOP.started){if(!COOP.host&&!COOP.netIn)return;if(COOP.host&&NETR)NETR.send('pj',{x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3),sp:+sp.toFixed(2),vy:o.vy||0,grav:o.grav||0,r:o.r||.18,life:o.life||1.6,dmg:o.dmg||1,sap:o.sap?1:0})}const m=o.mesh||add(new THREE.Mesh(dotG,inkMat));m.position.set(x,y,z);scene.add(m);if(!o.mesh)m.scale.setScalar(o.r||.18);m.rotation.y=a;PROJ.push(Object.assign({m,x,y,z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:o.vy||0,life:o.life||1.6,dmg:1,r:.35},o))}
 // ink left by fallen creatures: stand in it to soak it up (it dries fast)
 const POOLS=[];const poolG=new THREE.CircleGeometry(1,26);
 const pudMat=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.92,depthWrite:false});
@@ -1057,7 +1058,7 @@ function creatureOK(x,z){return x>X0+3&&x<X1-3&&z>Z0+3&&z<BZ-1&&streamD(x,z)>1.8
 function spawn(k,x,z){const D0=KINDS[k],g=add(new THREE.Group(),x,H(x,z),z),b=add(new THREE.Group(),0,0,0,g);const e={k,d:D0,g,b,x,z,y:0,hp:D0.hp,r:D0.r,sp:D0.sp,st:D0.k==='stalker'?'still':'idle',t:0,cd:T+R(.5,1.5),ph:R(0,6.28),v:0,ux:0,uz:0,aP:0,dP:99,wa:R(0,6.28),wt:0};
   if(k==='stalker')e.st='still';D0.build(e);g.rotation.y=R(0,6.28);g.scale.setScalar(D0.scale||(k==='barkback'?1:1.2));
   // a paper rim round every ink part, so creatures read against the dark trunks
-  const rims=[];b.traverse(o=>{if(o.isMesh&&o.material===inkMat){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)rims.push(o)}});for(const o of rims){const r=new THREE.Mesh(o.geometry,rimMat);r.scale.setScalar(1.14);o.add(r)}e.mats=[];colorize(b,CPAL[k]||{},e.mats);const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);e.sh=sh;CRE.push(e);return e}
+  const rims=[];b.traverse(o=>{if(o.isMesh&&o.material===inkMat){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)rims.push(o)}});for(const o of rims){const r=new THREE.Mesh(o.geometry,rimMat);r.scale.setScalar(1.14);o.add(r)}e.mats=[];colorize(b,CPAL[k]||{},e.mats);const sh=new THREE.Mesh(shG,shadowMat);sh.renderOrder=1;scene.add(sh);e.sh=sh;if(COOP&&COOP.host&&k!=='remote')e.cid=COOP.nid++;CRE.push(e);return e}
 function face(e,a,dt,k=8){let r=a-e.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.g.rotation.y+=r*Math.min(1,dt*k)}
 function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx=e.x+dx*sp*dt,nz=e.z+dz*sp*dt;
   if(!fly){const L=CG.get(cgk(nx,nz));if(L)for(const c of L){const ox=nx-c.x,oz=nz-c.z,d=Math.hypot(ox,oz),m=e.r*.7+c.r;if(d<m&&d>1e-4){nx=c.x+ox/d*m;nz=c.z+oz/d*m;e.bumped=1}}}
@@ -1065,9 +1066,9 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead||e.under)return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead||e.under)return;if(e.ghost){e.pend=(e.pend||0)+d;if(NETR&&T>(e.sendT||0)){e.sendT=T+.1;NETR.send('cd',{id:e.cid,d:+e.pend.toFixed(2)});e.pend=0}e.hitT=T;e.aggroT=T+6;inkBurst(e.x,1+e.y,e.z,4);return}if(COOP&&e.k==='remote')return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.d.die)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
+function killE(e){e.dead=true;if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.ghost&&COOP)COOP.ghosts.delete(e.cid);if(COOP&&COOP.host&&e.cid&&NETR)NETR.send('ck',{id:e.cid});if(e.d.die&&!e.ghost)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC&&!e.ghost)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
@@ -1079,12 +1080,12 @@ function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   const D0=KINDS[k],n=D0.grp[0]+((Math.random()*(D0.grp[1]-D0.grp[0]+1))|0);for(let i=0;i<n;i++){const sx2=x+R(-1.5,1.5)*(i?1:0),sz2=z+R(-1.5,1.5)*(i?1:0);if(creatureOK(sx2,sz2))spawn(k,sx2,sz2)}}
 
 function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
-  for(const e of [...CRE]){const dx=P.x-e.x,dz=P.z-e.z;e.dP=Math.hypot(dx,dz);e.ux=dx/(e.dP||1);e.uz=dz/(e.dP||1);e.aP=Math.atan2(dx,dz);
-    e.aggro=!S.dead&&!safe&&(e.dP<(e.d.fly?16:13)||T<(e.aggroT||0)&&e.dP<26);e.bumped=0;e.d.tick(e,T<(e.frz||0)?dt*.15:dt);if(e.dead)continue;
+  for(const e of [...CRE]){let tx=P.x,tz=P.z;if(COOP&&COOP.host&&COOP.started&&e.k!=='remote'){let bd=S.dead?1e9:Math.hypot(P.x-e.x,P.z-e.z);for(const o of REM.values())if(!o.dead){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<bd){bd=d;tx=o.x;tz=o.z}}}const dx=tx-e.x,dz=tz-e.z;e.dP=Math.hypot(dx,dz);e.ux=dx/(e.dP||1);e.uz=dz/(e.dP||1);e.aP=Math.atan2(dx,dz);
+    e.aggro=!S.dead&&!safe&&(e.dP<(e.d.fly?16:13)||T<(e.aggroT||0)&&e.dP<26);e.bumped=0;e.d.tick(e,T<(e.frz||0)?dt*.15:dt);if(e.dead)continue;if(e.ghost){const k=Math.min(1,dt*10);e.ix+=(e.tx-e.ix)*k;e.iz+=(e.tz-e.iz)*k;e.x=e.ix;e.z=e.iz}
     if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);!["rival","remote"].includes(e.k)&&toast(e.d.n,TIPS[e.k])}
     const gy=e.d.fly?H(e.x,e.z):H(e.x,e.z);e.g.position.set(e.x,gy+e.y,e.z);placeShadow(e.sh,e.x,e.z,e.r*1.6,e.r*2);
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
-    if((e.d.touch||e.k==='rollbale'&&e.st==='charge')&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,(e.d.knock||e.k==='rollbale')&&e.st==='charge'?'knock':'')}
+    if((e.d.touch||e.k==='rollbale'&&e.st==='charge')&&e.k!=='remote'&&Math.hypot(P.x-e.x,P.z-e.z)<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,(e.d.knock||e.k==='rollbale')&&e.st==='charge'?'knock':'')}
   for(let i=TELE.length-1;i>=0;i--){const t=TELE[i],f=(T-t.t0)/t.dur;t.fill.scale.setScalar(Math.min(1,f)*t.r);if(f>=1){if(Math.hypot(P.x-t.x,P.z-t.z)<t.r+.2&&JP.y<.9)hurt(t.from,t.dmg,t.eff);if(t.onHit)t.onHit();ringFx(t.x,t.z,t.r,.3);scene.remove(t.g);TELE.splice(i,1)}}
   for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;if(p.spin)p.m.rotation.x+=p.spin*dt;
     let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3)}
@@ -1227,7 +1228,7 @@ function poolsTick(dt){if(typeof jarsTick==='function')jarsTick(dt);soaking=fals
   if(Math.random()<dt*.5)valeSave()}
 // ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
 const DARTS=[];const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);
-function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(BRW&&!seenBy(e,x,z))continue;if(d<bd&&!e.under&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
+function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){if(COOP&&e.k==='remote')continue;const d=Math.hypot(e.x-x,e.z-z);if(BRW&&!seenBy(e,x,z))continue;if(d<bd&&!e.under&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a)}return{a,tg}}
 const RET=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.RingGeometry(.86,1,12,1,k*Math.PI/2+.25,Math.PI/2-.5),rm);RET.add(a)}RET.rotation.x=-Math.PI/2;RET.visible=false;scene.add(RET)}
 function roll(){if(!ARC||!started||S.dead||busy||dlg||MT.k||T<(S.rollCd||0))return;let dx=P.mx||0,dz=P.mz||0;if(Math.hypot(dx,dz)<.15){dx=P.fx;dz=P.fz}const l=Math.hypot(dx,dz)||1;S.slide={dx:dx/l,dz:dz/l};P.fx=dx/l;P.fz=dz/l;S.inv=Math.max(S.inv||0,.75);S.rollCd=T+ROLLCD;S.rollT=T;inkBurst(P.x,.4+P.gy,P.z,10)}
@@ -1256,7 +1257,7 @@ function wadeTick(dt,moving,wet){if(wet&&!wasWet){for(let k=0;k<12;k++)wDrop(P.x
   else{f.vy-=14*dt;f.m.position.x+=f.vx*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;if(f.m.position.y<f.fl){scene.remove(f.m);WFX.splice(i,1)}}}}
 const FLICKINK=.05,flickCost=b=>b<=0?.05:b===1?.14:.2,ROCKINK=.3;function inkLeft(){return S.jars*1.6+S.ink}
 function payInk(c){if(S.ink>=c){S.ink-=c}else if(S.jars>0){S.jars--;S.ink+=1.6-c}else return false;renderJars();return true}
-function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;const jr=$('jars');jr.classList.remove('dry');void jr.offsetWidth;jr.classList.add('dry');inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);const TGS=lk?[lk,...CRE.filter(e=>e!==lk&&!e.dead&&!e.under&&Math.hypot(e.x-P.x,e.z-P.z)<13&&(!BRW||seenBy(e,P.x,P.z))).sort((p,q)=>Math.hypot(p.x-P.x,p.z-P.z)-Math.hypot(q.x-P.x,q.z-P.z))]:[];for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.14,a=a0+off,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,pv:.5,lock:TGS.length?TGS[n>1&&TGS.length>1?[0,1,2,0][i]%TGS.length:0]:lk,off:TGS.length>1?0:off,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
+function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;const jr=$('jars');jr.classList.remove('dry');void jr.offsetWidth;jr.classList.add('dry');inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);const TGS=lk?[lk,...CRE.filter(e=>e!==lk&&!e.dead&&!e.under&&Math.hypot(e.x-P.x,e.z-P.z)<13&&(!BRW||seenBy(e,P.x,P.z))).sort((p,q)=>Math.hypot(p.x-P.x,p.z-P.z)-Math.hypot(q.x-P.x,q.z-P.z))]:[];for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.14,a=a0+off,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,pv:.5,lock:TGS.length?TGS[n>1&&TGS.length>1?[0,1,2,0][i]%TGS.length:0]:lk,off:TGS.length>1?0:off,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online||COOP&&COOP.started)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
 const PETS=[],THORNS=[];let lastThorn={x:0,z:0};const purpM=new THREE.MeshBasicMaterial({color:0x7b3fb0}),greenM=new THREE.MeshBasicMaterial({color:0x2f8a3a});
 function mixTick(dt){const want=PW.purple?(PW.purple>=3?2:1):0;
   while(PETS.length<want){const g=add(new THREE.Group(),P.x,0,P.z),b=add(new THREE.Mesh(V_DRIPG,purpM),0,0,0,g);b.scale.setScalar(.3);add(new THREE.Mesh(V_DRIPG,outMat),0,0,0,g).scale.setScalar(.33);const f=add(new THREE.Group(),0,.45,.25,g);eyes(f,0,0,.1,.075);PETS.push({g,cd:0,ph:R(0,6),x:P.x,z:P.z})}
@@ -1273,9 +1274,9 @@ const PRISMC=[0xd93a2b,0xe2741c,0xe0ac12,0x2f8a3a,0x2846c8,0x7b3fb0];
 function shards(x,z,dmg){for(let k=0;k<6;k++){const a=k/6*6.283+R(-.2,.2),m=add(new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:PRISMC[k]})),x,1.2,z);m.scale.set(1,1,2.2);const tg=nearestFoe(x+Math.sin(a)*3,z+Math.cos(a)*3,10);DARTS.push({m,x,z,vx:Math.sin(a)*15,vz:Math.cos(a)*15,life:1.1,d:dmg,pv:.5,tg,home:!!tg,y0:1.2})}}
 function rocket(a,tg,d){const mt=PW.metal|0,m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);const body=add(new THREE.Mesh(new THREE.ConeGeometry(.22,.8,8),mt?METM[mt]:inkMat),0,0,0,m);body.rotation.x=Math.PI/2;if(mt)add(new THREE.Mesh(new THREE.ConeGeometry(.29,.92,8),new THREE.MeshBasicMaterial({color:0x141210,side:THREE.BackSide})),0,0,0,m).rotation.x=Math.PI/2;if(mt===3)m.userData.prism=body;if(mt)d*=1.5;add(new THREE.Mesh(new THREE.ConeGeometry(.3,.9,8),outMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*(PW.metal?24:19),vz:Math.cos(a)*(PW.metal?24:19),life:2,d,pv:1,tg,home:true,splash:PW.metal>=2?4:2.5,rk:1,mt:PW.metal|0,y0:1.1+P.gy+JP.y})}
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
-let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
+let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead&&!(COOP&&e.k==='remote'),gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
   damage:(e,d,c)=>hurtE(e,(BRW&&(e.k==='rival'||e.k==='remote'))?(c==='yellow'?(d>=1?1:.5):(d>=20?3:d>=4.5?2:d>=1?1:.5)):d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
-function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1];if(BRW&&BRW.online)NET.cast(c,L)}
+function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1];if(BRW&&BRW.online||COOP&&COOP.started)NET.cast(c,L)}
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
 let flickHeld=false;
 function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flickHeld||keys.j);
@@ -1286,7 +1287,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
   {const tg=started&&!S.dead?nearestFoe(P.x,P.z,15):null;if(tg){RET.visible=true;RET.position.set(tg.x,H(tg.x,tg.z)+.08,tg.z);RET.scale.setScalar(tg.r*(tg.big?1:1.6)+.5);RET.rotation.z+=dt*2}else RET.visible=false}
   for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{let dx=d.lock.x-d.x,dz=d.lock.z-d.z;if(d.off){const l=Math.hypot(dx,dz)||1,w=d.off/.14*Math.min(.55,d.lock.r*.7+.15);dx+=dz/l*w;dz-=dx/l*w}const want=Math.atan2(dx,dz);let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){d.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*20-d.vx)*k;d.vz+=(dz/l*20-d.vz)*k}}
     if(d.m.userData.prism)d.m.userData.prism.material.color.setHSL((T*1.5+i*.1)%1,.8,.6);d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.position.y=Math.max(H(d.x,d.z)+1.05,d.y0||0);d.m.rotation.y=Math.atan2(d.vx,d.vz);
-    let hit=null;for(const e of CRE)if(!e.under&&Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
+    let hit=null;for(const e of CRE)if(!e.under&&!(COOP&&e.k==='remote')&&Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
     let wood=!!(BRW&&coverAt(d.x,d.z,d.m.position.y));
     if(hit||wood||d.life<=0){const pvp=o=>BRW&&d.pv&&(o.k==='rival'||o.k==='remote');if(hit)hurtE(hit,pvp(hit)?d.pv:d.d,{x:d.x-d.vx*.05,z:d.z-d.vz*.05});if(d.splash){if(d.rk){ringFx(d.x,d.z,d.splash,.45);inkBurst(d.x,1,d.z,22);S.shake=Math.max(S.shake||0,.3)}if(d.mt>=2){ringFx(d.x,d.z,d.splash,.55,d.mt===3?0x7b3fb0:0xc8961e);S.shake=Math.max(S.shake||0,.45)}if(d.mt===3)shards(d.x,d.z,d.d*.4);for(const o of[...CRE])if(o!==hit&&Math.hypot(o.x-d.x,o.z-d.z)<d.splash+o.r*.5)hurtE(o,pvp(o)?(d.mt>=2?1:.5):d.d*(d.mt>=2?.9:.6),{x:d.x,z:d.z});ringFx(d.x,d.z,d.splash*1.3)}inkBurst(d.x,H(d.x,d.z)+1,d.z,hit?5:3);scene.remove(d.m);DARTS.splice(i,1)}}
   if(POW)POW.update(dt);mixTick(dt);
@@ -1455,7 +1456,7 @@ function arcBest(){try{return(JSON.parse(localStorage.getItem('qs3d-arcade-best2
 function arcSaveBest(v){try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best2')||'{}')||{};if(v>(o.inkwood|0)){o.inkwood=v;localStorage.setItem('qs3d-arcade-best2',JSON.stringify(o));return true}}catch(_){}return false}
 if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:null,over:false,best:arcBest(),
  hud(){$('arc').innerHTML=`<b>Round ${this.round||1}</b><span>${this.score.toLocaleString()}</span><i>best ${Math.max(this.best,this.score).toLocaleString()}</i>`},
- start(n){this.round=n;this.bossSeen=0;this.lone=0;const b=false;this.left=b?0:5+n*3;this.cap=Math.min(18,5+n);this.next=T+1;this.hp=1+n*.16;this.spd=1+Math.min(.5,n*.03);this.trick=T+8;
+ start(n){this.round=n;this.bossSeen=0;this.lone=0;const b=false;const mu=COOP?COOP.mult:1;this.left=b?0:Math.round((5+n*3)*mu);this.cap=Math.min(26,Math.round((5+n)*mu));if(COOP)COOP.roundStart(n);this.next=T+1;this.hp=1+n*.16;this.spd=1+Math.min(.5,n*.03);this.trick=T+8;
   if(b){const k=ARCB[((n/5)-1)%ARCB.length],cyc=Math.floor((n/5-1)/ARCB.length);const a=Math.atan2(P.x-ARENA.x,P.z-ARENA.z)+Math.PI,x=ARENA.x+Math.sin(a)*14,z=ARENA.z+Math.cos(a)*14;const e=spawn(k,x,z);e.arcBoss=1;e.aggroT=T+999;e.cd=T+2;const big=k==='moth'?3.4:k==='barkback'?2.2:2.8;e.big=big;e.g.scale.multiplyScalar(big);e.r*=big*.8;e.sp*=.8;e.hp=Math.round(KINDS[k].hp*(k==='barkback'||k==='stalker'?7:12)*(1+n*.08)*(1+cyc*.5));e.max=e.hp;e.bigName=BIGN[k];this.bossSeen=1;if(k==='stalker')e.st='hunt';this.boss=e;inkBurst(x,1,z,40);ringFx(x,z,6,.8);
     showBanner('Round '+n,BIGN[k]+' appears');S.shake=.8}else {const hd=arcHead(n);this.head=hd;showBanner('Round '+n,hd.map(k=>KINDS[k].n).join(' & ')+' · '+(hd.length>2?'all at once':hd.length>1?'together now':TIPS[hd[0]]||''))}this.hud()},
  kill(e){if(e.arcBoss){this.score+=1500*(1+Math.floor(this.round/5-1)/2);this.boss=null}else this.score+=Math.round(KINDS[e.k].hp*12*(1+this.round*.3));this.hud()},
@@ -1473,10 +1474,10 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
  spawnOne(k){for(let t=0;t<12;t++){const a=R(0,6.283),r=R(16,21),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(Math.hypot(x-P.x,z-P.z)<8||!creatureOK(x,z))continue;
    const n=k==='moth'?4:k==='thornling'||k==='inkmite'?3:k==='drip'?2:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
  done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · a heart mended':''));heal(this.round%5===0?2:0);this.hud()},
- end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;const pe=$('arcover').querySelector('p');pe.innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`;
+ end(){this.over=true;if(COOP&&COOP.host&&NETR)NETR.send('end',{s:this.score,r:this.round});const AID=COOP?'coop':'inkwood';const nb=COOP?false:arcSaveBest(this.score);$('arcover').hidden=false;const pe=$('arcover').querySelector('p');pe.innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`;
   // the world board: send the run, then show the top ten
-  if(window.QS&&QS.enabled){const sc=this.score,rd=this.round,esc=v=>String(v).replace(/[<&]/g,'');pe.insertAdjacentHTML('beforeend','<div class="lb"><b>World board</b><i class="lbw" style="display:block;text-align:center;opacity:.6">sending your score…</i></div>');const box=pe.querySelector('.lb');(async()=>{try{const me=await QSNet.init();const ok=await QS.submitRun('inkwood',sc,rd,0);const B=await QS.runBoard('inkwood',sc,10),rid=typeof ok==='number'?ok:null;
-   const n=Math.max(B.total,B.place),cur=r=>rid!=null?r.id===rid:(me&&r.user_id===me.id&&r.score===sc);let h='<b>World board</b>'+`<div style="text-align:center;margin:2px 0 6px;font-style:italic">this run ranks <span style="font-weight:700;font-style:normal">#${B.place}</span> of ${n} ${n===1?'run':'runs'}</div>`+'<ol>'+B.top.map(r=>`<li${cur(r)?' class="me"':''} style="${me&&r.user_id===me.id&&!cur(r)?'opacity:.75':''}"><span>${esc(r.display_name)}${cur(r)?' ← now':''}</span><i>${(+r.score).toLocaleString()}</i></li>`).join('')+'</ol>';
+  if(window.QS&&QS.enabled){const sc=this.score,rd=this.round,esc=v=>String(v).replace(/[<&]/g,'');pe.insertAdjacentHTML('beforeend','<div class="lb"><b>'+(COOP?'Co-op board':'World board')+'</b><i class="lbw" style="display:block;text-align:center;opacity:.6">sending your score…</i></div>');const box=pe.querySelector('.lb');(async()=>{try{const me=await QSNet.init();const ok=COOP&&!COOP.host?1:await QS.submitRun(AID,sc,rd,0);const B=await QS.runBoard(AID,sc,10),rid=typeof ok==='number'?ok:null;
+   const n=Math.max(B.total,B.place),cur=r=>rid!=null?r.id===rid:(me&&r.user_id===me.id&&r.score===sc);let h='<b>'+(COOP?'Co-op board':'World board')+'</b>'+(COOP?'<div style="text-align:center;font-style:italic;opacity:.75">'+esc(COOP.team())+'</div>':'')+`<div style="text-align:center;margin:2px 0 6px;font-style:italic">this run ranks <span style="font-weight:700;font-style:normal">#${B.place}</span> of ${n} ${n===1?'run':'runs'}</div>`+'<ol>'+B.top.map(r=>`<li${cur(r)?' class="me"':''} style="${me&&r.user_id===me.id&&!cur(r)?'opacity:.75':''}"><span>${esc(r.display_name)}${cur(r)?' ← now':''}</span><i>${(+r.score).toLocaleString()}</i></li>`).join('')+'</ol>';
    if(!B.top.some(cur))h+=`<div style="display:flex;justify-content:space-between;font-weight:700;padding-left:4px">… #${B.place} ${esc(me&&me.name||'You')} ← now<i>${sc.toLocaleString()}</i></div>`;
    if(!ok)h+='<div style="text-align:center;opacity:.6;font-style:italic">this run could not be saved</div>';box.innerHTML=h}catch(e){box.innerHTML='<b>World board</b><i style="display:block;text-align:center;opacity:.6">offline: board not reached</i>'}})()}}});
 const rootG=new THREE.ConeGeometry(.22,1,5);rootG.translate(0,.5,0);
@@ -1656,7 +1657,7 @@ const NET={
   state(){if(!NETR)return;NETR.send('s',{id:QSNet.me.id,x:+P.x.toFixed(2),z:+P.z.toFixed(2),fx:+P.fx.toFixed(2),fz:+P.fz.toFixed(2),jy:+(P.gy+JP.y-H(P.x,P.z)).toFixed(2),hp:S.hp,mx:S.max,dd:S.dead?1:0,sl:S.rollT&&T-S.rollT<.7?1:0,rv:T<(S.reveal||0)?1:0,j:S.jars,mv:Math.hypot(P.mx||0,P.mz||0)>.1?1:0})},
   on:{
     s(p){const e=remoteFor(p.id);if(!e)return;e.tx=p.x;e.tz=p.z;e.fx=p.fx;e.fz=p.fz;e.jy=p.jy;e.hp=Math.max(.01,p.hp);e.max=p.mx;e.sl=!!p.sl;e.rv=!!p.rv;e.mv=!!p.mv;e.jars=p.j|0;
-      if(p.dd&&!e.dead){e.dead=true;inkPool(e.x,e.z,Math.min(3.2,2+(e.jars|0)*.8));inkBurst(e.x,H(e.x,e.z)+1,e.z,24)}else if(!p.dd&&e.dead){e.dead=false;e.x=e.tx;e.z=e.tz}},
+      if(p.dd&&!e.dead){e.dead=true;if(!COOP)inkPool(e.x,e.z,Math.min(3.2,2+(e.jars|0)*.8));inkBurst(e.x,H(e.x,e.z)+1,e.z,24)}else if(!p.dd&&e.dead){e.dead=false;e.x=e.tx;e.z=e.tz}},
     shot(p){const e=REM.get(p.id);if(!e)return;const lk=p.l===QSNet.me.id?P:REM.get(p.l)||null;for(const a of p.a){rdart(e,a,26,.75,lk);const d=RP[RP.length-1];d.vis=true;d.x=p.x;d.z=p.z}},
     cast(p){const e=REM.get(p.id);const x=p.tx,z=p.tz;if(p.c==='red'){if(p.L===1){inkBurst(x,H(x,z)+1,z,14);ringFx(x,z,1.4,.4)}else{tele(x,z,p.L===3?3.6:1.4,.8,0,null,{x,z});setTimeout(()=>{for(let k=0;k<14;k++)inkBurst(x+R(-1.5,1.5),.5,z+R(-1.5,1.5),2)},800)}}
       else if(p.c==='yellow'){zapLine(p.x,p.z,x,z)}else if(p.c==='blue'&&e){ringFx(e.x,e.z,2,.5);inkBurst(e.x,H(e.x,e.z)+1,e.z,10)}},
@@ -1698,6 +1699,69 @@ if(BRW){BRW.ready=false;const C={mode:'ko',ko:10,min:3,bots:3};const prm=new URL
   if(b.hasAttribute('data-go')){if(NETR){NETR.leave();NETR=null;history.replaceState(null,'','/3d/inkwood?arcade=1&pvp=1')}RIV.length=C.bots;BRW.score={You:0};for(const I of RIV)BRW.score[I.name]=0;BRW.mode=C.mode;BRW.goal=C.mode==='ko'?C.ko:Infinity;BRW.t=C.mode==='time'?C.min*60:Infinity;BRW.el=0;BRW.ready=true;el.hidden=true;BRW.hud();
    showBanner('Ink Brawl',C.mode==='ko'?'first to '+C.ko+' KOs':C.min+' minutes · most KOs wins');setTimeout(()=>toast('Same rules for everyone','soak ink, buy upgrades, slide'),1800)}})}
 
+// ================= CO-OP ARCADE (?arcade=1&coop=CODE): friends fight the same waves together =================
+// The host's game runs the waves and the creatures; everyone else sees copies that follow the host's positions.
+// Hits on a copy go to the host; the host's creatures' attacks (rings, shots) are played on every screen and each
+// player takes their own damage. Blotted out: you go down where you fell; stand over a friend's blot to draw them
+// back, and everyone who's down comes back when a new round begins. The run ends when the whole party is down.
+if(ARC&&!BRW&&COOPQ){ARC.brk=1e9;
+ const gen=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=L[(Math.random()*L.length)|0];return s};
+ const code=(COOPQ==='new'||COOPQ==='1'?gen():COOPQ).toUpperCase().replace(/[^A-Z]/g,'').slice(0,6)||gen();
+ history.replaceState(null,'','/3d/inkwood?arcade=1&coop='+code+location.hash);
+ const esc=s=>String(s).replace(/[<&>"]/g,'');const el=$('bset');el.hidden=false;let netErr='';
+ const downM=new Map();let myBlot=null,revT=0,revOf=null,lastCs=0,sendT=0;
+ const blot=(x,z)=>{const g=add(new THREE.Group(),x,H(x,z)+.06,z);const d=add(new THREE.Mesh(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.85,depthWrite:false})),0,0,0,g);d.rotation.x=-Math.PI/2;
+   const rg=add(new THREE.Mesh(new THREE.RingGeometry(1.2,1.42,40,1,0,.001),new THREE.MeshBasicMaterial({color:0xf2c14e,side:THREE.DoubleSide})),0,.03,0,g);rg.rotation.x=-Math.PI/2;g.rg=rg;return g};
+ const setRing=(g,f)=>{g.rg.geometry.dispose();g.rg.geometry=new THREE.RingGeometry(1.2,1.42,40,1,0,Math.max(.001,f*6.283))};
+ COOP={code,host:false,started:false,ghosts:new Map(),nid:1,mult:1,netIn:0,
+  team(){return NETR?[...NETR.players.values()].sort((a,b)=>a.t-b.t).map(p=>p.name).join(' + '):''},
+  draw(){if(this.started)return;const host=NETR&&NETR.isHost(),pl=NETR?[...NETR.players.values()].sort((a,b)=>a.t-b.t):[],hn=NETR&&NETR.host&&NETR.players.get(NETR.host)?NETR.players.get(NETR.host).name:'';
+   el.querySelector('.bwrap').innerHTML=`<h1>Arcade · Co-op</h1><p class="sub">fight the waves together · up to 4</p>
+    <div class="row"><b>Room</b><div class="inv"><span class="code">${code}</span><button data-cinv>Invite friends</button><small>friends who open the link join this run</small></div></div>
+    <div class="row"><b>In the room</b><div class="plist">${pl.length?pl.map(p=>`<span class="pl${p.me?' you':''}" style="--c:${p.col}">${esc(p.name)}${p.id===NETR.host?' <i>host</i>':''}</span>`).join(''):'<i>joining…</i>'}</div></div>
+    <p class="note">Waves grow with the party. If you're blotted out, a friend can stand on your blot to draw you back.</p>
+    ${netErr?`<p class="note">${netErr}</p>`:''}${host?`<button class="go" data-cgo ${pl.length<2?'disabled':''}>${pl.length<2?'Waiting for a friend…':'Start the run'}</button>`:`<p class="note">${NETR?'Waiting for '+(esc(hn)||'the host')+' to start…':'Connecting…'}</p>`}
+    <a class="alt" href="/3d/inkwood?arcade=1" style="display:block;text-align:center">Play solo instead</a>`+`<a class="back" href="/3d/lobby">← back to the lobby</a>`},
+  begin(p){if(this.started)return;this.started=true;this.host=NETR.isHost();this.hostId=NETR.host;this.mult=1+.6*(p.ids.length-1);el.hidden=true;
+   const i=Math.max(0,p.ids.indexOf(QSNet.me.id)),a=i/p.ids.length*6.283;P.x=ARENA.x+Math.sin(a)*4;P.z=ARENA.z+Math.cos(a)*4;snap=true;
+   for(const id of p.ids)if(id!==QSNet.me.id)remoteFor(id);
+   if(this.host){ARC.brk=3.5;for(const e of [...CRE])if(e.k!=='remote'){scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1)}}
+   showBanner('Co-op',p.names.join(' + '));ARC.hud()},
+  roundStart(n){if(this.host&&NETR)NETR.send('rd',{n,hd:ARC.head||[]});this.reviveSelf()},
+  down(){S.dead=true;joy=null;stick.style.display='none';hero.visible=false;myBlot=blot(P.x,P.z);toast('Blotted out','a friend can stand on your blot to draw you back')},
+  reviveSelf(hp){if(!S.dead)return;S.dead=false;S.hp=hp||Math.max(1,Math.ceil(S.max/2));S.inv=2;hero.visible=true;renderHearts();if(myBlot){scene.remove(myBlot);myBlot=null}inkBurst(P.x,H(P.x,P.z)+1,P.z,18);ringFx(P.x,P.z,2,.5)},
+  tick(dt){if(!this.started||!NETR)return;
+   // my state for the others
+   sendT-=dt;if(sendT<=0){sendT=.08;NET.state()}
+   // the host shares the creatures, the round and the score
+   if(this.host&&T-lastCs>.1){lastCs=T;NETR.send('cs',{r:ARC.round,s:ARC.score,L:CRE.filter(e=>!e.dead&&e.cid).map(e=>[e.cid,e.k,+e.x.toFixed(2),+e.z.toFixed(2),+Math.max(0,e.hp).toFixed(1),+(e.max||e.hp).toFixed(1),e.big||0,e.under?1:0])})}
+   // the downed: show a blot where each friend fell; stand on it to draw them back
+   for(const [id,e] of REM){if(e.dead&&!downM.has(id))downM.set(id,blot(e.x,e.z));if(!e.dead&&downM.has(id)){scene.remove(downM.get(id));downM.delete(id)}}
+   let near=null;if(!S.dead)for(const [id,g] of downM)if(Math.hypot(P.x-g.position.x,P.z-g.position.z)<1.8){near=id;break}
+   if(near){if(revOf!==near){revOf=near;revT=0}revT+=dt;setRing(downM.get(near),revT/2.5);if(revT>=2.5){NETR.send('rv',{to:near,by:QSNet.me.name});revT=0;revOf=null;toast('Drawn back','your friend is up')}}else if(revOf){const g=downM.get(revOf);if(g)setRing(g,0);revOf=null;revT=0}
+   if(myBlot)myBlot.rotation.y+=dt*.3;
+   // the host ends the run when the whole party is down
+   if(this.host&&!ARC.over&&S.dead&&[...REM.values()].every(e=>e.dead))ARC.end()},
+  ghostFor(c){let e=this.ghosts.get(c[0]);if(e)return e;e=spawn(c[1],c[2],c[3]);e.ghost=1;e.cid=c[0];e.aggroT=T+999;e.ix=e.x;e.iz=e.z;if(c[6]){e.big=c[6];e.g.scale.multiplyScalar(c[6]);e.r*=c[6]*.8}this.ghosts.set(c[0],e);return e},
+  on:{
+   go(p){COOP.begin(p)},
+   cs(p){if(COOP.host)return;ARC.round=p.r;ARC.score=p.s;ARC.hud();const seen=new Set();for(const c of p.L){const e=COOP.ghostFor(c);seen.add(c[0]);e.tx=c[2];e.tz=c[3];e.hp=c[4];e.max=c[5];e.under=c[7]}
+     for(const [id,e] of COOP.ghosts)if(!seen.has(id)){e.dead=true;scene.remove(e.g,e.sh);const i=CRE.indexOf(e);if(i>=0)CRE.splice(i,1);COOP.ghosts.delete(id)}},
+   ck(p){const e=COOP.ghosts.get(p.id);if(e&&!e.dead){e.x=e.tx;e.z=e.tz;killE(e)}},
+   cd(p){if(!COOP.host)return;const e=CRE.find(q=>q.cid===p.id&&!q.dead);if(e)hurtE(e,p.d,{x:e.x,z:e.z})},
+   tl(p){if(COOP.host)return;COOP.netIn=1;try{tele(p.x,p.z,p.r,p.dur,p.dmg,p.eff||null,{x:p.x,z:p.z})}finally{COOP.netIn=0}},
+   pj(p){if(COOP.host)return;COOP.netIn=1;try{shoot(p.x,p.y,p.z,p.a,p.sp,{vy:p.vy,grav:p.grav,r:p.r,life:p.life,dmg:p.dmg,sap:p.sap?1:0})}finally{COOP.netIn=0}},
+   rd(p){if(COOP.host)return;ARC.round=p.n;ARC.head=p.hd;showBanner('Round '+p.n,(p.hd||[]).map(k=>KINDS[k]&&KINDS[k].n).filter(Boolean).join(' & '));if(p.n>1&&(p.n-1)%5===0)heal(2);COOP.reviveSelf();ARC.hud()},
+   rv(p){if(p.to===QSNet.me.id){COOP.reviveSelf();toast('Drawn back',(p.by||'a friend')+' pulled you out of the ink')}},
+   end(p){if(COOP.host||ARC.over)return;ARC.score=p.s;ARC.round=p.r;ARC.end()}}};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-cinv')){const url=location.origin+'/3d/inkwood?arcade=1&coop='+code;(navigator.share?navigator.share({title:'Quillshire Arcade',text:'Fight the waves with me · co-op room '+code,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}).catch(()=>{b.textContent=url}));return}
+  if(b.hasAttribute('data-cgo')&&NETR&&NETR.isHost()){const pl=[...NETR.players.values()].sort((a,b)=>a.t-b.t).slice(0,4);const p={ids:pl.map(q=>q.id),names:pl.map(q=>q.name)};NETR.send('go',p);COOP.begin(p)}});
+ COOP.draw();
+ (async()=>{try{await QSNet.askName();NETR=QSNet.room(code,Object.assign({presence:()=>{COOP.draw();
+     if(COOP.started){for(const id of [...REM.keys()])if(!NETR.players.has(id)){dropRemote(id);if(downM.has(id)){scene.remove(downM.get(id));downM.delete(id)}}
+       if(NETR.host!==COOP.hostId&&!ARC.over){toast('The host left','the run is over');ARC.end()}}}},NET.on,COOP.on),'coop');await NETR.joined;COOP.draw()}
+   catch(e){netErr='Could not reach the room. Check your connection.';COOP.draw()}})()}
 function ringMark(){const pts=[];for(let i=0;i<=160;i++){const a=i/160*6.283,x=ARENA.x+Math.sin(a)*(ARR+1),z=ARENA.z+Math.cos(a)*(ARR+1);pts.push(new THREE.Vector3(x,H(x,z)+.15,z))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x141210,dashSize:1.4,gapSize:1}));l.computeLineDistances();scene.add(l)}
 function renderUp(){advSync()}
 // ----- the classic upgrade web (from the Vale): spend full jars on your flick and colours -----
@@ -1774,7 +1838,7 @@ $('qups').addEventListener('pointerdown',e=>e.stopPropagation());$('qups').addEv
 // a tap anywhere off an upgrade closes the web (not only the X); the tap goes no further
 addEventListener('pointerdown',e=>{if(!webOpen||e.target.closest('#web')||e.target.closest('#adv'))return;e.stopPropagation();e.preventDefault();openWeb(false)},true);$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 
-function combatTick(dt){T+=dt;if(!started)return;if(BRW)BRW.tick(dt);else if(ARC)ARC.tick(dt);if(ARC&&Math.random()<dt*4)renderUp();questTick(dt);spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
+function combatTick(dt){T+=dt;if(!started)return;if(BRW)BRW.tick(dt);else if(ARC&&(!COOP||COOP.host))ARC.tick(dt);if(COOP)COOP.tick(dt);if(ARC&&Math.random()<dt*4)renderUp();questTick(dt);spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
   S.inv=Math.max(0,S.inv-dt);heroBody.visible=S.inv<=0||Math.sin(T*40)>-.3;S.shake=Math.max(0,S.shake-dt*1.6);
   if(Math.random()<dt*6)renderJars()}
