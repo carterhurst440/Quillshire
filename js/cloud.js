@@ -72,8 +72,8 @@
     async submitRun(arena, score, round, erased) {
       try {
         const c = await ready();
-        const { error } = await c.rpc('submit_run', { p_arena: arena, p_score: Math.round(score), p_round: round ?? null, p_erased: erased ?? null });
-        if (error) throw error; return true;
+        const { data, error } = await c.rpc('submit_run', { p_arena: arena, p_score: Math.round(score), p_round: round ?? null, p_erased: erased ?? null });
+        if (error) throw error; return data || true;
       } catch (e) { console.warn('[cloud] score not sent', e); return false; }
     },
     async leaderboard(arena, limit = 10) {
@@ -82,15 +82,16 @@
       if (arena) q = q.eq('arena', arena);
       const { data, error } = await q; if (error) throw error; return data || [];
     },
-    // where a score would sit on the board, and the player's own best row
-    async standing(arena, score) {
+    // the board of runs: every game ranked, top first, and where a score sits among them
+    async runBoard(arena, score, limit = 10) {
       const c = await ready();
-      const [above, all, mine] = await Promise.all([
-        c.from('arcade_leaderboard').select('user_id', { count: 'exact', head: true }).eq('arena', arena).gt('best', Math.round(score)),
-        c.from('arcade_leaderboard').select('user_id', { count: 'exact', head: true }).eq('arena', arena),
-        c.from('arcade_leaderboard').select('display_name, best, place').eq('arena', arena).eq('user_id', user.id).maybeSingle()
+      const [top, above, all] = await Promise.all([
+        c.from('arcade_run_board').select('id, user_id, display_name, score, round, place').eq('arena', arena).order('score', { ascending: false }).order('created_at').limit(limit),
+        c.from('arcade_run_board').select('id', { count: 'exact', head: true }).eq('arena', arena).gt('score', Math.round(score)),
+        c.from('arcade_run_board').select('id', { count: 'exact', head: true }).eq('arena', arena)
       ]);
-      return { place: (above.count || 0) + 1, total: all.count || 0, mine: mine.data || null };
+      if (top.error) throw top.error;
+      return { top: top.data || [], place: (above.count || 0) + 1, total: all.count || 0 };
     },
     /* ---- profile ---- */
     async setName(name) {
