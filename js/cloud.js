@@ -82,6 +82,12 @@
       if (arena) q = q.eq('arena', arena);
       const { data, error } = await q; if (error) throw error; return data || [];
     },
+    // one player's top run in an arena (0 if none)
+    async myBest(arena, uid) {
+      const c = await ready();
+      const { data } = await c.from('arcade_run_board').select('score').eq('arena', arena).eq('user_id', uid || user.id).order('score', { ascending: false }).limit(1);
+      return data && data[0] ? +data[0].score : 0;
+    },
     // the board of runs: every game ranked, top first, and where a score sits among them
     async runBoard(arena, score, limit = 10) {
       const c = await ready();
