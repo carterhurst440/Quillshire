@@ -108,7 +108,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #web .nm{font-family:'IM Fell English SC',serif;font-size:14px;fill:#141210}#web .sd{font-style:italic;font-size:11.5px;fill:#141210;opacity:.8}#web .pts{font-family:'IM Fell English SC',serif;font-size:17px;letter-spacing:.06em;fill:#141210}
 #web .nd.av .ring{animation:ringp 1.5s ease-in-out infinite alternate;transform-origin:center}@keyframes ringp{to{stroke-width:4.5}}
 #web .wx,#web .buy{cursor:pointer}
-#adv{min-height:0;height:24px;padding:0 9px;margin-left:4px;border:1.6px solid var(--ink);border-radius:12px;background:var(--ink);color:#f2c14e;font:700 12px/1 'IM Fell English SC',serif;letter-spacing:.14em;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
+#adv{min-height:0;width:32px;height:32px;padding:0;display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px;border:1.6px solid var(--ink);border-radius:50%;background:var(--ink);color:#f2c14e;font:700 12px/1 'IM Fell English SC',serif;letter-spacing:.14em;pointer-events:auto;cursor:pointer;animation:advp 1.8s ease-in-out infinite}
 #adv[hidden]{display:none}@keyframes advp{50%{box-shadow:0 0 10px 2px rgba(242,193,78,.65)}}
 #web .ctr{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:.12em;fill:#f3eee2;stroke:none}#web .ctr2{font-style:italic;font-size:10px;fill:#f3eee2;stroke:none}#web .bt{font-family:'IM Fell English SC',serif;font-size:15px;fill:#f3eee2;stroke:none}
 #web .nd.next .ring{filter:drop-shadow(0 0 4px currentColor)}#jars svg{width:22px;height:22px}
@@ -162,7 +162,7 @@ body.arcsolo #arc{pointer-events:auto;cursor:pointer}
 <div id="place"><b>Inkwood</b><i>the old trail</i></div>
 <canvas id="mini" hidden width="236" height="236" aria-label="Map of Inkwood. Tap to open the big map."></canvas>
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
-<div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><span id="qups"></span><div id="dryhint" hidden>out of ink: stand over ink puddles to soak up more</div><div id="quest" hidden></div></div>
+<div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="All upgrades" title="All upgrades"><svg viewBox="-12 -12 24 24" width="18" height="18"><path d="M-7-4H7M-7 0H7M-7 4H7" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><span id="qups"></span><div id="dryhint" hidden>out of ink: stand over ink puddles to soak up more</div><div id="quest" hidden></div></div>
 <div id="toast"></div>
 <div id="arc" hidden></div><div id="hsb" hidden><div class="hsw"><button class="hsx" aria-label="Close">×</button><h2>High scores</h2><p class="hss"></p><div class="hst"></div></div></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg><div id="wlist"></div></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
