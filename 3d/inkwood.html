@@ -1280,7 +1280,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,P.gy+.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
   // lock-on reticle under whoever your flick will chase
   {const tg=started&&!S.dead?nearestFoe(P.x,P.z,15):null;if(tg){RET.visible=true;RET.position.set(tg.x,H(tg.x,tg.z)+.08,tg.z);RET.scale.setScalar(tg.r*(tg.big?1:1.6)+.5);RET.rotation.z+=dt*2}else RET.visible=false}
-  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{const dx=d.lock.x-d.x,dz=d.lock.z-d.z,want=Math.atan2(dx,dz)+(d.off||0)*Math.min(1,Math.hypot(dx,dz)/5)*2.2;let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){d.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*20-d.vx)*k;d.vz+=(dz/l*20-d.vz)*k}}
+  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{let dx=d.lock.x-d.x,dz=d.lock.z-d.z;if(d.off){const l=Math.hypot(dx,dz)||1,w=d.off/.14*Math.min(.55,d.lock.r*.7+.15);dx+=dz/l*w;dz-=dx/l*w}const want=Math.atan2(dx,dz);let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){d.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*20-d.vx)*k;d.vz+=(dz/l*20-d.vz)*k}}
     d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.position.y=Math.max(H(d.x,d.z)+1.05,d.y0||0);d.m.rotation.y=Math.atan2(d.vx,d.vz);
     let hit=null;for(const e of CRE)if(!e.under&&Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
     let wood=!!(BRW&&coverAt(d.x,d.z,d.m.position.y));
@@ -1819,7 +1819,7 @@ function openBoard(on){boardOpen=on;$('hsb').hidden=!on;if(!on)return;const st=$
 if(ARCA&&!PVPA)document.body.classList.add('arcsolo');
 $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)return;e.stopPropagation();e.preventDefault();openBoard(true)});
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
-if(location.hash==='#test')window.__t={ARC,PW,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={ARC,PW,DARTS,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 </body>
