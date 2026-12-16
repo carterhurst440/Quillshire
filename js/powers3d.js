@@ -14,7 +14,7 @@ function merge(list){const pos=[],nor=[];for(const [g0,m] of list){const g=(g0.i
 const M4=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
 // the host's world
 let T=0,enemies=[];const sync=()=>{T=H.T();enemies=H.enemies()};
-const inSight=e=>H.alive(e),damage=(e,d)=>H.damage(e,d,c),gY=H.gY||(()=>0),collide=H.collide||(()=>{});
+const inSight=e=>H.alive(e),damage=(e,d,c)=>H.damage(e,d,c),gY=H.gY||(()=>0),collide=H.collide||(()=>{});
 const shake=v=>H.shake&&H.shake(v),hitStop=v=>H.hitStop&&H.hitStop(v),toast=(a,b)=>H.toast&&H.toast(a,b),heal=n=>H.heal&&H.heal(n);
 // effects
 const FX=[];function fx(dur,upd,end){FX.push({t:0,dur,upd,end})}
