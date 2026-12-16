@@ -898,6 +898,10 @@ function tele(x,z,r,dur,dmg,eff,from,onHit){if(COOP&&COOP.started){if(!COOP.host
   const fill=add(new THREE.Mesh(teleG,polyMat),0,0,.01,g);fill.renderOrder=2;TELE.push({g,fill,x,z,r,t0:T,dur,dmg,eff,from:from||{x,z},onHit})}
 // projectiles thrown by creatures
 const PROJ=[];
+function landSplat(x,z){const sh=new THREE.Shape(),ph=R(0,6);for(let i=0;i<=24;i++){const a=i/24*6.283,k=(1+Math.sin(a*3+ph)*.18+Math.sin(a*7+ph*2)*.12)*(i%3?1:R(1,1.35));i?sh.lineTo(Math.cos(a)*k,Math.sin(a)*k):sh.moveTo(Math.cos(a)*k,Math.sin(a)*k)}
+  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.85,depthWrite:false})),x,H(x,z)+.07,z);m.renderOrder=2;
+  const dr=[];for(let k=0;k<6;k++){const a=R(0,6.28),d=R(1.1,1.9),dx=x+Math.cos(a)*d*.75,dz=z+Math.sin(a)*d*.75,q=add(new THREE.Mesh(new THREE.CircleGeometry(R(.05,.12),8),m.material),dx,H(dx,dz)+.07,dz);q.rotation.x=-Math.PI/2;q.renderOrder=2;dr.push(q)}
+  inkBurst(x,H(x,z)+.3,z,10);ringFx(x,z,1.1,.3);let t=0;FX.push(dt=>{t+=dt;const k=t<.08?t/.08:1;m.scale.setScalar(.75*k);m.material.opacity=.85*(t<1.4?1:Math.max(0,1-(t-1.4)/.8));if(t>2.2){scene.remove(m);for(const q of dr)scene.remove(q);return true}})}
 function shoot(x,y,z,a,sp,o){if(COOP&&COOP.started){if(!COOP.host&&!COOP.netIn)return;if(COOP.host&&NETR)NETR.send('pj',{x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3),sp:+sp.toFixed(2),vy:o.vy||0,grav:o.grav||0,r:o.r||.18,life:o.life||1.6,dmg:o.dmg||1,sap:o.sap?1:0})}const m=o.mesh||add(new THREE.Mesh(dotG,inkMat));m.position.set(x,y,z);scene.add(m);if(!o.mesh)m.scale.setScalar(o.r||.18);m.rotation.y=a;PROJ.push(Object.assign({m,x,y,z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:o.vy||0,life:o.life||1.6,dmg:1,r:.35},o))}
 // ink left by fallen creatures: stand in it to soak it up (it dries fast)
 const POOLS=[];const poolG=new THREE.CircleGeometry(1,26);
@@ -944,7 +948,7 @@ const KINDS={
  quillhog:{n:'Quillhog',hp:5,r:.6,sp:3.2,ink:.5,grp:[1,2],
   build(e){const bd=add(hatchOut(new THREE.SphereGeometry(.55,14,10),1.07),0,.5,0,e.b);bd.scale.set(1,.8,1.15);e.qs=add(new THREE.Group(),0,.5,0,e.b);for(let i=0;i<22;i++){const a=R(-1.4,1.4),b=R(-1.1,.9),q=add(new THREE.Mesh(new THREE.ConeGeometry(.04,.75,4),crInk),Math.sin(a)*.4,.35+Math.cos(a)*.1,b*.45,e.qs);q.rotation.set(-b*.9-.3,0,-a*.8)}
    add(new THREE.Mesh(new THREE.ConeGeometry(.15,.4,8),crInk),0,.42,.75,e.b).rotation.x=Math.PI/2;const f=add(new THREE.Group(),0,.62,.52,e.b);eyes(f,0,0,.17,.07);for(const sx of[-1,1])for(const sz of[-1,1])add(cyl(.06,.06,.25),sx*.3,.12,sz*.35,e.b)},
-  tick(e,dt){const d=e.dP;if(e.st==='curl'){e.qs.scale.setScalar(1+(T-e.t0)*.8);if(T>e.t){e.st='idle';e.cd=T+2.4;e.qs.scale.setScalar(1);for(let k=-2;k<=2;k++){const nm=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.6,4),inkMat));nm.geometry.rotateX(Math.PI/2);shoot(e.x,1,e.z,e.aP+k*.22,13,{mesh:nm,r:.3,life:1.1})}}}
+  tick(e,dt){const d=e.dP;if(e.st==='curl'){e.qs.scale.setScalar(1+(T-e.t0)*.8);if(T>e.t){e.st='idle';e.cd=T+2.8;e.qs.scale.setScalar(1);for(let k=-1;k<=1;k++){const nm=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.6,4),inkMat));nm.geometry.rotateX(Math.PI/2);shoot(e.x,1,e.z,e.aP+k*.26,13,{mesh:nm,r:.3,life:1.1})}}}
    else if(e.aggro){face(e,e.aP,dt);if(T>e.cd&&d<10){e.st='curl';e.t0=T;e.t=T+.55}else if(d>8)step(e,e.ux,e.uz,e.sp,dt);else if(d<4.5)step(e,-e.ux,-e.uz,e.sp*.9,dt);else step(e,-e.uz,e.ux,e.sp*.5,dt)}else wander(e,dt)}},
  barkback:{n:'Barkback',hp:16,r:1.05,sp:1.6,ink:1.4,grp:[1,1],touch:1,knock:1,
   build(e){const st=add(hatchOut(new THREE.CylinderGeometry(.82,.95,1.7,12),1.05),0,1.15,0,e.b);e.st0=st;for(let i=0;i<10;i++){const a=i*.628,l=add(box(.04,1.5,.04,crInk),Math.cos(a)*.9,1.1,Math.sin(a)*.9,e.b)}
@@ -1087,10 +1091,10 @@ function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
     if((e.d.touch||e.k==='rollbale'&&e.st==='charge')&&e.k!=='remote'&&Math.hypot(P.x-e.x,P.z-e.z)<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,(e.d.knock||e.k==='rollbale')&&e.st==='charge'?'knock':'')}
   for(let i=TELE.length-1;i>=0;i--){const t=TELE[i],f=(T-t.t0)/t.dur;t.fill.scale.setScalar(Math.min(1,f)*t.r);if(f>=1){if(Math.hypot(P.x-t.x,P.z-t.z)<t.r+.2&&JP.y<.9)hurt(t.from,t.dmg,t.eff);if(t.onHit)t.onHit();ringFx(t.x,t.z,t.r,.3);scene.remove(t.g);TELE.splice(i,1)}}
-  for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;if(p.spin)p.m.rotation.x+=p.spin*dt;
-    let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3)}
+  for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav&&!p.shd){p.shd=new THREE.Mesh(new THREE.CircleGeometry(.32,16),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.28,depthWrite:false}));p.shd.rotation.x=-Math.PI/2;p.shd.renderOrder=2;scene.add(p.shd)}if(p.shd){const hy=H(p.x,p.z);p.shd.position.set(p.x,hy+.06,p.z);const up=Math.max(0,p.y-hy);p.shd.scale.setScalar(.6+Math.min(1.2,up*.18));p.shd.material.opacity=.42-Math.min(.25,up*.03)}if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;if(p.spin)p.m.rotation.x+=p.spin*dt;
+    let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3);else landSplat(p.x,p.z)}
     if(!done&&Math.hypot(P.x-p.x,P.z-p.z)<p.r+.4&&(!p.grav||p.y<gy+1.6)&&JP.y<1){hurt(p,p.dmg||1,p.sap?'slow':'');done=true}
-    if(done){scene.remove(p.m);PROJ.splice(i,1)}}
+    if(done){scene.remove(p.m);if(p.shd)scene.remove(p.shd);PROJ.splice(i,1)}}
   for(let i=SAP.length-1;i>=0;i--){const q=SAP[i],f=(T-q.t0)/6;if(Math.hypot(P.x-q.x,P.z-q.z)<q.r&&JP.y<.2)S.slowT=Math.max(S.slowT,T+.25);q.m.material.opacity=.5*(f>.7?(1-f)/.3:1);if(f>=1){scene.remove(q.m);SAP.splice(i,1)}}}
 // ---------- thicket guardians: the wood's most powerful creatures, asleep on its relics ----------
 const GOT=new Set((VS&&VS.got)||[]);
