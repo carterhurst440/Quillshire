@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* story mode is not open yet: only a signed-in admin gets in; everyone else goes back to the lobby */try{if(sessionStorage.getItem('qs3d-admin')!=='1')location.replace('/3d/lobby')}catch(_){location.replace('/3d/lobby')}</script>
 <script>window.QADM=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return false}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
