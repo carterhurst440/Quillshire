@@ -904,6 +904,7 @@ const SAP=[];function sapPool(x,z,r=1){const m=add(new THREE.Mesh(poolG,new THRE
 const rimMat=new THREE.MeshBasicMaterial({color:PAPER,side:THREE.BackSide}),crInk=inkMat,eyeP=new THREE.SphereGeometry(1,10,8);
 function eyes(par,y,z,sep=.13,s=.1){for(const sd of[-1,1]){add(new THREE.Mesh(eyeP,paperMat),sd*sep,y,z,par).scale.setScalar(s);add(new THREE.Mesh(eyeP,inkMat),sd*sep,y,z+s*.65,par).scale.setScalar(s*.48)}}
 const cyl=(rt,rb,h,mat=crInk,seg=7)=>new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+const V_DRIPG=(()=>{const pts=[new THREE.Vector2(.001,0)];for(let i=1;i<=12;i++){const a=i/12*Math.PI*.75;pts.push(new THREE.Vector2(Math.sin(a),1-Math.cos(a)))}pts.push(new THREE.Vector2(.42,2.3),new THREE.Vector2(.17,2.72),new THREE.Vector2(.001,2.98));return new THREE.LatheGeometry(pts,18)})();
 const KINDS={
  thornling:{n:'Thornling',hp:3,r:.5,sp:4.6,ink:.35,grp:[2,4],touch:1,
   build(e){const roll=add(new THREE.Group(),0,.48,0,e.b);add(new THREE.Mesh(eyeP,crInk),0,0,0,roll).scale.setScalar(.42);for(let i=0;i<16;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.38,4),crInk),0,0,0,roll);const a=i*2.4,b=Math.acos(1-2*(i+.5)/16);c.position.set(Math.sin(b)*Math.cos(a)*.48,Math.cos(b)*.48,Math.sin(b)*Math.sin(a)*.48);c.lookAt(c.position.clone().multiplyScalar(3));c.rotateX(Math.PI/2)}
@@ -957,16 +958,65 @@ const KINDS={
   tick(e,dt){for(const [i,w] of e.w.entries())w.rotation.z=(i?1:-1)*Math.sin(T*28+e.ph)*.9;e.y=1.4+Math.sin(T*3+e.ph)*.4;
    if(e.st==='dive'){step(e,Math.sin(e.la),Math.cos(e.la),9,dt,1);e.y=.9;if(T>e.t){e.st='idle';e.cd=T+R(1.6,3.4)}}
    else if(e.aggro){const a=e.aP+Math.PI/2*(e.ph>3?1:-1),d=e.dP,want=3.4;step(e,Math.sin(a)+(d-want)*.25*e.ux,Math.cos(a)+(d-want)*.25*e.uz,e.sp,dt,1);if(T>e.cd&&d<6){e.st='dive';e.t=T+.6;e.la=e.aP}}else wander(e,dt,0,1)}},
- stalker:{n:'Twig Stalker',hp:6,r:.5,sp:6.2,ink:.6,grp:[1,1],touch:1,
-  build(e){const tr=add(new THREE.Group(),0,0,0,e.b);e.tr=tr;add(cyl(.05,.09,2.8),0,1.4,0,tr);const hd=add(new THREE.Group(),0,2.85,0,tr);add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.set(.13,.16,.2);e.eye=add(new THREE.Group(),0,.02,.12,hd);for(const sd of[-1,1])add(box(.07,.02,.02,paperMat),sd*.06,0,.02,e.eye);
-   e.limbs=[];for(const [y,sd,l] of[[2.3,-1,1.4],[2.3,1,1.4],[1.2,-1,1.6],[1.2,1,1.6],[.9,-1,1.5],[.9,1,1.5]]){const g=add(new THREE.Group(),0,y,0,tr);const s=add(cyl(.025,.035,l,inkMat,4),0,l/2,0,g);g.userData={sd,l,y};e.limbs.push(g)}},
-  tick(e,dt){const d=e.dP,open=e.st==='hunt'||e.st==='strike'?1:0;e.open=(e.open||0)+(open-(e.open||0))*Math.min(1,dt*6);
-   e.limbs.forEach((g,i)=>{const {sd,y}=g.userData,o=e.open;g.rotation.z=sd*(.35+(y>2?.4:1.2)*o)+(o>.5&&y<2?Math.sin(T*12+i)*.3:0);g.rotation.x=y>2?-o*(e.st==='strike'?1.6:.6):0});e.eye.visible=e.open>.4;e.tr.rotation.x=e.open*.5;e.tr.position.y=-e.open*.6;
-   if(e.st==='hunt'){if(d>15){e.st='still';return}if(d<1.9&&T>e.cd){e.st='strike';e.t=T+.3;e.cd=T+1.1}else step(e,e.ux,e.uz,e.sp,dt)}
-   else if(e.st==='strike'){if(T>e.t){e.st='hunt';if(d<2.3)hurt(e)}}
-   else{if(e.aggro&&d<5.5)e.st='hunt'}}}
-};
-const TIPS={thornling:'rolls at you in packs',lasher:'rooted; keep out of its reach',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
+ // ---- the Vale's cast, brought into the wood for the Arcade ----
+ drip:{n:'Drip',hp:2,r:.55,sp:4.4,ink:.3,grp:[2,3],touch:1,scale:1,
+  build(e){const m=add(new THREE.Mesh(V_DRIPG,crInk),0,0,0,e.b);m.scale.setScalar(.42);e.bd=m;const f=add(new THREE.Group(),0,.62,.36,e.b);eyes(f,0,0,.13,.1)},
+  tick(e,dt){const hp=Math.abs(Math.sin(T*6.5+e.ph));e.bd.position.y=hp*.22;const q=1-hp;e.bd.scale.set(.42*(1+q*.22),.42*(1-q*.22),.42*(1+q*.22));if(e.aggro)step(e,e.ux,e.uz,e.sp*(.45+hp*.9),dt);else wander(e,dt)}},
+ splotch:{n:'Splotch',hp:7,r:1.1,sp:2.2,ink:.9,grp:[1,1],touch:1,scale:1,
+  build(e){const bd=add(new THREE.Mesh(eyeP,crInk),0,.7,0,e.b);bd.scale.set(1.2,.75,1.2);e.bd=bd;e.blobs=[];for(let i=0;i<6;i++)e.blobs.push(add(new THREE.Mesh(eyeP,crInk),0,.2,0,e.b));for(const m of e.blobs)m.scale.setScalar(.3);const f=add(new THREE.Group(),0,1.15,.85,e.b);eyes(f,0,0,.28,.17)},
+  tick(e,dt){const w=Math.sin(T*3.5+e.ph);e.bd.scale.set(1.2+w*.08,.75-w*.06,1.2+w*.08);e.blobs.forEach((m,i)=>{const a=i*1.047+T*.8;m.position.set(Math.cos(a)*1.05,.18+Math.abs(Math.sin(T*3+i))*.15,Math.sin(a)*1.05)});if(e.aggro)step(e,e.ux,e.uz,e.sp,dt);else wander(e,dt)},
+  die(e){for(const s of[-1,1]){const d=spawn('drip',e.x+s*.9,e.z+R(-.4,.4));d.aggroT=T+999;if(ARC&&!BRW){d.hp*=ARC.hp||1;d.sp*=ARC.spd||1}}}},
+ inkmite:{n:'Inkmites',hp:1,r:.4,sp:7,ink:.2,grp:[3,3],touch:1,scale:1,
+  build(e){const sh=add(new THREE.Group(),0,.3,0,e.b);e.sh=sh;add(new THREE.Mesh(eyeP,crInk),0,0,0,sh).scale.set(.36,.26,.48);add(box(.015,.012,.6,paperMat),0,.25,-.02,sh);add(new THREE.Mesh(eyeP,crInk),0,0,.42,sh).scale.setScalar(.17);
+   for(const sd of[-1,1]){add(new THREE.Mesh(eyeP,paperMat),sd*.09,.06,.53,sh).scale.setScalar(.07);add(new THREE.Mesh(eyeP,inkMat),sd*.1,.06,.58,sh).scale.setScalar(.035);const an=add(cyl(.012,.012,.35,crInk,4),sd*.07,.2,.62,sh);an.rotation.set(.9,0,sd*-.3)}
+   e.legs=[];for(const sd of[-1,1])for(let i=0;i<3;i++){const l=add(new THREE.Group(),sd*.25,.3,.18-i*.18,e.b);add(cyl(.018,.012,.4,crInk,4),0,-.15,0,l).rotation.z=sd*.7;e.legs.push({l,sd,i})}},
+  tick(e,dt){for(const q of e.legs)q.l.rotation.x=Math.sin(T*24+q.i*2+(q.sd>0?Math.PI:0)+e.ph)*.6*Math.min(1,e.v/3);e.sh.position.y=.3+Math.abs(Math.sin(T*24+e.ph))*.03;if(e.aggro){const zig=Math.sin(T*5+e.ph)*.6;step(e,e.ux-e.uz*zig,e.uz+e.ux*zig,e.sp,dt)}else wander(e,dt)}},
+ spitter:{n:'Spitter',hp:3,r:.7,sp:3,ink:.45,grp:[1,2],scale:1,
+  build(e){const bd=add(new THREE.Mesh(eyeP,crInk),0,.62,0,e.b);bd.scale.set(.7,.6,.7);const ch=add(new THREE.Group(),0,1.05,0,e.b);e.ch=ch;add(cyl(.26,.36,.8,crInk,12),0,.35,0,ch);add(cyl(.33,.31,.16,crInk,12),0,.78,0,ch);add(new THREE.Mesh(new THREE.CircleGeometry(.21,12),paperMat),0,.87,0,ch).rotation.x=-Math.PI/2;const f=add(new THREE.Group(),0,.82,.55,e.b);eyes(f,0,0,.21,.14)},
+  tick(e,dt){const d=e.dP;if(e.st==='spit'){const f=(T-e.t0)/.45;e.ch.scale.set(1+f*.25,1-f*.2,1+f*.25);if(T>e.t){e.ch.scale.set(1,1,1);e.st='idle';e.cd=T+R(1.8,2.6);const fl=Math.min(1,d/10);shoot(e.x,1.9,e.z,e.aP,9+d*.4,{vy:4+fl*5,grav:1,r:.26,life:2.2})}}
+   else if(e.aggro){face(e,e.aP,dt);if(T>e.cd&&d<12){e.st='spit';e.t0=T;e.t=T+.45}else if(d<5.5)step(e,-e.ux,-e.uz,e.sp,dt);else if(d>9)step(e,e.ux,e.uz,e.sp,dt);else step(e,-e.uz,e.ux,e.sp*.5,dt)}else wander(e,dt)}},
+ thistle:{n:'Thistle',hp:4,r:.6,sp:0,ink:.45,grp:[1,2],still:1,scale:1.1,
+  build(e){add(cyl(.07,.11,.9,crInk,6),0,.45,0,e.b);for(let i=0;i<4;i++){const lf=add(new THREE.Mesh(new THREE.ConeGeometry(.15,.85,4),crInk),Math.sin(i*1.57)*.32,.2,Math.cos(i*1.57)*.32,e.b);lf.rotation.set(0,i*1.57,1.2,'YXZ')}
+   const hd=add(new THREE.Group(),0,1.2,0,e.b);e.hd=hd;add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.setScalar(.5);for(let i=0;i<20;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.36,4),crInk),0,0,0,hd);const a=i*2.4,b=Math.acos(1-2*(i+.5)/20);c.position.set(Math.sin(b)*Math.cos(a)*.5,Math.cos(b)*.5,Math.sin(b)*Math.sin(a)*.5);c.lookAt(c.position.clone().multiplyScalar(3));c.rotateX(Math.PI/2)}
+   const f=add(new THREE.Group(),0,.05,.44,hd);eyes(f,0,0,.16,.11)},
+  tick(e,dt){const d=e.dP;if(e.st==='puff'){const f=(T-e.t0)/.8;e.hd.scale.setScalar(1+f*.35);if(T>e.t){e.hd.scale.setScalar(1);e.st='idle';e.cd=T+R(2.4,3.2);ringFx(e.x,e.z,3.6,.5);for(let i=0;i<10;i++)inkBurst(e.x+R(-2.5,2.5),.5,e.z+R(-2.5,2.5),2)}}
+   else{e.hd.position.y=1.2+Math.sin(T*2+e.ph)*.05;face(e,e.aP,dt,3);if(e.aggro&&d<5&&T>e.cd){e.st='puff';e.t0=T;e.t=T+.8;tele(e.x,e.z,3.6,.8,1,'',e)}}}},
+ mole:{n:'Mole',hp:3,r:.55,sp:6.5,ink:.4,grp:[1,2],scale:1,
+  build(e){const up=add(new THREE.Group(),0,0,0,e.b);e.up=up;add(new THREE.Mesh(eyeP,crInk),0,.5,0,up).scale.set(.58,.62,.55);add(new THREE.Mesh(new THREE.ConeGeometry(.18,.38,8),crInk),0,.5,.58,up).rotation.x=Math.PI/2;for(const sd of[-1,1]){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.11,.33,4),crInk),sd*.42,.32,.42,up);c.rotation.set(1.2,0,sd*.4)}const f=add(new THREE.Group(),0,.74,.42,up);eyes(f,0,0,.17,.11);
+   const mg=new THREE.SphereGeometry(1,20,8,0,6.283,0,Math.PI/2);e.mound=add(new THREE.Mesh(mg,crInk),0,0,0,e.g);e.mound.scale.set(.75,.28,.75);e.st='dig';up.position.y=-1.4;e.under=1},
+  tick(e,dt){const d=e.dP;if(e.st==='dig'){e.under=1;e.up.position.y+=(-1.4-e.up.position.y)*Math.min(1,dt*10);e.mound.visible=true;e.mound.scale.y=.28+Math.abs(Math.sin(T*14))*.08;if(T>(e.dust||0)){e.dust=T+.12;inkBurst(e.x,.3,e.z,1)}
+     if(e.aggro){if(d<1.6&&T>e.cd){e.st='pop';e.t0=T;e.t=T+.55;tele(e.x,e.z,1.7,.55,1,'',e)}else step(e,e.ux,e.uz,e.sp,dt)}else wander(e,dt)}
+   else if(e.st==='pop'){e.under=0;const f=Math.min(1,(T-e.t0)/.25);e.up.position.y=-1.4+f*1.4;e.mound.visible=f<1;if(T>e.t){e.st='up';e.t=T+1.4;face(e,e.aP,1,99)}}
+   else{e.under=0;e.up.position.y=Math.sin(T*8)*.03;face(e,e.aP,dt,5);if(T>e.t){e.st='dig';e.cd=T+R(.8,1.5)}}}},
+ rollbale:{n:'Rollbale',hp:7,r:1,sp:2.6,ink:.8,grp:[1,1],scale:1,
+  build(e){const ball=add(new THREE.Group(),0,.95,0,e.b);e.ball=ball;const cg=new THREE.CylinderGeometry(.92,.92,1.4,26,1);cg.rotateZ(Math.PI/2);add(new THREE.Mesh(cg,hatchMat),0,0,0,ball);add(new THREE.Mesh(cg,outMat),0,0,0,ball).scale.setScalar(1.05);
+   for(const sd of[-1,1]){const pts=[];for(let i=0;i<=70;i++){const a=i/70*6.283*3,r2=.06+i/70*.74;pts.push(new THREE.Vector3(sd*.71,Math.sin(a)*r2,Math.cos(a)*r2))}add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),140,.025,4),inkMat),0,0,0,ball)}
+   for(const x of[-.35,.35]){const tw=add(new THREE.Mesh(new THREE.TorusGeometry(.93,.035,4,40),inkMat),x,0,0,ball);tw.rotation.y=Math.PI/2}
+   for(let i=0;i<22;i++){const a=R(0,6.283),c=add(new THREE.Mesh(new THREE.ConeGeometry(.035,R(.2,.4),4),crInk),R(-.6,.6),Math.sin(a)*.95,Math.cos(a)*.95,ball);c.rotation.x=a}
+   const fc=add(new THREE.Group(),0,1.1,.82,e.b);e.fc=fc;eyes(fc,0,0,.3,.17);for(const sd of[-1,1]){const br=add(box(.3,.06,.06,inkMat),sd*.3,.22,.12,fc);br.rotation.z=sd*.38}
+   e.feet=[];for(const [x,z] of[[-.5,.4],[.5,.4],[-.5,-.4],[.5,-.4]]){const f=add(new THREE.Mesh(eyeP,crInk),x,.1,z,e.b);f.scale.set(.2,.14,.26);e.feet.push(f)}},
+  tick(e,dt){const d=e.dP;if(e.st==='lean'){const f=(T-e.t0)/.9;e.b.rotation.x=-f*.35;face(e,e.la,dt,6);if(T>e.t){e.st='charge';e.t=T+2.2;e.b.rotation.x=0;e.fc.visible=false;if(e.lane){scene.remove(e.lane);e.lane=null}}}
+   else if(e.st==='charge'){e.bumped=0;const ox=e.x,oz=e.z;step(e,Math.sin(e.la),Math.cos(e.la),e.sp*5,dt);e.ball.rotation.x+=dt*14;if(T>(e.dust||0)){e.dust=T+.06;inkBurst(e.x,.3,e.z,1)}
+     const out=ARC&&Math.hypot(e.x-ARENA.x,e.z-ARENA.z)>ARR-1.5;if(e.bumped||out||T>e.t||Math.hypot(e.x-ox,e.z-oz)<1e-3){e.st='daze';e.t=T+2.2;e.fc.visible=true;S.shake=Math.max(S.shake||0,.3);ringFx(e.x,e.z,1.6,.4)}}
+   else if(e.st==='daze'){e.fc.rotation.z=Math.sin(T*9)*.25;if(T>e.t){e.st='idle';e.fc.rotation.z=0;e.cd=T+R(.8,1.6)}}
+   else{e.feet.forEach((f,i)=>f.position.y=.1+Math.max(0,Math.sin(T*8+i*1.6))*.08);if(e.aggro&&d<15&&T>e.cd){e.st='lean';e.t0=T;e.t=T+.9;e.la=e.aP;const L=Math.min(16,d+6);const ln=new THREE.Mesh(new THREE.PlaneGeometry(1.8,L),new THREE.MeshBasicMaterial({color:0xb3261e,transparent:true,opacity:.28,depthWrite:false}));ln.rotation.x=-Math.PI/2;ln.rotation.z=-e.la;ln.position.set(e.x+Math.sin(e.la)*L/2,H(e.x,e.z)+.08,e.z+Math.cos(e.la)*L/2);ln.renderOrder=2;scene.add(ln);e.lane=ln}
+     else if(e.aggro)step(e,e.ux,e.uz,e.sp,dt);else wander(e,dt)}}},
+ stalker:{n:'Twig Stalker',hp:6,r:.5,sp:5.2,ink:.6,grp:[1,1],touch:1,
+  build(e){const tr=add(new THREE.Group(),0,0,0,e.b);e.tr=tr;add(cyl(.07,.11,1.5),0,1.75,0,tr);
+   // a gnarled knot of a head, leaning forward, with two pale eyes that open when it hunts
+   const hd=add(new THREE.Group(),0,2.65,.12,tr);e.hd=hd;add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.set(.34,.4,.32);for(let i=0;i<5;i++){const t2=add(cyl(.02,.05,.42,crInk,4),R(-.18,.18),.3,R(-.12,.1),hd);t2.rotation.set(R(-.6,.4),0,R(-.7,.7))}
+   e.eye=add(new THREE.Group(),0,.02,.27,hd);eyes(e.eye,0,0,.13,.09);
+   // long arms that drag and swipe, and two stilt legs
+   e.limbs=[];for(const sd of[-1,1]){const g=add(new THREE.Group(),sd*.1,2.35,0,tr);const up=add(cyl(.03,.045,1.1,crInk,5),0,-.55,0,g);const fo=add(new THREE.Group(),0,-1.1,0,g);add(cyl(.02,.03,1,crInk,5),0,-.5,0,fo);for(let k=0;k<3;k++){const f=add(cyl(.008,.016,.32,crInk,3),(k-1)*.05,-1.12,0,fo);f.rotation.z=(k-1)*.4}g.userData={sd,fo};e.limbs.push(g)}
+   e.legs=[];for(const sd of[-1,1]){const g=add(new THREE.Group(),sd*.14,1.05,0,tr);add(cyl(.035,.05,1.05,crInk,5),0,-.52,0,g);add(box(.12,.05,.28,crInk),0,-1.03,.06,g);e.legs.push(g)}},
+  tick(e,dt){const d=e.dP;if(ARC&&e.st==='still')e.st='hunt';const open=e.st==='hunt'||e.st==='strike'?1:0;e.open=(e.open||0)+(open-(e.open||0))*Math.min(1,dt*6);const o=e.open,gait=T*(e.v>.3?9:0)+e.ph;
+   e.legs.forEach((g,i)=>{g.rotation.x=Math.sin(gait+i*Math.PI)*.55*Math.min(1,e.v/3)});e.tr.position.y=Math.abs(Math.sin(gait))*.08*Math.min(1,e.v/3);
+   e.limbs.forEach((g,i)=>{const {sd,fo}=g.userData;const sw=e.st==='strike'?-2.3:Math.sin(gait+i*Math.PI+Math.PI)*.45*o;g.rotation.x=sw-.15*o;g.rotation.z=sd*(.12+.35*o);fo.rotation.x=e.st==='strike'?-.6:-.35*o});
+   e.eye.visible=o>.3;e.tr.rotation.x=o*.28;e.hd.rotation.x=Math.sin(T*2+e.ph)*.08;
+   if(e.st==='hunt'){if(d>15&&!ARC){e.st='still';return}if(d<2.2&&T>e.cd){e.st='strike';e.t=T+.35;e.cd=T+1.2}else step(e,e.ux,e.uz,e.sp,dt)}
+   else if(e.st==='strike'){if(T>e.t){e.st='hunt';if(d<2.6)hurt(e)}}
+   else{if(e.aggro&&d<6)e.st='hunt'}}} };
+const TIPS={drip:'waddles straight at you',splotch:'bursts into two drips',inkmite:'tiny beetles, in threes',spitter:'keeps back and lobs ink',thistle:'rooted; puffs a ring of ink',mole:'burrows close, then bites',rollbale:'leans back, then rolls down the red lane',thornling:'rolls at you in packs',lasher:'rooted; keep out of its reach',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
 const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
 // ---------- colour: every creature has its own true colours, shown when the land is coloured ----------
@@ -1006,9 +1056,9 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead)return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead||e.under)return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;if(BRW)BRW.kill(e);else if(ARC)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
+function killE(e){e.dead=true;if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.d.die)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
@@ -1025,7 +1075,7 @@ function creaturesTick(dt){const safe=mainD(P.x,P.z)<2.4;
     if(e.aggro&&e.dP<12&&!seen.has(e.k)&&(e.k!=='stalker'||e.st==='hunt')){seen.add(e.k);!["rival","remote"].includes(e.k)&&toast(e.d.n,TIPS[e.k])}
     const gy=e.d.fly?H(e.x,e.z):H(e.x,e.z);e.g.position.set(e.x,gy+e.y,e.z);placeShadow(e.sh,e.x,e.z,e.r*1.6,e.r*2);
     if(e.hitT&&T-e.hitT<.15){e.b.scale.setScalar(1.15)}else if(e.k!=='sporecap'||e.st!=='puff')e.b.scale.set(1,e.b.scale.y&&e.k==='bogleaper'?e.b.scale.y:1,1);
-    if(e.d.touch&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,e.d.knock&&e.st==='charge'?'knock':'')}
+    if((e.d.touch||e.k==='rollbale'&&e.st==='charge')&&e.dP<e.r+.5&&Math.abs(e.y-JP.y)<1.2&&(e.k!=='stalker')&&e.st!=='print')hurt(e,e.d.dmg||1,(e.d.knock||e.k==='rollbale')&&e.st==='charge'?'knock':'')}
   for(let i=TELE.length-1;i>=0;i--){const t=TELE[i],f=(T-t.t0)/t.dur;t.fill.scale.setScalar(Math.min(1,f)*t.r);if(f>=1){if(Math.hypot(P.x-t.x,P.z-t.z)<t.r+.2&&JP.y<.9)hurt(t.from,t.dmg,t.eff);if(t.onHit)t.onHit();ringFx(t.x,t.z,t.r,.3);scene.remove(t.g);TELE.splice(i,1)}}
   for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];p.life-=dt;if(p.grav){p.vy-=18*dt}p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.m.position.set(p.x,p.y+(p.grav?0:H(p.x,p.z)),p.z);if(!p.grav)p.m.position.y=H(p.x,p.z)+1;if(p.spin)p.m.rotation.x+=p.spin*dt;
     let done=p.life<=0;const gy=H(p.x,p.z);if(p.grav&&p.y<gy+.1){done=true;if(p.sap)sapPool(p.x,p.z,1.3)}
@@ -1168,7 +1218,7 @@ function poolsTick(dt){if(typeof jarsTick==='function')jarsTick(dt);soaking=fals
   if(Math.random()<dt*.5)valeSave()}
 // ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
 const DARTS=[];const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);
-function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(BRW&&!seenBy(e,x,z))continue;if(d<bd&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
+function nearestFoe(x,z,r){let b=null,bd=r;for(const e of CRE){const d=Math.hypot(e.x-x,e.z-z);if(BRW&&!seenBy(e,x,z))continue;if(d<bd&&!e.under&&!(e.k==='stalker'&&e.st==='still'&&d>6)){bd=d;b=e}}return b}
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a)}return{a,tg}}
 const RET=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.RingGeometry(.86,1,12,1,k*Math.PI/2+.25,Math.PI/2-.5),rm);RET.add(a)}RET.rotation.x=-Math.PI/2;RET.visible=false;scene.add(RET)}
 function roll(){if(!ARC||!started||S.dead||busy||dlg||MT.k||T<(S.rollCd||0))return;let dx=P.mx||0,dz=P.mz||0;if(Math.hypot(dx,dz)<.15){dx=P.fx;dz=P.fz}const l=Math.hypot(dx,dz)||1;S.slide={dx:dx/l,dz:dz/l};P.fx=dx/l;P.fz=dz/l;S.inv=Math.max(S.inv||0,.75);S.rollCd=T+ROLLCD;S.rollT=T;inkBurst(P.x,.4+P.gy,P.z,10)}
@@ -1213,7 +1263,7 @@ function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flick
   {const tg=started&&!S.dead?nearestFoe(P.x,P.z,15):null;if(tg){RET.visible=true;RET.position.set(tg.x,H(tg.x,tg.z)+.08,tg.z);RET.scale.setScalar(tg.r*(tg.big?1:1.6)+.5);RET.rotation.z+=dt*2}else RET.visible=false}
   for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.lock){if(d.lock.dead)d.lock=null;else{const dx=d.lock.x-d.x,dz=d.lock.z-d.z,want=Math.atan2(dx,dz);let cur=Math.atan2(d.vx,d.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){d.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));d.vx=Math.sin(cur)*26;d.vz=Math.cos(cur)*26;d.m.rotation.y=cur}}if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,dt*5);d.vx+=(dx/l*16-d.vx)*k;d.vz+=(dz/l*16-d.vz)*k}}
     d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.position.y=Math.max(H(d.x,d.z)+1.05,d.y0||0);d.m.rotation.y=Math.atan2(d.vx,d.vz);
-    let hit=null;for(const e of CRE)if(Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
+    let hit=null;for(const e of CRE)if(!e.under&&Math.hypot(e.x-d.x,e.z-d.z)<e.r+.3){hit=e;break}
     let wood=!!(BRW&&coverAt(d.x,d.z,d.m.position.y));
     if(hit||wood||d.life<=0){const pvp=o=>BRW&&d.pv&&(o.k==='rival'||o.k==='remote');if(hit)hurtE(hit,pvp(hit)?d.pv:d.d,{x:d.x-d.vx*.05,z:d.z-d.vz*.05});if(d.splash){for(const o of[...CRE])if(o!==hit&&Math.hypot(o.x-d.x,o.z-d.z)<d.splash+o.r*.5)hurtE(o,pvp(o)?.5:d.d*.6,{x:d.x,z:d.z});ringFx(d.x,d.z,d.splash*1.3)}inkBurst(d.x,H(d.x,d.z)+1,d.z,hit?5:3);scene.remove(d.m);DARTS.splice(i,1)}}
   if(POW)POW.update(dt);
@@ -1371,24 +1421,28 @@ function questTick(dt){if(Q.horse){const h=Q.horse;if(!MT.k||MT.k!=='steed')hors
    else if(q===1&&(save.sap|0)>=3&&!Q.filling){Q.filling=true;Q.fill=0;S.shake=.3;toast('The ink rises','she fills from the hooves up')}}}
 campHorse();questLine();setBeastUI();
 // ================= ARCADE: endless rounds in the prairie ring, a boss every fifth =================
-const ARCK=['thornling','moth','sporecap','bogleaper','lasher','quillhog','sapslug','stalker','barkback'],ARCB=['bogleaper','thornling','sporecap','quillhog','lasher','barkback','moth','stalker'],BIGN={bogleaper:'The Great Bogleaper',thornling:'The Great Thornling',sporecap:'The Great Sporecap',quillhog:'The Great Quillhog',lasher:'The Great Lasher',barkback:'The Great Barkback',moth:'The Great Moth',stalker:'The Great Stalker'};
+// each round has its own creature: the headliner fills most of the wave, with a few earlier faces mixed in. Every 5th round is a giant.
+const ARCR=['drip','thornling','inkmite','moth','sporecap','spitter','bogleaper','quillhog','mole','lasher','sapslug','thistle','stalker','splotch','barkback','rollbale'];
+function arcHead(n){const i=n-1-Math.floor(n/5);return i<ARCR.length?[ARCR[i]]:[ARCR[(i*7)%ARCR.length],ARCR[(i*7+5)%ARCR.length]]}
+function arcSeen(n){const i=n-1-Math.floor(n/5);return ARCR.slice(0,Math.min(ARCR.length,i))}
+const ARCK=ARCR,ARCB=['bogleaper','splotch','thornling','rollbale','sporecap','quillhog','spitter','lasher','barkback','moth','stalker'],BIGN={splotch:'The Great Splotch',rollbale:'The Great Rollbale',spitter:'The Great Spitter',bogleaper:'The Great Bogleaper',thornling:'The Great Thornling',sporecap:'The Great Sporecap',quillhog:'The Great Quillhog',lasher:'The Great Lasher',barkback:'The Great Barkback',moth:'The Great Moth',stalker:'The Great Stalker'};
 function arcBest(){try{return(JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{}).inkwood|0}catch(_){return 0}}
 function arcSaveBest(v){try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best')||'{}')||{};if(v>(o.inkwood|0)){o.inkwood=v;localStorage.setItem('qs3d-arcade-best',JSON.stringify(o));return true}}catch(_){}return false}
 if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:null,over:false,best:arcBest(),
  hud(){$('arc').innerHTML=`<b>Round ${this.round||1}</b><span>${this.score.toLocaleString()}</span><i>best ${Math.max(this.best,this.score).toLocaleString()}</i>`},
  start(n){this.round=n;const b=n%5===0;this.left=b?0:5+n*3;this.cap=Math.min(18,5+n);this.next=T+1;this.hp=1+n*.16;this.spd=1+Math.min(.5,n*.03);this.trick=T+8;
   if(b){const k=ARCB[((n/5)-1)%ARCB.length],cyc=Math.floor((n/5-1)/ARCB.length);const a=Math.atan2(P.x-ARENA.x,P.z-ARENA.z)+Math.PI,x=ARENA.x+Math.sin(a)*14,z=ARENA.z+Math.cos(a)*14;const e=spawn(k,x,z);e.arcBoss=1;e.aggroT=T+999;e.cd=T+2;const big=k==='moth'?3.4:k==='barkback'?2.2:2.8;e.big=big;e.g.scale.multiplyScalar(big);e.r*=big*.8;e.sp*=.8;e.hp=Math.round(KINDS[k].hp*(k==='barkback'||k==='stalker'?7:12)*(1+n*.08)*(1+cyc*.5));e.max=e.hp;e.bigName=BIGN[k];if(k==='stalker')e.st='hunt';this.boss=e;inkBurst(x,1,z,40);ringFx(x,z,6,.8);
-    showBanner('Round '+n,BIGN[k]+' appears');S.shake=.8}else showBanner('Round '+n,n===1?'the ring closes':ARCK[Math.min(ARCK.length-1,n)]&&n<ARCK.length?'new: '+KINDS[ARCK[n]].n:'they keep coming');this.hud()},
+    showBanner('Round '+n,BIGN[k]+' appears');S.shake=.8}else {const hd=arcHead(n);this.head=hd;showBanner('Round '+n,hd.map(k=>KINDS[k].n).join(' & ')+' · '+(hd.length>1?'together now':TIPS[hd[0]]||''))}this.hud()},
  kill(e){if(e.arcBoss){this.score+=1500*(1+Math.floor(this.round/5-1)/2);this.boss=null}else this.score+=Math.round(KINDS[e.k].hp*12*(1+this.round*.3));this.hud()},
  hz:0,hazard(){if(this.round<11||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);const n=Math.min(4,1+((this.round-10)/4|0));if(!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
   for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-(this.round-10)*.03),1,null,{x,z},()=>rootBurst(x,z,r))}},
  tick(dt){if(this.over)return;this.hazard();const live=CRE.filter(e=>!e.dead).length;
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0){this.start(this.round+1)}return}
   if(this.round%5===0){if(T>this.trick&&live<4){this.trick=T+9;for(let i=0;i<2;i++)this.spawnOne('thornling')}if(!this.boss&&live===0){this.done()}return}
-  if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.25,.8-this.round*.03);const pool=ARCK.slice(0,Math.min(ARCK.length,this.round+1));this.spawnOne(pool[(Math.random()*pool.length)|0]);this.left--}
+  if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.25,.8-this.round*.03);const seen=arcSeen(this.round),hd=this.head||arcHead(this.round),k=seen.length&&Math.random()<.25?seen[(Math.random()*seen.length)|0]:hd[(Math.random()*hd.length)|0];this.spawnOne(k);this.left--}
   if(this.left<=0&&live===0)this.done()},
  spawnOne(k){for(let t=0;t<12;t++){const a=R(0,6.283),r=R(16,21),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(Math.hypot(x-P.x,z-P.z)<8||!creatureOK(x,z))continue;
-   const n=k==='moth'?4:k==='thornling'?3:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
+   const n=k==='moth'?4:k==='thornling'||k==='inkmite'?3:k==='drip'?2:1;for(let i=0;i<n;i++){const e=spawn(k,x+R(-1.5,1.5)*(i?1:0),z+R(-1.5,1.5)*(i?1:0));e.hp*=this.hp;e.sp*=this.spd;e.aggroT=T+999}return}},
  done(){this.score+=150*this.round;this.brk=4;toast('Round '+this.round+' cleared','+'+(150*this.round)+(this.round%5===0?' · the boss is down':''));heal(this.round%5===0?2:0);this.hud()},
  end(){this.over=true;const nb=arcSaveBest(this.score);$('arcover').hidden=false;const pe=$('arcover').querySelector('p');pe.innerHTML=`Round <b>${this.round}</b> · <b>${this.score.toLocaleString()}</b> points${nb?'<br><i>a new best</i>':'<br><i>best '+this.best.toLocaleString()+'</i>'}`;
   // the world board: send the run, then show the top ten
