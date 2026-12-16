@@ -1665,8 +1665,10 @@ function webBuy(a){if(BRW&&(a==='heart'||a==='jar')){const st=nextSteps().find(q
   if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(WSPN[a][PW[a]-1],SPD[a][PW[a]-1])}
   S.jars-=cost;renderJars();S.shake=Math.max(S.shake||0,.35);renderSpecs();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
 function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
-$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}if(!e.target.closest('text'))openWeb(false)});
-$('adv').onclick=e=>{e.stopPropagation();openWeb(true)};$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
+$('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}openWeb(false)});
+$('adv').onclick=e=>{e.stopPropagation();openWeb(true)};
+// a tap anywhere off an upgrade closes the web (not only the X); the tap goes no further
+addEventListener('pointerdown',e=>{if(!webOpen||e.target.closest('#web')||e.target.closest('#adv'))return;e.stopPropagation();e.preventDefault();openWeb(false)},true);$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 
 function combatTick(dt){T+=dt;if(!started)return;if(BRW)BRW.tick(dt);else if(ARC)ARC.tick(dt);if(ARC&&Math.random()<dt*4)renderUp();questTick(dt);spawner(dt);guardianTick(dt);creaturesTick(dt);poolsTick(dt);quillTick(dt);
   for(let i=FX.length-1;i>=0;i--)if(FX[i](dt))FX.splice(i,1);
