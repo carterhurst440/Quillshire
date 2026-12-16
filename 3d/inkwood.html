@@ -88,7 +88,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #jars.empty{animation:jempty 1.6s ease-in-out infinite}#jars.dry{animation:jdry .14s ease-in-out 6}
 @keyframes jempty{0%,100%{opacity:1}50%{opacity:.35}}@keyframes jdry{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px) rotate(-3deg)}75%{transform:translateX(2.5px) rotate(3deg)}}
 #dryhint{display:block;width:max-content;font:italic 13px/1.2 'IM Fell English',Georgia,serif;color:var(--ink);background:rgba(243,238,226,.9);border-radius:8px;padding:2px 8px;margin-top:4px;text-shadow:0 0 4px var(--paper),0 0 2px var(--paper)}#dryhint[hidden]{display:none}
-#qups{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+#qups{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;max-width:calc(100vw - 24px);padding:9px 8px 6px 2px;margin-top:-2px;pointer-events:auto}#qups::-webkit-scrollbar{display:none}#qups:empty{display:none}#qups .qu{flex:none}
 #qups .qu{position:relative;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ink);box-shadow:1.5px 2px 0 var(--ink);pointer-events:auto;cursor:pointer;display:grid;place-items:center;animation:qpop .25s ease-out}
 #qups .qu svg{width:22px;height:22px}#qups .qu i{position:absolute;right:-6px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:var(--paper);border:1.4px solid var(--ink);font:700 10px/12px Georgia,serif;font-style:normal;color:var(--ink);text-align:center;padding:0 2px}
 @keyframes qpop{from{transform:scale(.4)}to{transform:scale(1)}}
@@ -868,7 +868,7 @@ let last=performance.now(),t=0,miniT=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const VALEK='qs3d-vale-inv';let VS=null;try{VS=ARC?null:JSON.parse(localStorage.getItem(VALEK)||'null')}catch(_){}
 const PW=Object.assign({black:0,red:0,yellow:0,blue:0,purple:0,orange:0,green:0,metal:0},VS&&VS.PW||{});
-const S={max:clamp(VS&&VS.max|0||3,3,12),hp:3,inv:0,dead:false,shake:0,cd:0,charge:0,hold0:0,ink:VS&&+VS.ink||0,jars:ARC?2:(VS&&VS.jars)|0,cap:ARC?3:Math.max(1,VS&&VS.cap|0||1),slowT:0,fullSaid:0};S.hp=S.max;
+const S={max:clamp(VS&&VS.max|0||3,3,12),hp:3,inv:0,dead:false,shake:0,cd:0,charge:0,hold0:0,ink:VS&&+VS.ink||0,jars:ARC?(PVPA?2:3):(VS&&VS.jars)|0,cap:ARC?3:Math.max(1,VS&&VS.cap|0||1),slowT:0,fullSaid:0};S.hp=S.max;
 function valeSave(){if(ARC)return;try{const o=JSON.parse(localStorage.getItem(VALEK)||'null')||{max:S.max,papers:[],pigs:{},got:[],PW};o.ink=S.ink;o.jars=S.jars;o.cap=S.cap;localStorage.setItem(VALEK,JSON.stringify(o))}catch(_){}}
 let T=0;const FX=[];
 function toast(a,b){const el=$('toast');el.innerHTML=`<b>${a}</b>${b?`<i>${b}</i>`:''}`;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
@@ -1728,7 +1728,7 @@ function wNode(x,y,r,col,ic,av,act,nm,sd){return `<g class="nd ${av?'av':'next'}
 let webForce=false;function openWeb(on){webOpen=on===undefined?!webOpen:on;webSel=null;if(!webOpen)webForce=false;renderWeb()}
 var JARP='M-1.8-7H1.8V-5.6Q4-4.4 4-2V2.6Q4 3.6 3 3.6H-3Q-4 3.6-4 2.6V-2Q-4-4.4-1.8-5.6Z';
 // costs: deeper steps take more jars, so a bigger jar store (found in the world) is needed to reach them
-const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[2,3,3]};
+const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[3,4,5]};
 function stepCost(act,lvl){if(act==='heart')return lvl+1;if(act==='metal')return [2,3,3][lvl];return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
 const fullTree=false;
 const METN=['','Silver Rockets','Gold Rockets','Prism Rockets'],METD=['','silver rockets fly faster and hit half again as hard','gold rockets burst in a wide blast that hurts everything near','prism rockets shatter into a rainbow of seeking shards'];
@@ -1740,15 +1740,15 @@ function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
   if(PW.black>=4&&PW.metal<3){const i=PW.metal;L.push({a:-90,act:'metal',lvl:i,c:['#8e98a2','#c8961e','#7b3fb0'][i],i:'M0-10L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3Z',nm:'Metal · '+METN[i+1],sd:METD[i+1],centre:1})}
   for(const c of['red','yellow','blue'])if(PW[c]<3){const i=PW[c];L.push({a:WANG[c],act:c,lvl:i,c:WEL[c],i:WSICON[WSPI[c][i]],nm:`${cap(c)} ${i+1} · ${WSPN[c][i]}`,sd:i?`replaces ${WSPN[c][i-1]}`:SPD[c][i].split(':')[0]})}
   for(const [k,a,b] of MIXES){const i=PW[k];if(i<3&&(i>0||PW[a]>=1&&PW[b]>=1))L.push({a:WMANG[k],act:k,lvl:i,c:WEL[k],i:MICO[k],nm:`${MIXN[k][0]} ${i+1}`,sd:MIXN[k][i+1]})}
-  if(BRW){if(S.max<10)L.push({a:105,act:'heart',lvl:0,c:'#b3261e',i:WSICON.heal,nm:'Heart '+(S.max+1)+' of 10',sd:'one more heart, filled',pc:S.max-2});if(S.cap<10)L.push({a:-120,act:'jar',lvl:0,c:'#6b5a3a',i:'M-3.5-10H3.5V-7.5Q7.5-5.5 7.5-1V7.5Q7.5 9.5 5.5 9.5H-5.5Q-7.5 9.5-7.5 7.5V-1Q-7.5-5.5-3.5-7.5ZM-7.5 1H7.5',nm:'Jar '+(S.cap+1)+' of 10',sd:'hold one more jar of ink',pc:S.cap-2})}
+  if(ARC){if(S.max<10)L.push({a:105,act:'heart',lvl:0,c:'#b3261e',i:WSICON.heal,nm:'Heart '+(S.max+1)+' of 10',sd:'one more heart, filled',pc:S.max-2});if(S.cap<10)L.push({a:-120,act:'jar',lvl:0,c:'#6b5a3a',i:'M-3.5-10H3.5V-7.5Q7.5-5.5 7.5-1V7.5Q7.5 9.5 5.5 9.5H-5.5Q-7.5 9.5-7.5 7.5V-1Q-7.5-5.5-3.5-7.5ZM-7.5 1H7.5',nm:'Jar '+(S.cap+1)+' of 10',sd:'hold one more jar of ink',pc:S.cap-2})}
   else if(ARC&&(ARC.hb|0)<3){const i=ARC.hb|0;L.push({a:90,act:'heart',lvl:i,c:'#b3261e',i:WSICON.heal,nm:'Heart '+(i+1)+' of 3',sd:'one more heart, filled'})}
   for(const s of L)s.cost=s.pc!=null?s.pc:stepCost(s.act,s.lvl);return L}
 const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
-function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=true;const q=$('qups');if(!q)return;const L=ARC&&!ARC.over?nextSteps().filter(s=>s.cost<=S.jars).slice(0,5):[];const key=L.map(s=>s.act+s.lvl+':'+s.cost).join();if(q.dataset.k===key)return;q.dataset.k=key;
+function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=true;const q=$('qups');if(!q)return;const L=ARC&&!ARC.over?nextSteps().filter(s=>s.cost<=S.jars):[];const key=L.map(s=>s.act+s.lvl+':'+s.cost).join();if(q.dataset.k===key)return;q.dataset.k=key;
   q.innerHTML=L.map(s=>`<button class="qu" data-a="${s.act}" aria-label="${s.nm}" title="${s.nm}" style="background:${s.c}"><svg viewBox="-12 -12 24 24"><path d="${s.i}" fill="none" stroke="#f3eee2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><i>${s.cost}</i></button>`).join('')}
 
 function costTxt(n){return n+(n>1?' jars':' jar')}
-function capNote(s){return s.cost>S.cap?`needs ${costTxt(s.cost)}: `+(BRW?'grow your jar store first':'find a bigger jar store'):s.cost>S.jars?`needs ${costTxt(s.cost)} · you have ${S.jars} full`:`${costTxt(s.cost)}`}
+function capNote(s){return s.cost>S.cap?`needs ${costTxt(s.cost)}: `+(ARC?'grow your jar store first':'find a bigger jar store'):s.cost>S.jars?`needs ${costTxt(s.cost)} · you have ${S.jars} full`:`${costTxt(s.cost)}`}
 function ownedHTML(){const nm={black:'Flick',red:'Red',yellow:'Yellow',blue:'Blue',purple:'Purple',orange:'Orange',green:'Green',metal:'Metal'};return Object.keys(nm).filter(k=>PW[k]>0).map(k=>`<span style="border-color:${WEL[k]||'#8e98a2'};color:${k==='black'||k==='metal'?'#141210':WEL[k]}">${nm[k]} ${PW[k]}</span>`).join('')}
 function renderWeb(){$('web').hidden=!webOpen;advSync();if(!webOpen)return;
   const L=nextSteps(),many=L.filter(s=>!s.centre).length>5;$('web').classList.toggle('list',many);
@@ -1767,7 +1767,7 @@ function renderWeb(){$('web').hidden=!webOpen;advSync();if(!webOpen)return;
   $('wsvg').innerHTML=h;WN=L}
 
 let webSel=null,WN=[];
-function webBuy(a){if(BRW&&(a==='heart'||a==='jar')){const st=nextSteps().find(q=>q.act===a);if(!st||S.jars<st.cost)return;S.jars-=st.cost;if(a==='heart'){S.max++;S.hp=Math.min(S.max,S.hp+1);renderHearts();toast('Heart '+S.max,S.max<10?'the next costs '+costTxt(S.max-2):'ten hearts: that is the most')}else{S.cap++;toast('Jar store '+S.cap,S.cap<10?'the next costs '+costTxt(S.cap-2):'ten jars: that is the most')}renderJars();S.shake=Math.max(S.shake||0,.35);webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb();return}
+function webBuy(a){if(ARC&&(a==='heart'||a==='jar')){const st=nextSteps().find(q=>q.act===a);if(!st||S.jars<st.cost)return;S.jars-=st.cost;if(a==='heart'){S.max++;S.hp=Math.min(S.max,S.hp+1);renderHearts();toast('Heart '+S.max,S.max<10?'the next costs '+costTxt(S.max-2):'ten hearts: that is the most')}else{S.cap++;toast('Jar store '+S.cap,S.cap<10?'the next costs '+costTxt(S.cap-2):'ten jars: that is the most')}renderJars();S.shake=Math.max(S.shake||0,.35);webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb();return}
   if(a==='heart'){const i=ARC?ARC.hb|0:3;if(i>=3)return;const c=i+1;if(S.jars<c)return;S.jars-=c;ARC.hb=i+1;S.max++;S.hp=Math.min(S.max,S.hp+1);renderHearts();renderJars();toast('One more heart',ARC.hb<3?'the next costs '+(ARC.hb+1)+' jars':'your heart store is full');webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb();return}if(a==='metal'&&PW.metal>=3)return;const lvl=a==='black'?PW.black+1:a==='metal'?PW.metal:PW[a];const max=a==='black'?4:3;if(lvl>max||(a==='black'?PW.black>=4:PW[a]>=3))return;const cost=stepCost(a,lvl);if(S.jars<cost)return;
   if(a==='black'){PW.black++;toast('Flick · '+FLICKN[PW.black],'')}else if(['red','yellow','blue'].includes(a)){PW[a]++;toast(WSPN[a][PW[a]-1],SPD[a][PW[a]-1]);for(const [k,p,q] of MIXES)if(!PW[k]&&(a===p||a===q)&&PW[a]===1&&PW[a===p?q:p]>=1)setTimeout(()=>toast(MIXN[k][0]+' unlocked',k+' is open in your upgrades'),1300)}else if(MIXN[a]){PW[a]++;toast(MIXN[a][0]+' '+PW[a],MIXN[a][PW[a]])}else if(a==='metal'){PW.metal++;toast(METN[PW.metal],METD[PW.metal])}
   S.jars-=cost;renderJars();S.shake=Math.max(S.shake||0,.35);renderSpecs();webSel=null;if(!canAdvance())setTimeout(()=>openWeb(false),420);renderWeb()}
@@ -1775,7 +1775,7 @@ function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.
 $('web').addEventListener('click',e=>{if(!$('web').classList.contains('list'))return;e.stopPropagation();if(e.target.closest('[data-close]')){openWeb(false);return}const r=e.target.closest('.row');if(!r)return;const k=+r.dataset.ix,s=WN[k];if(s&&s.cost<=S.jars){webBuy(s.act);if(['black','red','yellow','blue'].includes(s.act))renderSpecs();return}webSel=webSel===k?null:k;renderWeb()});
 $('web').addEventListener('pointerdown',e=>{e.stopPropagation();if($('web').classList.contains('list'))return;e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}openWeb(false)});
 $('adv').onclick=e=>{e.stopPropagation();openWeb(true)};
-$('qups').addEventListener('pointerdown',e=>{const b=e.target.closest('.qu');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.dataset.a;webBuy(a);if(a==='black'||['red','yellow','blue'].includes(a))renderSpecs();b.style.transform='scale(1.25)';$('qups').dataset.k='';advSync()});
+$('qups').addEventListener('pointerdown',e=>e.stopPropagation());$('qups').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('qups').addEventListener('click',e=>{const b=e.target.closest('.qu');if(!b)return;e.stopPropagation();const a=b.dataset.a;webBuy(a);if(a==='black'||['red','yellow','blue'].includes(a))renderSpecs();b.style.transform='scale(1.25)';$('qups').dataset.k='';advSync()});
 // a tap anywhere off an upgrade closes the web (not only the X); the tap goes no further
 addEventListener('pointerdown',e=>{if(!webOpen||e.target.closest('#web')||e.target.closest('#adv'))return;e.stopPropagation();e.preventDefault();openWeb(false)},true);$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 
