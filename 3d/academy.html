@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.QADM=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return false}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}#colbtn{position:fixed!important;right:12px!important;left:auto!important;top:max(8px,env(safe-area-inset-top))!important;width:auto!important;min-width:0!important;min-height:0!important;height:24px!important;padding:0 7px!important;font:12px "IM Fell English SC",serif!important;border-width:1.5px!important;border-radius:3px 7px 3px 6px!important;box-shadow:1.5px 2px 0 var(--ink)!important;z-index:30;opacity:.85}
+#colbtn{right:140px!important}
+</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>The Fontman Academy in 3D</title>
 <meta name="claude:search" content="A walkable 3D ink-on-paper university from Quillshire, built with Three.js: the Fontman Academy, an ivory-tower campus split between gothic House Serif and sleek House Sans, with the Ivory Tower and its clock at the centre, a domed Great Library, the broken-open Press House, the Divide, scholars arguing typography, a barred front gate atop the Great Stair and a rear gate to Inkwood.">
@@ -67,7 +70,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #mini{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:118px;height:118px;border:2px solid var(--ink);border-radius:4px 10px 5px 9px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);cursor:pointer}
 #mini[hidden]{display:none}
 #mini{left:auto!important;bottom:auto!important}
-#colbtn{top:calc(max(12px,env(safe-area-inset-top)) + 128px)!important}
+
 #dlg{z-index:15}
 </style>
 <div id="vig"></div>
@@ -425,7 +428,7 @@ function act(){if(dlg){dlg.i++;if(dlg.i>=dlg.s.lines.length){dlg=null;$('dlg').h
   if(sp.kind==='exit'){busy=true;$('act').hidden=true;joy=null;stick.style.display='none';keys.w=keys.a=keys.s=keys.d=0;for(const g of GATES)g.open=1;const i=solids.indexOf(GATES.solid);if(i>=0)solids.splice(i,1);setTimeout(()=>{$('fade').classList.add('slow','on')},650);setTimeout(()=>{location.href=sp.href},1450);return}
   dlg={s:sp,i:0};joy=null;stick.style.display='none';$('dlg').className=sp.f?'f-'+sp.f:'';$('dlg').querySelector('b').textContent=sp.name;$('dlg').querySelector('p').textContent=sp.lines[0];$('dlg').hidden=false;$('act').hidden=true}
 $('act').onclick=act;$('dlg').onclick=act;
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('The Fontman Academy','in by the back way')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=!window.QADM;$('mini').hidden=false;snap=true;showBanner('The Fontman Academy','in by the back way')};
 // ---------- colour ----------
 let colWant=0,colNow=0;
 const washShaders=[hedgeM,treeM];
@@ -481,7 +484,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
-if(FROM==='inkwood'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
+if(FROM==='inkwood'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=!window.QADM;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('The Fontman Academy','in by the back way')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={P,spots,act,npcs,get near(){return near},col:()=>$('colbtn').click()};
 }

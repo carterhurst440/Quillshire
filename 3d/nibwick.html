@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.QADM=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return false}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}#colbtn{position:fixed!important;right:12px!important;left:auto!important;top:max(8px,env(safe-area-inset-top))!important;width:auto!important;min-width:0!important;min-height:0!important;height:24px!important;padding:0 7px!important;font:12px "IM Fell English SC",serif!important;border-width:1.5px!important;border-radius:3px 7px 3px 6px!important;box-shadow:1.5px 2px 0 var(--ink)!important;z-index:30;opacity:.85}
+</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>Nibwick in 3D</title>
 <meta name="claude:search" content="A walkable 3D look test of Nibwick, a walled ink-on-paper village, built with Three.js. A small hooded hero wanders cobbled lanes past a cottage, an inn, shops, a keep, a scriptorium and a manor hall, talks to the inky villagers, and walks out the north gate or down to the dock. Hatched shading, woodcut stone walls, black shingle roofs and glowing yellow windows give it a pen-and-ink illustration look, like a storybook town explorer.">
@@ -842,7 +844,7 @@ addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 function showBanner(t,s){const b=document.getElementById('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=false;showBanner('Nibwick','a hill village by the sea')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('colbtn').hidden=!window.QADM;showBanner('Nibwick','a hill village by the sea')};
 const FROM=new URLSearchParams(location.search).get('from');
 const colShaders=[],tints=[];let colWant=0,colNow=0;
 {const washOf=o=>{for(let p=o;p;p=p.parent)if(p.userData.wash)return p.userData;return null};const tint=(m,c)=>{if(!m.__t){m.__t=new THREE.Color(c);tints.push(m)}};
@@ -946,7 +948,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(Math.abs(colNow-colWant)>.001){colNow+=(colWant-colNow)*Math.min(1,dt*3);if(Math.abs(colNow-colWant)<.01)colNow=colWant;applyColour(colNow)}
   renderer.render(scene,camera)}
 requestAnimationFrame(frame);
-if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=false;P.x=0;P.z=northWallZ(0)+3.6;P.fx=0;P.fz=1;snap=true;setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Nibwick','a hill village by the sea')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
+if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('colbtn').hidden=!window.QADM;P.x=0;P.z=northWallZ(0)+3.6;P.fx=0;P.fz=1;snap=true;setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Nibwick','a hill village by the sea')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={P,spots,act,BR,PILES,POND,cliffSD,H,brookD,onBridge,circles,segs,col:()=>$('colbtn').click(),get near(){return near}};
 }
 </script>

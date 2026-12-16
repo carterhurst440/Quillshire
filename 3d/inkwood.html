@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.QADM=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return false}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}#colbtn{position:fixed!important;right:12px!important;left:auto!important;top:max(8px,env(safe-area-inset-top))!important;width:auto!important;min-width:0!important;min-height:0!important;height:24px!important;padding:0 7px!important;font:12px "IM Fell English SC",serif!important;border-width:1.5px!important;border-radius:3px 7px 3px 6px!important;box-shadow:1.5px 2px 0 var(--ink)!important;z-index:30;opacity:.85}
+#colbtn{right:140px!important}
+</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>Quillshire</title>
 <meta property="og:site_name" content="Quillshire"><meta property="og:type" content="website">
@@ -127,7 +130,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #bRoll{position:absolute;right:100px;bottom:-4px;width:58px;height:58px;border-radius:50%;padding:0;font:15px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);box-shadow:2px 3px 0 var(--ink);touch-action:none;display:grid;place-items:center;line-height:1;cursor:pointer}#bRoll[hidden]{display:none}#bRoll kbd{display:none}#bRoll{overflow:hidden;position:absolute}#bRoll::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(20,18,16,.42) calc(var(--p,0)*1%),transparent 0);pointer-events:none}#bRoll.cd{opacity:.75}body.go #specs{display:flex}
 
 #bigmap{position:static!important;inset:auto!important;height:auto!important}
-#colbtn{top:calc(max(12px,env(safe-area-inset-top)) + 128px)!important}
+
 </style>
 <div id="vig"></div>
 <div id="grain"></div>
@@ -137,7 +140,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
 <div id="toast"></div>
 <div id="arc" hidden></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
-<div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
+<div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
 <div id="specs"></div><div id="pad"><button id="bRoll" hidden>Roll<kbd>⇧</kbd></button><button id="bFlick">Flick<kbd>J</kbd></button></div>
@@ -783,7 +786,7 @@ spots.push({x:CGX,z:61.6,r:3,kind:'exit',gx:CGX,name:'Illumina',href:'/3d/capita
 const ADMIN=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return new URLSearchParams(location.search).get('admin')==='1'}})();
 {const sp={x:AGX,z:61.6,r:3,gx:AGX,name:'The Fontman Academy',href:'/3d/academy?from=inkwood'};Object.defineProperty(sp,'kind',{get:()=>save.beat_press||ADMIN?'exit':'door'});
  Object.defineProperty(sp,'lines',{get:()=>save.beat_press||ADMIN?[]:['The Academy’s rear gate. Nobody guards it; nobody has needed to, with the Press loose on this road.','Every time you reach for the latch, the ground shakes and the printing gets closer. Not yet.']});spots.push(sp)}
-$('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=!window.QADM;$('mini').hidden=false;snap=true;showBanner('Inkwood','the old forest behind the capital')};
 
 // ---------- colour ----------
 let colWant=0,colNow=0;const tints=[];
@@ -1704,9 +1707,9 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
-if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud()}else ARC.hud();
+if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=!window.QADM;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud()}else ARC.hud();
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
-else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=false;$('mini').hidden=false;snap=true;
+else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=!window.QADM;$('mini').hidden=false;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={ARC,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }

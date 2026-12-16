@@ -174,7 +174,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
 <div id="toast"></div>
 <div id="arc" hidden></div>
-<div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to the Page</button></div></div></div>
+<div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="settings" class="card" hidden><div><h1 style="font-size:30px;margin:0 0 10px">Settings</h1><label class="tg"><input type="checkbox" id="sFull"> Show the full upgrade tree<small>Every path and every step, not just the next ones.</small></label><div class="row"><button id="setDone">Done</button></div></div></div>
 <div id="powers" hidden><div><h3>Powers</h3><div class="row"><button id="pFresh">Fresh</button><button id="pMax">All maxed</button></div><div id="plist2"></div><button id="pDone">Done</button></div></div>
@@ -1045,7 +1045,7 @@ const FROM=new URLSearchParams(location.search).get('from');
 function showBanner(t,s){const b=document.getElementById('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
 // the creature arena (Sandbox mode, the spawn chips and the powers presets) is for admins only: open with ?admin=1 from the admin homepage
 const ADMIN=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return new URLSearchParams(location.search).get('admin')==='1'}})();
-if(!ADMIN){$('goSand').style.display='none';$('mSand').parentElement.style.display='none';$('bPow').style.display='none';$('chips').style.display='none';const hs=$('panel').querySelectorAll('h4');if(hs[1])hs[1].style.display='none';if(hs[0])hs[0].style.display='none';
+if(!ADMIN){$('bCol').style.display='none';$('goSand').style.display='none';$('mSand').parentElement.style.display='none';$('bPow').style.display='none';$('chips').style.display='none';const hs=$('panel').querySelectorAll('h4');if(hs[1])hs[1].style.display='none';if(hs[0])hs[0].style.display='none';
   $('start').querySelector('p').textContent='Drag anywhere (or WASD) to move. Tap anywhere (or Space) to jump. Hold Flick (or J) to flick ink, which aims at the nearest creature. Stand in spilled ink to soak it into your jar.';$('start').querySelector('h2').textContent='Old farmland, gone quiet'}
 $('goSand').onclick=()=>{$('start').hidden=true;started=true;setMode('sand')};$('goVale').onclick=()=>{$('start').hidden=true;started=true;setMode('vale');showBanner('The Vale','old farmland, gone quiet')};
 if(FROM==='capital'){$('fade').classList.add('on');setTimeout(()=>{$('start').hidden=true;started=true;setMode('vale');P.x=0;P.z=u(CAPY)+4.5;P.fx=0;P.fz=1;snap=true;setTimeout(()=>{$('fade').classList.remove('on');showBanner('The Vale','old farmland, gone quiet')},300)},0)}

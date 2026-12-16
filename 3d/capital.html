@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.QADM=(()=>{try{return sessionStorage.getItem('qs3d-admin')==='1'}catch(_){return false}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
+<style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}#colbtn{position:fixed!important;right:12px!important;left:auto!important;top:max(8px,env(safe-area-inset-top))!important;width:auto!important;min-width:0!important;min-height:0!important;height:24px!important;padding:0 7px!important;font:12px "IM Fell English SC",serif!important;border-width:1.5px!important;border-radius:3px 7px 3px 6px!important;box-shadow:1.5px 2px 0 var(--ink)!important;z-index:30;opacity:.85}
+#colbtn{right:140px!important}
+</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <meta name="theme-color" content="#f3eee2">
 <title>Illumina in 3D</title>
@@ -909,7 +912,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg)return;i
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=48;joy.far=Math.max(joy.far,l);if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(e.type==='pointerup'&&joy.far<12&&performance.now()-joy.t0<280&&!busy)jumpQ=true;joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 function showBanner(t,s){const b=$('banner');b.querySelector('b').textContent=t;b.querySelector('i').textContent=s;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800)}
-$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;snap=true;showBanner('Illumina','the capital of the calligraphic order')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=!window.QADM;snap=true;showBanner('Illumina','the capital of the calligraphic order')};
 let colWant=0,colNow=0,chaseT=0;$('colbtn').onclick=()=>{colWant=colWant?0:1;$('colbtn').setAttribute('aria-pressed',String(!!colWant));$('colbtn').textContent=colWant?'Ink':'Colour'};
 const stoneMats=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image===stoneT.image&&!stoneMats.includes(o.material))stoneMats.push(o.material)});
 const TW=new THREE.Color(1,1,1),tmpC=new THREE.Color(),PAPC=new THREE.Color(PAPER),WARMC=new THREE.Color('#f7e9c8');
@@ -1070,9 +1073,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 requestAnimationFrame(frame);
 // arriving through the South Gate from the Vale: the doors close behind you
 const FROM=new URLSearchParams(location.search).get('from');
-if(FROM==='inkwood'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=q(820);P.z=q(CAPW.y0)+4.6;P.fx=0;P.fz=1;snap=true;
+if(FROM==='inkwood'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=!window.QADM;P.x=q(820);P.z=q(CAPW.y0)+4.6;P.fx=0;P.fz=1;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','back through the Inkwood Gate')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
-if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=false;P.x=0;P.z=q(CAPW.y1)-3.4;P.fx=0;P.fz=-1;snap=true;
+if(FROM==='vale'){$('fade').classList.add('on');$('start').hidden=true;started=true;$('mini').hidden=false;$('colbtn').hidden=!window.QADM;P.x=0;P.z=q(CAPW.y1)-3.4;P.fx=0;P.fz=-1;snap=true;
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Illumina','the capital of the calligraphic order')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 if(location.hash==='#test')window.__t={P,spots,act,hero,RM,goRoom,get near(){return near},get room(){return room},render:()=>renderer.render(scene,camera),scene,renderer,FLAGS,IWG,openMap,closeMap,loftH,CSEEN,get started(){return started}};
 }
