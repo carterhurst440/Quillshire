@@ -147,7 +147,7 @@ body.arcsolo #arc{pointer-events:auto;cursor:pointer}
 #toast i,#toast small{display:block;font:italic 12px 'IM Fell English',serif;opacity:.75;margin:1px auto 0;max-width:none}
 #pad{position:fixed;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 12px);z-index:4}
 #bFlick{width:88px;height:88px;border-radius:50%;padding:0;font:20px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);box-shadow:3px 4px 0 var(--ink);touch-action:none;display:grid;place-items:center;line-height:1;cursor:pointer}
-#bFlick kbd{display:block;font:italic 12px 'IM Fell English',serif;opacity:.65}#bFlick.on{transform:scale(.94);background:var(--ink);color:var(--paper)}
+#bFlick kbd{display:block;font:italic 12px 'IM Fell English',serif;opacity:.65}#keyhelp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:12;font:italic 14px 'IM Fell English',Georgia,serif;color:var(--ink);background:rgba(243,238,226,.9);border:1.5px solid var(--ink);border-radius:10px;padding:5px 12px;pointer-events:none;white-space:nowrap;transition:opacity 1s}#keyhelp b{font-style:normal}#keyhelp.gone{opacity:0}#bFlick.on{transform:scale(.94);background:var(--ink);color:var(--paper)}
 @media(pointer:coarse){#bFlick kbd{display:none}}
 #specs{position:fixed;right:28px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 118px);display:flex;flex-direction:column-reverse;gap:12px;align-items:center;z-index:4}
 #specs button{width:58px;height:58px;padding:0;border:0;background:none;border-radius:50%;position:relative;touch-action:none;min-height:0;cursor:pointer}
@@ -171,7 +171,7 @@ body.arcsolo #arc{pointer-events:auto;cursor:pointer}
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
-<div id="specs"></div><div id="pad"><button id="bRoll" hidden>Roll<kbd>⇧</kbd></button><button id="bFlick">Flick<kbd>J</kbd></button></div>
+<div id="specs"></div><div id="pad"><button id="bRoll" hidden>Roll<kbd>⇧</kbd></button><button id="bFlick">Flick<kbd class="kf">Space</kbd></button><div id="keyhelp" hidden>WASD move · <b>Space</b> flick (hold for rockets) · <b>Shift</b> roll · <b>1 2 3</b> powers · <b>Tab</b> jump</div></div>
 <button id="act" hidden></button>
 <button id="colbtn" hidden aria-pressed="false">Colour</button>
 <div id="dlg" hidden><b></b><p></p><small>tap to continue</small></div>
@@ -788,7 +788,7 @@ const heroSh=new THREE.Mesh(shG,shadowMat);heroSh.renderOrder=1;scene.add(heroSh
 // ---------- input & UI ----------
 const $=id=>document.getElementById(id);
 const keys={};let jumpQ=false;const JP={y:0,vy:0};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started){if($('places').hidden)openMap();else closeMap()}if(k==='escape'&&!$('places').hidden)closeMap()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k===' '&&started){e.preventDefault();if(dlg)act();else if(!ARC)jumpQ=true}if(k==='tab'&&started&&ARC){e.preventDefault();jumpQ=true}if((k==='e'||k==='enter')&&started){e.preventDefault();act()}if(k==='m'&&started){if($('places').hidden)openMap();else closeMap()}if(k==='escape'&&!$('places').hidden)closeMap()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let joy=null,started=false;const stick=$('stick'),knob=$('knob');
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started||dlg||busy)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.style.display='block';knob.style.transform=''});
@@ -1280,10 +1280,10 @@ function rocket(a,tg,d){const mt=PW.metal|0,m=add(new THREE.Group(),P.x,1.1+P.gy
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead&&!(COOP&&e.k==='remote'),gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
   damage:(e,d,c)=>hurtE(e,(BRW&&(e.k==='rival'||e.k==='remote'))?(c==='yellow'?(d>=1?1:.5):(d>=20?3:d>=4.5?2:d>=1?1:.5)):d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast,heal}));
-function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1];if(BRW&&BRW.online||COOP&&COOP.started)NET.cast(c,L)}
+function cast(c){if(!started||busy||S.dead||T<cds[c])return;if(ARC&&!((PW[c]|0)>0))return;const L=lv(c);if(!pow().cast(c,L)){toast('Nothing to strike');cds[c]=T+.3;return}cds[c]=T+pow().SPCD[c][L-1];if(BRW&&BRW.online||COOP&&COOP.started)NET.cast(c,L)}
 const chargeR=add(new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,.1,0);chargeR.rotation.x=-Math.PI/2;chargeR.visible=false;
 let flickHeld=false;
-function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flickHeld||keys.j);
+function quillTick(dt){S.cd-=dt;const held=started&&!busy&&!S.dead&&!dlg&&(flickHeld||keys.j||ARC&&keys[' ']);
   if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
   else{if(S.charge>.15&&ARC&&!payInk(ROCKINK*((PW.black|0)>=4?2:1))){S.charge=0;S.hold0=0;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','not enough for a rocket')}}else if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,3+S.charge*4);S.cd=.4}S.charge=0;S.hold0=0}
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,P.gy+.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
@@ -1899,6 +1899,8 @@ function openBoard(on){boardOpen=on;$('hsb').hidden=!on;if(!on)return;const st=$
 if(ARCA&&!PVPA)document.body.classList.add('arcsolo');
 $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)return;e.stopPropagation();e.preventDefault();openBoard(true)});
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
+if(!ARC){const kf=document.querySelector('#bFlick .kf');if(kf)kf.textContent='J'}
+if(ARC&&matchMedia('(hover:hover) and (pointer:fine)').matches){const kh=$('keyhelp');kh.hidden=false;if(ARC.coop||COOPQ)kh.style.bottom='14px';const fade=()=>{kh.classList.add('gone');setTimeout(()=>kh.hidden=true,1100)};setTimeout(fade,14000);addEventListener('keydown',e=>{if(e.key==='?'){kh.hidden=false;kh.classList.remove('gone');setTimeout(fade,6000)}})}
 if(location.hash==='#test')window.__t={ARC,PW,DARTS,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>

@@ -59,7 +59,7 @@ button.on{background:var(--ink);color:var(--paper)}
 <body>
 <div id="vig"></div>
 <div id="hud"><div id="hearts"></div></div>
-<div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>J</kbd></button></div>
+<div id="specs"></div><div id="pad"><button id="bFlick">Flick<kbd>Space</kbd></button></div>
 <button id="act" hidden></button><button id="act2" hidden>Draw a creature</button><div id="lfade"></div>
 <div id="banner"><b></b><i></i></div><div id="stage"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -255,7 +255,7 @@ const feet=[-1,1].map(s=>add(box(.13,.06,.2,inkMat),.13*s,.03,0,hero));const her
 const P={x:0,z:15,fx:0,fz:-1,h:0,vh:0};
 // ---------- input ----------
 const keys={};let joy=null,jumpQ=false,started=false,busy=false;const stick=$('stick'),knob=$('knob');
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();keys[k]=1;if(k===' '){e.preventDefault();jumpQ=true}if(k==='e'||k==='enter')$('act').click()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();keys[k]=1;if(k===' ')e.preventDefault();if(k==='tab'){e.preventDefault();jumpQ=true}if(k==='e'||k==='enter')$('act').click()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 renderer.domElement.addEventListener('pointerdown',e=>{if(!started||busy)return;if(joy&&joy.id!==e.pointerId){jumpQ=true;return}joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0,t0:performance.now(),far:0};stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';knob.style.transform=''});
 addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);joy.far=Math.max(joy.far,l);if(l>10)stick.style.display='block';const m=Math.min(l,46);if(l>0){dx=dx/l*m;dy=dy/l*m}knob.style.transform=`translate(${dx}px,${dy}px)`;joy.dx=dx/46;joy.dy=dy/46});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){if(joy.far<12&&performance.now()-joy.t0<280)jumpQ=true;joy=null;stick.style.display='none'}};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
@@ -518,7 +518,7 @@ let POW=null;const pow=()=>POW||(POW=QSPowers({gY,scene,camera,P,inkMat,cloudMat
 const SPN=pow().SPN,SPCD=pow().SPCD;
 function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);cds[c]=T+.3;return}cds[c]=T+SPCD[c][L-1]}
 function quillTick(dt){
-  S.cd-=dt;const held=started&&!busy&&!S.dead&&(flickHeld||keys.j);
+  S.cd-=dt;const held=started&&!busy&&!S.dead&&(flickHeld||(keys.j||keys[' ']));
   if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
   else{if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,2+S.charge*3);S.cd=.4}S.charge=0;S.hold0=0}
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
