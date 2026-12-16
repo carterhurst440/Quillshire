@@ -85,6 +85,13 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hud2{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);pointer-events:none;z-index:4}
 #hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:170px}#hearts svg{width:24px;height:22px}
 #jars{display:inline-flex;gap:2px;margin-top:5px;vertical-align:middle}
+#jars.empty{animation:jempty 1.6s ease-in-out infinite}#jars.dry{animation:jdry .14s ease-in-out 6}
+@keyframes jempty{0%,100%{opacity:1}50%{opacity:.35}}@keyframes jdry{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px) rotate(-3deg)}75%{transform:translateX(2.5px) rotate(3deg)}}
+#dryhint{display:block;width:max-content;font:italic 13px/1.2 'IM Fell English',Georgia,serif;color:var(--ink);background:rgba(243,238,226,.9);border-radius:8px;padding:2px 8px;margin-top:4px;text-shadow:0 0 4px var(--paper),0 0 2px var(--paper)}#dryhint[hidden]{display:none}
+#qups{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+#qups .qu{position:relative;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ink);box-shadow:1.5px 2px 0 var(--ink);pointer-events:auto;cursor:pointer;display:grid;place-items:center;animation:qpop .25s ease-out}
+#qups .qu svg{width:22px;height:22px}#qups .qu i{position:absolute;right:-6px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:var(--paper);border:1.4px solid var(--ink);font:700 10px/12px Georgia,serif;font-style:normal;color:var(--ink);text-align:center;padding:0 2px}
+@keyframes qpop{from{transform:scale(.4)}to{transform:scale(1)}}
 #web{position:fixed;left:50%;top:50%;transform:translate(-50%,-55%);width:min(98vw,470px);aspect-ratio:1;z-index:9}
 #web[hidden]{display:none}#web svg{width:100%;height:100%;overflow:visible}
 #web .nd{cursor:pointer}#web .nd.next{cursor:default}
@@ -146,7 +153,7 @@ body.arcsolo #arc{pointer-events:auto;cursor:pointer}
 <div id="place"><b>Inkwood</b><i>the old trail</i></div>
 <canvas id="mini" hidden width="236" height="236" aria-label="Map of Inkwood. Tap to open the big map."></canvas>
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
-<div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
+<div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><span id="qups"></span><div id="dryhint" hidden>out of ink: stand over ink puddles to soak up more</div><div id="quest" hidden></div></div>
 <div id="toast"></div>
 <div id="arc" hidden></div><div id="hsb" hidden><div class="hsw"><button class="hsx" aria-label="Close">×</button><h2>High scores</h2><p class="hss"></p><div class="hst"></div></div></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
@@ -859,7 +866,7 @@ function toast(a,b){const el=$('toast');el.innerHTML=`<b>${a}</b>${b?`<i>${b}</i
 const HEART='M12 21C6 16.5 2 13 2 8.5C2 5.4 4.4 3 7.3 3C9.2 3 10.9 4 12 5.6C13.1 4 14.8 3 16.7 3C19.6 3 22 5.4 22 8.5C22 13 18 16.5 12 21Z';
 function renderHearts(){$('hearts').innerHTML=Array.from({length:S.max},(_,i)=>{const f=Math.max(0,Math.min(1,S.hp-i));return `<svg viewBox="0 0 24 24">${f>0&&f<1?`<defs><linearGradient id="hh${i}"><stop offset="${f}" stop-color="#b3261e"/><stop offset="${f}" stop-color="#f3eee2"/></linearGradient></defs>`:''}<path d="${HEART}" fill="${f>=1?'#b3261e':f>0?`url(#hh${i})`:'#f3eee2'}" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`}).join('')}
 function renderJars(){const J='M7 3h10v3l2 3v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9l2-3z';let h='';for(let i=0;i<S.cap;i++){const f=i<S.jars?1:i===S.jars?Math.min(1,S.ink/1.6):0,y=21-f*12;
-  h+=`<svg viewBox="0 0 24 24"><clipPath id="jc${i}"><path d="${J}"/></clipPath><rect x="0" y="${y}" width="24" height="24" fill="#141210" clip-path="url(#jc${i})"/><path d="${J}" fill="none" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`}$('jars').innerHTML=h}
+  h+=`<svg viewBox="0 0 24 24"><clipPath id="jc${i}"><path d="${J}"/></clipPath><rect x="0" y="${y}" width="24" height="24" fill="#141210" clip-path="url(#jc${i})"/><path d="${J}" fill="none" stroke="#141210" stroke-width="1.8" stroke-linejoin="round"/></svg>`}$('jars').innerHTML=h;if(ARC){const dry=S.jars<=0&&S.ink<.2;$('jars').classList.toggle('empty',dry);$('dryhint').hidden=!dry;if(BRW)$('dryhint').textContent='out of ink: soak up puddles or grab a glowing jar'}try{advSync()}catch(_){}}
 const kb={x:0,z:0};
 function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;S.lastBy=from&&from.rname;if(MT.k==='eagle'&&MT.alt-H(P.x,P.z)>2)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
@@ -1248,7 +1255,7 @@ function wadeTick(dt,moving,wet){if(wet&&!wasWet){for(let k=0;k<12;k++)wDrop(P.x
   else{f.vy-=14*dt;f.m.position.x+=f.vx*dt;f.m.position.z+=f.vz*dt;f.m.position.y+=f.vy*dt;if(f.m.position.y<f.fl){scene.remove(f.m);WFX.splice(i,1)}}}}
 const FLICKINK=.05,flickCost=b=>b<=0?.05:b===1?.14:.2,ROCKINK=.3;function inkLeft(){return S.jars*1.6+S.ink}
 function payInk(c){if(S.ink>=c){S.ink-=c}else if(S.jars>0){S.jars--;S.ink+=1.6-c}else return false;renderJars();return true}
-function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;if(T>(S.dryT||0)){S.dryT=T+2.5;toast('Out of ink','soak up a puddle to flick again')}inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,pv:.5,lock:lk,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
+function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;const jr=$('jars');jr.classList.remove('dry');void jr.offsetWidth;jr.classList.add('dry');inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,pv:.5,lock:lk,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
 function rocket(a,tg,d){const m=add(new THREE.Group(),P.x,1.1+P.gy,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,pv:1,tg,home:true,splash:1.8,y0:1.1+P.gy+JP.y})}
 let renderSpecs=()=>{};const cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:hatchMat,hatchOut,T:()=>T,enemies:()=>CRE,alive:e=>!e.dead,gY:H,zapped:e=>{if(e.k==='press'&&e.st!=='print'&&e.st!=='jam'&&T>(e.zapImm||0)){e.st='jam';e.t=T+2.6;e.zapImm=T+5.5;e.ch.rotation.x=.05;S.shake=.5;toast('Seized!','lightning jams the Press: strike now')}},
@@ -1704,7 +1711,9 @@ function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
   else if(ARC&&(ARC.hb|0)<3){const i=ARC.hb|0;L.push({a:90,act:'heart',lvl:i,c:'#b3261e',i:WSICON.heal,nm:'Heart '+(i+1)+' of 3',sd:'one more heart, filled'})}
   for(const s of L)s.cost=s.pc!=null?s.pc:stepCost(s.act,s.lvl);return L}
 const canAdvance=()=>nextSteps().some(s=>s.cost<=S.jars);
-function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c||!ARC}
+function advSync(){const b=$('adv'),c=canAdvance();if(b)b.hidden=!c||!ARC;const q=$('qups');if(!q)return;const L=ARC&&!ARC.over?nextSteps().filter(s=>s.cost<=S.jars).slice(0,5):[];const key=L.map(s=>s.act+s.lvl+':'+s.cost).join();if(q.dataset.k===key)return;q.dataset.k=key;
+  q.innerHTML=L.map(s=>`<button class="qu" data-a="${s.act}" aria-label="${s.nm}" title="${s.nm}" style="background:${s.c}"><svg viewBox="-12 -12 24 24"><path d="${s.i}" fill="none" stroke="#f3eee2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><i>${s.cost}</i></button>`).join('')}
+
 function costTxt(n){return n+(n>1?' jars':' jar')}
 function capNote(s){return s.cost>S.cap?`needs ${costTxt(s.cost)}: `+(BRW?'grow your jar store first':'find a bigger jar store'):s.cost>S.jars?`needs ${costTxt(s.cost)} · you have ${S.jars} full`:`${costTxt(s.cost)}`}
 function renderWeb(){$('web').hidden=!webOpen;advSync();if(!webOpen)return;
@@ -1730,6 +1739,7 @@ function webBuy(a){if(BRW&&(a==='heart'||a==='jar')){const st=nextSteps().find(q
 function landFx(x,y,c){const s=$('wsvg'),g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',x);g.setAttribute('cy',y);g.setAttribute('r',20);g.setAttribute('fill','none');g.setAttribute('stroke',c);g.setAttribute('stroke-width',4);s.appendChild(g);g.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>g.remove()}
 $('web').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('.buy,[data-close]'),nd=e.target.closest('.nd');if(b){if(b.dataset.close)openWeb(false);else{webBuy(b.dataset.act);webSel=null;renderWeb()}return}if(nd){const k=+nd.dataset.ix,s=WN[k];if(s&&(s.st===undefined||s.st==='next')&&s.cost<=S.jars){const ox=s.x,oy=s.y;webBuy(s.act);landFx(ox,oy,s.c);return}webSel=webSel===k?null:k;renderWeb();return}openWeb(false)});
 $('adv').onclick=e=>{e.stopPropagation();openWeb(true)};
+$('qups').addEventListener('pointerdown',e=>{const b=e.target.closest('.qu');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.dataset.a;webBuy(a);if(a==='black'||['red','yellow','blue'].includes(a))renderSpecs();b.style.transform='scale(1.25)';$('qups').dataset.k='';advSync()});
 // a tap anywhere off an upgrade closes the web (not only the X); the tap goes no further
 addEventListener('pointerdown',e=>{if(!webOpen||e.target.closest('#web')||e.target.closest('#adv'))return;e.stopPropagation();e.preventDefault();openWeb(false)},true);$('adv').addEventListener('pointerdown',e=>e.stopPropagation());
 
