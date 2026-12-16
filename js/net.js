@@ -26,6 +26,8 @@
       const client = await QS.ready();
       let prof = null; try { prof = await QS.profile(); } catch (_) {}
       const local = localStorage.getItem('qs-name') || '';
+      // a name kept on this device but missing on the server (a fresh guest session): put it back so the boards show it
+      if (!(prof && prof.display_name) && local && nameOk(local)) { try { await QS.setName(local); prof = Object.assign({}, prof, { display_name: local }); } catch (_) {} }
       me = { client, id: QS.user.id, admin: !!(prof && prof.is_admin), name: (prof && prof.display_name) || local || '', col: colOf(QS.user.id) };
       return me;
     })();

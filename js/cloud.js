@@ -78,9 +78,19 @@
     },
     async leaderboard(arena, limit = 10) {
       const c = await ready();
-      let q = c.from('arcade_leaderboard').select('arena, display_name, best, round, place, achieved_at').order('best', { ascending: false }).limit(limit);
+      let q = c.from('arcade_leaderboard').select('arena, user_id, display_name, best, round, place, achieved_at').order('best', { ascending: false }).limit(limit);
       if (arena) q = q.eq('arena', arena);
       const { data, error } = await q; if (error) throw error; return data || [];
+    },
+    // where a score would sit on the board, and the player's own best row
+    async standing(arena, score) {
+      const c = await ready();
+      const [above, all, mine] = await Promise.all([
+        c.from('arcade_leaderboard').select('user_id', { count: 'exact', head: true }).eq('arena', arena).gt('best', Math.round(score)),
+        c.from('arcade_leaderboard').select('user_id', { count: 'exact', head: true }).eq('arena', arena),
+        c.from('arcade_leaderboard').select('display_name, best, place').eq('arena', arena).eq('user_id', user.id).maybeSingle()
+      ]);
+      return { place: (above.count || 0) + 1, total: all.count || 0, mine: mine.data || null };
     },
     /* ---- profile ---- */
     async setName(name) {
