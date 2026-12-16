@@ -74,7 +74,7 @@ button.on{background:var(--ink);color:var(--paper)}
 </div></div>
 <div id="start" hidden><button id="go" hidden></button></div><p id="whoami" hidden></p><div id="here"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script>
-<script src="/js/powers3d.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
+<script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);const R=(a,b)=>a+Math.random()*(b-a);
@@ -300,7 +300,7 @@ function silhouette(c){const W=c.width,H=c.height,d=c.getContext('2d').getImageD
 function castFlyIn(then){const pg=add(new THREE.Mesh(new THREE.PlaneGeometry(.9,1.1),paperMat),P.x,1.6,P.z);const pgo=add(new THREE.Mesh(new THREE.PlaneGeometry(1,1.2),inkMat),0,0,-.01,pg);const t0=T,x0=P.x,z0=P.z;
   FX.push({u:dt=>{const f=Math.min(1,(T-t0)/.9);pg.position.set(x0*(1-f),1.6+Math.sin(f*Math.PI)*3.2-f*.6,z0*(1-f));pg.rotation.set(f*6,f*4,f*3);if(f>=1){scene.remove(pg);ripple(3);inkBurst(0,1.2,0,22);then();return true}}})}
 const FX=[];function ripple(n){for(let k=0;k<n;k++){const m=add(new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:PAPER,transparent:true,depthWrite:false,side:THREE.DoubleSide})),0,1.17,0);m.rotation.x=-Math.PI/2;const t0=T+k*.18;FX.push({u:()=>{const f=(T-t0)/1.1;if(f<0)return;m.scale.setScalar(.3+f*2.6);m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}}
-function inkBurst(x,y,z,n){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(R(.06,.16),6,4),Math.random()<.7?inkMat:paperMat),x,y,z);const a=R(0,6.28),v=R(1.5,4),vy=R(3,7);let vv=vy;FX.push({u:dt=>{vv-=18*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vv*dt;if(m.position.y<.05){scene.remove(m);return true}}})}}
+function inkBurst(x,y,z,n){const g0=gY(x,z);for(let i=0;i<n;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(R(.06,.16),6,4),Math.random()<.7?inkMat:paperMat),x,y+g0,z);const a=R(0,6.28),v=R(1.5,4),vy=R(3,7);let vv=vy;FX.push({u:dt=>{vv-=18*dt;m.position.x+=Math.cos(a)*v*dt;m.position.z+=Math.sin(a)*v*dt;m.position.y+=vv*dt;if(m.position.y<gY(m.position.x,m.position.z)+.05){scene.remove(m);return true}}})}}
 // =================== creatures: drawn ones stand as ink cut-outs, written ones are rigged 3D bodies ===================
 const CRE=[],DARTS=[],GLOBS=[];const deg=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d,a,b)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d};
 const vec3=(a,d,lo,hi)=>Array.isArray(a)?[0,1,2].map(i=>num(a[i],d[i],lo,hi)):d.slice();
@@ -362,15 +362,13 @@ function spawnCre(c,o,m){scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6))
   if(m==='foe'){const bar=new THREE.Group();add(new THREE.Mesh(new THREE.PlaneGeometry(1.08,.17),inkMat),0,0,0,bar);add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),paperMat),0,0,.002,bar);const f=add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),inkMat),0,0,.004,bar);f.geometry.translate(.5,0,0);f.position.x=-.5;cr.bar=bar;cr.barF=f;bar.visible=false;scene.add(bar)}
   cr.ranged=cr.atks.every(a=>a.reach>4.6);cr.maxR=Math.max(...cr.atks.map(a=>a.reach));cr.move=MOVES.includes(o.move)?o.move:cr.ranged?'circle':['stalk','skirmish','erratic'][(Math.random()*3)|0];cr.heavy=cr.max>=10||cr.atks.some(a=>a.kind==='charge'||a.kind==='slam');CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'&&!x.home),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
   if(!HAB){showBanner(o.name,o.line);ripple(4);inkBurst(0,1.3,0,30)}return cr}
-const POOLS=[];
-function inkPool(x,z,r){const sh=new THREE.Shape(),n=28,ph=R(0,6);for(let i=0;i<=n;i++){const a=i/n*6.283,k=1+Math.sin(a*3+ph)*.12+Math.sin(a*5+ph*2)*.07;i?sh.lineTo(Math.cos(a)*k,Math.sin(a)*k):sh.moveTo(Math.cos(a)*k,Math.sin(a)*k)}
-  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=add(new THREE.Mesh(g,inkMat),x,gY(x,z)+.05,z);m.renderOrder=1;m.scale.setScalar(.01);
-  const blobs=[];for(let i=0;i<4;i++){const a=R(0,6.28),d=R(1.1,1.5),b=add(new THREE.Mesh(new THREE.CircleGeometry(R(.1,.2),10).rotateX(-Math.PI/2),inkMat),x+Math.cos(a)*d*r,gY(x,z)+.05,z+Math.sin(a)*d*r);blobs.push(b)}
-  POOLS.push({m,blobs,x,z,r,amt:1,born:T,ph})}
-function poolsTick(dt){for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],grow=Math.min(1,(T-q.born)*4);const k=q.r*Math.sqrt(q.amt)*grow;q.m.scale.set(k*(1+Math.sin(T*2+q.ph)*.03),1,k*(1+Math.cos(T*2.3+q.ph)*.03));
-  if(!S.dead&&grow>=1&&Math.hypot(P.x-q.x,P.z-q.z)<k+.45&&P.h<.2){q.amt-=dt*.9;if(T>(q.sp||0)){q.sp=T+.05;const a=R(0,6.28),rr=R(0,k),sx=q.x+Math.cos(a)*rr,sz=q.z+Math.sin(a)*rr,d=add(new THREE.Mesh(new THREE.SphereGeometry(R(.05,.1),6,4),inkMat),sx,gY(sx,sz)+.1,sz);let t=0;const tk=()=>{t+=.016;const f=Math.min(1,t/.35);d.position.set(sx+(P.x-sx)*f,gY(sx,sz)+.1+(1.1-.1)*f+Math.sin(f*Math.PI)*.6,sz+(P.z-sz)*f);d.scale.setScalar(1-f*.6);if(f<1)requestAnimationFrame(tk);else scene.remove(d)};tk()}
-   for(const b of q.blobs)b.scale.setScalar(Math.max(0,q.amt))}
-  if(q.amt<=0){scene.remove(q.m);for(const b of q.blobs)scene.remove(b);POOLS.splice(i,1);stage('soaked up');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900)}}}
+// the pool every mode shares (js/inkpool.js): here it's only for show, there are no jars in the lobby
+const POOLS=[];let IPK=null;
+function inkPool(x,z,amt){IPK=IPK||QSInkPool({scene,inkMat,T:()=>T,gY});const q=IPK.make(x,z,.55+amt*.6);Object.assign(q,{amt,a0:amt});POOLS.push(q)}
+function poolsTick(dt){if(!IPK)return;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;const life=Math.min(1,q.amt/q.a0)*Math.min(1,(12-age)/3),rad=q.r*Math.sqrt(Math.max(.05,life));
+  if(!done&&!S.dead&&Math.hypot(P.x-q.x,P.z-q.z)<rad+.45&&P.h<.3){q.amt-=Math.min(q.amt,dt*.9);sk=true;IPK.sip(q,rad,dt);if(q.amt<=.01)done=true}
+  IPK.shape(q,sk,rad);IPK.fade(q,life,Math.min(1,(12-age)/2));if(done){IPK.remove(q);POOLS.splice(i,1)}}
+  IPK.tick(dt,()=>({x:P.x,y:gY(P.x,P.z)+1.05+P.h,z:P.z}))}
 let HAB=null;
 const L_=(id,parent,shape,pos,size,o={})=>Object.assign({id,parent,shape,pos,size,look:'ink'},o);
 const WILD={
@@ -404,7 +402,7 @@ function hurt(from){if(S.inv>0||S.dead||!started)return;S.hp--;S.inv=1.1;S.shake
   if(S.hp<=0){S.dead=true;hero.visible=false;heroSh.visible=false;inkBurst(P.x,1,P.z,40);stage('');setTimeout(()=>{P.x=0;P.z=15;P.h=0;S.hp=S.max;S.dead=false;S.inv=2;hero.visible=heroSh.visible=true;renderHearts();snap=true;showBanner('The well draws you back','the ink remembers your shape')},1700)}}
 function hurtCre(c,d,from){if(!c||c.dead||!c.ready||c.mode!=='foe')return;c.hp-=d;c.hitT=T;c.aggro=T+8;const dx=c.x-from.x,dz=c.z-from.z,l=Math.hypot(dx,dz)||1;const kk=c.heavy?3:6;c.kx+=dx/l*kk;c.kz+=dz/l*kk;
   inkBurst(c.x,c.h*.5,c.z,6);if(c.hp<=0)killCre(c)}
-function killCre(c){c.dead=true;inkPool(c.x,c.z,Math.max(1,Math.min(2.4,(c.rad||.8)*1.6)));if(c.home){const h=c.home;setTimeout(()=>habSpawn(h),R(18,30)*1000)}dropMark(c);if(c.wave)scene.remove(c.wave);if(c.bar)scene.remove(c.bar);scene.remove(c.sh);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);inkBurst(c.x,c.h*.5,c.z,34);
+function killCre(c){c.dead=true;inkPool(c.x,c.z,Math.max(.3,Math.min(1.2,(c.rad||.8)*.75)));if(c.home){const h=c.home;setTimeout(()=>habSpawn(h),R(18,30)*1000)}dropMark(c);if(c.wave)scene.remove(c.wave);if(c.bar)scene.remove(c.bar);scene.remove(c.sh);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);inkBurst(c.x,c.h*.5,c.z,34);
   // it comes apart: every piece of the rig flies off and sinks into a puddle
   const bits=[];c.g.updateMatrixWorld(true);c.g.traverse(o=>{if(o.isMesh)bits.push(o)});const cx=c.x,cz=c.z;
   for(const o of bits){scene.attach(o);const p=o.position,a=Math.atan2(p.z-cz,p.x-cx)+R(-.6,.6),v=R(2,6);let vy=R(3,8);const sp=new THREE.Vector3(R(-6,6),R(-6,6),R(-6,6)),s0=o.scale.clone(),t0=T;
@@ -426,14 +424,14 @@ const PUDS=[],MOVES=['stalk','circle','skirmish','rooted','erratic'];
 function nearestFoe(x,z,r){let best=null,bd=r;for(const o of CRE)if(o.mode==='foe'&&o.ready&&!o.dead){const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;best=o}}return best}
 function targetOf(c){if(c.mode==='foe'){if(!started||S.dead)return null;if(c.home){const dp=Math.hypot(P.x-c.x,P.z-c.z),dh=Math.hypot(P.x-c.home.x,P.z-c.home.z);if(dp<9&&dh<c.home.r+7)c.aggro=T+3;return T<(c.aggro||0)&&dh<c.home.r+10?PT:null}const d=Math.hypot(P.x-c.x,P.z-c.z);return d<14||T<(c.aggro||0)?PT:null}return nearestFoe(P.x,P.z,11)}
 function strikeHit(c,t,dmg,eff){if(t.isP){const was=S.hp;hurt(c);if(S.hp<was||S.dead){if(eff==='slow')S.slowT=T+2.2;if(eff==='knock'){kb.x*=1.9;kb.z*=1.9}}}else hurtCre(t,dmg,c)}
-function glob(c,a,ang,sp,life,r,kind){const m=add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),inkMat),c.x+Math.sin(ang)*c.rad,Math.max(.6,c.y+c.h*.5),c.z+Math.cos(ang)*c.rad);add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),paperBack),0,0,0,m).scale.setScalar(1.25);
+function glob(c,a,ang,sp,life,r,kind){const m=add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),inkMat),c.x+Math.sin(ang)*c.rad,Math.max(.6,c.y+c.h*.5)+gY(c.x,c.z),c.z+Math.cos(ang)*c.rad);add(new THREE.Mesh(new THREE.SphereGeometry(r,10,8),paperBack),0,0,0,m).scale.setScalar(1.25);
   GLOBS.push({m,vx:Math.sin(ang)*sp,vz:Math.cos(ang)*sp,life,foe:c.mode==='foe',from:c,eff:a.effect,web:kind==='web',r})}
 function marker(c,a,t){// a warning drawn on the ground while it winds up
   const mat=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.0,side:THREE.DoubleSide,depthWrite:false});let m;
-  if(a.kind==='charge'){m=add(new THREE.Mesh(new THREE.PlaneGeometry(c.rad*1.6,a.reach*1.15),mat),0,.06,0);m.geometry.translate(0,a.reach*.575,0);m.rotation.x=-Math.PI/2;m.position.set(c.x,.06,c.z);m.rotation.z=-Math.atan2(t.x-c.x,t.z-c.z)+Math.PI}
-  else if(a.kind==='slam'||a.kind==='burst'){m=add(new THREE.Mesh(new THREE.RingGeometry(a.kind==='slam'?a.reach*.9:c.rad,a.kind==='slam'?a.reach:c.rad+.25,48),mat),c.x,.06,c.z);m.rotation.x=-Math.PI/2}
-  else if(a.kind==='pounce'||a.kind==='dive'){const d=Math.min(a.reach,Math.hypot(t.x-c.x,t.z-c.z)),an=Math.atan2(t.x-c.x,t.z-c.z);m=add(new THREE.Mesh(new THREE.RingGeometry(1.7,2.1,40),mat),c.x+Math.sin(an)*d,.06,c.z+Math.cos(an)*d);m.rotation.x=-Math.PI/2}
-  else if(a.kind==='sweep'){m=add(new THREE.Mesh(new THREE.RingGeometry(c.rad,a.reach,40,1,0,Math.PI*1.1),mat),c.x,.06,c.z);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(t.z-c.z,t.x-c.x)*-1-Math.PI*.55}
+  if(a.kind==='charge'){m=add(new THREE.Mesh(new THREE.PlaneGeometry(c.rad*1.6,a.reach*1.15),mat),0,.06,0);m.geometry.translate(0,a.reach*.575,0);m.rotation.x=-Math.PI/2;m.position.set(c.x,.06+gY(c.x,c.z),c.z);m.rotation.z=-Math.atan2(t.x-c.x,t.z-c.z)+Math.PI}
+  else if(a.kind==='slam'||a.kind==='burst'){m=add(new THREE.Mesh(new THREE.RingGeometry(a.kind==='slam'?a.reach*.9:c.rad,a.kind==='slam'?a.reach:c.rad+.25,48),mat),c.x,.06+gY(c.x,c.z),c.z);m.rotation.x=-Math.PI/2}
+  else if(a.kind==='pounce'||a.kind==='dive'){const d=Math.min(a.reach,Math.hypot(t.x-c.x,t.z-c.z)),an=Math.atan2(t.x-c.x,t.z-c.z);m=add(new THREE.Mesh(new THREE.RingGeometry(1.7,2.1,40),mat),c.x+Math.sin(an)*d,.06+gY(c.x+Math.sin(an)*d,c.z+Math.cos(an)*d),c.z+Math.cos(an)*d);m.rotation.x=-Math.PI/2}
+  else if(a.kind==='sweep'){m=add(new THREE.Mesh(new THREE.RingGeometry(c.rad,a.reach,40,1,0,Math.PI*1.1),mat),c.x,.06+gY(c.x,c.z),c.z);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(t.z-c.z,t.x-c.x)*-1-Math.PI*.55}
   if(m){m.renderOrder=1;c.mark=m}if(c.mode==='foe')atkLabel(c,a)}
 function atkLabel(c,a){if(!a.tex){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.font="italic 52px 'IM Fell English',Georgia,serif";g.textAlign='center';g.textBaseline='middle';
     g.lineWidth=12;g.strokeStyle='#f3eee2';g.strokeText(a.name,256,50);g.fillStyle='#141210';g.fillText(a.name,256,50);a.tex=new THREE.CanvasTexture(cv)}
@@ -452,7 +450,7 @@ function strikeTick(c,dt){const a=c.cur,tg=c.tg;c.stT-=dt;c.atkP=Math.max(0,c.at
     if(tg&&!c.hit&&Math.hypot(tg.x-c.x,tg.z-c.z)<c.rad+.75*a.size&&(!tg.isP||P.h<1.3)){c.hit=true;strikeHit(c,tg,a.kind==='charge'?3:2,a.effect);if(a.kind==='lunge')c.stT=Math.min(c.stT,.05)}}
   else if(a.kind==='pounce'||a.kind==='dive'){const f=1-Math.max(0,c.stT)/c.lT,hh=a.kind==='dive'?Math.max(3,c.h*1.6):Math.max(2,c.h*1.1);c.x=c.lx0+(c.lx1-c.lx0)*f;c.z=c.lz0+(c.lz1-c.lz0)*f;c.y=a.kind==='dive'?hh*(1-f)*(1-f)*Math.min(1,f*5):Math.sin(f*Math.PI)*hh;moving=true;
     if(c.stT<=0){c.y=0;const r=2*a.size;ripple1(c.x,c.z,r);inkBurst(c.x,.3,c.z,14);S.shake=Math.max(S.shake,.3);if(tg&&Math.hypot(tg.x-c.x,tg.z-c.z)<r+c.rad*.5&&(!tg.isP||P.h<.5))strikeHit(c,tg,2,a.effect)}}
-  else if(a.kind==='slam'){const f=1-Math.max(0,c.stT)/a.dur,r0=c.ringR;const R1=c.rad*.6+(a.reach-c.rad*.6)*f;if(!c.wave){c.wave=add(new THREE.Mesh(new THREE.RingGeometry(.88,1,56),inkMat),c.x,.08,c.z);c.wave.rotation.x=-Math.PI/2}c.wave.scale.setScalar(R1);c.ringR=R1;
+  else if(a.kind==='slam'){const f=1-Math.max(0,c.stT)/a.dur,r0=c.ringR;const R1=c.rad*.6+(a.reach-c.rad*.6)*f;if(!c.wave){c.wave=add(new THREE.Mesh(new THREE.RingGeometry(.88,1,56),inkMat),c.x,.08+gY(c.x,c.z),c.z);c.wave.rotation.x=-Math.PI/2}c.wave.scale.setScalar(R1);c.ringR=R1;
     // a ring of ink runs out along the ground: jump it
     if(tg&&!c.hit){const d=Math.hypot(tg.x-c.x,tg.z-c.z);if(d>r0-.45&&d<R1+.45&&(!tg.isP||P.h<.45)){c.hit=true;strikeHit(c,tg,2,a.effect)}}if(c.stT<=0){scene.remove(c.wave);c.wave=null}}
   else if(a.kind==='sweep'){const f=1-Math.max(0,c.stT)/a.dur,ang=c.sw0+f*3.2;c.dir=ang;if(Math.random()<dt*40)inkBurst(c.x+Math.sin(ang)*a.reach*.8,.6,c.z+Math.cos(ang)*a.reach*.8,1);
@@ -463,7 +461,7 @@ function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if
     if(age<1.6){const f=age/1.6;c.y=-c.h+(c.h+1.25)*Math.min(1,f*1.4);if(f>.75){const u=(f-.75)/.25,a=c.ang;c.x=Math.cos(a)*u*4.8;c.z=Math.sin(a)*u*4.8+(c.mode==='friend'?u:0);c.y=1.25*(1-u)+Math.sin(u*Math.PI)*1.6}}
     else{c.ready=true;if(!(c.st==='strike'&&c.cur&&(c.cur.kind==='pounce'||c.cur.kind==='dive')))c.y=0;const t=targetOf(c);
       const go=(tx,tz,sp)=>{const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz);if(d<.05)return;const s=Math.min(d,sp*dt*(T<(c.slowT||0)?.5:1));c.x+=dx/d*s;c.z+=dz/d*s;moving=true;want=Math.atan2(dx,dz)};
-      if(c.st==='wind'){c.stT-=dt;c.atkP=Math.min(1,c.atkP+dt/c.cur.wind);if(c.tg&&!c.tg.dead&&c.cur.kind!=='charge')want=Math.atan2(c.tg.x-c.x,c.tg.z-c.z);if(c.lab)c.lab.position.set(c.x,c.h+1.1,c.z);if(c.mark){c.mark.material.opacity=.15+.35*c.atkP*(.7+.3*Math.sin(T*25));if(c.cur.kind==='slam'||c.cur.kind==='burst'||c.cur.kind==='sweep')c.mark.position.set(c.x,.06,c.z)}if(c.stT<=0)startStrike(c)}
+      if(c.st==='wind'){c.stT-=dt;c.atkP=Math.min(1,c.atkP+dt/c.cur.wind);if(c.tg&&!c.tg.dead&&c.cur.kind!=='charge')want=Math.atan2(c.tg.x-c.x,c.tg.z-c.z);if(c.lab)c.lab.position.set(c.x,c.h+1.1,c.z);if(c.mark){c.mark.material.opacity=.15+.35*c.atkP*(.7+.3*Math.sin(T*25));if(c.cur.kind==='slam'||c.cur.kind==='burst'||c.cur.kind==='sweep')c.mark.position.set(c.x,.06+gY(c.x,c.z),c.z)}if(c.stT<=0)startStrike(c)}
       else if(c.st==='strike'){moving=strikeTick(c,dt);want=c.dir}
       else if(c.st==='recover'){c.stT-=dt;c.atkP=Math.max(0,c.atkP-dt*3);if(c.stT<=0)c.st='move'}
       else if(t){const d=Math.hypot(t.x-c.x,t.z-c.z);want=Math.atan2(t.x-c.x,t.z-c.z);const close=c.rad+(t.isP?.6:t.rad),ready=T>c.cd;
@@ -484,7 +482,7 @@ function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if
       if(c.st!=='strike'||!c.cur||(c.cur.kind!=='pounce'&&c.cur.kind!=='dive')){if(c.home){const dx=c.x-c.home.x,dz=c.z-c.home.z,d=Math.hypot(dx,dz),m=c.home.r+8;if(d>m){c.x=c.home.x+dx/d*m;c.z=c.home.z+dz/d*m}}else{const r=Math.hypot(c.x,c.z),rm=3.8+c.rad*.5;if(r<rm){c.x*=rm/(r||1);c.z*=rm/(r||1)}if(r>26){c.x*=26/r;c.z*=26/r}}}
       for(const o of CRE)if(o!==c&&o.ready){const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=(c.rad+o.rad)*.7;if(d<m&&d>1e-4){const p=(m-d)*.5;c.x+=dx/d*p;c.z+=dz/d*p}}}
     // pose and animation
-    if(moving&&c.ready&&Math.random()<dt*(c.st==='strike'?14:3)){const d=add(new THREE.Mesh(new THREE.CircleGeometry(R(.08,.2)*Math.min(2,c.rad),10),inkMat),c.x+R(-.3,.3)*c.rad,.025,c.z+R(-.3,.3)*c.rad);d.rotation.x=-Math.PI/2;d.scale.y=R(.7,1.3);const t0=T;FX.push({u:()=>{const f=(T-t0)/2.2;if(f>.6)d.scale.setScalar(Math.max(.01,(1-f)/.4));if(f>=1){scene.remove(d);return true}}})}
+    if(moving&&c.ready&&Math.random()<dt*(c.st==='strike'?14:3)){const d=add(new THREE.Mesh(new THREE.CircleGeometry(R(.08,.2)*Math.min(2,c.rad),10),inkMat),c.x+R(-.3,.3)*c.rad,.025+gY(c.x,c.z),c.z+R(-.3,.3)*c.rad);d.rotation.x=-Math.PI/2;d.scale.y=R(.7,1.3);const t0=T;FX.push({u:()=>{const f=(T-t0)/2.2;if(f>.6)d.scale.setScalar(Math.max(.01,(1-f)/.4));if(f>=1){scene.remove(d);return true}}})}
     c.v+=((moving?1:0)-c.v)*Math.min(1,dt*8);c.gait+=dt*(moving?c.spd*2.4/Math.max(.7,c.h*.42):0);
     if(want!=null)c.yaw+=wrapA(want-c.yaw)*Math.min(1,dt*(c.st==='strike'?20:9));
     const wind=c.st==='wind'?c.atkP:0;c.lean+=((c.st==='wind'?-.32*wind:c.st==='strike'&&c.cur&&['lunge','charge','slam','sweep'].includes(c.cur.kind)?.25:0)-c.lean)*Math.min(1,dt*12);
@@ -509,12 +507,12 @@ function animRig(c){const ph=c.gait,v=c.v,look=c.tg||targetOf(c);let ly=0;if(loo
       case'antenna':rz=Math.sin(T*3.1+P2)*.22*a;rx=Math.sin(T*2.3+P2)*.12*a+v*.2*a;break;
       case'breath':{const s=1+Math.sin(T*2.4+P2)*.045*a+atk*.06;J.j.scale.set(s,s,s)}break}
     J.j.rotation.set(J.base.x+rx,J.base.y+ry,J.base.z+rz)}}
-function ripple1(x,z,r,col){const m=add(new THREE.Mesh(new THREE.RingGeometry(.86,1,48),col||new THREE.MeshBasicMaterial({color:INK,transparent:true,side:THREE.DoubleSide})),x,.08,z);m.rotation.x=-Math.PI/2;const t0=T,own=!col;FX.push({u:()=>{const f=(T-t0)/.45;m.scale.setScalar(.2+f*r);if(own)m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}
+function ripple1(x,z,r,col){const m=add(new THREE.Mesh(new THREE.RingGeometry(.86,1,48),col||new THREE.MeshBasicMaterial({color:INK,transparent:true,side:THREE.DoubleSide})),x,.08+gY(x,z),z);m.rotation.x=-Math.PI/2;const t0=T,own=!col;FX.push({u:()=>{const f=(T-t0)/.45;m.scale.setScalar(.2+f*r);if(own)m.material.opacity=1-f;if(f>=1){scene.remove(m);return true}}})}
 // ---------- the hero's quill: flick (from your Vale progress) and the three colour powers ----------
 const dartG=new THREE.SphereGeometry(.1,8,6);dartG.scale(1,1,3.2);const FLICKN=['Single Shot','Twin Shot','Triple Shot','Charged Rocket','Rocket Barrage'];
 function aimDir(r){const tg=nearestFoe(P.x,P.z,r);const a=tg?Math.atan2(tg.x-P.x,tg.z-P.z):Math.atan2(P.fx,P.fz);if(tg){P.fx=Math.sin(a);P.fz=Math.cos(a);P.faceT=T+.35}return{a,tg}}
 function flickNow(){S.cd=.26;const {a:a0}=aimDir(15),n=Math.min(2,PW.black|0)+1;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*.14,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.h+gY(P.x,P.z),P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.6,d:1})}}
-function rocket(a,tg,d,col){const m=add(new THREE.Group(),P.x,1.1+P.h,P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),col||inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:col?0:1.8,trail:col?'red':'ink'})}
+function rocket(a,tg,d,col){const m=add(new THREE.Group(),P.x,1.1+P.h+gY(P.x,P.z),P.z);add(new THREE.Mesh(new THREE.ConeGeometry(.16,.6,8),col||inkMat),0,0,0,m).rotation.x=Math.PI/2;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*14,vz:Math.cos(a)*14,life:2.2,d,tg,home:true,splash:col?0:1.8,trail:col?'red':'ink'})}
 const ELC={red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'},cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
 // the colour powers come from js/powers3d.js, the same ones the Vale uses
@@ -527,15 +525,15 @@ function quillTick(dt){
   if(held){if(!S.hold0)S.hold0=T;const h=T-S.hold0;if((PW.black|0)>=3&&h>.28)S.charge=Math.min(1,(h-.28)/1.2);else if(S.cd<=0)flickNow()}
   else{if(S.charge>.15){const n=(PW.black|0)>=4?3:1,{a,tg}=aimDir(18);for(let i=0;i<n;i++)rocket(a+(i-(n-1)/2)*.5,tg,2+S.charge*3);S.cd=.4}S.charge=0;S.hold0=0}
   chargeR.visible=S.charge>0;if(S.charge>0){chargeR.position.set(P.x,.1,P.z);chargeR.scale.setScalar(.6+S.charge*1.4);chargeR.rotation.z+=dt*4}
-  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,sp=d.splash?16:19,k=Math.min(1,dt*5);d.vx+=(dx/l*sp-d.vx)*k;d.vz+=(dz/l*sp-d.vz)*k}if(Math.random()<dt*40)sparks(d.x,1.1,d.z,d.trail==='red'?COL.red:inkMat,1,.4)}
-    d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;d.m.rotation.y=Math.atan2(d.vx,d.vz);
+  for(let i=DARTS.length-1;i>=0;i--){const d=DARTS[i];d.life-=dt;if(d.home){if(d.tg&&d.tg.dead)d.tg=nearestFoe(d.x,d.z,12);if(d.tg){const dx=d.tg.x-d.x,dz=d.tg.z-d.z,l=Math.hypot(dx,dz)||1,sp=d.splash?16:19,k=Math.min(1,dt*5);d.vx+=(dx/l*sp-d.vx)*k;d.vz+=(dz/l*sp-d.vz)*k}if(Math.random()<dt*40)sparks(d.x,1.1+gY(d.x,d.z),d.z,d.trail==='red'?COL.red:inkMat,1,.4)}
+    d.x+=d.vx*dt;d.z+=d.vz*dt;d.m.position.x=d.x;d.m.position.z=d.z;{const gg=gY(d.x,d.z)+1.05;d.m.position.y+=(Math.max(gg,d.m.position.y-dt*4)-d.m.position.y)*Math.min(1,dt*14)}d.m.rotation.y=Math.atan2(d.vx,d.vz);
     let hit=null;for(const c of CRE)if(c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-d.x,c.z-d.z)<c.rad+.25){hit=c;break}
     let stone=false;for(const s of circles)if(s.r<3&&Math.hypot(s.x-d.x,s.z-d.z)<s.r){stone=true;break}
     if(hit||stone||d.life<=0){if(hit)hurtCre(hit,d.d,{x:d.x-d.vx,z:d.z-d.vz});if(d.splash){for(const o of[...CRE])if(o!==hit&&o.mode==='foe'&&Math.hypot(o.x-d.x,o.z-d.z)<d.splash+o.rad*.5)hurtCre(o,d.d*.6,{x:d.x,z:d.z});ripple1(d.x,d.z,d.splash*1.3);inkBurst(d.x,1,d.z,12)}else inkBurst(d.x,1,d.z,4);scene.remove(d.m);DARTS.splice(i,1)}}
-  for(let i=GLOBS.length-1;i>=0;i--){const g=GLOBS[i];g.life-=dt;g.m.position.x+=g.vx*dt;g.m.position.z+=g.vz*dt;g.m.scale.setScalar(1+Math.sin(T*20)*.08);let done=g.life<=0;const p=g.m.position;
+  for(let i=GLOBS.length-1;i>=0;i--){const g=GLOBS[i];g.life-=dt;g.m.position.x+=g.vx*dt;g.m.position.z+=g.vz*dt;{const gg=gY(g.m.position.x,g.m.position.z)+.45;if(g.m.position.y<gg)g.m.position.y+=(gg-g.m.position.y)*Math.min(1,dt*12)}g.m.scale.setScalar(1+Math.sin(T*20)*.08);let done=g.life<=0;const p=g.m.position;
     if(g.foe){if(!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.55+g.r&&P.h<1.2){strikeHit(g.from,PT,1,g.eff);done=true}}else for(const c of CRE)if(c.mode==='foe'&&c.ready&&!c.dead&&Math.hypot(c.x-p.x,c.z-p.z)<c.rad+.3){hurtCre(c,2,g.from);if(g.eff==='slow')c.slowT=T+2.5;done=true;break}
     for(const s of circles)if(s.r<3&&Math.hypot(s.x-p.x,s.z-p.z)<s.r){done=true;break}
-    if(done){inkBurst(p.x,p.y,p.z,8);scene.remove(g.m);GLOBS.splice(i,1);if(g.web){const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.8,depthWrite:false})),p.x,.04,p.z);pd.rotation.x=-Math.PI/2;pd.scale.setScalar(1.7*g.r/.38);
+    if(done){inkBurst(p.x,p.y,p.z,8);scene.remove(g.m);GLOBS.splice(i,1);if(g.web){const pd=add(new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.8,depthWrite:false})),p.x,.04+gY(p.x,p.z),p.z);pd.rotation.x=-Math.PI/2;pd.scale.setScalar(1.7*g.r/.38);
       for(let k=0;k<6;k++){const s=add(new THREE.Mesh(new THREE.PlaneGeometry(.05,1),paperMat),0,0,.001,pd);s.rotation.z=k*.52}PUDS.push({m:pd,x:p.x,z:p.z,r:1.7*g.r/.38,t:T,foe:g.foe})}}}
   for(let i=PUDS.length-1;i>=0;i--){const q=PUDS[i],f=(T-q.t)/4.5;if(q.foe){if(Math.hypot(P.x-q.x,P.z-q.z)<q.r&&P.h<.3)S.slowT=Math.max(S.slowT||0,T+.3)}else for(const c of CRE)if(c.mode==='foe'&&Math.hypot(c.x-q.x,c.z-q.z)<q.r)c.slowT=T+.3;q.m.material.opacity=.8*(f>.75?(1-f)*4:1);if(f>=1){scene.remove(q.m);PUDS.splice(i,1)}}
   if(POW)POW.update(dt);

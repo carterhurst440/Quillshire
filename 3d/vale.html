@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
   <small>Three.js look test using the Vale layout and creatures from Quillshire. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script>
 <script>
 const ARC=new URLSearchParams(location.search).get('arcade')==='1'?{}:null;
 
@@ -991,13 +991,10 @@ function killE(e,i){if(ARC)ARC.kill(e);if(e.post)e.post.deadAt=T;if(e.trail)e.tr
 const dotG=new THREE.SphereGeometry(1,8,6);
 function splat(x,y,z,n,s=1){for(let i=0;i<n;i++){const m=add(new THREE.Mesh(dotG,inkMat),x,y,z);const sc=R(.06,.16)*s;m.scale.setScalar(sc);const a=R(0,6.28),v=R(2,6);bits.push({m,s:sc,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:R(3,7),life:1.5,land:0})}}
 const pudMat=new THREE.MeshBasicMaterial({color:INK,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});let pudN=0;
-function puddle(x,z,r,val){const N=26,g=new THREE.CircleGeometry(1,N),base=[];for(let i=1;i<=N;i++)base.push(R(.78,1.16));
-  const m=add(new THREE.Mesh(g,pudMat),x,.17+(pudN++%8)*.004+gY(x,z),z);m.rotation.x=-Math.PI/2;m.renderOrder=3;
-  const drops=[];for(let i=0;i<4;i++){const a=R(0,6.28),d=R(1.2,1.7),dm=add(new THREE.Mesh(new THREE.CircleGeometry(R(.06,.13),10),pudMat),x+Math.cos(a)*d*r,.17,z+Math.sin(a)*d*r);dm.rotation.x=-Math.PI/2;dm.renderOrder=3;drops.push(dm)}
-  puddles.push({m,x,z,r,a:val?1:.7,val,base,ph:R(0,6),drops,born:T});shapePud(puddles[puddles.length-1],0)}
-function shapePud(p,soak){const pos=p.m.geometry.attributes.position,N=p.base.length,grow=Math.min(1,(T-p.born)/.25),rad=p.r*Math.sqrt(Math.max(p.a,0))*(.4+.6*grow);
-  for(let i=1;i<=N;i++){const a=(i-1)/N*6.283,w=1+Math.sin(a*3+T*(soak?7:1.2)+p.ph)*(soak?.08:.025)+Math.sin(a*5-T*(soak?9:.8))*(soak?.05:.015);const k=p.base[i-1]*w*rad;pos.setXY(i,Math.cos(a)*k,Math.sin(a)*k)}
-  pos.setXY(N+1,pos.getX(1),pos.getY(1));pos.needsUpdate=true}
+// the pool every mode shares (js/inkpool.js)
+let IPK=null;const ipk=()=>IPK||(IPK=QSInkPool({scene,inkMat,T:()=>T,gY,yOff:.17,order:3}));
+function puddle(x,z,r,val){const p=ipk().make(x,z,r);Object.assign(p,{a:val?1:.7,val});puddles.push(p)}
+function shapePud(p,soak){ipk().shape(p,soak,p.r*Math.sqrt(Math.max(p.a,0)))}
 // the 2D soak, in 3D: a tongue of ink drawn from the puddle to the hero's feet, swirling arcs round the hem, a dark pool pulsing underfoot
 const SOAK={t:-9,arcs:[],pool:null,tongues:new Map()};
 {const am=new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide});for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.RingGeometry(1.15,1.24,24,1,0,1.1),am);m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);SOAK.arcs.push(m)}
@@ -1375,15 +1372,11 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
     if(p.val&&P.h<.3&&S.jars<S.cap&&Math.hypot(P.x-p.x,P.z-p.z)<rad+.45){const tk=Math.min(p.a,dt*.9);p.a-=tk;S.ink+=tk*p.val;sk=soaking=true;p.suck=T;p.sr=rad;SOAK.t=T;
       // ink lifts off the rim and streams up into the drape
       // ink strings up off the puddle and spirals into the hero, as in the 2D game
-      if(sips.length<140)for(let k=0;k<4;k++)if(Math.random()<dt*30){const a=R(0,6.28),rr=rad*R(.75,1.4),x=p.x+Math.cos(a)*rr,z=p.z+Math.sin(a)*rr,y=gY(x,z)+.12;const m=add(new THREE.Mesh(streakG,inkMat),x,y,z);m.scale.set(.02,.05,.02);sips.push({m,x,y,z,t0:T,sw:(Math.random()<.5?-1:1)*R(2.5,5.5)})}}
+      ipk().sip(p,rad,dt)}
     shapePud(p,sk);p.drops.forEach(dm=>{dm.scale.setScalar(Math.max(0,p.a))});
     if(p.a<=.02){scene.remove(p.m);p.m.geometry.dispose();p.drops.forEach(dm=>scene.remove(dm));puddles.splice(i,1)}}
   soakFx(dt);
-  for(let i=sips.length-1;i>=0;i--){const q=sips[i],cx=P.x,cy=P.gy+1.05+P.h,cz=P.z,dx=cx-q.x,dy=cy-q.y,dz=cz-q.z,d=Math.hypot(dx,dy,dz)||1,age=T-q.t0;
-    if(d<.22||age>1.2){scene.remove(q.m);sips.splice(i,1);S.gulp=Math.min(1,S.gulp+.08);continue}
-    const sp=1.6+age*24,mv=Math.min(d,sp*dt)/d,hz=Math.hypot(dx,dz)||1,sw=q.sw*Math.min(1,d/2.5)*dt;const ox=q.x,oy=q.y,oz=q.z;q.x+=dx*mv-dz/hz*sw;q.y+=dy*mv+Math.min(.6,d*.2)*dt*2;q.z+=dz*mv+dx/hz*sw;
-    const vx=q.x-ox,vy=q.y-oy,vz=q.z-oz,vl=Math.hypot(vx,vy,vz)||1e-4,L=Math.max(.08,vl*2.8),k=Math.min(1,age*4),w=.022+.032*k;
-    q.m.position.set(q.x-vx/vl*L/2,q.y-vy/vl*L/2,q.z-vz/vl*L/2);q.m.quaternion.setFromUnitVectors(UPV,STV.set(vx/vl,vy/vl,vz/vl));q.m.scale.set(w,L,w)}
+  ipk().tick(dt,()=>({x:P.x,y:P.gy+1.05+P.h,z:P.z}),()=>{S.gulp=Math.min(1,S.gulp+.08)});
   powersUpdate(dt);updStuck(dt);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead)killE(enemies[i],i);
   {const c=U.uCol.value,tc=colT;if(Math.abs(c-tc)>.001){applyColour(c+(tc-c)*Math.min(1,dt*1.6))}else if(c!==tc)applyColour(tc)}
   S.gulp=Math.max(0,S.gulp-dt*2.5);$('jar').classList.toggle('soak',soaking);
