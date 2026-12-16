@@ -110,6 +110,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #bset .alt{display:block;width:100%;margin-top:8px;font-size:15px;background:none}#bset .note{text-align:center;font-style:italic;opacity:.75}#bset .back{display:block;text-align:center;margin-top:10px;color:var(--ink);font-size:14px;opacity:.7}#bset button:disabled{opacity:.45}
 #bset .go{display:block;width:100%;margin-top:16px;background:var(--ink);color:var(--paper);font-size:21px;padding:10px}
 #hidtag{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);font:italic 14px 'IM Fell English',serif;color:var(--ink);opacity:.6;pointer-events:none;text-shadow:0 0 4px var(--paper)}#hidtag[hidden]{display:none}
+body.arcsolo #arc{pointer-events:auto;cursor:pointer}
+#hsb{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(243,238,226,.75)}#hsb[hidden]{display:none}
+#hsb .hsw{position:relative;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:4px 5px 0 var(--ink);width:min(360px,90vw);max-height:78vh;display:flex;flex-direction:column;padding:14px 14px 10px}
+#hsb h2{margin:0;text-align:center;font:400 26px "IM Fell English SC",serif}#hsb .hss{margin:2px 0 8px;text-align:center;font-style:italic;opacity:.7;font-size:14px}
+#hsb .hst{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;border-top:1.5px solid var(--ink)}
+#hsb table{width:100%;border-collapse:collapse;font:16px "IM Fell English",Georgia,serif}#hsb th{position:sticky;top:0;background:var(--paper);font:400 14px "IM Fell English SC",serif;text-align:left;padding:5px 4px;border-bottom:1px solid var(--ink)}
+#hsb td{padding:5px 4px;border-bottom:1px dotted rgba(20,18,16,.3)}#hsb td.n,#hsb th.n{text-align:right;font-variant-numeric:tabular-nums}#hsb tr.me td{font-weight:700}
+#hsb .hsx{position:absolute;right:8px;top:6px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font:22px/1 Georgia,serif;cursor:pointer;padding:0;min-height:0}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
 #arcover{z-index:30;background:rgba(243,238,226,.88)}#arcover .lb{margin:12px auto 4px;max-width:260px;text-align:left;font-size:15px}#arcover .lb b{display:block;text-align:center;font:400 17px "IM Fell English SC",serif}#arcover .lb ol{margin:4px 0 0;padding-left:22px}#arcover .lb li{display:flex;justify-content:space-between}#arcover .lb li.me{font-weight:700}#arcover .lb i{font-style:normal}
 #arcover button{font:20px "IM Fell English SC",serif;color:var(--paper);background:var(--ink);border:0;padding:10px 22px;border-radius:3px 9px 4px 10px;min-height:46px;cursor:pointer}
@@ -139,7 +147,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="places" hidden><div><h3 id="ptitle">Inkwood</h3><canvas id="bigmap"></canvas><small id="phint">Keep to the trail. The thickets are where things nest.</small><button id="pclose">Close</button></div></div>
 <div id="hud2"><div id="hearts"></div><div id="jars"></div><button id="adv" hidden aria-label="An upgrade is ready">UPGRADE</button><div id="quest" hidden></div></div>
 <div id="toast"></div>
-<div id="arc" hidden></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
+<div id="arc" hidden></div><div id="hsb" hidden><div class="hsw"><button class="hsx" aria-label="Close">×</button><h2>High scores</h2><p class="hss"></p><div class="hst"></div></div></div><div class="card" id="bset" hidden><div class="bwrap"></div></div><div id="hidtag" hidden>hidden</div><div id="web" hidden aria-label="Upgrade web"><svg id="wsvg" viewBox="-215 -215 430 430"></svg></div>
 <div class="card" id="arcover" hidden><div><h1>Blotted out</h1><p></p><div style="display:flex;gap:10px;justify-content:center"><button id="arcagain">Again</button><button id="arcback">Back to lobby</button></div></div></div>
 <div id="beasts"></div>
 <div id="bossbar" hidden><b></b><span><i></i></span></div>
@@ -1679,7 +1687,7 @@ function whereAmI(){const tk=inThicket(P.x,P.z);if(tk)return[tk.n,'a thicket · 
   if(P.z>50&&Math.abs(P.x-CGX)<14)return['Inkwood','Illumina’s back gate'];if(P.z>50&&Math.abs(P.x-AGX)<14)return['Inkwood','the Academy’s rear gate'];
   for(const L of LMK)if(!L.thk&&Math.hypot(P.x-L.x,P.z-L.z)<8)return[areaAt(P.x,P.z).n,L.n];
   if(onBridge(P.x,P.z)!=null)return['Inkwood','the bridge over the Inkrun'];const A=areaAt(P.x,P.z);return[A.n,mainD(P.x,P.z)<2.4?'the lantern trail':trailD(P.x,P.z)<2?'an old side path':A.sub]}
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&webOpen)dt=0;t+=dt;U.uT.value=t;
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(ARC&&(webOpen||boardOpen))dt=0;t+=dt;U.uT.value=t;
   let mvx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mvz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){mvx=joy.dx;mvz=joy.dy}const ml=Math.hypot(mvx,mvz);if(ml>1){mvx/=ml;mvz/=ml}P.mx=mvx;P.mz=mvz;
   const moving=started&&!dlg&&!busy&&!S.dead&&ml>.08;const tk=inThicket(P.x,P.z),wet=!!(window.wadeAt&&!MT.k&&wadeAt(P.x,P.z)),spd=mountSpeed((tk?4.6:6.4)*(T<S.slowT?.5:1)*(wet?.62:1));
@@ -1719,6 +1727,14 @@ else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('sta
   setTimeout(()=>{$('fade').classList.add('slow');$('fade').classList.remove('on');showBanner('Inkwood',FROM==='capital'?'out the back of the capital':'behind the Fontman Academy')},250);setTimeout(()=>$('fade').classList.remove('slow'),1200)}
 // solo Arcade scores go on the world board under your name: ask for one if this device has none yet
 if(ARCA&&!PVPA&&window.QSNet&&window.QS&&QS.enabled&&location.hash!=='#test')QSNet.askName().catch(()=>{});
+var boardOpen=false;
+function openBoard(on){boardOpen=on;$('hsb').hidden=!on;if(!on)return;const st=$('hsb').querySelector('.hss'),tb=$('hsb').querySelector('.hst'),esc=v=>String(v).replace(/[<&]/g,'');st.textContent='every Arcade run, best first';tb.innerHTML='<p style="text-align:center;opacity:.6;font-style:italic">fetching the board…</p>';
+  if(!(window.QS&&QS.enabled)){tb.innerHTML='<p style="text-align:center;opacity:.6">offline</p>';return}
+  (async()=>{try{const me=await QSNet.init().catch(()=>null);const B=await QS.runBoard('inkwood',0,500);const rows=B.top;st.textContent=rows.length+(rows.length===1?' run':' runs')+' · best first · game paused';
+    tb.innerHTML='<table><thead><tr><th>#</th><th>Player</th><th class="n">Round</th><th class="n">Score</th></tr></thead><tbody>'+rows.map(r=>`<tr${me&&r.user_id===me.id?' class="me"':''}><td>${r.place}</td><td>${esc(r.display_name)}</td><td class="n">${r.round??''}</td><td class="n">${(+r.score).toLocaleString()}</td></tr>`).join('')+'</tbody></table>'}catch(e){tb.innerHTML='<p style="text-align:center;opacity:.6">could not reach the board</p>'}})()}
+if(ARCA&&!PVPA)document.body.classList.add('arcsolo');
+$('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)return;e.stopPropagation();e.preventDefault();openBoard(true)});
+$('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
 if(location.hash==='#test')window.__t={ARC,PW,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
