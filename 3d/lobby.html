@@ -362,6 +362,15 @@ function spawnCre(c,o,m){scene.add(c.g);c.g.position.set(R(-.6,.6),.3,R(-.6,.6))
   if(m==='foe'){const bar=new THREE.Group();add(new THREE.Mesh(new THREE.PlaneGeometry(1.08,.17),inkMat),0,0,0,bar);add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),paperMat),0,0,.002,bar);const f=add(new THREE.Mesh(new THREE.PlaneGeometry(1,.1),inkMat),0,0,.004,bar);f.geometry.translate(.5,0,0);f.position.x=-.5;cr.bar=bar;cr.barF=f;bar.visible=false;scene.add(bar)}
   cr.ranged=cr.atks.every(a=>a.reach>4.6);cr.maxR=Math.max(...cr.atks.map(a=>a.reach));cr.move=MOVES.includes(o.move)?o.move:cr.ranged?'circle':['stalk','skirmish','erratic'][(Math.random()*3)|0];cr.heavy=cr.max>=10||cr.atks.some(a=>a.kind==='charge'||a.kind==='slam');CRE.push(cr);const foes=CRE.filter(x=>x.mode==='foe'&&!x.home),pals=CRE.filter(x=>x.mode==='friend');if(foes.length>8)removeCre(foes[0]);if(pals.length>3)removeCre(pals[0]);
   if(!HAB){showBanner(o.name,o.line);ripple(4);inkBurst(0,1.3,0,30)}return cr}
+const POOLS=[];
+function inkPool(x,z,r){const sh=new THREE.Shape(),n=28,ph=R(0,6);for(let i=0;i<=n;i++){const a=i/n*6.283,k=1+Math.sin(a*3+ph)*.12+Math.sin(a*5+ph*2)*.07;i?sh.lineTo(Math.cos(a)*k,Math.sin(a)*k):sh.moveTo(Math.cos(a)*k,Math.sin(a)*k)}
+  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=add(new THREE.Mesh(g,inkMat),x,gY(x,z)+.05,z);m.renderOrder=1;m.scale.setScalar(.01);
+  const blobs=[];for(let i=0;i<4;i++){const a=R(0,6.28),d=R(1.1,1.5),b=add(new THREE.Mesh(new THREE.CircleGeometry(R(.1,.2),10).rotateX(-Math.PI/2),inkMat),x+Math.cos(a)*d*r,gY(x,z)+.05,z+Math.sin(a)*d*r);blobs.push(b)}
+  POOLS.push({m,blobs,x,z,r,amt:1,born:T,ph})}
+function poolsTick(dt){for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],grow=Math.min(1,(T-q.born)*4);const k=q.r*Math.sqrt(q.amt)*grow;q.m.scale.set(k*(1+Math.sin(T*2+q.ph)*.03),1,k*(1+Math.cos(T*2.3+q.ph)*.03));
+  if(!S.dead&&grow>=1&&Math.hypot(P.x-q.x,P.z-q.z)<k+.45&&P.h<.2){q.amt-=dt*.9;if(T>(q.sp||0)){q.sp=T+.05;const a=R(0,6.28),rr=R(0,k),sx=q.x+Math.cos(a)*rr,sz=q.z+Math.sin(a)*rr,d=add(new THREE.Mesh(new THREE.SphereGeometry(R(.05,.1),6,4),inkMat),sx,gY(sx,sz)+.1,sz);let t=0;const tk=()=>{t+=.016;const f=Math.min(1,t/.35);d.position.set(sx+(P.x-sx)*f,gY(sx,sz)+.1+(1.1-.1)*f+Math.sin(f*Math.PI)*.6,sz+(P.z-sz)*f);d.scale.setScalar(1-f*.6);if(f<1)requestAnimationFrame(tk);else scene.remove(d)};tk()}
+   for(const b of q.blobs)b.scale.setScalar(Math.max(0,q.amt))}
+  if(q.amt<=0){scene.remove(q.m);for(const b of q.blobs)scene.remove(b);POOLS.splice(i,1);stage('soaked up');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900)}}}
 let HAB=null;
 const L_=(id,parent,shape,pos,size,o={})=>Object.assign({id,parent,shape,pos,size,look:'ink'},o);
 const WILD={
@@ -395,7 +404,7 @@ function hurt(from){if(S.inv>0||S.dead||!started)return;S.hp--;S.inv=1.1;S.shake
   if(S.hp<=0){S.dead=true;hero.visible=false;heroSh.visible=false;inkBurst(P.x,1,P.z,40);stage('');setTimeout(()=>{P.x=0;P.z=15;P.h=0;S.hp=S.max;S.dead=false;S.inv=2;hero.visible=heroSh.visible=true;renderHearts();snap=true;showBanner('The well draws you back','the ink remembers your shape')},1700)}}
 function hurtCre(c,d,from){if(!c||c.dead||!c.ready||c.mode!=='foe')return;c.hp-=d;c.hitT=T;c.aggro=T+8;const dx=c.x-from.x,dz=c.z-from.z,l=Math.hypot(dx,dz)||1;const kk=c.heavy?3:6;c.kx+=dx/l*kk;c.kz+=dz/l*kk;
   inkBurst(c.x,c.h*.5,c.z,6);if(c.hp<=0)killCre(c)}
-function killCre(c){c.dead=true;if(c.home){const h=c.home;setTimeout(()=>habSpawn(h),R(18,30)*1000)}dropMark(c);if(c.wave)scene.remove(c.wave);if(c.bar)scene.remove(c.bar);scene.remove(c.sh);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);inkBurst(c.x,c.h*.5,c.z,34);
+function killCre(c){c.dead=true;inkPool(c.x,c.z,Math.max(1,Math.min(2.4,(c.rad||.8)*1.6)));if(c.home){const h=c.home;setTimeout(()=>habSpawn(h),R(18,30)*1000)}dropMark(c);if(c.wave)scene.remove(c.wave);if(c.bar)scene.remove(c.bar);scene.remove(c.sh);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);inkBurst(c.x,c.h*.5,c.z,34);
   // it comes apart: every piece of the rig flies off and sinks into a puddle
   const bits=[];c.g.updateMatrixWorld(true);c.g.traverse(o=>{if(o.isMesh)bits.push(o)});const cx=c.x,cz=c.z;
   for(const o of bits){scene.attach(o);const p=o.position,a=Math.atan2(p.z-cz,p.x-cx)+R(-.6,.6),v=R(2,6);let vy=R(3,8);const sp=new THREE.Vector3(R(-6,6),R(-6,6),R(-6,6)),s0=o.scale.clone(),t0=T;
@@ -509,7 +518,7 @@ function rocket(a,tg,d,col){const m=add(new THREE.Group(),P.x,1.1+P.h,P.z);add(n
 const ELC={red:'#d93a2b',yellow:'#e0ac12',blue:'#2846c8'},cds={red:0,yellow:0,blue:0};const lv=c=>clamp(PW[c]|0,1,3);
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
 // the colour powers come from js/powers3d.js, the same ones the Vale uses
-let POW=null;const pow=()=>POW||(POW=QSPowers({scene,camera,P,inkMat,cloudMat:rigHatch,hatchOut,T:()=>T,enemies:()=>CRE,alive:c=>c.mode==='foe'&&c.ready&&!c.dead,
+let POW=null;const pow=()=>POW||(POW=QSPowers({gY,scene,camera,P,inkMat,cloudMat:rigHatch,hatchOut,T:()=>T,enemies:()=>CRE,alive:c=>c.mode==='foe'&&c.ready&&!c.dead,
   damage:(e,d)=>hurtCre(e,d*.6,{x:P.x,z:P.z}),shake:v=>{S.shake=Math.max(S.shake,v)},toast:(a,b)=>{stage(a+(b?' · '+b:''));clearTimeout(stageT);stageT=setTimeout(()=>stage(''),1400)},heal}));
 const SPN=pow().SPN,SPCD=pow().SPCD;
 function cast(c){if(!started||busy||S.dead||T<cds[c])return;const L=lv(c);if(!pow().cast(c,L)){stage('Nothing to strike');clearTimeout(stageT);stageT=setTimeout(()=>stage(''),900);cds[c]=T+.3;return}cds[c]=T+SPCD[c][L-1]}
@@ -638,7 +647,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   heroBody.position.y=moving&&!P.h?.04+Math.abs(Math.sin(T*11))*.09:0;heroBody.rotation.x=moving?.03:0;robeTick(dt,moving,T);inkSteps(dt,moving,null);feet.forEach((f,i)=>{f.visible=moving||P.h>0;f.position.z=Math.sin(T*11+i*Math.PI)*.22});
   S.inv=Math.max(0,S.inv-dt);if(!S.dead)hero.visible=!(S.inv>0&&((T*16)|0)%2);
   heroSh.visible=!wading;heroSh.position.set(P.x+SD.x*.45,gY(P.x,P.z)+.03,P.z+SD.y*.45);heroSh.scale.set(.8/(1+P.h*.25),1.25/(1+P.h*.25),1);
-  othersTick(dt);if(LOB&&started)LOB.send(P.x,P.z,P.fx,P.fz,moving);PEN.position.y=4.7+Math.sin(T*1.3)*.18;PEN.rotation.y+=dt*.35;PEN.swirl.rotation.y+=dt*1.1;PEN.swirl.scale.set(1+Math.sin(T*1.7)*.12,1,1-Math.sin(T*1.7)*.12);
+  poolsTick(dt);othersTick(dt);if(LOB&&started)LOB.send(P.x,P.z,P.fx,P.fz,moving);PEN.position.y=4.7+Math.sin(T*1.3)*.18;PEN.rotation.y+=dt*.35;PEN.swirl.rotation.y+=dt*1.1;PEN.swirl.scale.set(1+Math.sin(T*1.7)*.12,1,1-Math.sin(T*1.7)*.12);
   PEN.halo.position.set(0,PEN.position.y+1.7,0);PEN.halo.quaternion.copy(camera.quaternion);PEN.arcs.forEach((a,i)=>a.rotation.z=T*.15+i*2.094);
   {const D=2.6,HANG=1.7,FALL=.45,ph=T%D,tipY=PEN.position.y+PEN.tipY*1.3,d=PEN.drop;
     if(ph<HANG){const g=ph/HANG,s=.12+g*.18;d.scale.set(s,s*(1+g*.6),s);d.position.set(0,tipY-.02,0);PEN.fell=false}
