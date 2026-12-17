@@ -2145,6 +2145,8 @@ let bestSel=0;
 // Creature book: every Arcade creature, each one alive in its own little window. The creature runs its real in-game
 // tick (wandering, bobbing, rolling, swaying) on a treadmill at the arena centre, so it moves exactly as it does in play.
 const BOOK=[];let bookR=null,bookT=0,bookLast=0,bookRAF=0;
+function bookSandbox(fn){const kids=new Set(scene.children),L=[TELE,PROJ,FX,DARTS,POOLS].map(a=>a.length);try{return fn()}finally{
+  for(const o of [...scene.children])if(!kids.has(o))scene.remove(o);[TELE,PROJ,FX,DARTS,POOLS].forEach((a,i)=>{if(a.length>L[i])a.length=L[i]})}}
 function bookBuild(k){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,80),hold=new THREE.Group(),g=new THREE.Group(),b=new THREE.Group();g.add(b);hold.add(g);sc.add(hold);const D=KINDS[k];
   const e={k,d:D,g,b,x:0,z:0,y:0,hp:D.hp,r:D.r,sp:D.sp||0,st:'idle',t:0,cd:0,ph:R(0,6),v:0,ux:0,uz:1,aP:0,dP:99,wa:R(0,6),wt:0,aggro:false,book:1};
   D.build(e);if(D.scale)b.scale.multiplyScalar(D.scale);if(e.up)e.up.position.y=0;if(e.mound)e.mound.visible=false;if(e.st0)e.st0.visible=true;g.rotation.y=.55;
@@ -2153,14 +2155,14 @@ function bookBuild(k){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera
 function bookFrame(now){bookRAF=bestOpen?requestAnimationFrame(bookFrame):0;if(!bestOpen||!bookR)return;const dt=Math.min(.05,(now-(bookLast||now))/1000);bookLast=now;bookT+=dt;
   const T0=T,bx=ARENA?ARENA.x:P.x,bz=ARENA?ARENA.z:P.z;T=bookT;
   for(const c of BOOK){if(!c.vis)continue;const e=c.e;
-    if(c.ok){try{e.x=bx;e.z=bz;e.aggro=false;e.dP=99;e.d.tick(e,dt);if(e.dead||e.under){e.dead=false;e.under=false}}catch(_){c.ok=false}}
+    if(c.ok){try{e.x=bx;e.z=bz;e.aggro=false;e.dP=99;bookSandbox(()=>e.d.tick(e,dt));if(e.dead||e.under){e.dead=false;e.under=false}}catch(_){c.ok=false}}
     if(!c.ok){e.b.position.y=Math.abs(Math.sin(bookT*3+e.ph))*.12;e.g.rotation.y+=dt*.6}
     e.g.position.set(0,e.d.fly?(e.y||0)-1.4:Math.max(0,e.y||0),0);if(e.up)e.up.position.y=0;
     bookR.render(c.sc,c.cam);c.ctx.clearRect(0,0,152,152);c.ctx.drawImage(bookR.domElement,0,0)}
   T=T0}
 function renderBest(){const c=$('bst').querySelector('.bc');
   if(!bookR){const cv=document.createElement('canvas');cv.width=cv.height=152;bookR=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});bookR.setClearColor(0xf3eee2,1)}
-  if(!BOOK.length){const seen=new Set();for(const k of ARCR)if(KINDS[k]&&!seen.has(k)){seen.add(k);try{BOOK.push(bookBuild(k))}catch(_){}}}
+  if(!BOOK.length){const seen=new Set();for(const k of ARCR)if(KINDS[k]&&!seen.has(k)){seen.add(k);try{BOOK.push(bookSandbox(()=>bookBuild(k)))}catch(_){}}}
   c.innerHTML=BOOK.map((b,i)=>`<div class="cr"><canvas width="152" height="152" data-i="${i}"></canvas><div><b>${KINDS[b.k].n}</b><i>${BDESC[b.k]||TIPS[b.k]||''}</i><small>first arrives in round ${ARCR.indexOf(b.k)+1}</small></div></div>`).join('');
   const io=new IntersectionObserver(es=>es.forEach(x=>{BOOK[+x.target.dataset.i].vis=x.isIntersecting}),{root:c});
   c.querySelectorAll('canvas').forEach(cv=>{const b=BOOK[+cv.dataset.i];b.ctx=cv.getContext('2d');b.vis=true;io.observe(cv)});
@@ -2178,7 +2180,7 @@ $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)retur
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
 if(!ARC){const kf=document.querySelector('#bFlick .kf');if(kf)kf.textContent='J'}
 if(ARC&&matchMedia('(hover:hover) and (pointer:fine)').matches){const kh=$('keyhelp');kh.hidden=false;if(ARC.coop||COOPQ)kh.style.bottom='14px';const fade=()=>{kh.classList.add('gone');setTimeout(()=>kh.hidden=true,1100)};setTimeout(fade,14000);addEventListener('keydown',e=>{if(e.key==='?'){kh.hidden=false;kh.classList.remove('gone');setTimeout(fade,6000)}})}
-if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 <script src="/js/update.js"></script>
