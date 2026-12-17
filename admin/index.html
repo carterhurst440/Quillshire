@@ -121,7 +121,9 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
   <section class="board" aria-live="polite">
     <div class="tabs" role="group" aria-label="Arena"></div>
     <div id="board"><p class="empty">Loading…</p></div>
+    <div class="reset" id="resetBox" hidden><button type="button" id="resetOne">Reset this board</button><button type="button" id="resetAll">Reset all arcade scores</button><span id="resetNote"></span></div>
   </section>
+<style>.reset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.reset button{font:15px "IM Fell English SC",serif;padding:5px 14px;border:1.6px solid #8b1d14;color:#8b1d14;background:none;border-radius:3px 9px 4px 8px;cursor:pointer}.reset button:hover{background:#8b1d14;color:#f3eee2}.reset span{font-style:italic;opacity:.75}</style>
 
   <p class="status" id="status">Checking the cloud…</p>
   <div class="admin"><a href="https://github.com/carterhurst440/Quillshire" target="_blank" rel="noopener">GitHub</a><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase</a><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel</a></div>
@@ -136,8 +138,8 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
   {const setDim=d=>{try{localStorage.setItem('qs-dim',d)}catch(_){}document.querySelectorAll('.dimtog button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===d)));$('jumps3d').hidden=d!=='3d';$('note3d').hidden=d!=='3d';$('jumps2d').hidden=d!=='2d'};
    let d0='3d';try{d0=localStorage.getItem('qs-dim')||'3d'}catch(_){}setDim(d0);document.querySelectorAll('.dimtog button').forEach(b=>b.addEventListener('click',()=>setDim(b.dataset.dim)))}
   $('sandDoor').addEventListener('click',()=>{const L=$('sandList'),open=L.hidden;L.hidden=!open;$('sandDoor').setAttribute('aria-expanded',String(open));if(open)L.scrollIntoView({behavior:'smooth',block:'nearest'})});
-  const ARENAS=[['forest','Inkwood'],['sea','Tidewater'],['vale','The Vale'],['mire','The Mire'],['ashen','The Ashen'],['canyon','Ochre Canyon']];
-  const tabs=document.querySelector('.board .tabs');let cur='forest';
+  const ARENAS=[['inkwood','Solo Arcade'],['coop','Co-op Arcade']];
+  const tabs=document.querySelector('.board .tabs');let cur='inkwood';
   tabs.innerHTML=ARENAS.map(([k,n])=>`<button data-a="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   async function show(){for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.a===cur));
@@ -150,6 +152,13 @@ h2{margin:30px 0 10px;font-size:15px;font-weight:700;letter-spacing:.24em;text-t
   QS.ready().then(async()=>{const p=await QS.profile().catch(()=>null);$('status').textContent=`Connected. You are ${p&&p.display_name?p.display_name:'an unnamed wanderer'}${p&&p.is_admin?' (admin)':''} · player ${QS.user.id.slice(0,8)}.`;
     const ink=await fetch((window.QS_CONFIG||{}).supabaseUrl+'/functions/v1/ink-read').then(r=>r.json()).catch(()=>null);
     $('status').textContent+=ink?(ink.keySet?' Claude drawing reads: ready.':' Claude drawing reads: the Anthropic key is missing (add ANTHROPIC_API_KEY under Edge Functions → Secrets).'):' Claude drawing reads: not reachable.'})
+    .then(async()=>{const p=await QS.profile().catch(()=>null);if(!p||!p.is_admin)return;$('resetBox').hidden=false;
+      const wipe=async(arena)=>{const what=arena?(ARENAS.find(a=>a[0]===arena)||[0,arena])[1]+' scores':'ALL arcade scores (solo and co-op)';
+        if(!confirm('Delete '+what+'? Every run is erased and this cannot be undone.'))return;$('resetNote').textContent='Wiping…';
+        const c=await QS.ready();const {data,error}=await c.rpc('admin_reset_arcade',{p_arena:arena});
+        $('resetNote').textContent=error?'Failed: '+error.message:`Done: ${data} run${data===1?'':'s'} removed.`;
+        try{localStorage.removeItem('qs3d-arcade-best2')}catch(_){}show()};
+      $('resetOne').onclick=()=>wipe(cur);$('resetAll').onclick=()=>wipe(null)})
     .catch(e=>{$('status').textContent='Could not reach the cloud: '+(e.message||e)+'. Saves stay on this device.'});
 })();
 </script>
