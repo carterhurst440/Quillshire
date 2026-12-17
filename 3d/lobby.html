@@ -193,7 +193,7 @@ inst(bladeG,bladeMat,BL);inst(cropGeo('wheat'),cropMat('1.6','0.6'),WH);inst(cro
 // ---------- the origin ink well ----------
 
 // ---- arcade springs: step into a land's pigment and fight rounds until you're blotted out ----
-const SPR=[{id:'inkwood',n:'Arcade',href:'/3d/inkwood?arcade=1',x:-14,z:20,c:'#e8b21a'},{id:'brawl',n:'Arena',href:'/3d/inkwood?arcade=1&pvp=1',x:14,z:20,c:'#d93a2b'}];
+const SPR=[{id:'inkwood',n:'Arcade',href:'/3d/inkwood?arcade=1',x:-14,z:20,c:'#e8b21a'},{id:'brawl',n:'Arena',href:'/3d/inkwood?arcade=1&pvp=1',x:14,z:20,c:'#d93a2b'},{id:'sandbox',n:'Sandbox',href:'/3d/inkwood?arcade=1&sandbox=1',x:0,z:31,c:'#2f8a3a'}];
 {let best={};try{best=JSON.parse(localStorage.getItem('qs3d-arcade-best2')||'{}')||{}}catch(_){}
  for(const sp of SPR){add(hatchOut(new THREE.CylinderGeometry(3,3.3,.5,36),1.03,stoneM),sp.x,.25,sp.z);add(hatchOut(new THREE.TorusGeometry(2.6,.3,8,36),1.05,stoneM),sp.x,.55,sp.z).rotation.x=Math.PI/2;
   const col=new THREE.Color(sp.c);sp.m=new THREE.ShaderMaterial({uniforms:{uT:U.uT,uC:{value:col}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -203,7 +203,7 @@ const SPR=[{id:'inkwood',n:'Arcade',href:'/3d/inkwood?arcade=1',x:-14,z:20,c:'#e
   const cv=document.createElement('canvas');cv.width=512;cv.height=192;const g=cv.getContext('2d');
   sp.sign=sub=>{g.clearRect(0,0,512,192);g.fillStyle='rgba(243,238,226,.92)';g.strokeStyle='#141210';g.lineWidth=6;g.beginPath();g.roundRect(8,8,496,176,22);g.fill();g.stroke();
    g.fillStyle='#141210';g.textAlign='center';g.font='64px "IM Fell English SC", Georgia, serif';g.fillText(sp.n,256,86);g.font='italic 36px "IM Fell English", Georgia, serif';g.fillText(sub,256,148);if(sp.tex)sp.tex.needsUpdate=true};
-  sp.sign(sp.id==='brawl'?'play with friends':best[sp.id]?'your best '+(+best[sp.id]).toLocaleString():'survive the rounds');sp.tex=new THREE.CanvasTexture(cv);
+  sp.sign(sp.id==='sandbox'?'practise any creature':sp.id==='brawl'?'play with friends':best[sp.id]?'your best '+(+best[sp.id]).toLocaleString():'survive the rounds');sp.tex=new THREE.CanvasTexture(cv);
   const lab=new THREE.Sprite(new THREE.SpriteMaterial({map:sp.tex,depthTest:false}));lab.scale.set(7.6,2.85,1);lab.renderOrder=9;add(lab,sp.x,6.6,sp.z);circles.push({x:sp.x,z:sp.z,r:3.4,spring:1})}}
 const WELL={x:0,z:0,r:2.6};
 {const t=tex(256,128,(x,w,h)=>{x.fillStyle='#ded5bf';x.fillRect(0,0,w,h);for(let r=0;r<3;r++){let px=r%2?-20:0;while(px<w){const sw=R(36,56);x.strokeStyle='#141210';x.lineWidth=2;x.strokeRect(px+2,r*42+2,sw-4,38);px+=sw}}},6,1);

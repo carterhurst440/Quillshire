@@ -785,7 +785,7 @@ function buildCave(){const A=ARENA,AX=A.x,AZ=A.z,at=(an,r)=>[AX+Math.sin(an)*r,A
 // each frame: the players carry a little light with them
 function caveTick(){if(MAP!=='cave')return;let i=CLn;const put=(x,z,r,I)=>{if(i<CLN){CLP[i].set(x,z,r,I);CLC[i].set(1,.92,.78);i++}};if(!S.dead)put(P.x,P.z,4.2,.55);for(const o of CRE)if(!o.dead&&(o.k==='rival'||o.k==='remote')&&o.g.visible)put(o.x,o.z,3.4,.45);for(;i<CLN;i++)CLP[i].set(0,0,0,0)}
 
-var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?64:22;
+var ARCQ=new URLSearchParams(location.search).get('arcade')==='1',SANDQ=ARCQ&&new URLSearchParams(location.search).get('sandbox')==='1'&&new URLSearchParams(location.search).get('pvp')!=='1',PVPQ=ARCQ&&new URLSearchParams(location.search).get('pvp')==='1',ARR=PVPQ?64:22;
 if(ARCQ){if(PVPQ&&MAP!=='cave')for(let k=0;k<74;k++){const an=k/74*6.283+RS(-.05,.05),r=RS(ARR+11,ARR+19);if(Math.cos(an)>.35)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.1,1.4))}
 if(PVPQ&&MAP!=='cave')for(let k=0;k<58;k++){const an=k/58*6.283+RS(-.08,.08),r=RS(ARR+4,ARR+9);if(Math.cos(an)>.2)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1.05,1.3))}
  if(PVPQ&&MAP==='woods'){for(const [an,r] of[[1.2,29],[2.3,21],[3.4,31],[4.4,18],[5.4,27],[.2,12],[2.8,39],[5.0,39],[3.9,40]]){if(Math.cos(an)*r>6)continue;sycamore(ARENA.x+Math.sin(an)*r,ARENA.z+Math.cos(an)*r,RS(1,1.2))}
@@ -1061,7 +1061,7 @@ const kb={x:0,z:0};
 function hurt(from,n=1,eff){if(S.inv>0||S.dead||!started||busy)return;S.lastBy=from&&from.rname;if(MT.k==='eagle'&&MT.alt-H(P.x,P.z)>2)return;if(GOT.has('stalkereye')&&Math.random()<.2){S.inv=.5;toast('Glanced off','the Stalker’s Eye saw it coming');return}S.hp=Math.max(0,S.hp-n);S.inv=1.1;S.shake=.45;renderHearts();const dx=P.x-from.x,dz=P.z-from.z,d=Math.hypot(dx,dz)||1;kb.x=dx/d*(eff==='knock'?18:10);kb.z=dz/d*(eff==='knock'?18:10);
   if(eff==='slow')S.slowT=T+2.2;inkBurst(P.x,1+P.gy,P.z,8,true);if(S.hp<=0)die()}
 function heal(n){S.hp=Math.min(S.max,S.hp+n);renderHearts()}
-function die(){if(BRW){BRW.pdie();return}if(ARC&&COOP&&COOP.started){COOP.down();return}if(ARC){S.dead=true;joy=null;stick.style.display='none';ARC.end();return}if(MT.k){scene.remove(MT.g);if(MT.p&&MT.p.world)scene.remove(MT.p.world);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
+function die(){if(BRW){BRW.pdie();return}if(SANDQ){S.hp=S.max;S.inv=2;renderHearts();inkBurst(P.x,1,P.z,14);toast('Blotted','sandbox: back on your feet');return}if(ARC&&COOP&&COOP.started){COOP.down();return}if(ARC){S.dead=true;joy=null;stick.style.display='none';ARC.end();return}if(MT.k){scene.remove(MT.g);if(MT.p&&MT.p.world)scene.remove(MT.p.world);MT.k=null;MT.g=null;setBeastUI()}S.dead=true;joy=null;stick.style.display='none';$('fade').classList.add('slow','on');toast('Blotted out','the page turns; you wake at the nearest gate');
   setTimeout(()=>{for(const e of CRE)scene.remove(e.g,e.sh);CRE.length=0;for(const p of PROJ)scene.remove(p.m);PROJ.length=0;const g=Math.abs(P.x-CGX)<Math.abs(P.x-AGX)?CGX:AGX;P.x=g;P.z=59;P.fx=0;P.fz=-1;S.hp=S.max;S.dead=false;S.inv=2;renderHearts();snap=true;$('fade').classList.remove('on');setTimeout(()=>$('fade').classList.remove('slow'),900)},1300)}
 // ---------- effects ----------
 const dotG=new THREE.SphereGeometry(1,6,4);
@@ -1325,25 +1325,44 @@ Object.assign(KINDS,{
    else{wander(e,dt);if(e.book&&T>e.cd){e.st='crouch';e.t0=T;e.t=T+.38;e.la=e.g.rotation.y;e.tx=e.x+Math.sin(e.la)*.01;e.tz=e.z;e.cd=T+3}}
    NK.legs(e,walk,14);e.hd.rotation.x=Math.sin(T*14)*.05*walk}},
 
- // ---------- Mimic: lies flat as an ink puddle (watch for the blink). Step close and it springs up all teeth ----------
- mimic:{n:'Mimic',hp:5,r:.75,sp:2.8,ink:.7,grp:[1,2],
-  build(e){const b=e.b;const pg=new THREE.CircleGeometry(1,26);{const p=pg.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),k=.82+.2*Math.sin(a*3+1)+.08*Math.sin(a*7);p.setX(i,p.getX(i)*k);p.setY(i,p.getY(i)*k)}}
-   const pool=add(new THREE.Mesh(pg,inkMat),0,.05,0,e.g);pool.rotation.x=-Math.PI/2;pool.scale.setScalar(1.05);e.pool=pool;for(let k=0;k<3;k++){const a=k*2.1+.4,dr=add(new THREE.Mesh(new THREE.CircleGeometry(.1,10),inkMat),Math.cos(a)*1.4,.05,Math.sin(a)*1.4,e.g);dr.rotation.x=-Math.PI/2;pool.userData['d'+k]=dr}
-   const bl=add(new THREE.Group(),.25,.07,.1,e.g);e.blink=bl;for(const s of[-1,1]){const m=add(new THREE.Mesh(eyeP,paperMat),s*.12,0,0,bl);m.scale.set(.07,.02,.04)}
-   const up=add(new THREE.Group(),0,-1.3,0,b);e.up=up;const bd=add(new THREE.Mesh(eyeP,crInk),0,.62,0,up);bd.scale.set(.85,.62,.8);e.bd=bd;
-   const mo=add(new THREE.Group(),0,.62,.6,up);e.mouth=mo;const top=add(new THREE.Group(),0,.05,0,mo),bot=add(new THREE.Group(),0,-.05,0,mo);e.lipT=top;e.lipB=bot;
-   for(let i=0;i<7;i++){const x=(i-3)*.12;add(new THREE.Mesh(new THREE.ConeGeometry(.045,.16,4),paperMat),x,-.07,.12-Math.abs(i-3)*.03,top).rotation.x=Math.PI;add(new THREE.Mesh(new THREE.ConeGeometry(.04,.14,4),paperMat),x,.06,.12-Math.abs(i-3)*.03,bot)}
-   add(new THREE.Mesh(new THREE.CircleGeometry(.4,20),inkMat),0,0,.02,mo).scale.y=.4;const f=add(new THREE.Group(),0,1.1,.45,up);eyes(f,0,0,.2,.13);
-   for(let i=0;i<5;i++){const dr=add(new THREE.Mesh(V_DRIPG,crInk),Math.cos(i*1.25)*.75,.2,Math.sin(i*1.25)*.7,up);dr.scale.setScalar(.09);dr.rotation.x=Math.PI}
+ // ---------- Mimic (as in the 2D game): lies flat as an ink puddle. Step close and a ghostly cloth rises out of the ink, drifts after you,
+ //            wraps its bands round you, holds you in place and wrings out your ink. Three hits tear it off ----------
+ mimic:{n:'Mimic',hp:6,r:.75,sp:3.4,ink:.8,grp:[1,2],
+  build(e){const pg=new THREE.CircleGeometry(1,26);{const p=pg.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),k=.82+.2*Math.sin(a*3+1)+.08*Math.sin(a*7);p.setX(i,p.getX(i)*k);p.setY(i,p.getY(i)*k)}}
+   const pool=add(new THREE.Mesh(pg,inkMat),0,.05,0,e.g);pool.rotation.x=-Math.PI/2;pool.scale.set(1.35,1,1);e.pool=pool;
+   e.ring=add(new THREE.Mesh(new THREE.RingGeometry(1.9,1.96,48,1,0,Math.PI),new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.4,depthWrite:false})),0,.06,0,e.g);e.ring.rotation.x=-Math.PI/2;
+   const bl=add(new THREE.Group(),.3,.07,.15,e.g);e.blink=bl;for(const s of[-1,1])add(new THREE.Mesh(eyeP,paperMat),s*.13,0,0,bl).scale.set(.08,.02,.045);
+   // the ghost: a paper sheet with a rounded hood, a wavy hem dipped in ink, two dark eyes and a hollow mouth
+   const up=add(new THREE.Group(),0,-2.4,0,e.b);e.up=up;const gh=add(new THREE.Group(),0,0,0,up);e.gh=gh;
+   const prof=[[.001,2.05],[.25,2.0],[.45,1.82],[.56,1.55],[.6,1.2],[.66,.8],[.76,.4],[.88,.02]].map(([r,y])=>new THREE.Vector2(r,y));prof.reverse();const cg=new THREE.LatheGeometry(prof,40);
+   e.cloth=cg;e.clothBase=Float32Array.from(cg.attributes.position.array);add(new THREE.Mesh(cg,paperMat),0,0,0,gh);const ol=add(new THREE.Mesh(cg,outMat),0,0,0,gh);ol.scale.set(1.05,1.02,1.05);
+   const dip=new THREE.LatheGeometry([[.9,.0],[.84,.3],[.79,.42]].map(([r,y])=>new THREE.Vector2(r,y)).reverse(),40);e.dip=dip;e.dipBase=Float32Array.from(dip.attributes.position.array);add(new THREE.Mesh(dip,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,0,gh);
+   for(let i=0;i<5;i++){const a=i/5*6.283+.3,d=add(new THREE.Mesh(V_DRIPG,inkMat),Math.sin(a)*.82,.0,Math.cos(a)*.82,gh);d.scale.setScalar(.07);d.rotation.x=Math.PI}
+   for(const s of[-1,1]){const m=add(new THREE.Mesh(eyeP,inkMat),s*.2,1.55,.5,gh);m.scale.set(.09,.14,.05)}const mo=add(new THREE.Mesh(eyeP,inkMat),0,1.22,.56,gh);mo.scale.set(.12,.07,.04);e.mo=mo;
+   e.arms=[-1,1].map(s=>{const a=add(new THREE.Group(),s*.55,1.25,.05,gh);const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.35,.1,.7,-.25);sh.quadraticCurveTo(.4,-.2,0,-.35);sh.lineTo(0,0);const m=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),0,0,0,a);m.scale.x=s;add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,-.01,a).scale.set(s*1.08,1.1,1);return a});
+   // the wrap: three cloth bands that wind round whoever it catches, eyes on the top band, a tail of cloth streaming off
+   const wr=add(new THREE.Group(),0,0,0,e.g);wr.visible=false;e.wr=wr;e.bands=[0,1,2].map(i=>{const g2=add(new THREE.Group(),0,.5+i*.48,0,wr);const t=new THREE.TorusGeometry(.56-i*.06,.21,8,28);t.scale(1,1,.75);add(new THREE.Mesh(t,paperMat),0,0,0,g2).rotation.x=Math.PI/2;add(new THREE.Mesh(t,outMat),0,0,0,g2).rotation.x=Math.PI/2;g2.children[1].scale.setScalar(1.06);g2.rotation.z=(i%2?1:-1)*.28;return g2});
+   const top=e.bands[2];for(const s of[-1,1])add(new THREE.Mesh(eyeP,inkMat),s*.16,.05,.6,top).scale.set(.06,.1,.04);
+   const hood=add(new THREE.Group(),0,1.72,0,wr);add(new THREE.Mesh(new THREE.SphereGeometry(.42,16,10,0,6.283,0,Math.PI/2),paperMat),0,0,0,hood);add(new THREE.Mesh(new THREE.SphereGeometry(.42,16,10,0,6.283,0,Math.PI/2),outMat),0,0,0,hood).scale.setScalar(1.07);for(const s2 of[-1,1])add(new THREE.Mesh(eyeP,inkMat),s2*.14,.18,.36,hood).scale.set(.06,.09,.04);e.hood=hood;const tl=add(new THREE.Group(),.5,1.45,0,wr);e.tail=tl;const ts=new THREE.Shape();ts.moveTo(0,.12);ts.quadraticCurveTo(.5,.2,1.1,.0);ts.quadraticCurveTo(.5,-.05,0,-.12);ts.lineTo(0,.12);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),0,0,0,tl);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,-.01,tl).scale.set(1.06,1.25,1);
    e.st='lurk';e.under=1},
-  tick(e,dt){const d=e.dP;const bk=(T+e.ph)%4.5<.18;e.blink.scale.y=bk?0:1;
-   const show=f=>{e.up.position.y=-1.3+f*1.3;e.pool.scale.setScalar(1.05*(1-f*.6));e.blink.visible=f<.2};
-   if(e.st==='lurk'){e.under=1;show(0);if((e.aggro&&d<2.3)||(e.book&&T>e.cd)){e.st='spring';e.t0=T;e.t=T+.35;if(!e.book)tele(e.x,e.z,2.2,.35,1,'',e)}}
-   else if(e.st==='spring'){const f=Math.min(1,(T-e.t0)/.35);show(f);e.under=0;if(T>e.t){e.st='chase';e.t=T+(e.book?2.5:5);if(!e.book){inkBurst(e.x,.8,e.z,8);S.shake=Math.max(S.shake||0,.2)}}}
-   else if(e.st==='chase'){show(1);e.under=0;const ch=Math.abs(Math.sin(T*9));e.lipT.rotation.x=-ch*.5;e.lipB.rotation.x=ch*.4;e.bd.scale.set(.85+ch*.05,.62-ch*.04,.8);if(e.aggro){face(e,e.aP,dt,6);hop(e,e.ux,e.uz,dt);if(d<1.3&&T>(e.bite||0)){e.bite=T+1;hurt(e,1)}}
-     if(T>e.t){e.st='sink';e.t0=T;e.t=T+.5}}
-   else if(e.st==='sink'){show(1-Math.min(1,(T-e.t0)/.5));if(T>e.t){e.st='lurk';e.cd=T+R(1.5,2.5)}}}},
-
+  tick(e,dt){const d=e.dP;e.blink.scale.y=((T+e.ph)%4.2<.16)?0:1;e.ring.rotation.z=T*.7+e.ph;
+   const cl=e.cloth.attributes.position,B=e.clothBase,dp=e.dip.attributes.position,DB=e.dipBase,flut=e.st==='chase'?1:.6;
+   for(let i=0;i<cl.count;i++){const y=B[i*3+1];if(y>1.3)continue;const x=B[i*3],z=B[i*3+2],a=Math.atan2(x,z),k=(1.3-y)/1.3,w=Math.sin(T*4.5+a*5+e.ph)*.09*k*flut;cl.setX(i,x*(1+w));cl.setZ(i,z*(1+w));cl.setY(i,y+Math.sin(T*3+a*3)*.05*k)}cl.needsUpdate=true;
+   for(let i=0;i<dp.count;i++){const x=DB[i*3],z=DB[i*3+2],a=Math.atan2(x,z),w=Math.sin(T*4.5+a*5+e.ph)*.09*flut;dp.setX(i,x*(1+w));dp.setZ(i,z*(1+w));dp.setY(i,DB[i*3+1]+Math.sin(T*3+a*3)*.05)}dp.needsUpdate=true;
+   e.arms.forEach((a,i)=>a.rotation.z=(i?-1:1)*(.2+Math.sin(T*5+i)*.35));
+   const rise=f=>{e.up.position.y=-2.4+f*2.4+(f>=1?Math.sin(T*2.2+e.ph)*.18+.15:0);e.pool.scale.set(1.35*(1-f*.55),1-f*.55,1);e.blink.visible=f<.1;e.ring.visible=f<.1};
+   if(e.st==='lurk'){e.under=1;rise(0);e.wr.visible=false;if((e.aggro&&d<2.6)||(e.book&&T>e.cd)){e.st='spring';e.t0=T;e.t=T+.45;if(!e.book){inkBurst(e.x,.5,e.z,12);S.shake=Math.max(S.shake||0,.2)}}}
+   else if(e.st==='spring'){e.under=0;rise(Math.min(1,(T-e.t0)/.45));e.gh.scale.set(1,.6+Math.min(1,(T-e.t0)/.45)*.4,1);if(T>e.t){e.st='chase';e.t=T+(e.book?2:8);e.gh.scale.set(1,1,1)}}
+   else if(e.st==='chase'){rise(1);e.under=0;e.mo.scale.y=.07+Math.abs(Math.sin(T*6))*.05;
+     if(e.aggro){face(e,e.aP,dt,5);step(e,e.ux,e.uz,e.sp,dt,1);if(d<e.r+.55&&T>(e.wcd||0)&&!S.dead&&JP.y<.8){e.st='wrap';e.t=T+3;e.wcd=T+9;e.wh=e.hp;e.hx=P.x;e.hz=P.z;if(T>(KINDS.mimic.told||0)){KINDS.mimic.told=T+40;toast('The cloth wraps you','it wrings out your ink: flick to tear it off')}}}
+     else if(e.book&&T>e.t){e.st='wrap';e.t=T+2.5;e.hx=e.x;e.hz=e.z}
+     if(T>e.t&&e.st==='chase'){e.st='sink';e.t0=T;e.t=T+.6}}
+   else if(e.st==='wrap'){e.under=0;e.up.visible=false;e.wr.visible=true;const k=Math.min(1,(T-(e.t-3))/.25);
+     e.bands.forEach((b,i)=>{b.rotation.y=T*(i%2?2.4:-2)+i;b.scale.setScalar(.6+k*.4+Math.sin(T*9+i)*.03)});e.tail.rotation.y=Math.sin(T*7)*.5+T*1.5;e.tail.rotation.z=Math.sin(T*9)*.3;
+     if(!e.book){e.x=P.x;e.z=P.z;P.x=e.hx;P.z=e.hz;e.x=P.x;e.z=P.z;S.ink-=1.1*dt;if(S.ink<0){if(S.jars>0){S.jars--;S.ink+=1.6}else S.ink=0}if(T>(e.rj||0)){e.rj=T+.3;renderJars();inkBurst(P.x,1.3,P.z,1)}e.drank=(e.drank||0)+1.1*dt}
+     if((!e.book&&e.hp<=e.wh-2.5)||T>e.t||S.dead){e.st='chase';e.t=T+5;e.wr.visible=false;e.up.visible=true;if(!e.book){const a=R(0,6.28);for(let t=0;t<6;t++){const x=P.x+Math.sin(a+t)*2.6,z=P.z+Math.cos(a+t)*2.6;if(creatureOK(x,z)){e.x=x;e.z=z;break}}inkBurst(e.x,1,e.z,8);if(e.hp<=e.wh-2.5)toast('Torn free','the cloth flies off')}}}
+   else if(e.st==='sink'){rise(1-Math.min(1,(T-e.t0)/.6));if(T>e.t){e.st='lurk';e.cd=T+R(1.5,2.5)}}},
+  die(e){if(e.drank>.2)inkPool(e.x,e.z,Math.min(3,e.drank))}},
  // ---------- Leech: a ribbed slithering worm with a toothed sucker. It latches on your back and drinks your ink until you knock it off ----------
  leech:{n:'Ink Leech',hp:3,r:.45,sp:3.4,ink:.5,grp:[2,3],
   build(e){const b=e.b;e.seg=[];for(let i=0;i<6;i++){const s=add(new THREE.Group(),0,.28,.45-i*.24,b);const m=add(new THREE.Mesh(eyeP,crInk),0,0,0,s);const r=.24-i*.025;m.scale.set(r,r*.85,r*1.2);if(i%2)add(new THREE.Mesh(new THREE.TorusGeometry(r*.98,.012,4,16),paperMat),0,0,0,s);e.seg.push(s)}
@@ -1450,25 +1469,32 @@ Object.assign(KINDS,{
    else{wander(e,dt);if(e.book&&T>e.cd){e.n=(e.n||0)+1;if(e.n%2){e.st='rear';e.t0=T;e.t=T+.8}else{e.st='swipe';e.t0=T;e.t=T+.55}e.cd=T+2.5}}
    if(e.st!=='swipe'&&e.st!=='rear'&&e.st!=='slam')NK.legs(e,walk,6);e.bd.position.y=1.35+Math.abs(Math.sin(T*6))*.06*walk}},
 
- // ---------- Great Ram: woolly, with great curled horns. Paws the ground behind a red lane, then charges down it and is dazed if it hits something ----------
+ // ---------- Great Ram (as in the 2D game): a big woolly cloud of a body, a dark long face, great spiral horns, stubby legs. Paws behind a red lane, then charges ----------
  ram:{n:'Great Ram',hp:16,r:1.3,sp:2.2,ink:2,grp:[1,1],touch:1,knock:1,dmg:2,big:1,
-  build(e){const b=e.b;const wool=add(new THREE.Group(),0,1.4,0,b);e.wool=wool;for(let i=0;i<16;i++){const a=i/16*6.283,y=Math.sin(i*2.3)*.35,z=Math.cos(i*1.7)*.8;add(hatchOut(new THREE.SphereGeometry(R(.42,.55),10,8),1.06),Math.sin(a)*.6,y,z,wool)}
-   const hd=add(new THREE.Group(),0,1.6,1.25,b);e.hd=hd;const face0=add(new THREE.Mesh(eyeP,crInk),0,-.15,.25,hd);face0.scale.set(.32,.42,.55);face0.rotation.x=.5;add(box(.2,.02,.02,paperMat),0,-.45,.62,hd);
-   for(const sd of[-1,1]){const hn=add(new THREE.Group(),sd*.3,.15,0,hd);const tg=new THREE.TorusGeometry(.38,.13,6,18,Math.PI*1.6);const t=add(new THREE.Mesh(tg,crInk),0,-.2,0,hn);t.rotation.y=sd*Math.PI/2;t.rotation.z=.5;
-     for(let k=0;k<6;k++){const a=k/6*Math.PI*1.6,r=add(new THREE.Mesh(new THREE.TorusGeometry(.13,.012,3,10),paperMat),0,0,0,t);r.position.set(Math.cos(a)*.38,Math.sin(a)*.38,0);r.rotation.y=Math.PI/2;r.rotation.x=a}
-     const sl=add(new THREE.Mesh(eyeP,paperMat),sd*.18,.02,.38,hd);sl.scale.set(.08,.04,.03);add(box(.11,.018,.01,inkMat),sd*.18,.02,.41,hd)}
-   e.legs=[[.45,.7],[-.45,.7],[.45,-.7],[-.45,-.7]].map(([x,z])=>{const l=add(new THREE.Group(),x,1.0,z,b);add(cyl(.1,.08,1.0),0,-.5,0,l);add(box(.2,.12,.24,crInk),0,-1.0,.03,l);return l});
-   e.fc=add(new THREE.Group(),0,2.6,1.2,b);for(let i=0;i<3;i++){const s=add(new THREE.Mesh(new THREE.OctahedronGeometry(.1),paperMat),Math.cos(i*2.1)*.5,0,Math.sin(i*2.1)*.5,e.fc);add(new THREE.Mesh(new THREE.OctahedronGeometry(.13),outMat),0,0,0,s)}e.fc.visible=false},
+  build(e){const b=e.b;const wool=add(new THREE.Group(),0,1.45,0,b);e.wool=wool;
+   const wg=new THREE.SphereGeometry(1,40,28);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)),a=Math.atan2(v.x,v.z),el=Math.asin(Math.max(-1,Math.min(1,v.y))),bump=1+.07*Math.abs(Math.sin(a*7))*Math.cos(el)+.05*Math.abs(Math.sin(el*6+a*2));v.multiplyScalar(bump);p.setXYZ(i,v.x*1.15,v.y*.92,v.z*1.45)}wg.computeVertexNormals()}
+   add(new THREE.Mesh(wg,hatchMat),0,0,0,wool);add(new THREE.Mesh(wg,outMat),0,0,0,wool).scale.setScalar(1.04);
+   for(let i=0;i<26;i++){const a=R(0,6.283),el=R(-.5,1.1),x=Math.sin(a)*Math.cos(el)*1.2,y=Math.sin(el)*.95,z=Math.cos(a)*Math.cos(el)*1.5;const c=add(new THREE.Mesh(new THREE.TorusGeometry(R(.1,.16),.022,4,14,Math.PI*1.5),inkMat),x,y,z,wool);c.lookAt(x*3,y*3,z*3)}
+   const tl=add(new THREE.Mesh(eyeP,hatchMat),0,.35,-1.5,wool);tl.scale.set(.25,.28,.2);add(new THREE.Mesh(eyeP,outMat),0,0,0,tl).scale.setScalar(1.1);
+   const hd=add(new THREE.Group(),0,1.75,1.5,b);e.hd=hd;const fc=add(new THREE.Mesh(eyeP,crInk),0,-.12,.32,hd);fc.scale.set(.34,.4,.62);fc.rotation.x=.55;
+   add(new THREE.Mesh(eyeP,hatchMat),0,.22,-.05,hd).scale.set(.42,.28,.38);add(new THREE.Mesh(eyeP,outMat),0,.22,-.05,hd).scale.set(.45,.31,.41);
+   add(NK.tube([[-.1,-.5,.78],[0,-.54,.8],[.1,-.5,.78]],.018,paperMat,4),0,0,0,hd);for(const s of[-1,1])add(new THREE.Mesh(eyeP,paperMat),s*.07,-.36,.83,hd).scale.set(.03,.02,.02);
+   for(const s of[-1,1]){const eg=add(new THREE.Group(),s*.27,.05,.38,hd);add(new THREE.Mesh(eyeP,paperMat),0,0,0,eg).scale.set(.09,.06,.04);add(box(.13,.025,.01,inkMat),0,0,.035,eg);
+     const ear=add(new THREE.Mesh(eyeP,crInk),s*.45,.05,0,hd);ear.scale.set(.22,.07,.1);ear.rotation.z=s*-.35;
+     // the horn: a tapering spiral winding back, down and forward round the ear, ridged with paper
+     const hn=add(new THREE.Group(),s*.3,.32,.02,hd);hn.scale.setScalar(1.45);const N=34;for(let k=0;k<N;k++){const f=k/(N-1),th=f*Math.PI*1.75,rr=.48*(1-f*.55),x=s*(.05+f*.32),y=Math.cos(th)*rr*.9-.05,z=-Math.sin(th)*rr-.05,rad=.17*(1-f*.72);
+       add(new THREE.Mesh(new THREE.SphereGeometry(rad,10,8),crInk),x,y,z,hn);if(k%3===1){const ring=add(new THREE.Mesh(new THREE.TorusGeometry(rad*.98,.012,3,14),paperMat),x,y,z,hn);ring.rotation.y=Math.PI/2;ring.rotation.x=th}}}
+   e.legs=[[.55,.75],[-.55,.75],[.55,-.7],[-.55,-.7]].map(([x,z])=>{const l=add(new THREE.Group(),x,.75,z,b);add(cyl(.13,.11,.75),0,-.38,0,l);const hf=add(box(.24,.14,.28,crInk),0,-.75,.03,l);add(box(.012,.15,.29,paperMat),0,-.75,.03,l);return l});
+   e.fc=add(new THREE.Group(),0,2.9,1.4,b);for(let i=0;i<3;i++){const st=add(new THREE.Mesh(new THREE.OctahedronGeometry(.1),paperMat),Math.cos(i*2.1)*.5,0,Math.sin(i*2.1)*.5,e.fc);add(new THREE.Mesh(new THREE.OctahedronGeometry(.13),outMat),0,0,0,st)}e.fc.visible=false},
   tick(e,dt){const d=e.dP;let walk=Math.min(1,e.v/2);
-   if(e.st==='paw'){walk=0;const f=(T-e.t0)/1;e.legs[0].rotation.x=Math.sin(T*16)*.6;e.hd.rotation.x=.3*Math.min(1,f*3);face(e,e.la,dt,8);if(T>(e.dust||0)){e.dust=T+.15;if(!e.book)inkBurst(e.x+Math.sin(e.la)*.8,.3,e.z+Math.cos(e.la)*.8,1)}if(T>e.t){e.st='charge';e.t=T+1.6;NK.unlane(e)}}
+   if(e.st==='paw'){walk=0;const f=(T-e.t0)/1;e.legs[0].rotation.x=Math.sin(T*16)*.7;e.hd.rotation.x=.35*Math.min(1,f*3);e.wool.rotation.x=.08*Math.min(1,f*3);face(e,e.la,dt,8);if(T>(e.dust||0)){e.dust=T+.15;if(!e.book)inkBurst(e.x+Math.sin(e.la)*1,.3,e.z+Math.cos(e.la)*1,1)}if(T>e.t){e.st='charge';e.t=T+1.6;NK.unlane(e)}}
    else if(e.st==='charge'){walk=2.4;e.bumped=0;const ox=e.x,oz=e.z;step(e,Math.sin(e.la),Math.cos(e.la),12,dt);if(e.book){e.x=ox;e.z=oz}if(T>(e.dust||0)){e.dust=T+.06;if(!e.book)inkBurst(e.x,.3,e.z,1)}
-     const out=ARC&&!e.book&&Math.hypot(e.x-ARENA.x,e.z-ARENA.z)>ARR-1.6;if(e.bumped||out||T>e.t){e.st='daze';e.t=T+(e.bumped||out?2:1);e.fc.visible=true;e.hd.rotation.x=0;if(!e.book){S.shake=Math.max(S.shake||0,.5);ringFx(e.x,e.z,2.2,.4)}}}
+     const out=ARC&&!e.book&&Math.hypot(e.x-ARENA.x,e.z-ARENA.z)>ARR-1.6;if(e.bumped||out||T>e.t){e.st='daze';e.t=T+(e.bumped||out?2:1);e.fc.visible=true;e.hd.rotation.x=0;e.wool.rotation.x=0;if(!e.book){S.shake=Math.max(S.shake||0,.5);ringFx(e.x,e.z,2.2,.4)}}}
    else if(e.st==='daze'){walk=0;e.fc.rotation.y+=dt*4;e.hd.rotation.z=Math.sin(T*7)*.2;if(T>e.t){e.st='idle';e.fc.visible=false;e.hd.rotation.z=0;e.cd=T+R(1,1.8)}}
    else if(e.aggro){face(e,e.aP,dt,3);if(T>e.cd&&d<16){e.st='paw';e.t0=T;e.t=T+1;e.la=e.aP;NK.lane(e,e.la,Math.min(17,d+7),2.4)}else step(e,e.ux,e.uz,e.sp,dt)}
    else{wander(e,dt);if(e.book&&T>e.cd){e.st='paw';e.t0=T;e.t=T+1;e.la=e.g.rotation.y;e.cd=T+5}}
-   NK.legs(e,walk,9);e.wool.position.y=1.4+Math.abs(Math.sin(T*9))*.05*walk},
+   NK.legs(e,walk,9);e.wool.position.y=1.45+Math.abs(Math.sin(T*9))*.05*walk;e.hd.position.y=1.75+Math.abs(Math.sin(T*9+.5))*.04*walk},
   die(e){NK.unlane(e)}},
-
  // ---------- Mire Toad: a fat warty toad with a throat sac. Leaps high onto where you stand, or lashes its tongue ----------
  toad:{n:'Mire Toad',hp:16,r:1.4,sp:0,ink:2,grp:[1,1],big:1,
   build(e){const b=e.b;const bd=add(new THREE.Mesh(eyeP,crInk),0,.95,0,b);bd.scale.set(1.35,.9,1.25);e.bd=bd;
@@ -1481,7 +1507,7 @@ Object.assign(KINDS,{
    for(const sd of[-1,1]){add(cyl(.12,.1,.6),sd*.75,.35,.8,b);add(box(.35,.08,.3,crInk),sd*.78,.05,.95,b)}},
   tick(e,dt){const d=e.dP;e.sac.scale.set(.55+Math.max(0,Math.sin(T*2.6+e.ph))*.25,.45+Math.max(0,Math.sin(T*2.6+e.ph))*.2,.4);
    if(e.st==='crouch'){e.bd.scale.y=.9-.2*Math.min(1,(T-e.t0)/.5);e.legs.forEach(l=>l.rotation.x=.3);if(T>e.t){e.st='leap';e.t0=T;e.t=T+1.1;e.lx=e.x;e.lz=e.z}}
-   else if(e.st==='leap'){const f=Math.min(1,(T-e.t0)/1.1);if(!e.book){e.x=e.lx+(e.tx-e.lx)*f;e.z=e.lz+(e.tz-e.lz)*f}e.y=Math.sin(f*Math.PI)*4.5;e.bd.scale.y=.9+Math.sin(f*Math.PI)*.15;e.legs.forEach(l=>l.rotation.x=-1.2*Math.sin(f*Math.PI));
+   else if(e.st==='leap'){const f=Math.min(1,(T-e.t0)/1.1);if(!e.book){e.x=e.lx+(e.tx-e.lx)*f;e.z=e.lz+(e.tz-e.lz)*f}e.y=Math.sin(f*Math.PI)*(e.book?1.1:4.5);e.bd.scale.y=.9+Math.sin(f*Math.PI)*.15;e.legs.forEach(l=>l.rotation.x=-1.2*Math.sin(f*Math.PI));
      if(f>=1){e.st='idle';e.y=0;e.bd.scale.y=.9;e.legs.forEach(l=>l.rotation.x=0);e.cd=T+R(1.4,2);if(!e.book){S.shake=Math.max(S.shake||0,.7);ringFx(e.x,e.z,3.4,.5);inkBurst(e.x,.4,e.z,12)}}}
    else if(e.st==='tongue'){const f=(T-e.t0)/.8;e.tg.scale.z=f<.55?.01:Math.sin((f-.55)/.45*Math.PI)*Math.min(7,e.tl);if(T>e.t){e.st='idle';e.tg.scale.z=.01;e.cd=T+R(1.2,1.8)}}
    else if(e.aggro){face(e,e.aP,dt,2);if(T>e.cd&&d<11){if(d<6.5&&Math.random()<.45){e.st='tongue';e.t0=T;e.t=T+.8;e.tl=d;NK.line(e,e.x,e.z,e.aP,Math.max(2,Math.round(d/1.4)),1.4,.75,.4,1)}else{let tx=P.x,tz=P.z;if(!creatureOK(tx,tz))return;e.st='crouch';e.t0=T;e.t=T+.5;e.tx=tx;e.tz=tz;tele(tx,tz,3.1,1.6,2,'knock',e)}}}
@@ -2502,7 +2528,37 @@ $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)retur
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
 if(!ARC){const kf=document.querySelector('#bFlick .kf');if(kf)kf.textContent='J'}
 if(ARC&&matchMedia('(hover:hover) and (pointer:fine)').matches){const kh=$('keyhelp');kh.hidden=false;if(ARC.coop||COOPQ)kh.style.bottom='14px';const fade=()=>{kh.classList.add('gone');setTimeout(()=>kh.hidden=true,1100)};setTimeout(fade,14000);addEventListener('keydown',e=>{if(e.key==='?'){kh.hidden=false;kh.classList.remove('gone');setTimeout(fade,6000)}})}
-if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')
+// ================= SANDBOX (from the lobby's green pool): the Arcade arena with no rounds. Pick a creature, spawn it, practise against it =================
+if(SANDQ&&ARC){
+  ARC.tick=function(dt){for(const e of CRE){if(e.dead)continue;const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}if(SBX.god){S.hp=S.max;S.inv=Math.max(S.inv,.3)}if(SBX.ink&&S.jars<S.cap&&T>(SBX.it||0)){SBX.it=T+.5;S.jars=S.cap;S.ink=1.6;renderJars()}if(SBX.calm)for(const e of CRE)e.frz=T+.2};
+  ARC.hud=function(){$('arc').innerHTML=`<b>Sandbox</b><span>${CRE.filter(e=>!e.dead).length}</span><i>creatures out</i>`};
+  ARC.kill=function(){setTimeout(()=>ARC.hud(),0)};ARC.round=1;ARC.brk=0;ARC.left=0;ARC.hud();
+  var SBX={sel:'drip',n:1,god:false,ink:true,calm:false};
+  const css=document.createElement('style');css.textContent=`#sbx{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:14;width:min(236px,60vw);max-height:min(56vh,calc(100vh - 230px));display:flex;flex-direction:column;background:rgba(243,238,226,.95);border:2px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:3px 3px 0 var(--ink);font:14px 'IM Fell English',Georgia,serif;color:var(--ink)}
+#sbx.min .sbb{display:none}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
+#sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
+#sbx button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .go{font:15px 'IM Fell English SC',serif;padding:5px 14px;background:var(--ink);color:var(--paper)}#sbx small{display:block;opacity:.65;font-style:italic;margin:8px 0 3px}`;document.head.appendChild(css);
+  const box=document.createElement('div');box.id='sbx';
+  const kinds=[...new Set(ARCR)];
+  box.innerHTML=`<h3><span>Sandbox</span><span class="tg">−</span></h3><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
+   <div class="row"><span>how many</span>${[1,3,6].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
+   <div class="row"><button class="go" data-a="spawn">Spawn</button><button data-a="clear">Clear all</button></div>
+   <small>you</small><div class="row"><button data-t="god">God mode</button><button data-t="ink">Endless ink</button><button data-t="calm">Freeze creatures</button></div>
+   <div class="row"><button data-a="max">Max powers</button><button data-a="reset">Reset powers</button></div></div>`;
+  document.body.appendChild(box);
+  const sync=()=>{box.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===SBX.sel));box.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===SBX.n));box.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!SBX[b.dataset.t]))};sync();
+  const spawnSel=()=>{const k=SBX.sel;for(let i=0;i<SBX.n;i++){let x,z;for(let t=0;t<20;t++){const a=Math.atan2(P.fx||0,P.fz||1)+R(-.7,.7),r=R(6,9);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR-2)break}const e=spawn(k,x,z);e.aggroT=T+999;inkBurst(x,1,z,8);ringFx(x,z,1.6)}ARC.hud()};
+  const setMax=on=>{if(on){Object.assign(PW,{black:4,metal:3,red:3,yellow:3,blue:3,purple:3,orange:3,green:3});S.max=10;S.cap=10;S.hp=10;S.jars=10;S.ink=1.6}else{for(const k of['black','metal','red','yellow','blue','purple','orange','green'])PW[k]=0;S.max=3;S.cap=3;S.hp=3;S.jars=3;S.ink=1.6}renderHearts();renderJars();renderSpecs();try{$('qups').dataset.k='';advSync()}catch(_){}};
+  const stop=e=>e.stopPropagation();['pointerdown','touchstart','mousedown'].forEach(t=>box.addEventListener(t,stop,{passive:true}));
+  box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target.closest('h3')){box.classList.toggle('min');box.querySelector('.tg').textContent=box.classList.contains('min')?'+':'−';return}if(!b)return;
+    if(b.dataset.k)SBX.sel=b.dataset.k;else if(b.dataset.n)SBX.n=+b.dataset.n;else if(b.dataset.t)SBX[b.dataset.t]=!SBX[b.dataset.t];
+    else if(b.dataset.a==='spawn'){spawnSel();box.classList.add('min');box.querySelector('.tg').textContent='+'}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
+    else if(b.dataset.a==='max')setMax(true);else if(b.dataset.a==='reset')setMax(false);sync()});
+  addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.repeat)spawnSel()});
+  setTimeout(()=>toast('Sandbox','pick a creature and press Spawn'),900);
+}
+window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 <script src="/js/update.js"></script>
