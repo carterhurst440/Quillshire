@@ -91,6 +91,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #jars.empty{animation:jempty 1.6s ease-in-out infinite}#jars.dry{animation:jdry .14s ease-in-out 6}
 @keyframes jempty{0%,100%{opacity:1}50%{opacity:.35}}@keyframes jdry{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px) rotate(-3deg)}75%{transform:translateX(2.5px) rotate(3deg)}}
 #inkintro{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);transform:translate(-50%,8px);z-index:13;display:flex;align-items:center;gap:10px;max-width:min(300px,84vw);padding:8px 14px 9px 10px;background:none;color:var(--ink);border:0;box-shadow:none;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper);pointer-events:none;opacity:0;transition:opacity .45s,transform .45s}#inkintro.on{opacity:.85;transform:translate(-50%,0)}#inkintro[hidden]{display:none}#inkintro svg{flex:none;width:44px;height:30px}#inkintro b{display:block;font:17px 'IM Fell English SC',serif}#inkintro i{display:block;font:italic 13px/1.2 'IM Fell English',serif;opacity:.8}
+#inkfloat,.inkfloat{position:fixed;left:50%;top:44%;transform:translate(-50%,0);z-index:13;pointer-events:none;font:italic 20px 'IM Fell English',serif;color:var(--ink);text-shadow:0 0 4px var(--paper),0 0 8px var(--paper);animation:inkfl .9s ease-out forwards}@keyframes inkfl{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-40px)}}
 #dryhint{display:block;width:max-content;font:italic 13px/1.2 'IM Fell English',Georgia,serif;color:var(--ink);background:rgba(243,238,226,.9);border-radius:8px;padding:2px 8px;margin-top:4px;text-shadow:0 0 4px var(--paper),0 0 2px var(--paper)}#dryhint[hidden]{display:none}
 #qups{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;max-width:calc(100vw - 24px);padding:9px 8px 6px 2px;margin-top:-2px;pointer-events:auto}#qups::-webkit-scrollbar{display:none}#qups:empty{display:none}#qups .qu{flex:none}
 #quhint{display:block;width:max-content;font:italic 13px/1.2 'IM Fell English',Georgia,serif;color:var(--ink);background:rgba(243,238,226,.92);border-radius:8px;padding:2px 8px;margin:0 0 2px 4px;animation:jempty 1.6s ease-in-out infinite}#quhint[hidden]{display:none}
@@ -1158,12 +1159,20 @@ const KINDS={
   build(e){const bd=add(new THREE.Mesh(eyeP,crInk),0,.62,0,e.b);bd.scale.set(.7,.6,.7);const ch=add(new THREE.Group(),0,1.05,0,e.b);e.ch=ch;add(cyl(.26,.36,.8,crInk,12),0,.35,0,ch);add(cyl(.33,.31,.16,crInk,12),0,.78,0,ch);add(new THREE.Mesh(new THREE.CircleGeometry(.21,12),paperMat),0,.87,0,ch).rotation.x=-Math.PI/2;const f=add(new THREE.Group(),0,.82,.55,e.b);eyes(f,0,0,.21,.14)},
   tick(e,dt){const d=e.dP;if(e.st==='spit'){const f=(T-e.t0)/.45;e.ch.scale.set(1+f*.25,1-f*.2,1+f*.25);if(T>e.t){e.ch.scale.set(1,1,1);e.st='idle';e.cd=T+R(1.8,2.6);const fl=Math.min(1,d/10);shoot(e.x,1.9,e.z,e.aP,9+d*.4,{vy:4+fl*5,grav:1,r:.26,life:2.2})}}
    else if(e.aggro){face(e,e.aP,dt);if(T>e.cd&&d<12){e.st='spit';e.t0=T;e.t=T+.45}else if(d<5.5)step(e,-e.ux,-e.uz,e.sp,dt);else if(d>9)step(e,e.ux,e.uz,e.sp,dt);else step(e,-e.uz,e.ux,e.sp*.5,dt)}else wander(e,dt)}},
+ // ---------- Thistle (as in the 2D game): a thin ink stem with two curling leaf strokes, a spiky star of a head with paper-edged spines
+ //            and two big eyes. It swells, then spits a ring of ink globs out in every direction ----------
  thistle:{n:'Thistle',hp:4,r:.6,sp:0,ink:.45,grp:[1,2],still:1,scale:1.1,
-  build(e){add(cyl(.07,.11,.9,crInk,6),0,.45,0,e.b);for(let i=0;i<4;i++){const lf=add(new THREE.Mesh(new THREE.ConeGeometry(.15,.85,4),crInk),Math.sin(i*1.57)*.32,.2,Math.cos(i*1.57)*.32,e.b);lf.rotation.set(0,i*1.57,1.2,'YXZ')}
-   const hd=add(new THREE.Group(),0,1.2,0,e.b);e.hd=hd;add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.setScalar(.5);for(let i=0;i<20;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.36,4),crInk),0,0,0,hd);const a=i*2.4,b=Math.acos(1-2*(i+.5)/20);c.position.set(Math.sin(b)*Math.cos(a)*.5,Math.cos(b)*.5,Math.sin(b)*Math.sin(a)*.5);c.lookAt(c.position.clone().multiplyScalar(3));c.rotateX(Math.PI/2)}
-   const f=add(new THREE.Group(),0,.05,.44,hd);eyes(f,0,0,.16,.11)},
-  tick(e,dt){const d=e.dP;if(e.st==='puff'){const f=(T-e.t0)/.8;e.hd.scale.setScalar(1+f*.35);if(T>e.t){e.hd.scale.setScalar(1);e.st='idle';e.cd=T+R(2.4,3.2);ringFx(e.x,e.z,3.6,.5);for(let i=0;i<10;i++)inkBurst(e.x+R(-2.5,2.5),.5,e.z+R(-2.5,2.5),2)}}
-   else{e.hd.position.y=1.2+Math.sin(T*2+e.ph)*.05;face(e,e.aP,dt,3);if(e.aggro&&d<5&&T>e.cd){e.st='puff';e.t0=T;e.t=T+.8;tele(e.x,e.z,3.6,.8,1,'',e)}}}},
+  build(e){const b=e.b;add(NK.tube([[0,0,0],[.04,.5,0],[-.03,1.0,0],[0,1.4,0]],.05),0,0,0,b);
+   for(const s of[-1,1]){const y=s<0?.45:.65;add(NK.tube([[0,y,0],[s*.25,y+.22,0],[s*.55,y+.1,0],[s*.68,y-.08,0]],.03),0,0,0,b);const lf=add(new THREE.Mesh(eyeP,inkMat),s*.62,y+.02,0,b);lf.scale.set(.14,.05,.08);lf.rotation.z=s*-.5}
+   const hd=add(new THREE.Group(),0,1.75,0,b);e.hd=hd;add(new THREE.Mesh(eyeP,inkMat),0,0,0,hd).scale.setScalar(.46);add(new THREE.Mesh(eyeP,rimMat),0,0,0,hd).scale.setScalar(.5);
+   const N=26;for(let i=0;i<N;i++){const a=i*2.4,bb=Math.acos(1-2*(i+.5)/N),dir=new THREE.Vector3(Math.sin(bb)*Math.cos(a),Math.cos(bb),Math.sin(bb)*Math.sin(a));if(dir.y<-.75)continue;
+     const c=add(new THREE.Mesh(new THREE.ConeGeometry(.1,.62,5),inkMat),0,0,0,hd);c.position.copy(dir).multiplyScalar(.62);c.quaternion.setFromUnitVectors(UPY,dir);const o=new THREE.Mesh(c.geometry,rimMat);o.scale.set(1.35,1.12,1.35);c.add(o)}
+   const f=add(new THREE.Group(),0,.02,.44,hd);for(const s of[-1,1]){add(new THREE.Mesh(eyeP,paperMat),s*.15,0,0,f).scale.set(.11,.15,.05);add(new THREE.Mesh(eyeP,inkMat),s*.15,-.03,.04,f).scale.set(.05,.06,.03)}},
+  tick(e,dt){const d=e.dP;e.hd.rotation.y=Math.sin(T*.7+e.ph)*.25;
+   if(e.st==='swell'){const f=Math.min(1,(T-e.t0)/.55);e.hd.scale.setScalar(1+f*.3+Math.sin(T*40)*.03*f);if(T>e.t){e.hd.scale.setScalar(1.25);e.st='idle';e.cd=T+R(2.3,2.9);e.pf=T;
+     if(!e.book)for(let k=0;k<8;k++){const a=k/8*6.283+e.ph;shoot(e.x,1.9,e.z,a,6.5,{r:.26,life:1.9})}}}
+   else{if(e.pf&&T-e.pf<.25)e.hd.scale.setScalar(1.25-(T-e.pf)*1);else e.hd.scale.setScalar(1);e.hd.position.y=1.75+Math.sin(T*2+e.ph)*.05;face(e,e.aP,dt,3);
+     if((e.aggro&&d<9||e.book)&&T>e.cd){e.st='swell';e.t0=T;e.t=T+.55}}}},
  mole:{n:'Mole',hp:3,r:.55,sp:6.5,ink:.4,grp:[1,2],scale:1,
   build(e){const up=add(new THREE.Group(),0,0,0,e.b);e.up=up;add(new THREE.Mesh(eyeP,crInk),0,.5,0,up).scale.set(.58,.62,.55);add(new THREE.Mesh(new THREE.ConeGeometry(.18,.38,8),crInk),0,.5,.58,up).rotation.x=Math.PI/2;for(const sd of[-1,1]){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.11,.33,4),crInk),sd*.42,.32,.42,up);c.rotation.set(1.2,0,sd*.4)}const f=add(new THREE.Group(),0,.74,.42,up);eyes(f,0,0,.17,.11);
    const mg=new THREE.SphereGeometry(1,20,8,0,6.283,0,Math.PI/2);e.mound=add(new THREE.Mesh(mg,crInk),0,0,0,e.g);e.mound.scale.set(.75,.28,.75);e.st='dig';up.position.y=-1.4;e.under=1},
@@ -1208,11 +1217,17 @@ const NK={
     if(thorn&&k>0&&k<n-1){const t=add(new THREE.Mesh(new THREE.ConeGeometry(r*.7,r*3.2,4),mat),(k%2?1:-1)*r*1.1,r*.4,len*.5,s);t.rotation.z=(k%2?-1:1)*1.25}root.links.push(s);p=s}root.tip=p;return root},
   // a line of telegraphs from (x,z) along a: the shape of a charge, a breath or a tongue
   line(e,x,z,a,n,gap,r,dur,dmg,eff){for(let k=1;k<=n;k++){const px=x+Math.sin(a)*k*gap,pz=z+Math.cos(a)*k*gap;if(creatureOK(px,pz))tele(px,pz,r,dur+k*.07,dmg,eff||'',e)}},
-  lane(e,a,len,w=1.8){if(e.lane)scene.remove(e.lane);const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.7,depthWrite:false}),n=Math.max(3,Math.floor(len/.9));
-    for(let i=1;i<n;i++){const x=e.x+Math.sin(a)*i*.9,z=e.z+Math.cos(a)*i*.9,d=new THREE.Mesh(new THREE.PlaneGeometry(.13,.5),m);d.rotation.set(-Math.PI/2,0,-a);d.position.set(x,H(x,z)+.09,z);d.renderOrder=2;g.add(d)}
-    const ex=e.x+Math.sin(a)*n*.9,ez=e.z+Math.cos(a)*n*.9,sh=new THREE.Shape();sh.moveTo(0,.45);sh.lineTo(.42,-.2);sh.lineTo(0,0);sh.lineTo(-.42,-.2);sh.lineTo(0,.45);const ah=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);ah.rotation.set(-Math.PI/2,0,-a);ah.position.set(ex,H(ex,ez)+.09,ez);ah.renderOrder=2;g.add(ah);
-    g.userData.t0=T;scene.add(g);e.lane=g},
+  lane(e,a,len,w=1.8){if(e.lane)scene.remove(e.lane);const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}),n=Math.max(3,Math.floor(len/.9));
+    const flat=(geo)=>{geo.rotateX(Math.PI/2);return geo};const y=H(e.x,e.z)+.09;
+    for(let i=1;i<n;i++){const d=new THREE.Mesh(flat(new THREE.PlaneGeometry(.14,.48)),m);d.position.set(0,0,i*.9);d.renderOrder=2;g.add(d)}
+    for(const s2 of[-1,1]){const st=new THREE.Mesh(flat(new THREE.PlaneGeometry(.16,.85)),m);st.position.set(s2*.26,0,n*.9-.3);st.rotation.y=-s2*.75;st.renderOrder=2;g.add(st)}
+    g.position.set(e.x,y,e.z);g.rotation.y=a;scene.add(g);e.lane=g},
   unlane(e){if(e.lane){scene.remove(e.lane);e.lane=null}},
+  // a creature drinking your ink: drains the ink, shows it flowing out of you into it, flashes the jars
+  sap(e,rate,dt){S.ink-=rate*dt;if(S.ink<0){if(S.jars>0){S.jars--;S.ink+=1.6}else S.ink=0}e.drank=(e.drank||0)+rate*dt;
+    if(T>(e.sapT||0)){e.sapT=T+.09;const sx=P.x+R(-.3,.3),sy=1.1+R(0,.6),sz=P.z+R(-.3,.3),m=add(new THREE.Mesh(dotG,inkMat),sx,H(sx,sz)+sy,sz);m.scale.setScalar(R(.07,.12));const t0=T,a=R(0,6.28);
+      FX.push(()=>{const k=Math.min(1,(T-t0)/.45),tx=e.x+Math.sin(a)*.3,tz=e.z+Math.cos(a)*.3;m.position.set(sx+(tx-sx)*k,H(sx,sz)+sy+Math.sin(k*Math.PI)*.8,sz+(tz-sz)*k);if(k>=1){scene.remove(m);return true}})}
+    if(T>(e.sapF||0)){e.sapF=T+.55;renderJars();const jr=$('jars');jr.classList.remove('dry');void jr.offsetWidth;jr.classList.add('dry');const f=document.createElement('div');f.className='inkfloat';f.textContent='− ink';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}},
   // a red target ring with a dot, lying on the ground, plus a thin sight line (the Sentinel's aim)
   reticle(noLine){const g=new THREE.Group(),ret=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xd93a2b,transparent:true,opacity:.9,depthWrite:false});
     const r1=new THREE.Mesh(new THREE.RingGeometry(.5,.6,28),m);r1.rotation.x=-Math.PI/2;ret.add(r1);const dot=new THREE.Mesh(new THREE.CircleGeometry(.13,14),m);dot.rotation.x=-Math.PI/2;dot.position.y=.01;ret.add(dot);
@@ -1224,40 +1239,44 @@ const NK={
   bookCycle(e,a,b,per=4){const f=((T+e.ph)%per)/per;return f<.5?a:b}
 };
 Object.assign(KINDS,{
- // ---------- Briar Lasher: a tall twist of vines with a flower on top; more vines arc out and plunge into the ground around it.
- //            It never moves, but its reach is long: it drives a root underground toward you (watch the earth ripple), then thorns burst up under your feet ----------
- lasher:{n:'Briar Lasher',hp:7,r:.9,sp:0,ink:.8,grp:[1,1],still:1,steady:1,scale:1,
+ // ---------- Briar Lasher: a gnarled knot of roots spreading over the ground and diving into it, a short thick stem, and one great bloom
+ //            that turns to face whatever it is about to strike. It drives a root under the earth toward you and a single spike bursts up ----------
+ lasher:{n:'Briar Lasher',hp:7,r:1,sp:0,ink:.8,grp:[1,1],still:1,steady:1,scale:1,
   build(e){const b=e.b;
-   const mound=add(hatchOut(new THREE.SphereGeometry(.9,16,8,0,6.283,0,Math.PI/2),1.06),0,0,0,b);mound.scale.set(1,.42,1);
-   // the trunk: three vines twisting round each other up to the flower
-   e.trunk=add(new THREE.Group(),0,0,0,b);for(let v=0;v<3;v++){const pts=[];for(let k=0;k<=12;k++){const f=k/12,a=v*2.094+f*5.2,rr=.16*(1-f*.5);pts.push([Math.cos(a)*rr,.2+f*2.5,Math.sin(a)*rr])}add(NK.tube(pts,.075-v*.008),0,0,0,e.trunk)}
-   for(let i=0;i<10;i++){const y=.5+i*.21,a=i*2.3,c=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.24,4),crInk),Math.cos(a)*.2,y,Math.sin(a)*.2,e.trunk);c.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2)}
-   for(const [y,a] of[[.9,0],[1.45,2.4],[1.95,4.4]]){const lf=add(new THREE.Group(),Math.cos(a)*.18,y,Math.sin(a)*.18,e.trunk);lf.rotation.y=-a;lf.rotation.z=-.7;const m=add(new THREE.Mesh(eyeP,crInk),.3,0,0,lf);m.scale.set(.32,.05,.13);add(box(.5,.012,.012,paperMat),.3,.05,0,lf)}
-   // the flower: an ink cup of petals opening round a paper heart with one eye
-   const fl=add(new THREE.Group(),0,2.75,0,e.trunk);e.fl=fl;add(new THREE.Mesh(eyeP,crInk),0,-.05,0,fl).scale.set(.22,.18,.22);
-   e.pet=[];for(let i=0;i<7;i++){const pg=add(new THREE.Group(),0,0,0,fl);pg.rotation.y=i/7*6.283;const pe=add(new THREE.Mesh(eyeP,crInk),0,.28,.2,pg);pe.scale.set(.2,.36,.06);add(new THREE.Mesh(eyeP,rimMat),0,.28,.2,pg).scale.set(.215,.38,.065);e.pet.push(pg)}
-   const hrt=add(new THREE.Group(),0,.12,0,fl);add(new THREE.Mesh(eyeP,paperMat),0,0,0,hrt).scale.setScalar(.17);add(new THREE.Mesh(eyeP,outMat),0,0,0,hrt).scale.setScalar(.185);e.eye=add(new THREE.Mesh(eyeP,inkMat),0,0,.13,hrt);e.eye.scale.set(.07,.1,.05);e.hrt=hrt;
-   // vines that arc out and plunge into the earth, each with a lump of turned soil where it goes in
-   e.arcs=[];for(let i=0;i<5;i++){const a=i/5*6.283+.3,d=R(1.8,2.5),h=R(.9,1.4);const g2=add(new THREE.Group(),0,0,0,b);g2.rotation.y=a;
-     add(NK.tube([[0,.35,0],[0,h,d*.3],[0,h*.95,d*.65],[0,.35,d*.95],[0,-.2,d]],.06),0,0,0,g2);for(let k=0;k<3;k++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.035,.16,4),crInk),0,h*.9-k*.1,d*(.35+k*.2),g2);c.rotation.x=-.9}
-     add(hatchOut(new THREE.SphereGeometry(.22,10,6,0,6.283,0,Math.PI/2),1.08),0,0,d,g2).scale.y=.45;e.arcs.push(g2)}
-   e.roots=[];e.bumps=[]},
-  tick(e,dt){const d=e.dP;e.trunk.rotation.y=Math.sin(T*.6+e.ph)*.08;e.trunk.rotation.z=Math.sin(T*.9+e.ph)*.03;
-   const open=e.st==='cast'?Math.min(1,(T-e.t0)/.35):Math.max(0,(e.open||0)-dt*1.5);e.open=open;
-   e.pet.forEach((p,i)=>p.rotation.x=-.25-open*.75+Math.sin(T*2+i)*.04);e.hrt.scale.setScalar(.7+open*.5);e.fl.position.y=2.75+Math.sin(T*1.7+e.ph)*.05;
-   if(!e.book){const a=Math.atan2(P.x-e.x,P.z-e.z)-e.g.rotation.y;e.fl.rotation.y=a*.6}
-   e.arcs.forEach((g2,i)=>{const pull=e.pull===i?Math.max(0,1-(T-(e.pullT||0))/.6):0;g2.scale.y=1-pull*.25;g2.position.y=-pull*.1});
-   // roots travelling under the paper: a ripple of turned earth, then thorns burst up where they end
+   add(hatchOut(new THREE.SphereGeometry(1,18,8,0,6.283,0,Math.PI/2),1.06),0,0,0,b).scale.set(1,.5,1);
+   e.rootG=[];for(let i=0;i<9;i++){const a=i/9*6.283+R(-.2,.2),L=R(1.8,3),h=R(.35,.65),g2=add(new THREE.Group(),0,0,0,b);g2.rotation.y=a;
+     const P0=[0,.35,.3],P1=[R(-.2,.2),h+.2,L*.35],P2=[R(-.3,.3),h*.6,L*.7],P3=[R(-.2,.2),-.3,L];
+     add(NK.tube([P0,P1,[ (P1[0]+P2[0])/2,(P1[1]+P2[1])/2,(P1[2]+P2[2])/2 ]],.17),0,0,0,g2);add(NK.tube([P1,P2],.12),0,0,0,g2);add(NK.tube([P2,[P2[0],(P2[1]+P3[1])/2+.1,(P2[2]+P3[2])/2],P3],.08),0,0,0,g2);
+     for(let k=0;k<3;k++){const f=.3+k*.22,c=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.22,4),crInk),0,h*(1-f*.4)+.3,L*f,g2);c.rotation.x=-.6+R(-.3,.3);c.rotation.z=R(-.8,.8)}
+     add(hatchOut(new THREE.SphereGeometry(.28,10,6,0,6.283,0,Math.PI/2),1.08),P3[0],0,L,g2).scale.y=.45;
+     if(i%3===0){const sub=add(new THREE.Group(),0,0,L*.55,g2);sub.rotation.y=R(.6,1.1)*(i%2?1:-1);add(NK.tube([[0,h*.7,0],[0,h*.5,.6],[0,-.2,1.1]],.06),0,0,0,sub)}e.rootG.push(g2)}
+   add(NK.tube([[0,.3,0],[.1,.8,.05],[0,1.25,.1]],.22),0,0,0,b);for(let i=0;i<6;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.26,4),crInk),Math.cos(i*2.3)*.22,.5+i*.12,Math.sin(i*2.3)*.22,b);c.rotation.set(Math.sin(i*2.3)*1.2,0,-Math.cos(i*2.3)*1.2)}
+   for(const s2 of[-1,1]){const lf=add(new THREE.Group(),s2*.15,.75,0,b);lf.rotation.z=s2*-1.0;const m=add(new THREE.Mesh(eyeP,crInk),.38,0,0,lf);m.scale.set(.42,.06,.18);add(new THREE.Mesh(eyeP,rimMat),.38,0,0,lf).scale.set(.44,.065,.19);add(box(.66,.015,.015,paperMat),.38,.065,0,lf)}
+   // the bloom: a pivot on top of the stem that turns and tips toward its target
+   const pv=add(new THREE.Group(),0,1.35,.1,b);e.bloom=pv;const fl=add(new THREE.Group(),0,.15,0,pv);fl.rotation.x=1.15;e.fl=fl;
+   e.pet=[];for(let i=0;i<9;i++){const pg=add(new THREE.Group(),0,0,0,fl);pg.rotation.y=i/9*6.283;const pe=add(new THREE.Mesh(eyeP,crInk),0,.08,.5,pg);pe.scale.set(.3,.08,.55);const o=add(new THREE.Mesh(eyeP,rimMat),0,.08,.5,pg);o.scale.set(.32,.085,.58);e.pet.push(pg)}
+   e.pet2=[];for(let i=0;i<7;i++){const pg=add(new THREE.Group(),0,.05,0,fl);pg.rotation.y=i/7*6.283+.4;const pe=add(new THREE.Mesh(eyeP,crInk),0,.1,.3,pg);pe.scale.set(.16,.06,.3);add(new THREE.Mesh(eyeP,rimMat),0,.1,.3,pg).scale.set(.175,.065,.32);e.pet2.push(pg)}
+   const hrt=add(new THREE.Group(),0,.2,0,fl);add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.08,20),paperMat),0,0,0,hrt);add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.08,20),outMat),0,0,0,hrt).scale.set(1.08,1.1,1.08);
+   e.eye=add(new THREE.Mesh(eyeP,inkMat),0,.06,0,hrt);e.eye.scale.set(.12,.05,.16);for(let i=0;i<10;i++){const a=i/10*6.283;add(new THREE.Mesh(dotG,inkMat),Math.cos(a)*.2,.07,Math.sin(a)*.2,hrt).scale.setScalar(.025)}e.hrt=hrt;
+   e.roots=[];e.aim=R(0,6.28)},
+  tick(e,dt){const d=e.dP;
+   const want=e.book?e.aim+Math.sin(T*.5)*1.2:Math.atan2(P.x-e.x,P.z-e.z)-e.g.rotation.y;let df=Math.atan2(Math.sin(want-e.bloom.rotation.y),Math.cos(want-e.bloom.rotation.y));e.bloom.rotation.y+=df*Math.min(1,dt*3);
+   const open=e.st==='cast'?Math.min(1,(T-e.t0)/.35):Math.max(0,(e.open||0)-dt*1.6);e.open=open;
+   e.pet.forEach((p,i)=>p.rotation.x=-.35+open*.45+Math.sin(T*1.6+i)*.04);e.pet2.forEach((p,i)=>p.rotation.x=-.7+open*.5);e.hrt.scale.setScalar(1+open*.25);
+   e.fl.rotation.x=1.15-open*.25+Math.sin(T*1.3+e.ph)*.04;e.bloom.position.y=1.35+Math.sin(T*1.7+e.ph)*.04-open*.08;
+   e.rootG.forEach((g2,i)=>{const pull=e.pull===i?Math.max(0,1-(T-(e.pullT||0))/.6):0;g2.scale.y=1+pull*.35+Math.sin(T*1.2+i)*.02});
    for(let i=e.roots.length-1;i>=0;i--){const r=e.roots[i],f=Math.min(1,(T-r.t0)/r.dur);
      while(r.n<f*r.steps){r.n++;const u=r.n/r.steps,x=r.sx+(r.tx-r.sx)*u+Math.sin(u*9+r.w)*.35*(1-u),z=r.sz+(r.tz-r.sz)*u+Math.cos(u*7+r.w)*.35*(1-u);
        const m=add(hatchOut(new THREE.SphereGeometry(.28,8,5,0,6.283,0,Math.PI/2),1.1),x,H(x,z),z);m.scale.set(1,.5,1);m.rotation.y=R(0,6);const t0=T;inkBurst(x,.25,z,1);
        FX.push(()=>{const k=(T-t0)/1.1;m.scale.set(1-k*.6,.5*(1-k),1-k*.6);if(k>=1){scene.remove(m);return true}})}
-     if(f>=1&&!r.hit){r.hit=1;const {tx,tz}=r;tele(tx,tz,1.35,.5,1,'',e,()=>{inkBurst(tx,.8,tz,10);const g3=add(new THREE.Group(),tx,H(tx,tz),tz);for(let k=0;k<7;k++){const a=k/7*6.283,c=add(new THREE.Mesh(new THREE.ConeGeometry(.11,1.3,5),inkMat),Math.cos(a)*R(.2,.75),.6,Math.sin(a)*R(.2,.75),g3);c.rotation.set(Math.sin(a)*.35,0,-Math.cos(a)*.35)}add(new THREE.Mesh(new THREE.ConeGeometry(.16,1.9,5),inkMat),0,.9,0,g3);const t0=T;
-       FX.push(()=>{const k=(T-t0)/.75;g3.scale.set(1,Math.min(1,k*6)*(k>.7?(1-k)/.3:1)+.01,1);if(k>=1){scene.remove(g3);return true}})})}
+     if(f>=1&&!r.hit){r.hit=1;const {tx,tz}=r;tele(tx,tz,1.1,.5,1,'',e,()=>{inkBurst(tx,1,tz,12);ringFx(tx,tz,1.4,.35);const g3=add(new THREE.Group(),tx,H(tx,tz),tz);
+       const sp=add(new THREE.Mesh(new THREE.ConeGeometry(.42,2.6,7),inkMat),0,1.3,0,g3);const o=new THREE.Mesh(sp.geometry,rimMat);o.scale.set(1.18,1.04,1.18);sp.add(o);for(let k=0;k<4;k++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.3,4),inkMat),Math.cos(k*1.57)*.28,.9+k*.3,Math.sin(k*1.57)*.28,g3);c.rotation.set(Math.sin(k*1.57)*1.1,0,-Math.cos(k*1.57)*1.1)}
+       add(hatchOut(new THREE.SphereGeometry(.6,10,6,0,6.283,0,Math.PI/2),1.08),0,0,0,g3).scale.y=.4;const t0=T;
+       FX.push(()=>{const k=(T-t0)/.8;g3.scale.set(1,Math.min(1,k*7)*(k>.7?(1-k)/.3:1)+.01,1);if(k>=1){scene.remove(g3);return true}})})}
      if(f>=1&&T-r.t0>r.dur+.6)e.roots.splice(i,1)}
-   if(e.st==='cast'){if(T>e.t){e.st='idle';const sx=e.x,sz=e.z,a=Math.atan2(P.x-sx,P.z-sz),L=Math.hypot(P.x-sx,P.z-sz);const tx=P.x+(P.fx||0)*.6,tz=P.z+(P.fz||0)*.6;
-     e.roots.push({sx:sx+Math.sin(a)*1.6,sz:sz+Math.cos(a)*1.6,tx,tz,t0:T,dur:Math.max(.5,L/13),steps:Math.max(4,Math.round(L/.7)),n:0,w:R(0,6)});e.pull=Math.floor(R(0,5));e.pullT=T}}
-   else if(e.aggro||(!e.book&&d<16)){if(T>e.cd&&d<16&&!S.dead){e.st='cast';e.t0=T;e.t=T+.45;e.cd=T+R(1.9,2.6)}}
+   if(e.st==='cast'){if(T>e.t){e.st='idle';const sx=e.x,sz=e.z,a=Math.atan2(P.x-sx,P.z-sz),L=Math.hypot(P.x-sx,P.z-sz);
+     e.roots.push({sx:sx+Math.sin(a)*2,sz:sz+Math.cos(a)*2,tx:P.x,tz:P.z,t0:T,dur:Math.max(.5,L/13),steps:Math.max(4,Math.round(L/.7)),n:0,w:R(0,6)});let bi=0,bd=9;e.rootG.forEach((g2,i)=>{const dd=Math.abs(Math.atan2(Math.sin(g2.rotation.y+e.g.rotation.y-a),Math.cos(g2.rotation.y+e.g.rotation.y-a)));if(dd<bd){bd=dd;bi=i}});e.pull=bi;e.pullT=T}}
+   else if(!e.book&&d<16&&!S.dead){if(T>e.cd){e.st='cast';e.t0=T;e.t=T+.45;e.cd=T+R(1.9,2.6)}}
    else if(e.book&&T>e.cd){e.st='cast';e.t0=T;e.t=T+.45;e.cd=T+3}},
   die(e){e.roots.length=0}},
  // ---------- Smudge Wraith: a tall hooded smear with a lantern and a scythe. Throws seeking wisps, fades away, and rises behind you to sweep ----------
@@ -1302,6 +1321,9 @@ Object.assign(KINDS,{
 
  // ---------- Sentinel: a floating eye with lids and a ring of shards. It narrows, then sweeps a burning beam that follows you ----------
  sentinel:{n:'Sentinel',steady:1,hp:10,r:.8,sp:2,ink:1,grp:[1,1],fly:1,
+  die(e){if(e.book)return;const x=e.x,z=e.z;const gl=add(NK.glow(0xff7a4a,2.6),x,H(x,z)+1.5,z);const t0=T;FX.push(()=>{const k=(T-t0)/.7;gl.scale.setScalar(2.6+k*4+Math.sin(T*50)*.4);if(k>=1){scene.remove(gl);return true}});
+   tele(x,z,3.6,.7,2,'knock',e,()=>{S.shake=Math.max(S.shake||0,.85);inkBurst(x,1.4,z,40);ringFx(x,z,3.8,.6);ringFx(x,z,5,.8);for(let k=0;k<12;k++){const a=k/12*6.283;inkBurst(x+Math.sin(a)*2.4,.6,z+Math.cos(a)*2.4,3)}
+     for(const o of CRE.slice())if(!o.dead&&o!==e&&Math.hypot(o.x-x,o.z-z)<3.8)hurtE(o,5,{x,z})})},
   build(e){const hv=add(new THREE.Group(),0,0,0,e.b);e.hv=hv;
    add(new THREE.Mesh(eyeP,paperMat),0,0,0,hv).scale.setScalar(.62);add(new THREE.Mesh(eyeP,outMat),0,0,0,hv).scale.setScalar(.66);
    const iris=add(new THREE.Group(),0,0,.6,hv);e.iris=iris;add(new THREE.Mesh(new THREE.CircleGeometry(.3,24),inkMat),0,0,.02,iris);for(let i=0;i<10;i++){const r=add(box(.012,.16,.01,paperMat),Math.sin(i*.628)*.18,Math.cos(i*.628)*.18,.03,iris);r.rotation.z=-i*.628}
@@ -1309,7 +1331,7 @@ Object.assign(KINDS,{
    e.lids=[1,-1].map(sd=>{const l=add(new THREE.Group(),0,0,0,hv);const m=add(hatchOut(new THREE.SphereGeometry(.7,18,8,0,6.283,0,Math.PI/2),1.04),0,0,0,l);if(sd<0)m.rotation.x=Math.PI;l.sd=sd;return l});
    e.shards=add(new THREE.Group(),0,0,0,hv);for(let i=0;i<6;i++){const a=i/6*6.283,s=add(new THREE.Mesh(new THREE.OctahedronGeometry(.13),inkMat),Math.cos(a)*1.05,0,Math.sin(a)*1.05,e.shards);s.scale.set(.7,1.6,.7)}
    e.tend=[];for(let i=0;i<3;i++){const t=add(new THREE.Group(),(i-1)*.25,-.5,-.05,hv);const c=NK.chain(t,5,.22,.05,.015,0);c.rotation.x=Math.PI/2;e.tend.push(c)}},
-  tick(e,dt){const d=e.dP;e.y=1.55+Math.sin(T*1.5+e.ph)*.18;e.shards.rotation.y+=dt*(e.st==='beam'?4:1);e.shards.rotation.z=Math.sin(T*.7)*.2;
+  tick(e,dt){const d=e.dP;e.y=1.0+Math.sin(T*1.5+e.ph)*.12;e.shards.rotation.y+=dt*(e.st==='beam'?4:1);e.shards.rotation.z=Math.sin(T*.7)*.2;
    e.tend.forEach((c,i)=>c.links.forEach((s,k)=>s.rotation.x=Math.sin(T*3-k*.7+i)*.25));
    let lid=.12;
    if(e.st==='aim'){const f=(T-e.t0)/.9;lid=.12+f*.3;e.iris.scale.setScalar(1-f*.35+Math.sin(T*30)*.04);face(e,e.aP,dt,6);
@@ -1328,7 +1350,7 @@ Object.assign(KINDS,{
 Object.assign(KINDS,{
  // ---------- Ink Wolf: one long blob of ink, rigged like the steed: a body that stretches and bunches as it runs, a curving neck,
  //            legs that bend through their stride, a tail that streams behind. Packs circle you, crouch, and pounce ----------
- inkhound:{n:'Ink Wolf',hp:3,r:.6,sp:6.2,ink:.4,grp:[2,3],scale:1.3,
+ inkhound:{n:'Ink Wolf',hp:3,r:.5,sp:8.5,ink:.4,grp:[2,3],scale:.95,
   build(e){const B=e.b,blob=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(eyeP,inkMat),x,y,z,par);m.scale.set(sx,sy,sz);const r=new THREE.Mesh(eyeP,rimMat);r.scale.setScalar(1.08);m.add(r);return m};
    const body=add(new THREE.Group(),0,.95,0,B);e.body=body;e.torso=blob(body,0,0,0,.3,.28,.62);blob(body,0,.05,.42,.33,.33,.34);blob(body,0,.02,-.45,.27,.27,.3);
    for(let i=0;i<6;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.22,4),inkMat),0,.28,.42-i*.17,body);c.rotation.x=-.9}
@@ -1339,26 +1361,32 @@ Object.assign(KINDS,{
    e.legs=[[.15,.42,1,0],[-.15,.42,1,Math.PI],[.14,-.45,0,Math.PI*.6],[-.14,-.45,0,Math.PI*1.6]].map(([x,z,front,ph])=>({x,z,front,ph,seg:[0,1,2,3,4].map(i=>{const m=add(new THREE.Mesh(eyeP,inkMat),0,0,0,B);const r=new THREE.Mesh(eyeP,rimMat);r.scale.setScalar(1.12);m.add(r);return m})}));
    e.tail=[0,1,2,3,4,5,6].map(i=>blob(B,0,1,-.8-i*.15,.12-i*.012,.12-i*.012,.17));e.gp=0},
   tick(e,dt){const d=e.dP;let crouch=0,air=0;
-   if(e.st==='crouch'){crouch=Math.min(1,(T-e.t0)/.35);face(e,e.la,dt,10);e.jaw.rotation.x=.45*crouch;if(T>e.t){e.st='pounce';e.t0=T;e.lx=e.x;e.lz=e.z}}
-   else if(e.st==='pounce'){const f=Math.min(1,(T-e.t0)/.42);if(!e.book){e.x=e.lx+(e.tx-e.lx)*f;e.z=e.lz+(e.tz-e.lz)*f}e.y=Math.sin(f*Math.PI)*.85;air=Math.sin(f*Math.PI);e.jaw.rotation.x=.5;
-     if(f>=1){e.st='idle';e.y=0;e.jaw.rotation.x=0;e.cd=T+R(1.6,2.4);if(!e.book&&e.dP<1.4)hurt(e,1)}}
-   else if(e.aggro){const want=3.8,side=e.ph>3?1:-1;step(e,e.ux*(d-want)*.35-e.uz*side,e.uz*(d-want)*.35+e.ux*side,e.sp,dt);
-     if(T>e.cd&&d<5.8){const L=Math.min(4.8,d+.4),tx=e.x+e.ux*L,tz=e.z+e.uz*L;if(creatureOK(tx,tz)){e.st='crouch';e.t0=T;e.t=T+.4;e.la=e.aP;e.tx=tx;e.tz=tz;tele(tx,tz,1.3,.82,1,'',e)}}}
-   else{wander(e,dt);if(e.book&&T>e.cd){e.st='crouch';e.t0=T;e.t=T+.4;e.la=e.g.rotation.y;e.cd=T+3.5}}
-   const run=e.book&&e.st==='idle'?.7:Math.min(1.3,e.v/5.5);e.gp+=dt*(2+run*9);const ph=e.gp,gal=run;
-   const bob=Math.abs(Math.sin(ph))*.08*gal-crouch*.25,st=Math.sin(ph*2);
-   e.body.position.y=.95+bob;e.body.rotation.x=Math.sin(ph)*.07*gal-air*.25+crouch*.12;e.body.scale.set(1,1-.05*gal*st,1+.09*gal*st+air*.15);
-   // neck: a curve from the chest up to the head, which drops low to the ground at a run and in the crouch
-   const nod=Math.sin(ph+1)*.07*gal,hy=1.4+bob-gal*.18-crouch*.35-nod,hz=.95+gal*.12+crouch*.1;e.hd.position.set(0,hy,hz);e.hd.rotation.x=gal*.15+crouch*.25-air*.2;
-   const c0=_a.set(0,1.05+bob,.5),c1=_c.set(0,hy+.05,.6);e.neck.forEach((m,i)=>{const t=(i+1)/4,u=1-t;m.position.set(0,u*u*c0.y+2*u*t*c1.y+t*t*hy,u*u*c0.z+2*u*t*c1.z+t*t*hz)});
-   // legs: paws trace a loop; each leg bends through a knee as a string of ink beads
-   for(const L of e.legs){const a=ph+L.ph,str=Math.max(gal,air?0:0),lift=Math.max(0,-Math.cos(a))*.32*str,hip=_a.set(L.x,.92+bob,L.z);
-     const tuck=air*(L.front?.35:.25),paw=_b.set(L.x*1.1,.06+lift+tuck+crouch*.05,L.z+Math.sin(a)*.42*str+(air?(L.front?.35:-.35):0)),mid=_c.copy(hip).lerp(paw,.5);mid.z+=(L.front?-1:1)*(.1+lift*.4+crouch*.12);
+   if(e.st==='crouch'){crouch=Math.min(1,(T-e.t0)/.25);face(e,e.la,dt,14);e.jaw.rotation.x=.45*crouch;if(T>e.t){e.st='pounce';e.t0=T;e.lx=e.x;e.lz=e.z}}
+   else if(e.st==='pounce'){const f=Math.min(1,(T-e.t0)/.34);if(!e.book){e.x=e.lx+(e.tx-e.lx)*f;e.z=e.lz+(e.tz-e.lz)*f}e.y=Math.sin(f*Math.PI)*.75;air=Math.sin(f*Math.PI);e.jaw.rotation.x=.5;
+     if(f>=1){e.st='idle';e.y=0;e.jaw.rotation.x=0;e.cd=T+R(1.2,2);if(!e.book&&e.dP<1.3)hurt(e,1)}}
+   else if(e.aggro){const want=3.4,side=e.ph>3?1:-1;step(e,e.ux*(d-want)*.4-e.uz*side,e.uz*(d-want)*.4+e.ux*side,e.sp,dt);
+     if(T>e.cd&&d<5.4){const L=Math.min(4.6,d+.4),tx=e.x+e.ux*L,tz=e.z+e.uz*L;if(creatureOK(tx,tz)){e.st='crouch';e.t0=T;e.t=T+.3;e.la=e.aP;e.tx=tx;e.tz=tz;tele(tx,tz,1.2,.62,1,'',e)}}}
+   else if(!e.book)wander(e,dt);
+   if(e.book)e.g.rotation.y=1.25+Math.sin(T*.25)*.3;
+   // the stride: speed smoothed so it eases between trot, run and standing
+   const tv=e.book?(((T+e.ph)%8)<4?5:0):e.v;e.vs=(e.vs||0)+(tv-(e.vs||0))*Math.min(1,dt*6);const run=Math.min(1.3,e.vs/6);
+   // sit after standing still for a moment (and in the book half the time)
+   e.still=run<.08&&e.st==='idle'&&!e.aggro?(e.still||0)+dt:0;e.sk=(e.sk||0)+((e.still>.8?1:0)-(e.sk||0))*Math.min(1,dt*4);const sk=e.sk;
+   e.gp+=dt*(1.5+run*13);const ph=e.gp,gal=run*(1-sk);
+   const bob=Math.abs(Math.sin(ph))*.07*gal-crouch*.22,st=Math.sin(ph*2);
+   e.body.position.set(0,.95+bob-sk*.22,-sk*.12);e.body.rotation.x=Math.sin(ph)*.06*gal-air*.25+crouch*.12-sk*.5;e.body.scale.set(1,1-.05*gal*st,1+.1*gal*st+air*.15);
+   const nod=Math.sin(ph+1)*.06*gal,hy=1.4+bob-gal*.2-crouch*.35-nod+sk*.18,hz=.95+gal*.14+crouch*.1-sk*.15;e.hd.position.set(0,hy,hz);e.hd.rotation.x=gal*.18+crouch*.25-air*.2-sk*.15;e.hd.rotation.y=sk*Math.sin(T*.7+e.ph)*.35;
+   const c0=_a.set(0,1.05+bob-sk*.05,.5-sk*.1),c1=_c.set(0,hy+.05,.6);e.neck.forEach((m,i)=>{const t=(i+1)/4,u=1-t;m.position.set(0,u*u*c0.y+2*u*t*c1.y+t*t*hy,u*u*c0.z+2*u*t*c1.z+t*t*hz)});
+   for(const L of e.legs){const a=ph+L.ph,lift=Math.max(0,-Math.cos(a))*.3*gal;const back=!L.front;
+     const hip=_a.set(L.x,.92+bob-(back?.5:.12)*sk,L.z-(back?.1:0)*sk);
+     const tuck=air*(L.front?.35:.25),pr=_b.set(L.x*1.1,.06+lift+tuck+crouch*.05,L.z+Math.sin(a)*.45*gal+(air?(L.front?.35:-.35):0));
+     const ps=back?_q.set(L.x*1.25,.08,L.z+.42):_q.set(L.x*1.05,.06,L.z+.02);const paw=pr.lerp(ps,sk);
+     const mid=_c.copy(hip).lerp(paw,.5);mid.z+=(L.front?-1:1)*(.1+lift*.4+crouch*.12)+(back?.35:0)*sk;mid.y+=(back?.1:0)*sk;
      const len=hip.distanceTo(paw)+.05;L.seg.forEach((m,i)=>{const t=i/4,u=1-t;m.position.set(u*u*hip.x+2*u*t*mid.x+t*t*paw.x,u*u*hip.y+2*u*t*mid.y+t*t*paw.y,u*u*hip.z+2*u*t*mid.z+t*t*paw.z);
        _v.set(2*u*(mid.x-hip.x)+2*t*(paw.x-mid.x),2*u*(mid.y-hip.y)+2*t*(paw.y-mid.y),2*u*(mid.z-hip.z)+2*t*(paw.z-mid.z)).normalize();m.quaternion.setFromUnitVectors(UPY,_v);const r=.085-t*.03;if(i===4){m.quaternion.identity();m.scale.set(.07,.045,.1)}else m.scale.set(r,len*.17,r)})}
-   // tail: streams back and up at a run, sways when it walks, low in the crouch
-   e.tail.forEach((m,i)=>{const t=(i+1)/7;m.position.set(Math.sin(T*6-i*.6+e.ph)*.07*(1+gal)*t,1+bob+t*(gal*.35-crouch*.5-.1)+Math.sin(ph-i*.5)*.04*gal,-.78-t*.95+gal*t*.05)});
-   if(gal>.6&&!e.book&&T>(e.drip||0)){e.drip=T+.12;inkBurst(e.x,.4,e.z,1)}}},
+   // tail: streams out at a run, swings when it trots, lies on the ground and thumps when it sits
+   e.tail.forEach((m,i)=>{const t=(i+1)/7,wag=Math.sin(T*(sk>.5?9:6)-i*.6+e.ph)*(.07*(1+gal)+sk*.12)*t;m.position.set(wag,(1+bob+t*(gal*.35-crouch*.5-.1))*(1-sk)+sk*(.55-t*.45),(-.78-t*.95+gal*t*.05)*(1-sk*.25))});
+   if(gal>.6&&!e.book&&T>(e.drip||0)){e.drip=T+.1;inkBurst(e.x,.4,e.z,1)}}},
  // ---------- Mimic (as in the 2D game): lies flat as an ink puddle. Step close and a ghostly cloth rises out of the ink, drifts after you,
  //            wraps its bands round you, holds you in place and wrings out your ink. Three hits tear it off ----------
  mimic:{n:'Mimic',hp:6,r:.75,sp:3.4,ink:.8,grp:[1,2],
@@ -1369,15 +1397,15 @@ Object.assign(KINDS,{
    // the ghost: a paper sheet with a rounded hood, a wavy hem dipped in ink, two dark eyes and a hollow mouth
    const up=add(new THREE.Group(),0,-2.4,0,e.b);e.up=up;const gh=add(new THREE.Group(),0,0,0,up);e.gh=gh;
    const prof=[[.001,2.05],[.25,2.0],[.45,1.82],[.56,1.55],[.6,1.2],[.66,.8],[.76,.4],[.88,.02]].map(([r,y])=>new THREE.Vector2(r,y));prof.reverse();const cg=new THREE.LatheGeometry(prof,40);
-   e.cloth=cg;e.clothBase=Float32Array.from(cg.attributes.position.array);add(new THREE.Mesh(cg,paperMat),0,0,0,gh);const ol=add(new THREE.Mesh(cg,outMat),0,0,0,gh);ol.scale.set(1.05,1.02,1.05);
-   const dip=new THREE.LatheGeometry([[.9,.0],[.84,.3],[.79,.42]].map(([r,y])=>new THREE.Vector2(r,y)).reverse(),40);e.dip=dip;e.dipBase=Float32Array.from(dip.attributes.position.array);add(new THREE.Mesh(dip,new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,0,gh);
+   e.cloth=cg;e.clothBase=Float32Array.from(cg.attributes.position.array);add(new THREE.Mesh(cg,inkMat),0,0,0,gh);const ol=add(new THREE.Mesh(cg,rimMat),0,0,0,gh);ol.scale.set(1.06,1.03,1.06);
+   const dip=new THREE.TorusGeometry(.86,.025,4,40);dip.rotateX(Math.PI/2);e.dip=dip;e.dipBase=Float32Array.from(dip.attributes.position.array);add(new THREE.Mesh(dip,paperMat),0,.02,0,gh);
    for(let i=0;i<5;i++){const a=i/5*6.283+.3,d=add(new THREE.Mesh(V_DRIPG,inkMat),Math.sin(a)*.82,.0,Math.cos(a)*.82,gh);d.scale.setScalar(.07);d.rotation.x=Math.PI}
-   for(const s of[-1,1]){const m=add(new THREE.Mesh(eyeP,inkMat),s*.2,1.55,.5,gh);m.scale.set(.09,.14,.05)}const mo=add(new THREE.Mesh(eyeP,inkMat),0,1.22,.56,gh);mo.scale.set(.12,.07,.04);e.mo=mo;
-   e.arms=[-1,1].map(s=>{const a=add(new THREE.Group(),s*.55,1.25,.05,gh);const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(.35,.1,.7,-.25);sh.quadraticCurveTo(.4,-.2,0,-.35);sh.lineTo(0,0);const m=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),0,0,0,a);m.scale.x=s;add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,-.01,a).scale.set(s*1.08,1.1,1);return a});
+   for(const s of[-1,1]){const m=add(new THREE.Mesh(eyeP,paperMat),s*.19,1.52,.5,gh);m.scale.set(.1,.14,.05);add(new THREE.Mesh(eyeP,inkMat),s*.19,1.5,.55,gh).scale.set(.045,.06,.03)}const mo=new THREE.Object3D();e.mo=mo;
+   e.arms=[];
    // the wrap: three cloth bands that wind round whoever it catches, eyes on the top band, a tail of cloth streaming off
-   const wr=add(new THREE.Group(),0,0,0,e.g);wr.visible=false;e.wr=wr;e.bands=[0,1,2].map(i=>{const g2=add(new THREE.Group(),0,.5+i*.48,0,wr);const t=new THREE.TorusGeometry(.56-i*.06,.21,8,28);t.scale(1,1,.75);add(new THREE.Mesh(t,paperMat),0,0,0,g2).rotation.x=Math.PI/2;add(new THREE.Mesh(t,outMat),0,0,0,g2).rotation.x=Math.PI/2;g2.children[1].scale.setScalar(1.06);g2.rotation.z=(i%2?1:-1)*.28;return g2});
-   const top=e.bands[2];for(const s of[-1,1])add(new THREE.Mesh(eyeP,inkMat),s*.16,.05,.6,top).scale.set(.06,.1,.04);
-   const hood=add(new THREE.Group(),0,1.72,0,wr);add(new THREE.Mesh(new THREE.SphereGeometry(.42,16,10,0,6.283,0,Math.PI/2),paperMat),0,0,0,hood);add(new THREE.Mesh(new THREE.SphereGeometry(.42,16,10,0,6.283,0,Math.PI/2),outMat),0,0,0,hood).scale.setScalar(1.07);for(const s2 of[-1,1])add(new THREE.Mesh(eyeP,inkMat),s2*.14,.18,.36,hood).scale.set(.06,.09,.04);e.hood=hood;const tl=add(new THREE.Group(),.5,1.45,0,wr);e.tail=tl;const ts=new THREE.Shape();ts.moveTo(0,.12);ts.quadraticCurveTo(.5,.2,1.1,.0);ts.quadraticCurveTo(.5,-.05,0,-.12);ts.lineTo(0,.12);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),0,0,0,tl);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,-.01,tl).scale.set(1.06,1.25,1);
+   const wr=add(new THREE.Group(),0,0,0,e.g);wr.visible=false;e.wr=wr;e.bands=[0,1,2].map(i=>{const g2=add(new THREE.Group(),0,.5+i*.48,0,wr);const t=new THREE.TorusGeometry(.56-i*.06,.21,8,28);t.scale(1,1,.75);add(new THREE.Mesh(t,inkMat),0,0,0,g2).rotation.x=Math.PI/2;add(new THREE.Mesh(t,rimMat),0,0,0,g2).rotation.x=Math.PI/2;g2.children[1].scale.setScalar(1.06);g2.rotation.z=(i%2?1:-1)*.28;return g2});
+   const top=e.bands[2];for(const s of[-1,1])add(new THREE.Mesh(eyeP,paperMat),s*.16,.05,.6,top).scale.set(.07,.1,.04);
+   const tl=add(new THREE.Group(),.5,1.45,0,wr);e.tail=tl;const ts=new THREE.Shape();ts.moveTo(0,.12);ts.quadraticCurveTo(.5,.2,1.1,.0);ts.quadraticCurveTo(.5,-.05,0,-.12);ts.lineTo(0,.12);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide})),0,0,0,tl);add(new THREE.Mesh(new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:PAPER,side:THREE.DoubleSide})),0,0,-.01,tl).scale.set(1.06,1.3,1);
    e.st='lurk';e.under=1},
   tick(e,dt){const d=e.dP;e.blink.scale.y=((T+e.ph)%4.2<.16)?0:1;e.ring.rotation.z=T*.7+e.ph;
    const cl=e.cloth.attributes.position,B=e.clothBase,dp=e.dip.attributes.position,DB=e.dipBase,flut=e.st==='chase'?1:.6;
@@ -1387,13 +1415,13 @@ Object.assign(KINDS,{
    const rise=f=>{e.up.position.y=-2.4+f*2.4+(f>=1?Math.sin(T*2.2+e.ph)*.18+.15:0);e.pool.scale.set(1.35*(1-f*.55),1-f*.55,1);e.blink.visible=f<.1;e.ring.visible=f<.1};
    if(e.st==='lurk'){e.under=1;rise(0);e.wr.visible=false;if((e.aggro&&d<2.6)||(e.book&&T>e.cd)){e.st='spring';e.t0=T;e.t=T+.45;if(!e.book){inkBurst(e.x,.5,e.z,12);S.shake=Math.max(S.shake||0,.2)}}}
    else if(e.st==='spring'){e.under=0;rise(Math.min(1,(T-e.t0)/.45));e.gh.scale.set(1,.6+Math.min(1,(T-e.t0)/.45)*.4,1);if(T>e.t){e.st='chase';e.t=T+(e.book?2:8);e.gh.scale.set(1,1,1)}}
-   else if(e.st==='chase'){rise(1);e.under=0;e.mo.scale.y=.07+Math.abs(Math.sin(T*6))*.05;
+   else if(e.st==='chase'){rise(1);e.under=0;
      if(e.aggro){face(e,e.aP,dt,5);step(e,e.ux,e.uz,e.sp,dt,1);if(d<e.r+.55&&T>(e.wcd||0)&&!S.dead&&JP.y<.8){e.st='wrap';e.t=T+3;e.wcd=T+9;e.wh=e.hp;e.hx=P.x;e.hz=P.z;if(T>(KINDS.mimic.told||0)){KINDS.mimic.told=T+40;toast('The cloth wraps you','it wrings out your ink: flick to tear it off')}}}
      else if(e.book&&T>e.t){e.st='wrap';e.t=T+2.5;e.hx=e.x;e.hz=e.z}
      if(T>e.t&&e.st==='chase'){e.st='sink';e.t0=T;e.t=T+.6}}
    else if(e.st==='wrap'){e.under=0;e.up.visible=false;e.wr.visible=true;const k=Math.min(1,(T-(e.t-3))/.25);
      e.bands.forEach((b,i)=>{b.rotation.y=T*(i%2?2.4:-2)+i;b.scale.setScalar(.6+k*.4+Math.sin(T*9+i)*.03)});e.tail.rotation.y=Math.sin(T*7)*.5+T*1.5;e.tail.rotation.z=Math.sin(T*9)*.3;
-     if(!e.book){e.x=P.x;e.z=P.z;P.x=e.hx;P.z=e.hz;e.x=P.x;e.z=P.z;S.ink-=1.1*dt;if(S.ink<0){if(S.jars>0){S.jars--;S.ink+=1.6}else S.ink=0}if(T>(e.rj||0)){e.rj=T+.3;renderJars();inkBurst(P.x,1.3,P.z,1)}e.drank=(e.drank||0)+1.1*dt}
+     if(!e.book){P.x=e.hx;P.z=e.hz;e.x=P.x;e.z=P.z;NK.sap(e,1.1,dt)}
      if((!e.book&&e.hp<=e.wh-2.5)||T>e.t||S.dead){e.st='chase';e.t=T+5;e.wr.visible=false;e.up.visible=true;if(!e.book){const a=R(0,6.28);for(let t=0;t<6;t++){const x=P.x+Math.sin(a+t)*2.6,z=P.z+Math.cos(a+t)*2.6;if(creatureOK(x,z)){e.x=x;e.z=z;break}}inkBurst(e.x,1,e.z,8);if(e.hp<=e.wh-2.5)toast('Torn free','the cloth flies off')}}}
    else if(e.st==='sink'){rise(1-Math.min(1,(T-e.t0)/.6));if(T>e.t){e.st='lurk';e.cd=T+R(1.5,2.5)}}},
   die(e){if(e.drank>.2)inkPool(e.x,e.z,Math.min(3,e.drank))}},
@@ -1405,7 +1433,7 @@ Object.assign(KINDS,{
    const f=add(new THREE.Group(),0,.2,.12,hd);eyes(f,0,0,.08,.055)},
   tick(e,dt){const mv=e.st==='latch'?.4:Math.min(1,e.v/2+.2);e.seg.forEach((s,i)=>{s.position.x=Math.sin(T*8-i*.9+e.ph)*.12*mv;s.position.y=.28+Math.max(0,Math.sin(T*8-i*.9+1))*.05*mv});
    if(e.st==='latch'){const bk=Math.atan2(P.fx||0,P.fz||1);e.x=P.x-(P.fx||0)*.55;e.z=P.z-(P.fz||1)*.55;e.y=.6;face(e,bk,1,99);e.mo.scale.setScalar(1+Math.sin(T*14)*.15);
-     if(!e.book){S.ink-=.55*dt;if(S.ink<0){if(S.jars>0){S.jars--;S.ink+=1.6}else S.ink=0}if(T>(e.rj||0)){e.rj=T+.25;renderJars();inkBurst(P.x,1.2,P.z,1)}e.drank=(e.drank||0)+.55*dt}
+     if(!e.book)NK.sap(e,.7,dt)
      if(e.hp<e.hp0-.9||T>e.t||S.dead){e.st='idle';e.y=0;e.cd=T+4;const a=R(0,6.28);e.x=P.x+Math.sin(a)*2.2;e.z=P.z+Math.cos(a)*2.2;if(!creatureOK(e.x,e.z)){e.x=P.x;e.z=P.z}if(!e.book)toast('Shaken off','the leech drops away')}}
    else if(e.aggro){const w=Math.sin(T*3+e.ph)*.5;step(e,e.ux-e.uz*w,e.uz+e.ux*w,e.sp,dt);if(e.dP<e.r+.6&&T>e.cd&&JP.y<.6){e.st='latch';e.t=T+3.5;e.hp0=e.hp;if(T>(KINDS.leech.told||0)){KINDS.leech.told=T+30;toast('A leech latches on','it drinks your ink: flick it off')}}}
    else wander(e,dt)},
@@ -1582,7 +1610,7 @@ Object.assign(KINDS,{
    else if(e.book&&T>e.cd){e.st='slam';e.t0=T;e.t=T+1.1;e.li=Math.floor(R(0,7));e.cd=T+3}
    face(e,e.aP,dt,1)}},
 });
-const TIPS={wraith:'fades out; watch your back',sentinel:'its beam follows you',inkhound:'they circle, then pounce',mimic:'not every puddle is a puddle',leech:'latches on and drinks your ink',lurker:'grabs from below',bomber:'keep away when it fizzes',boulder:'it gathers speed',manta:'it sweeps across, dropping ink',shark:'a fin cuts the paper',bear:'it swipes, then rears up',ram:'step out of the red lane',toad:'watch where it lands',dragon:'it breathes a line of ink',kraken:'tentacles burst up under you',drip:'waddles straight at you',splotch:'bursts into two drips',inkmite:'tiny beetles, in threes',spitter:'keeps back and lobs ink',thistle:'rooted; puffs a ring of ink',mole:'burrows close, then bites',rollbale:'leans back, then rolls down the red lane',thornling:'rolls at you in packs',lasher:'its roots ripple under the ground at you',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
+const TIPS={wraith:'fades out; watch your back',sentinel:'its beam follows you',inkhound:'they circle, then pounce',mimic:'not every puddle is a puddle',leech:'latches on and drinks your ink',lurker:'grabs from below',bomber:'keep away when it fizzes',boulder:'it gathers speed',manta:'it sweeps across, dropping ink',shark:'a fin cuts the paper',bear:'it swipes, then rears up',ram:'step out of the red lane',toad:'watch where it lands',dragon:'it breathes a line of ink',kraken:'tentacles burst up under you',drip:'waddles straight at you',splotch:'bursts into two drips',inkmite:'tiny beetles, in threes',spitter:'keeps back and lobs ink',thistle:'spits ink in every direction',mole:'burrows close, then bites',rollbale:'leans back, then rolls down the red lane',thornling:'rolls at you in packs',lasher:'its roots ripple under the ground at you',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
 const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
 // ---------- colour: every creature has its own true colours, shown when the land is coloured ----------
@@ -1622,7 +1650,7 @@ function step(e,dx,dz,sp,dt,fly){const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx
   e.v=Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,1e-4);e.x=nx;e.z=nz;if(e.v>.2)face(e,Math.atan2(dx,dz),dt)}
 function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f<.6)step(e,dx,dz,e.sp*1.6,dt)}
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
-function hurtE(e,d,from){if(e.dead||e.under)return;if(e.ghost){e.pend=(e.pend||0)+d;if(NETR&&T>(e.sendT||0)){e.sendT=T+.1;NETR.send('cd',{id:e.cid,d:+e.pend.toFixed(2)});e.pend=0}e.hitT=T;e.aggroT=T+6;inkBurst(e.x,1+e.y,e.z,4);return}if(COOP&&e.k==='remote')return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
+function hurtE(e,d,from){if(e.dead||e.under)return;if(e.ghost){e.pend=(e.pend||0)+d;if(NETR&&T>(e.sendT||0)){e.sendT=T+.1;NETR.send('cd',{id:e.cid,d:+e.pend.toFixed(2)});e.pend=0}e.hitT=T;e.aggroT=T+6;inkBurst(e.x,1+e.y,e.z,4);return}if(COOP&&e.k==='remote')return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&!e.d.steady&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
 function killE(e){e.dead=true;if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.ghost&&COOP)COOP.ghosts.delete(e.cid);if(COOP&&COOP.host&&e.cid&&NETR)NETR.send('ck',{id:e.cid});if(e.d.die&&!e.ghost)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC&&!e.ghost)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
@@ -2508,10 +2536,10 @@ const BDESC={drip:'A little drop of ink that waddles straight at you. Comes in p
  sporecap:'A mushroom that puffs a cloud of spores around itself. Keep your distance when it swells.',spitter:'Keeps its distance and lobs ink balls. Watch the shadow on the ground to see where each one lands.',
  bogleaper:'Crouches, then leaps onto where you stand. A red ring marks the landing; step out of it.',quillhog:'Curls up, then fires a fan of three quills. Slip between them or roll through.',
  mole:'Burrows underground where you can’t hit it, then pops up beside you to bite. Strike when it surfaces.',lasher:'A tall twist of vines with a flower on top, its arms plunged into the earth. It never moves but reaches far: watch the ground ripple as its root runs at you, then step off the ring before thorns burst up.',
- sapslug:'Slow and soft, but it spits sticky sap that slows you down. Don’t fight it standing in the sap.',thistle:'Rooted in place. Come close and its head swells, then it puffs a ring of ink around itself. Back off when it swells.',
+ sapslug:'Slow and soft, but it spits sticky sap that slows you down. Don’t fight it standing in the sap.',thistle:'A thin stem and a spiky star of a head. It swells, then spits ink globs out in every direction. Slip between them.',
  stalker:'A gangly twig walker with long arms. It lopes after you and swipes when close. Keep moving.',splotch:'A big slow blob. When it bursts it splits into two drips, so be ready for more.',
  barkback:'A walking stump with thick bark. It shrugs off hits, so pour it on and don’t let it shove you.',rollbale:'Leans back, shows a red lane, then rolls down it fast. Step out of the lane; it’s dazed after a crash.',
- wraith:'A tall hooded smear with a lantern and a scythe. It throws seeking wisps, fades away, then rises behind you and sweeps. Turn around when it vanishes.',sentinel:'A floating eye. It narrows, then sweeps a burning beam that follows you. Keep moving across the beam, not along it.',
+ wraith:'A tall hooded smear with a lantern and a scythe. It throws seeking wisps, fades away, then rises behind you and sweeps. Turn around when it vanishes.',sentinel:'A floating eye. A red mark trails you while it aims, then a burning beam follows you. When it dies it blows up: get clear of the ring.',
  inkhound:'One long blob of ink that runs like a wolf. They hunt in packs: circle you, crouch, then pounce where you stand. Sidestep the landing ring.',mimic:'Looks just like an ink puddle, but it blinks. Step close and it springs up all teeth.',
  leech:'A ribbed worm that latches on your back and drinks your ink. Flick it to shake it off.',lurker:'Hides in its own pool with two eyes up. It grabs from below where you stand, then surfaces to roar. Hit it then.',
  bomber:'A walking bomb. When it gets close it fizzes and blows. Back away, or pop it from range first.',boulder:'A cracked stone that rolls after you, gathering speed, and bounces off whatever it hits. Dodge sideways.',
@@ -2567,7 +2595,7 @@ if(SANDQ&&ARC){
   ARC.tick=function(dt){for(const e of CRE){if(e.dead)continue;const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}if(SBX.god){S.hp=S.max;S.inv=Math.max(S.inv,.3)}if(SBX.ink&&S.jars<S.cap&&T>(SBX.it||0)){SBX.it=T+.5;S.jars=S.cap;S.ink=1.6;renderJars()}if(SBX.calm)for(const e of CRE)e.frz=T+.2};
   ARC.hud=function(){$('arc').innerHTML=`<b>Sandbox</b><span>${CRE.filter(e=>!e.dead).length}</span><i>creatures out</i>`};
   ARC.kill=function(){setTimeout(()=>ARC.hud(),0)};ARC.round=1;ARC.brk=0;ARC.left=0;ARC.hud();
-  var SBX={sel:'drip',n:1,god:false,ink:true,calm:false};
+  var SBX={sel:'drip',n:1,god:false,ink:false,calm:false};
   const css=document.createElement('style');css.textContent=`#sbx{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:14;width:min(236px,60vw);max-height:min(56vh,calc(100vh - 230px));display:flex;flex-direction:column;background:rgba(243,238,226,.95);border:2px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:3px 3px 0 var(--ink);font:14px 'IM Fell English',Georgia,serif;color:var(--ink)}
 #sbx.min .sbb{display:none}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
 #sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
@@ -2592,7 +2620,7 @@ if(SANDQ&&ARC){
   setTimeout(()=>toast('Sandbox','pick a creature and press Spawn'),900);
 }
 
-if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get cam(){try{return camera}catch(_){return null}},get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 <script src="/js/update.js"></script>
