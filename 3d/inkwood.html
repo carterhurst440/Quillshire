@@ -2528,7 +2528,6 @@ $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)retur
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
 if(!ARC){const kf=document.querySelector('#bFlick .kf');if(kf)kf.textContent='J'}
 if(ARC&&matchMedia('(hover:hover) and (pointer:fine)').matches){const kh=$('keyhelp');kh.hidden=false;if(ARC.coop||COOPQ)kh.style.bottom='14px';const fade=()=>{kh.classList.add('gone');setTimeout(()=>kh.hidden=true,1100)};setTimeout(fade,14000);addEventListener('keydown',e=>{if(e.key==='?'){kh.hidden=false;kh.classList.remove('gone');setTimeout(fade,6000)}})}
-if(location.hash==='#test')
 // ================= SANDBOX (from the lobby's green pool): the Arcade arena with no rounds. Pick a creature, spawn it, practise against it =================
 if(SANDQ&&ARC){
   ARC.tick=function(dt){for(const e of CRE){if(e.dead)continue;const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}if(SBX.god){S.hp=S.max;S.inv=Math.max(S.inv,.3)}if(SBX.ink&&S.jars<S.cap&&T>(SBX.it||0)){SBX.it=T+.5;S.jars=S.cap;S.ink=1.6;renderJars()}if(SBX.calm)for(const e of CRE)e.frz=T+.2};
@@ -2558,7 +2557,8 @@ if(SANDQ&&ARC){
   addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.repeat)spawnSel()});
   setTimeout(()=>toast('Sandbox','pick a creature and press Spawn'),900);
 }
-window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+
+if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,BOOK,get kids(){return scene.children.length},get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 <script src="/js/update.js"></script>
