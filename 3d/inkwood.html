@@ -1399,7 +1399,7 @@ function relicGot(key){const it=key.replace('took_','');GOT.add(it);try{const o=
 let soaking=false;
 function poolsTick(dt){if(typeof jarsTick==='function')jarsTick(dt);soaking=false;for(let i=POOLS.length-1;i>=0;i--){const q=POOLS[i],age=T-q.t0;let done=age>12,sk=false;if(BRW)for(const o of CRE){if(o.k!=='rival'||o.dead||Math.hypot(o.x-q.x,o.z-q.z)>q.r+.45||q.amt<=0)continue;const take=Math.min(q.amt,dt*.9);q.amt-=take;o.ink+=take;while(o.ink>=1.6&&o.jars<(o.cap||3)){o.ink-=1.6;o.jars++}}
   const life=Math.min(1,q.amt/q.a0)*Math.min(1,(12-age)/3),rad=q.r*Math.sqrt(Math.max(.05,life));
-  if(!done&&!S.dead&&Math.hypot(P.x-q.x,P.z-q.z)<rad+.45+[0,1.6,2.8,4.5][PW.orange|0]&&JP.y<.3&&MT.k!=='eagle'){const take=Math.min(q.amt,dt*.9);q.amt-=take;S.ink+=take;soaking=sk=true;
+  if(!done&&!S.dead&&Math.hypot(P.x-q.x,P.z-q.z)<rad+.45+[0,0,2.6,5.2][PW.orange|0]&&JP.y<.3&&MT.k!=='eagle'){const take=Math.min(q.amt,dt*.9);q.amt-=take;S.ink+=take*[1,1.5,1.5,2][PW.orange|0];soaking=sk=true;
     IPK.sip(q,rad,dt);
     if(q.amt<=.01)done=true}
   IPK.shape(q,sk,rad);IPK.fade(q,life,Math.min(1,(12-age)/2));
@@ -1440,16 +1440,45 @@ const FLICKINK=.05,flickCost=b=>b<=0?.05:b===1?.14:.2,ROCKINK=.3;function inkLef
 function payInk(c){if(S.ink>=c){S.ink-=c}else if(S.jars>0){S.jars--;S.ink+=1.6-c}else return false;renderJars();return true}
 function flickNow(){if(ARC&&!payInk(flickCost(PW.black|0))){S.cd=.4;const jr=$('jars');jr.classList.remove('dry');void jr.offsetWidth;jr.classList.add('dry');inkBurst(P.x,1+P.gy,P.z,2);return}S.cd=.26;S.reveal=T+1;const {a:a0,tg:lk}=aimDir(15),cr=GOT.has('quillcrest'),n=Math.min(2,PW.black|0)+1+(cr?1:0);const TGS=lk?[lk,...CRE.filter(e=>e!==lk&&!e.dead&&!e.under&&Math.hypot(e.x-P.x,e.z-P.z)<13&&(!BRW||seenBy(e,P.x,P.z))).sort((p,q)=>Math.hypot(p.x-P.x,p.z-P.z)-Math.hypot(q.x-P.x,q.z-P.z))]:[];for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.14,a=a0+off,m=add(new THREE.Mesh(dartG,inkMat),P.x,1+P.gy+JP.y,P.z);m.rotation.y=a;DARTS.push({m,x:P.x,z:P.z,vx:Math.sin(a)*26,vz:Math.cos(a)*26,life:.75,d:cr?1.5:1,pv:.5,lock:TGS.length?TGS[n>1&&TGS.length>1?[0,1,2,0][i]%TGS.length:0]:lk,off:TGS.length>1?0:off,y0:1.05+P.gy+JP.y})}if(BRW&&BRW.online||COOP&&COOP.started)NET.shot(Array.from({length:n},(_,i)=>a0+(i-(n-1)/2)*.14),lk,1.05+P.gy+JP.y)}
 const PETS=[],THORNS=[];let lastThorn={x:0,z:0};const purpM=new THREE.MeshBasicMaterial({color:0x7b3fb0}),greenM=new THREE.MeshBasicMaterial({color:0x2f8a3a});
-function mixTick(dt){const want=PW.purple?(PW.purple>=3?2:1):0;
-  while(PETS.length<want){const g=add(new THREE.Group(),P.x,0,P.z),b=add(new THREE.Mesh(V_DRIPG,purpM),0,0,0,g);b.scale.setScalar(.3);add(new THREE.Mesh(V_DRIPG,outMat),0,0,0,g).scale.setScalar(.33);const f=add(new THREE.Group(),0,.45,.25,g);eyes(f,0,0,.1,.075);PETS.push({g,cd:0,ph:R(0,6),x:P.x,z:P.z})}
+function mixTick(dt){const want=[0,1,2,3][PW.purple|0];
+  while(PETS.length<want){const g=add(new THREE.Group(),P.x,0,P.z),b=add(new THREE.Mesh(V_DRIPG,purpM),0,0,0,g);b.scale.setScalar(.3);add(new THREE.Mesh(V_DRIPG,outMat),0,0,0,g).scale.setScalar(.33);const f=add(new THREE.Group(),0,.45,.25,g);eyes(f,0,0,.1,.075);PETS.push({g,cd:0,ph:R(0,6),x:P.x,z:P.z,tg:null,eng:0,rest:0})}
   while(PETS.length>want)scene.remove(PETS.pop().g);
-  PETS.forEach((p,i)=>{const side=i?-1:1,tx=P.x-P.fx*1.3+P.fz*1.2*side,tz=P.z-P.fz*1.3-P.fx*1.2*side;p.x+=(tx-p.x)*Math.min(1,dt*4);p.z+=(tz-p.z)*Math.min(1,dt*4);p.g.visible=!S.dead;
-    p.g.position.set(p.x,H(p.x,p.z)+Math.abs(Math.sin(T*7+p.ph))*.25,p.z);const tg=S.dead?null:nearestFoe(p.x,p.z,13);p.g.rotation.y=tg?Math.atan2(tg.x-p.x,tg.z-p.z):Math.atan2(P.fx,P.fz);
-    if(tg&&T>p.cd){p.cd=T+(PW.purple>=2?.6:1);const a=Math.atan2(tg.x-p.x,tg.z-p.z),m=add(new THREE.Mesh(dotG,purpM),p.x,1,p.z);m.scale.set(.1,.1,.32);m.rotation.y=a;DARTS.push({m,x:p.x,z:p.z,vx:Math.sin(a)*22,vz:Math.cos(a)*22,life:.7,d:PW.purple>=2?1.6:1,pv:.5,lock:tg,y0:1})}});
-  if(PW.green&&!S.dead&&JP.y<.3&&Math.hypot(P.x-lastThorn.x,P.z-lastThorn.z)>.9){lastThorn={x:P.x,z:P.z};const g=add(new THREE.Group(),P.x,H(P.x,P.z),P.z);for(let k=0;k<4;k++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.42,4),greenM),R(-.25,.25),.18,R(-.25,.25),g);c.rotation.set(R(-.5,.5),0,R(-.5,.5))}THORNS.push({g,x:P.x,z:P.z,t:T,life:[0,3.2,4.2,5.2][PW.green]})}
-  for(let i=THORNS.length-1;i>=0;i--){const th=THORNS[i],age=T-th.t,f=age/th.life;th.g.scale.setScalar(Math.min(1,age*5)*(f>.8?(1-f)*5:1));
-    for(const e of CRE)if(!e.dead&&!e.under&&e.k!=='remote'&&Math.hypot(e.x-th.x,e.z-th.z)<e.r+.35){hurtE(e,[0,1,1.6,2.4][PW.green]*dt*2*(e.k==='rival'?.25:1),{x:th.x,z:th.z});if(PW.green>=3)e.frz=T+.25}
-    if(f>=1){scene.remove(th.g);THORNS.splice(i,1)}}}
+  // Inklings run in and brawl: a creature with an Inkling on it is held busy (barely moves or attacks) and takes hits.
+  // Each scrap lasts a few seconds, then the Inkling shakes off, catches its breath, and goes again.
+  const dmg=[0,.7,.85,1.1][PW.purple|0];
+  PETS.forEach((p,i)=>{p.g.visible=!S.dead;
+    const ok=e=>e&&!e.dead&&!e.under&&e.k!=='remote'&&Math.hypot(e.x-P.x,e.z-P.z)<16&&(!BRW||seenBy(e,p.x,p.z));
+    if(p.tg&&(!ok(p.tg)||T-p.eng>3.5)){if(p.tg&&!p.tg.dead&&T-p.eng>3.5)p.rest=T+1.2;p.tg=null}
+    if(!p.tg&&!S.dead&&T>p.rest){let best=null,bd=13;for(const e of CRE){if(!ok(e))continue;const taken=PETS.some(q=>q!==p&&q.tg===e);const d=Math.hypot(e.x-P.x,e.z-P.z)+(taken?6:0);if(d<bd){bd=d;best=e}}if(best){p.tg=best;p.eng=T+99}}
+    const e=p.tg;let tx,tz,sp=4;
+    if(e){const a=Math.atan2(p.x-e.x,p.z-e.z),rr=e.r+.45;tx=e.x+Math.sin(a+i*2.1)*rr;tz=e.z+Math.cos(a+i*2.1)*rr;sp=7;
+      const d=Math.hypot(e.x-p.x,e.z-p.z);
+      if(d<e.r+.8){if(p.eng>T)p.eng=T;
+        if(e.k!=='rival')e.frz=T+.2;
+        if(T>p.cd){p.cd=T+.45;hurtE(e,dmg*(e.k==='rival'?.3:1),null);p.lunge=T}}
+      p.g.rotation.y=Math.atan2(e.x-p.x,e.z-p.z)}
+    else{const side=[1,-1,0][i],tx0=P.x-P.fx*1.3+P.fz*1.2*side,tz0=P.z-P.fz*1.3-P.fx*1.2*side-(i===2?P.fz*.8:0);tx=tx0;tz=tz0;p.g.rotation.y=Math.atan2(P.fx,P.fz)}
+    const mv=Math.min(1,dt*sp);p.x+=(tx-p.x)*mv;p.z+=(tz-p.z)*mv;
+    const lg=p.lunge&&T-p.lunge<.18?Math.sin((T-p.lunge)/.18*Math.PI):0,brawl=e&&p.eng<=T;
+    p.g.position.set(p.x+(e?Math.sin(p.g.rotation.y)*lg*.35:0),H(p.x,p.z)+Math.abs(Math.sin(T*(brawl?16:7)+p.ph))*(brawl?.18:.25),p.z+(e?Math.cos(p.g.rotation.y)*lg*.35:0));
+    p.g.rotation.z=brawl?Math.sin(T*22+p.ph)*.25:0});
+  if(PW.green&&!S.dead&&JP.y<.3&&Math.hypot(P.x-lastThorn.x,P.z-lastThorn.z)>.9){lastThorn={x:P.x,z:P.z};const g=add(new THREE.Group(),P.x,H(P.x,P.z),P.z);for(let k=0;k<4;k++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.07,.42,4),greenM),R(-.25,.25),.18,R(-.25,.25),g);c.rotation.set(R(-.5,.5),0,R(-.5,.5))}g.userData.s=PW.green>=2?1:.72;THORNS.push({g,x:P.x,z:P.z,t:T,life:[0,2.2,4.4,5.2][PW.green]});if(PW.green>=3&&T>(mixTick.fl||0)){mixTick.fl=T+2.2;plantFlower(P.x,P.z)}}
+  for(let i=THORNS.length-1;i>=0;i--){const th=THORNS[i],age=T-th.t,f=age/th.life;th.g.scale.setScalar((th.g.userData.s||1)*Math.min(1,age*5)*(f>.8?(1-f)*5:1));
+    for(const e of CRE)if(!e.dead&&!e.under&&e.k!=='remote'&&Math.hypot(e.x-th.x,e.z-th.z)<e.r+.35){hurtE(e,[0,.8,1.4,1.7][PW.green]*dt*2*(e.k==='rival'?.25:1),{x:th.x,z:th.z})}
+    if(f>=1){scene.remove(th.g);THORNS.splice(i,1)}}
+  for(let i=FLOWERS.length-1;i>=0;i--){const fl=FLOWERS[i],age=T-fl.t,k=age/7;
+    fl.g.scale.setScalar(Math.min(1,age*3)*(k>.85?(1-k)/.15:1));fl.head.rotation.y+=dt*.6;
+    const tg=S.dead?null:nearestFoe(fl.x,fl.z,7.5);
+    if(tg){fl.head.rotation.x=-.35;if(T>fl.cd){fl.cd=T+1.1;fl.puff=T;const a=Math.atan2(tg.x-fl.x,tg.z-fl.z),m=add(new THREE.Mesh(dotG,sporeM),fl.x,1.05,fl.z);m.scale.setScalar(.16);DARTS.push({m,x:fl.x,z:fl.z,vx:Math.sin(a)*11,vz:Math.cos(a)*11,life:1.1,d:.75,pv:.5,tg,home:true,y0:1.05})}}else fl.head.rotation.x*=.9;
+    if(fl.puff){const pk=T-fl.puff;fl.head.scale.setScalar(pk<.25?1+Math.sin(pk/.25*Math.PI)*.25:1)}
+    if(k>=1){scene.remove(fl.g);FLOWERS.splice(i,1)}}}
+// a poison flower: thin stem, five green petals round a dark pod that puffs spores at anything close
+const FLOWERS=[],sporeM=new THREE.MeshBasicMaterial({color:0x6fbf3a});
+function plantFlower(x,z){const g=add(new THREE.Group(),x,H(x,z),z),stem=add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.9,5),inkMat),0,.45,0,g);stem.rotation.z=R(-.12,.12);
+  const head=add(new THREE.Group(),0,.95,0,g);for(let k=0;k<5;k++){const a=k/5*6.283,pe=add(new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),greenM),Math.sin(a)*.19,0,Math.cos(a)*.19,head);pe.scale.set(.75,.32,1.15);pe.rotation.y=a}
+  add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),inkMat),0,.05,0,head);
+  for(let k=0;k<2;k++){const lf=add(new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),greenM),k?.14:-.14,.3+k*.12,0,g);lf.scale.set(1.3,.25,.6);lf.rotation.z=k?-.5:.5}
+  g.scale.setScalar(.01);FLOWERS.push({g,head,x,z,t:T,cd:T+.6})}
 const METM=[null,new THREE.MeshBasicMaterial({color:0xb9c2cb}),new THREE.MeshBasicMaterial({color:0xe6b53a}),new THREE.MeshBasicMaterial({color:0xffffff})];
 const PRISMC=[0xd93a2b,0xe2741c,0xe0ac12,0x2f8a3a,0x2846c8,0x7b3fb0];
 function shards(x,z,dmg){for(let k=0;k<6;k++){const a=k/6*6.283+R(-.2,.2),m=add(new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:PRISMC[k]})),x,1.2,z);m.scale.set(1,1,2.2);const tg=nearestFoe(x+Math.sin(a)*3,z+Math.cos(a)*3,10);DARTS.push({m,x,z,vx:Math.sin(a)*15,vz:Math.cos(a)*15,life:1.1,d:dmg,pv:.5,tg,home:!!tg,y0:1.2})}}
@@ -1997,7 +2026,7 @@ const COST={col:[1,2,3],black:[0,1,2,2,3],mix:[3,4,5]};
 function stepCost(act,lvl){if(act==='heart')return lvl+1;if(act==='metal')return [2,3,3][lvl];return act==='black'?COST.black[lvl]:['red','yellow','blue'].includes(act)?COST.col[lvl]:COST.mix[lvl]}
 const fullTree=false;
 const METN=['','Silver Rockets','Gold Rockets','Prism Rockets'],METD=['','silver rockets fly faster and hit half again as hard','gold rockets burst in a wide blast that hurts everything near','prism rockets shatter into a rainbow of seeking shards'];
-const MIXN={purple:['Inkling','a little purple critter fights beside you','your Inkling fires faster and hits harder','a second Inkling joins the fight'],orange:['Magnet','soak ink from farther away','soak from even farther','soak ink from across the clearing'],green:['Bramble Trail','your steps leave thorns that cut','thorns last longer and cut deeper','thorns hold creatures fast and cut twice as hard']};
+const MIXN={purple:['Inkling','an Inkling charges in and brawls a creature, holding it busy','a second Inkling joins the scrap','a third Inkling, and they all hit harder'],orange:['Magnet','ink you soak up is worth 1.5×','a magnet: soak ink from a few steps away','a bigger magnet, and ink is worth 2×'],green:['Bramble Trail','your steps leave a short trail of thorns','a longer trail that lasts longer and cuts deeper','poison flowers sprout on the trail and shoot spores']};
 const MIXES=[['purple','red','blue'],['orange','red','yellow'],['green','yellow','blue']];
 const MICO={purple:'M0-9C-3-3-6 0-6 4A6 6 0 0 0 6 4C6 0 3-3 0-9ZM-2.5 2.5V3.5M2.5 2.5V3.5',orange:'M-7-8V1A7 7 0 0 0 7 1V-8M-7-4H-2.5M2.5-4H7M-2.5-8V1A2.5 2.5 0 0 0 2.5 1V-8',green:'M-9 7L9 7M-6 7L-4 0L-2 7M1 7L3-2L5 7M-8 3L-9-1M8 2L9-3'};
 function nextSteps(){const L=[],cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -2131,7 +2160,7 @@ $('arc').addEventListener('pointerdown',e=>{if(!ARCA||PVPA||!ARC||ARC.over)retur
 $('hsb').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='hsb'||e.target.closest('.hsx')){e.preventDefault();openBoard(false)}});
 if(!ARC){const kf=document.querySelector('#bFlick .kf');if(kf)kf.textContent='J'}
 if(ARC&&matchMedia('(hover:hover) and (pointer:fine)').matches){const kh=$('keyhelp');kh.hidden=false;if(ARC.coop||COOPQ)kh.style.bottom='14px';const fade=()=>{kh.classList.add('gone');setTimeout(()=>kh.hidden=true,1100)};setTimeout(fade,14000);addEventListener('keydown',e=>{if(e.key==='?'){kh.hidden=false;kh.classList.remove('gone');setTimeout(fade,6000)}})}
-if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
+if(location.hash==='#test')window.__t={ARC,PW,DARTS,BUSH,PETS,FLOWERS,get BRW(){return BRW},RP,Q,dropSap,ARENA,tgMesh,set camD(v){camD=v;camera.near=1;camera.updateProjectionMatrix()},MT,summon,dismount,GOT,save,GUARDS,S,CRE,spawn,KINDS,areaAt,hurtE,cast,get T(){return T},set flick(v){flickHeld=v},P,spots,act,H,onBridge,BR,trailD,streamD,THK,LMK,openMap,closeMap,circles,get near(){return near},get started(){return started},renderer,scene,camera,save};
 }
 </script>
 <script src="/js/update.js"></script>
