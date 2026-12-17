@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}#colbtn{position:fixed!important;right:12px!important;left:auto!important;top:max(8px,env(safe-area-inset-top))!important;width:auto!important;min-width:0!important;min-height:0!important;height:24px!important;padding:0 7px!important;font:12px "IM Fell English SC",serif!important;border-width:1.5px!important;border-radius:3px 7px 3px 6px!important;box-shadow:1.5px 2px 0 var(--ink)!important;z-index:30;opacity:.85}
 #colbtn{right:140px!important}
+html.arcmode #colbtn{right:12px!important;top:calc(env(safe-area-inset-top) + 54px)!important;height:22px!important;font-size:11px!important;padding:0 6px!important}
 </style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
 <title>Quillshire</title>
@@ -2084,6 +2085,8 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   miniT-=dt;if(miniT<=0&&started){miniT=.1;drawMini()}
   renderer.render(scene,camera)}
 applyColour(0);requestAnimationFrame(frame);
+// an admin signed in on this device gets the colour toggle even in a fresh tab (the admin page only marks the tab it ran in)
+if(!window.QADM&&window.QS&&QS.enabled&&window.QSNet)QSNet.init().then(me=>{if(!me||!me.admin)return;window.QADM=true;try{sessionStorage.setItem('qs3d-admin','1')}catch(_){}if(started)$('colbtn').hidden=false}).catch(()=>{});
 if(ARC){$('start').hidden=true;$('place').style.display='none';ringMark();started=true;document.body.classList.add('go');$('colbtn').hidden=!window.QADM;$('mini').hidden=true;$('arc').hidden=false;P.x=ARENA.x;P.z=ARENA.z+6;snap=true;if(BRW){BRW.hud()}else ARC.hud();
   $('arcagain').onclick=()=>location.reload();$('arcback').onclick=()=>{location.href='/3d/lobby'}}
 else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('start').hidden=true;started=true;document.body.classList.add('go');$('colbtn').hidden=!window.QADM;$('mini').hidden=false;snap=true;
