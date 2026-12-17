@@ -2614,7 +2614,7 @@ function chBurst(x,y,z,col,n,sp=7,life=.9,sz=.14){for(let i=0;i<n;i++){const m=n
 function chRing(x,z,col,r0,r1,dur,w=.35,y=.12){const m=new THREE.Mesh(new THREE.RingGeometry(1-w/2,1+w/2,64),addM(col,.9));m.rotation.x=-Math.PI/2;m.position.set(x,H(x,z)+y,z);m.renderOrder=5;scene.add(m);const t0=T;
   FX.push(()=>{const k=(T-t0)/dur,r=r0+(r1-r0)*(1-Math.pow(1-Math.min(1,k),3));m.scale.setScalar(r);m.material.opacity=.9*(1-k);if(k>=1){scene.remove(m);return true}})}
 function charmCan(k){if(k==='cyan')return T>CH.ward;if(k==='teal')return T>CH.still;if(k==='gold')return T>CH.gold;if(k==='magenta')return !CH.quake;if(k==='rose')return S.hp<S.max;return true}
-function useCharm(k){const c=CHK[k];if(!c||!charmCan(k)||S.dead)return;if(S.jars<c.cost)return;S.jars-=c.cost;renderJars();
+function useCharm(k,free){const c=CHK[k];if(!c||!charmCan(k)||S.dead)return;if(!free){if(S.jars<c.cost)return;S.jars-=c.cost;renderJars()}
   toast(c.nm,c.sd);const px=P.x,pz=P.z,py=H(px,pz);chGlow(c.c2,5,px,py+1.2,pz);chBurst(px,py+1.2,pz,c.c2,22,6);
   if(k==='magenta'){JP.vy=24;S.inv=Math.max(S.inv,1.6);CH.quake={t0:T};const tr=chGlow(c.c2,2.2,px,py+1,pz);CH.quake.tr=tr}
   else if(k==='cyan'){CH.ward=T+10;S.inv=Math.max(S.inv,.3);const g=new THREE.Group(),sh=new THREE.Mesh(new THREE.SphereGeometry(1.55,32,20),addM(c.c2,.22)),rim=new THREE.Mesh(new THREE.SphereGeometry(1.6,32,20),new THREE.MeshBasicMaterial({color:c.c2,transparent:true,opacity:.55,depthWrite:false,side:THREE.BackSide}));g.add(sh,rim);
@@ -2653,22 +2653,30 @@ if(SANDQ&&ARC){
 #sbx.min .sbb{display:none}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
 #sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
 #sbx button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .go{font:15px 'IM Fell English SC',serif;padding:5px 14px;background:var(--ink);color:var(--paper)}#sbx small{display:block;opacity:.65;font-style:italic;margin:8px 0 3px}`;document.head.appendChild(css);
+  const SBP=[['black','Flick',4],['metal','Metal',3],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['purple','Purple',3],['orange','Orange',3],['green','Green',3]];
   const box=document.createElement('div');box.id='sbx';
   const kinds=[...new Set(ARCR)];
   box.innerHTML=`<h3><span>Sandbox</span><span class="tg">−</span></h3><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
    <div class="row"><span>how many</span>${[1,3,6].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
    <div class="row"><button class="go" data-a="spawn">Spawn</button><button data-a="clear">Clear all</button></div>
    <small>you</small><div class="row"><button data-t="god">God mode</button><button data-t="ink">Endless ink</button><button data-t="calm">Freeze creatures</button></div>
-   <div class="row"><button data-a="max">Max powers</button><button data-a="reset">Reset powers</button></div></div>`;
+   <div class="row"><button data-a="max">Max powers</button><button data-a="reset">Reset powers</button></div>
+   <small>powers · tap to step the level</small><div class="cg pw">${SBP.map(([k,n,mx])=>`<button data-p="${k}"></button>`).join('')}</div>
+   <div class="row"><button data-h="-1">− heart</button><button data-h="1">+ heart</button><button data-j="-1">− jar</button><button data-j="1">+ jar</button></div>
+   <small>charms · free in the sandbox</small><div class="cg">${CHARMS.map(c=>`<button data-c="${c.k}" style="border-color:${c.c};box-shadow:0 0 6px ${c.c}"><b style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c.c};margin-right:4px"></b>${c.nm}</button>`).join('')}</div></div>`;
   document.body.appendChild(box);
-  const sync=()=>{box.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===SBX.sel));box.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===SBX.n));box.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!SBX[b.dataset.t]))};sync();
+  const sync=()=>{box.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===SBX.sel));box.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===SBX.n));box.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!SBX[b.dataset.t]));box.querySelectorAll('[data-p]').forEach(b=>{const r=SBP.find(x=>x[0]===b.dataset.p),l=PW[r[0]]|0;b.textContent=`${r[1]} ${l}/${r[2]}`;b.classList.toggle('on',l>0);b.style.borderColor=WEL[r[0]]||'#141210'})};sync();
   const spawnSel=()=>{const k=SBX.sel;for(let i=0;i<SBX.n;i++){let x,z;for(let t=0;t<20;t++){const a=Math.atan2(P.fx||0,P.fz||1)+R(-.7,.7),r=R(6,9);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR-2)break}const e=spawn(k,x,z);e.aggroT=T+999;inkBurst(x,1,z,8);ringFx(x,z,1.6)}ARC.hud()};
   const setMax=on=>{if(on){Object.assign(PW,{black:4,metal:3,red:3,yellow:3,blue:3,purple:3,orange:3,green:3});S.max=10;S.cap=10;S.hp=10;S.jars=10;S.ink=1.6}else{for(const k of['black','metal','red','yellow','blue','purple','orange','green'])PW[k]=0;S.max=3;S.cap=3;S.hp=3;S.jars=3;S.ink=1.6}renderHearts();renderJars();renderSpecs();try{$('qups').dataset.k='';advSync()}catch(_){}};
   const stop=e=>e.stopPropagation();['pointerdown','touchstart','mousedown'].forEach(t=>box.addEventListener(t,stop,{passive:true}));
   box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target.closest('h3')){box.classList.toggle('min');box.querySelector('.tg').textContent=box.classList.contains('min')?'+':'−';return}if(!b)return;
     if(b.dataset.k)SBX.sel=b.dataset.k;else if(b.dataset.n)SBX.n=+b.dataset.n;else if(b.dataset.t)SBX[b.dataset.t]=!SBX[b.dataset.t];
     else if(b.dataset.a==='spawn'){spawnSel();box.classList.add('min');box.querySelector('.tg').textContent='+'}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
-    else if(b.dataset.a==='max')setMax(true);else if(b.dataset.a==='reset')setMax(false);sync()});
+    else if(b.dataset.a==='max')setMax(true);else if(b.dataset.a==='reset')setMax(false);
+    else if(b.dataset.p){const r=SBP.find(x=>x[0]===b.dataset.p);PW[r[0]]=((PW[r[0]]|0)+1)%(r[2]+1);if(r[0]==='black'&&PW.black<4)PW.metal=0;if(r[0]==='metal'&&PW.metal>0&&PW.black<4)PW.black=4;renderSpecs();$('qups').dataset.k='';advSync()}
+    else if(b.dataset.h){S.max=Math.max(1,Math.min(10,S.max+ +b.dataset.h));S.hp=S.max;renderHearts()}
+    else if(b.dataset.j){S.cap=Math.max(1,Math.min(10,S.cap+ +b.dataset.j));S.jars=S.cap;S.ink=1.6;renderJars();$('qups').dataset.k='';advSync()}
+    else if(b.dataset.c){useCharm(b.dataset.c,true);box.classList.add('min');box.querySelector('.tg').textContent='+'}sync()});
   addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.repeat)spawnSel()});
   setTimeout(()=>toast('Sandbox','pick a creature and press Spawn'),900);
 }
