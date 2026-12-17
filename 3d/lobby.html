@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="theme-color" content="#f3eee2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Quillshire">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style id="notouchzoom">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}canvas{touch-action:none}</style>
 <script>(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart'])document.addEventListener(ev,no,{passive:false});let last=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-last<320&&!e.target.closest('input,textarea,select'))e.preventDefault();last=t},{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})()</script>
@@ -658,5 +659,6 @@ requestAnimationFrame(frame);
 if(location.hash==='#test')window.__t={P,S,PW,CRE,HOMES,habSpawn,WILD,riseCreature,riseRig,makeRigCreature,silhouette,castFlyIn,cast,flickNow,hurtCre,RIG_EX,openDraw:()=>{$('draw').hidden=false;busy=true},get T(){return T},set flick(v){flickHeld=v},set camD(v){camD=v}};
 }
 </script>
+<script src="/js/install.js"></script>
 </body>
 </html>
