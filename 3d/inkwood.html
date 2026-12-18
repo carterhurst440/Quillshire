@@ -204,7 +204,7 @@ html.preview body>*:not(canvas){display:none!important}
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/creatures.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
@@ -1638,7 +1638,7 @@ Object.assign(KINDS,{
    else if(e.book&&T>e.cd){e.st='slam';e.t0=T;e.t=T+1.1;e.li=Math.floor(R(0,7));e.cd=T+3}
    face(e,e.aP,dt,1)}},
 });
-const TIPS={wraith:'fades out; watch your back',sentinel:'its beam follows you',inkhound:'they circle, then pounce',mimic:'not every puddle is a puddle',leech:'latches on and drinks your ink',lurker:'grabs from below',bomber:'keep away when it fizzes',boulder:'it gathers speed',manta:'it sweeps across, dropping ink',shark:'a fin cuts the paper',bear:'it charges in a fury',ram:'step out of the red lane',toad:'watch where it lands',dragon:'it breathes ink fire',kraken:'tentacles burst up under you',drip:'waddles straight at you',splotch:'bursts into two drips',inkmite:'tiny beetles, in threes',spitter:'keeps back and lobs ink',thistle:'spits ink in every direction',mole:'burrows close, then bites',rollbale:'leans back, then rolls down the red lane',thornling:'rolls at you in packs',lasher:'its roots ripple under the ground at you',sporecap:'step back when it swells',sapslug:'its trail is sticky',quillhog:'fires a fan of quills',barkback:'it charges, then slams',bogleaper:'watch where it lands',moth:'they come in flocks',stalker:'that tree just moved'};
+const TIPS=Object.fromEntries(QSC.list.map(c=>[c.key,c.tip]));
 const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
 // ---------- colour: every creature has its own true colours, shown when the land is coloured ----------
@@ -2088,6 +2088,7 @@ function questTick(dt){if(Q.horse){const h=Q.horse;if(!MT.k||MT.k!=='steed')hors
 campHorse();questLine();setBeastUI();
 // ================= ARCADE: endless rounds in the prairie ring, a boss every fifth =================
 // each round has its own creature: the headliner fills most of the wave, with a few earlier faces mixed in. Every 5th round is a giant.
+/* names come from the master list (js/creatures.js) */for(const c of QSC.list)if(KINDS[c.key])KINDS[c.key].n=c.name;
 const ARCR=['drip','thornling','inkmite','moth','sporecap','spitter','bogleaper','quillhog','mole','lasher','sapslug','thistle','stalker','splotch','barkback','rollbale','leech','bomber','mimic','manta','lurker','shark','boulder','sentinel','wraith','ram','toad','bear','dragon','kraken'];
 function arcHead(n){const i=n-1,L=ARCR.length;if(i<L)return[ARCR[i]];const c=i<L*2?2:3;return Array.from({length:c},(_,j)=>ARCR[(i*7+j*5)%L]).filter((k,j,a)=>a.indexOf(k)===j)}
 function arcSeen(n){const i=n-1;return ARCR.slice(0,Math.min(ARCR.length,i))}
@@ -2562,21 +2563,7 @@ else if(FROM==='capital'||FROM==='academy'){$('fade').classList.add('on');$('sta
 if(ARCA&&!PVPA&&window.QSNet&&window.QS&&QS.enabled&&location.hash!=='#test')QSNet.askName().catch(()=>{});
 // ---- the Arcade's creature book: every wave you've reached, who came in it, and how they fight ----
 var bestOpen=false;const PORT={};let portR=null;
-const BDESC={drip:'A little drop of ink that waddles straight at you. Comes in pairs. Easy, but don’t let them crowd you.',thornling:'Small, quick and spiky, in packs of three. They rush in to bite; flick them as they come.',
- inkmite:'Tiny ink beetles in threes. Fast and zig-zagging, so lock on and let your darts chase them.',moth:'Gloom moths flutter in flocks of four, swooping in and out. Hard to pin down, easy to pop.',
- sporecap:'A mushroom that puffs a cloud of spores around itself. Keep your distance when it swells.',spitter:'Keeps its distance and lobs ink balls. Watch the shadow on the ground to see where each one lands.',
- bogleaper:'Crouches, then leaps onto where you stand. A red ring marks the landing; step out of it.',quillhog:'Curls up, then fires a fan of three quills. Slip between them or roll through.',
- mole:'Burrows underground where you can’t hit it, then pops up beside you to bite. Strike when it surfaces.',lasher:'A tall twist of vines with a flower on top, its arms plunged into the earth. It never moves but reaches far: watch the ground ripple as its root runs at you, then step off the ring before thorns burst up.',
- sapslug:'Slow and soft, but it spits sticky sap that slows you down. Don’t fight it standing in the sap.',thistle:'A thin stem and a spiky star of a head. It swells, then spits ink globs out in every direction. Slip between them.',
- stalker:'A gangly twig walker with long arms. It lopes after you and swipes when close. Keep moving.',splotch:'A big slow blob. When it bursts it splits into two drips, so be ready for more.',
- barkback:'A walking stump with thick bark. It shrugs off hits, so pour it on and don’t let it shove you.',rollbale:'Leans back, shows a red lane, then rolls down it fast. Step out of the lane; it’s dazed after a crash.',
- wraith:'A tall hooded smear with a lantern and a scythe. It throws seeking wisps, fades away, then rises behind you and sweeps. Turn around when it vanishes.',sentinel:'A floating eye. A red mark trails you while it aims, then a burning beam follows you. When it dies it blows up: get clear of the ring.',
- inkhound:'One long blob of ink that runs like a wolf. They hunt in packs: circle you, crouch, then pounce where you stand. Sidestep the landing ring.',mimic:'Looks just like an ink puddle, but it blinks. Step close and it springs up all teeth.',
- leech:'A ribbed worm that latches on your back and drinks your ink. Flick it to shake it off.',lurker:'Hides in its own pool with two eyes up. It grabs from below where you stand, then surfaces to roar. Hit it then.',
- bomber:'A walking bomb. When it gets close it fizzes and blows. Back away, or pop it from range first.',boulder:'A cracked stone that rolls after you, gathering speed, and bounces off whatever it hits. Dodge sideways.',
- manta:'A wide ray that circles, then sweeps across you dropping ink in a line. Step off its path.',shark:'Only its fin shows above the paper. It marks where you stand, then bursts up to bite. Strike while it flops.',
- bear:'Huge and shaggy. It crouches behind a lane, then charges down it raking with its claws, two or three times in a row, before it stops to pant. Up close it may rear and slam.',ram:'Great curled horns. It paws behind a red lane, then charges down it. Make it hit a wall and it is dazed.',
- toad:'A fat warty toad. It leaps high onto where you stand, or lashes its tongue in a straight line.',dragon:'Paper wings on ink ribs. It drops low, a cone appears on the ground, then it sweeps a gout of ink fire across it. Get out of the cone.',kraken:'Never leaves its black pool. Tentacles burst up from the ground under you and around you.'};
+const BDESC=Object.fromEntries(QSC.list.map(c=>[c.key,c.desc]));
 function portrait(k){if(PORT[k])return PORT[k];try{if(!portR){const c=document.createElement('canvas');c.width=c.height=152;portR=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});portR.setClearColor(0xf3eee2,1)}
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,60),g=new THREE.Group(),b=new THREE.Group();g.add(b);sc.add(g);const D=KINDS[k];const e={k,d:D,g,b,x:0,z:0,y:0,hp:D.hp,r:D.r,sp:0,st:'idle',t:0,cd:0,ph:0,v:0,ux:0,uz:1,aP:0,dP:9,wa:0,wt:0};D.build(e);if(D.scale)b.scale.multiplyScalar(D.scale);
   if(e.up)e.up.position.y=0;if(e.mound)e.mound.visible=false;if(e.st0)e.st0.visible=true;
@@ -2605,7 +2592,7 @@ function bookFrame(now){bookRAF=bestOpen?requestAnimationFrame(bookFrame):0;if(!
 const ATK={wraith:[['Seeking wisps','cast'],['Fade and sweep','fade']],bear:[['Dashing fury','fury'],['Rear and slam','slam']],toad:[['Leap','leap'],['Tongue lash','tongue']]};
 let PVF=null,PVready=false,PVsel=ARCR[0];
 function pvSend(m){if(PVF&&PVready)PVF.contentWindow.postMessage(Object.assign({qsPreview:1},m),'*')}
-function renderBest(){const w=$('bst');const g=w.querySelector('.bg');const kinds=[...new Set(ARCR)];
+function renderBest(){const w=$('bst');const g=w.querySelector('.bg');const kinds=QSC.tagged('book').map(c=>c.key).filter(k=>KINDS[k]);
   g.innerHTML=kinds.map(k=>`<button data-k="${k}"${k===PVsel?' class="on"':''}>${KINDS[k].n}</button>`).join('');
   PVF=w.querySelector('iframe');if(!PVF.dataset.on){PVF.dataset.on=1;PVready=false;w.querySelector('.pvl').style.display='grid';PVF.src=location.pathname+'?arcade=1&sandbox=1&preview=1'}
   pvShow(PVsel,true);
@@ -2711,7 +2698,7 @@ if(SANDQ&&ARC){
 #sbx .sbb button.on,#bst .bg button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .sbb .go,#bst .pva button{font-size:15px;padding:5px 12px;background:var(--ink);color:var(--paper)}`;document.head.appendChild(css);
   const SBP=[['black','Flick',4],['metal','Metal',3],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['purple','Purple',3],['orange','Orange',3],['green','Green',3]];
   const box=document.createElement('div');box.id='sbx';box.hidden=true;
-  const kinds=[...new Set([...ARCR,'inkhound'])];
+  const kinds=QSC.tagged('sandbox').map(c=>c.key).filter(k=>KINDS[k]);
   box.innerHTML=`<div class="hsw"><button class="hsx" aria-label="Close">×</button><h2>Sandbox</h2><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
    <div class="row"><span>how many</span>${[1,3,6].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
    <div class="row"><button class="go" data-a="spawn">Spawn</button><button data-a="clear">Clear all</button></div>

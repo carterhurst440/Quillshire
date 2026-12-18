@@ -1,0 +1,57 @@
+/* Quillshire master creature list: the one place every creature is named, described and tagged.
+   Every page reads names, descriptions and tips from here. Behaviour and art stay in each engine,
+   keyed by the same `key`. After any change here, mirror it to the `creatures` table in Supabase
+   (node scripts/creatures-sql.js > /tmp/c.sql, then run it).
+   Tags: arcade (solo Arcade rounds, `round` = its first round), coop (Co-op Arcade), sandbox, book
+   (Creatures book), story (Inkwood open world, admin-only), boss, vale (the Vale story page),
+   lobby, 2d (the old 2D game at /play). 2D names that differ: roller = boulder, bloom = lasher, wolf = inkhound. */
+(function(){const C=[
+ {key:"drip",name:"Drip",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:1,desc:"A little drop of ink that waddles straight at you. Comes in pairs. Easy, but don’t let them crowd you.",tip:"waddles straight at you"},
+ {key:"thornling",name:"Thornling",tags:["arcade", "coop", "book", "sandbox", "story"],round:2,desc:"Small, quick and spiky, in packs of three. They rush in to bite; flick them as they come.",tip:"rolls at you in packs"},
+ {key:"inkmite",name:"Inkmites",tags:["arcade", "coop", "book", "sandbox", "vale"],round:3,desc:"Tiny ink beetles in threes. Fast and zig-zagging, so lock on and let your darts chase them.",tip:"tiny beetles, in threes"},
+ {key:"moth",name:"Gloom Moth",tags:["arcade", "coop", "book", "sandbox", "story"],round:4,desc:"Gloom moths flutter in flocks of four, swooping in and out. Hard to pin down, easy to pop.",tip:"they come in flocks"},
+ {key:"sporecap",name:"Sporecap",tags:["arcade", "coop", "book", "sandbox", "story"],round:5,desc:"A mushroom that puffs a cloud of spores around itself. Keep your distance when it swells.",tip:"step back when it swells"},
+ {key:"spitter",name:"Spitter",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:6,desc:"Keeps its distance and lobs ink balls. Watch the shadow on the ground to see where each one lands.",tip:"keeps back and lobs ink"},
+ {key:"bogleaper",name:"Bogleaper",tags:["arcade", "coop", "book", "sandbox", "story"],round:7,desc:"Crouches, then leaps onto where you stand. A red ring marks the landing; step out of it.",tip:"watch where it lands"},
+ {key:"quillhog",name:"Quillhog",tags:["arcade", "coop", "book", "sandbox", "story"],round:8,desc:"Curls up, then fires a fan of three quills. Slip between them or roll through.",tip:"fires a fan of quills"},
+ {key:"mole",name:"Mole",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:9,desc:"Burrows underground where you can’t hit it, then pops up beside you to bite. Strike when it surfaces.",tip:"burrows close, then bites"},
+ {key:"lasher",name:"Briar Lasher",tags:["arcade", "coop", "book", "sandbox", "story", "2d"],round:10,desc:"A tall twist of vines with a flower on top, its arms plunged into the earth. It never moves but reaches far: watch the ground ripple as its root runs at you, then step off the ring before thorns burst up.",tip:"its roots ripple under the ground at you"},
+ {key:"sapslug",name:"Sap Slug",tags:["arcade", "coop", "book", "sandbox", "story"],round:11,desc:"Slow and soft, but it spits sticky sap that slows you down. Don’t fight it standing in the sap.",tip:"its trail is sticky"},
+ {key:"thistle",name:"Thistle",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:12,desc:"A thin stem and a spiky star of a head. It swells, then spits ink globs out in every direction. Slip between them.",tip:"spits ink in every direction"},
+ {key:"stalker",name:"Twig Stalker",tags:["arcade", "coop", "book", "sandbox", "story"],round:13,desc:"A gangly twig walker with long arms. It lopes after you and swipes when close. Keep moving.",tip:"that tree just moved"},
+ {key:"splotch",name:"Splotch",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:14,desc:"A big slow blob. When it bursts it splits into two drips, so be ready for more.",tip:"bursts into two drips"},
+ {key:"barkback",name:"Barkback",tags:["arcade", "coop", "book", "sandbox", "story"],round:15,desc:"A walking stump with thick bark. It shrugs off hits, so pour it on and don’t let it shove you.",tip:"it charges, then slams"},
+ {key:"rollbale",name:"Rollbale",tags:["arcade", "coop", "book", "sandbox", "vale"],round:16,desc:"Leans back, shows a red lane, then rolls down it fast. Step out of the lane; it’s dazed after a crash.",tip:"leans back, then rolls down the red lane"},
+ {key:"leech",name:"Ink Leech",tags:["arcade", "coop", "book", "sandbox", "2d"],round:17,desc:"A ribbed worm that latches on your back and drinks your ink. Flick it to shake it off.",tip:"latches on and drinks your ink"},
+ {key:"bomber",name:"Bomber",tags:["arcade", "coop", "book", "sandbox", "2d"],round:18,desc:"A walking bomb. When it gets close it fizzes and blows. Back away, or pop it from range first.",tip:"keep away when it fizzes"},
+ {key:"mimic",name:"Mimic",tags:["arcade", "coop", "book", "sandbox", "2d"],round:19,desc:"Looks just like an ink puddle, but it blinks. Step close and it springs up all teeth.",tip:"not every puddle is a puddle"},
+ {key:"manta",name:"Ink Manta",tags:["arcade", "coop", "book", "sandbox", "2d"],round:20,desc:"A wide ray that circles, then sweeps across you dropping ink in a line. Step off its path.",tip:"it sweeps across, dropping ink"},
+ {key:"lurker",name:"Lurker",tags:["arcade", "coop", "book", "sandbox", "2d"],round:21,desc:"Hides in its own pool with two eyes up. It grabs from below where you stand, then surfaces to roar. Hit it then.",tip:"grabs from below"},
+ {key:"shark",name:"Paper Shark",tags:["arcade", "coop", "book", "sandbox", "2d"],round:22,desc:"Only its fin shows above the paper. It marks where you stand, then bursts up to bite. Strike while it flops.",tip:"a fin cuts the paper"},
+ {key:"boulder",name:"Boulder",tags:["arcade", "coop", "book", "sandbox", "2d"],round:23,desc:"A cracked stone that rolls after you, gathering speed, and bounces off whatever it hits. Dodge sideways.",tip:"it gathers speed"},
+ {key:"sentinel",name:"Sentinel",tags:["arcade", "coop", "book", "sandbox", "vale", "2d"],round:24,desc:"A floating eye. A red mark trails you while it aims, then a burning beam follows you. When it dies it blows up: get clear of the ring.",tip:"its beam follows you"},
+ {key:"wraith",name:"Smudge Wraith",tags:["arcade", "coop", "book", "sandbox", "vale"],round:25,desc:"A tall hooded smear with a lantern and a scythe. It throws seeking wisps, fades away, then rises behind you and sweeps. Turn around when it vanishes.",tip:"fades out; watch your back"},
+ {key:"ram",name:"Great Ram",tags:["arcade", "coop", "book", "sandbox", "boss", "2d"],round:26,desc:"Great curled horns. It paws behind a red lane, then charges down it. Make it hit a wall and it is dazed.",tip:"step out of the red lane"},
+ {key:"toad",name:"Mire Toad",tags:["arcade", "coop", "book", "sandbox", "boss", "2d"],round:27,desc:"A fat warty toad. It leaps high onto where you stand, or lashes its tongue in a straight line.",tip:"watch where it lands"},
+ {key:"bear",name:"Ink Bear",tags:["arcade", "coop", "book", "sandbox", "boss", "2d"],round:28,desc:"Huge and shaggy. It crouches behind a lane, then charges down it raking with its claws, two or three times in a row, before it stops to pant. Up close it may rear and slam.",tip:"it charges in a fury"},
+ {key:"dragon",name:"Ink Dragon",tags:["arcade", "coop", "book", "sandbox", "boss", "2d"],round:29,desc:"Paper wings on ink ribs. It drops low, a cone appears on the ground, then it sweeps a gout of ink fire across it. Get out of the cone.",tip:"it breathes ink fire"},
+ {key:"kraken",name:"Kraken",tags:["arcade", "coop", "book", "sandbox", "boss", "2d"],round:30,desc:"Never leaves its black pool. Tentacles burst up from the ground under you and around you.",tip:"tentacles burst up under you"},
+ {key:"inkhound",name:"Ink Wolf",tags:["sandbox", "2d"],desc:"One long blob of ink that runs like a wolf. They hunt in packs: circle you, crouch, then pounce where you stand. Sidestep the landing ring.",tip:"they circle, then pounce"},
+ {key:"elderbark",name:"Old Rootmaw, Elder Barkback",tags:["story", "boss"],desc:"The elder Barkback, asleep on the Briar Hollow relic. Rears and charges into a slam, bursts roots up under you, and calls Thornlings.",tip:"roots burst where you stand"},
+ {key:"hollowstalker",name:"The Hollow Stalker",tags:["story", "boss"],desc:"Guardian of the Thornrows relic. A giant Twig Stalker that strikes fast and fades out to reappear behind you.",tip:"it comes from behind"},
+ {key:"quillfather",name:"The Quillfather",tags:["story", "boss"],desc:"Guardian of the Snarl relic. Fires fans and rings of quills, and rolls at you.",tip:"quills come in fans and rings"},
+ {key:"press",name:"The Great Press",tags:["story", "boss"],desc:"The Academy’s master printer, broken loose. It prints black-and-white pages across the arena and runs you down.",tip:"far too fast on foot: call your steed"},
+ {key:"briarpup",name:"Briar Pup",tags:["lobby"],desc:"A thorny little pup that lives in the lobby woods. Rushes in and gnashes.",tip:"it bites up close"},
+ {key:"boghopper",name:"Bog Hopper",tags:["lobby"],desc:"A squat marsh frog in the lobby. Hops about, spits bog ink and snaps its tongue.",tip:"it spits from range"},
+ {key:"sheafbeetle",name:"Sheaf Beetle",tags:["lobby"],desc:"A horned beetle in the lobby fields. Wanders erratically, then rushes horn first.",tip:"sidestep the rush"},
+ {key:"hillram",name:"Hill Ram",tags:["lobby"],desc:"A stocky ram on the lobby hills. Butts in a straight charge, or sweeps its horns close in.",tip:"step out of its charge"},
+ {key:"inkgolem",name:"Ink Golem",tags:["2d"],desc:"A lumbering golem from the 2D game.",tip:""},
+ {key:"jelly",name:"Ink Jelly",tags:["2d"],desc:"Sea-level drifter from the 2D game; moves like a Drip.",tip:""},
+ {key:"eel",name:"Ink Eel",tags:["2d"],desc:"Sea creature from the 2D game; hunts like a wolf.",tip:""},
+ {key:"squid",name:"Ink Squid",tags:["2d"],desc:"Sea creature from the 2D game; spits like a Spitter.",tip:""},
+ {key:"gull",name:"Gull",tags:["2d"],desc:"Flocks over the water in the 2D game.",tip:""},
+ {key:"bird",name:"Ink Bird",tags:["2d"],desc:"Flocks that descend in the 2D game.",tip:""},
+ {key:"totem",name:"Totem",tags:["2d"],desc:"A standing totem foe from the 2D game.",tip:""}
+];const BY={};for(const c of C)BY[c.key]=c;
+const api={list:C,by:BY,get:k=>BY[k],tagged:t=>C.filter(c=>c.tags.includes(t)),name:k=>(BY[k]||{}).name||k};
+if(typeof window!=='undefined')window.QSC=api;if(typeof module!=='undefined')module.exports=api})();

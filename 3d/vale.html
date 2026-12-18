@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
   <small>Three.js look test using the Vale layout and creatures from Quillshire. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/creatures.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script>
 <script>
 const ARC=new URLSearchParams(location.search).get('arcade')==='1'?{}:null;
 
@@ -826,7 +826,7 @@ const CR={
  inkmite:{n:'Inkmites',r:.55,hp:1,sp:8.5,line:'Easy. Tiny ink beetles that skitter in packs of three.'},
  quillback:{n:'Rollbale',r:1.15,hp:7,sp:2.8,line:'A hay bale come alive. Leans back, then rolls at you down a marked lane. Hits a wall, and it is dazed and soft.'},
  wraith:{n:'Smudge Wraith',r:.9,hp:12,sp:3.2,line:'Hard. Sends seeking wisps, fades out, and reappears behind you with a scythe.'},
- sentinel:{n:'Sentinel',r:1,hp:14,sp:1.3,line:'A floating eye that guards its ground. Too high for darts; its beam follows you and overheats.'}};
+ sentinel:{n:'Sentinel',r:1,hp:14,sp:1.3,line:'A floating eye that guards its ground. Too high for darts; its beam follows you and overheats.'}};for(const k in CR){const c=window.QSC&&QSC.get(k==='quillback'?'rollbale':k);if(c)CR[k].n=c.name}
 const KEYS=Object.keys(CR);
 const eyeG=new THREE.SphereGeometry(1,10,8),pupG=new THREE.SphereGeometry(1,8,6);
 function eyes(g,y,z,w,s){const out=[];for(const k of[-1,1]){const e=add(new THREE.Mesh(eyeG,paperMat),k*w,y,z,g);e.scale.set(s*.75,s,s*.5);const p=add(new THREE.Mesh(pupG,inkMat),k*w,y-s*.1,z+s*.42,g);p.scale.setScalar(s*.42);out.push(e,p)}return out}

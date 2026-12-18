@@ -75,7 +75,7 @@ button.on{background:var(--ink);color:var(--paper)}
 </div></div>
 <div id="start" hidden><button id="go" hidden></button></div><p id="whoami" hidden></p><div id="here"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script>
-<script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
+<script src="/js/creatures.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);const R=(a,b)=>a+Math.random()*(b-a);
@@ -405,6 +405,8 @@ const WILD={
   L_('body','root','blob',[0,.8,0],[1.05,.85,1.4],{anim:'breath',amp:.5}),L_('head','body','blob',[0,.25,.72],[.5,.5,.55]),L_('eye','head','eye',[.16,.08,.22],[.13,.13,.13],{mirror:true,look:undefined}),
   L_('horn','head','horn',[.24,.22,-.05],[.14,.42,.14],{extend:'back',rot:[0,30,-40],mirror:true}),
   L_('leg','body','limb',[.3,-.35,.45],[.13,.45,.13],{extend:'down',anim:'leg',phase:0,mirror:true}),L_('legb','body','limb',[.3,-.35,-.45],[.13,.45,.13],{extend:'down',anim:'leg',phase:.5,mirror:true})]}};
+/* the lobby's wild creatures are in the master list (js/creatures.js): names come from there */
+for(const [h,k] of Object.entries({wood:'briarpup',marsh:'boghopper',field:'sheafbeetle',hills:'hillram'}))if(window.QSC&&QSC.get(k)){WILD[h].key=k;WILD[h].name=QSC.name(k)}
 const HOMES=[{k:'wood',x:-12,z:-46,r:9},{k:'wood',x:16,z:-52,r:8},{k:'marsh',x:-42,z:-6,r:7},{k:'marsh',x:-48,z:10,r:6},{k:'field',x:56,z:-2,r:6},{k:'field',x:42,z:-18,r:7},{k:'hills',x:40,z:44,r:8},{k:'hills',x:18,z:56,r:7}];
 function habSpawn(h){if(CRE.filter(c=>c.home===h&&!c.dead).length>=2)return;HAB=Object.assign(h,{spec:WILD[h.k]});try{const sp=JSON.parse(JSON.stringify(WILD[h.k]));riseRig(sp,'foe')}catch(e){console.warn(e)}HAB=null}
 function removeCre(c){dropMark(c);if(c.wave)scene.remove(c.wave);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);scene.remove(c.g,c.sh);if(c.bar)scene.remove(c.bar)}

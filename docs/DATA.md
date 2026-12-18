@@ -33,3 +33,12 @@ is to build it once for both.
 `story_beats` is ready (admins write, everyone reads) for moving the lab's Plot and Story
 Atlas into the database, so the game can read places, beats and dialog instead of having
 them hard-coded.
+
+## Creatures (one master list)
+- `js/creatures.js` is the single master list of every creature: key, name, description, tip, tags,
+  and (for Arcade) the round it first appears. Every page reads names and text from it; the Creatures
+  book and the Sandbox build their lists from its tags.
+- Tags say where a creature appears: `arcade`, `coop`, `sandbox`, `book`, `story` (Inkwood open world),
+  `boss`, `vale`, `lobby`, `2d` (the old game at /play).
+- The `creatures` table in Supabase mirrors it (public read). After any change to the file, run
+  `node scripts/creatures-sql.js` and execute the SQL it prints so the table matches.
