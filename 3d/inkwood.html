@@ -204,7 +204,7 @@ html.preview body>*:not(canvas){display:none!important}
   <small>3D look test built with Three.js. Not the live game.</small>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/creatures.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/creatures.js"></script><script src="/js/quad.js"></script><script src="/js/inksteps.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const PAPER=0xf3eee2,INK=0x141210,GLOW=0xf2c14e;
@@ -1368,42 +1368,8 @@ Object.assign(KINDS,{
  // ---------- Ink Wolf: one long blob of ink, rigged like the steed: a body that stretches and bunches as it runs, a curving neck,
  //            legs that bend through their stride, a tail that streams behind. Packs circle you, crouch, and pounce ----------
  inkhound:{n:'Ink Wolf',hp:3,r:.5,sp:8.5,ink:.4,grp:[2,3],scale:.95,
-  build(e){const B=e.b,blob=(par,x,y,z,sx,sy,sz)=>{const m=add(new THREE.Mesh(eyeP,inkMat),x,y,z,par);m.scale.set(sx,sy,sz);const r=new THREE.Mesh(eyeP,rimMat);r.scale.setScalar(1.08);m.add(r);return m};
-   const body=add(new THREE.Group(),0,.95,0,B);e.body=body;e.torso=blob(body,0,0,0,.3,.28,.62);blob(body,0,.05,.42,.33,.33,.34);blob(body,0,.02,-.45,.27,.27,.3);
-   for(let i=0;i<6;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.22,4),inkMat),0,.28,.42-i*.17,body);c.rotation.x=-.9}
-   e.neck=[0,1,2].map(i=>blob(B,0,1.2,.6,.2-i*.015,.2-i*.015,.2));
-   const hd=add(new THREE.Group(),0,1.4,.95,B);e.hd=hd;blob(hd,0,0,0,.22,.2,.24);blob(hd,0,-.05,.27,.12,.1,.24);add(new THREE.Mesh(eyeP,inkMat),0,-.01,.5,hd).scale.set(.06,.05,.05);
-   for(const s of[-1,1]){const ear=add(new THREE.Mesh(new THREE.ConeGeometry(.08,.3,4),inkMat),s*.12,.22,-.05,hd);ear.rotation.set(-.35,0,s*-.3);const ey=add(new THREE.Mesh(eyeP,paperMat),s*.11,.06,.18,hd);ey.scale.set(.05,.03,.03);ey.rotation.z=s*.3}
-   e.jaw=add(new THREE.Group(),0,-.12,.18,hd);const jw=add(new THREE.Mesh(eyeP,inkMat),0,0,.13,e.jaw);jw.scale.set(.1,.04,.2);for(let i=0;i<3;i++)add(new THREE.Mesh(new THREE.ConeGeometry(.018,.06,3),paperMat),(i-1)*.04,.04,.26,e.jaw);
-   e.legs=[[.15,.42,1,0],[-.15,.42,1,Math.PI],[.14,-.45,0,Math.PI*.6],[-.14,-.45,0,Math.PI*1.6]].map(([x,z,front,ph])=>({x,z,front,ph,seg:[0,1,2,3,4].map(i=>{const m=add(new THREE.Mesh(eyeP,inkMat),0,0,0,B);const r=new THREE.Mesh(eyeP,rimMat);r.scale.setScalar(1.12);m.add(r);return m})}));
-   e.tail=[0,1,2,3,4,5,6].map(i=>blob(B,0,1,-.8-i*.15,.12-i*.012,.12-i*.012,.17));e.gp=0},
-  tick(e,dt){const d=e.dP;let crouch=0,air=0;
-   if(e.st==='crouch'){crouch=Math.min(1,(T-e.t0)/.25);face(e,e.la,dt,14);e.jaw.rotation.x=.45*crouch;if(T>e.t){e.st='pounce';e.t0=T;e.lx=e.x;e.lz=e.z}}
-   else if(e.st==='pounce'){const f=Math.min(1,(T-e.t0)/.34);if(!e.book){e.x=e.lx+(e.tx-e.lx)*f;e.z=e.lz+(e.tz-e.lz)*f}e.y=Math.sin(f*Math.PI)*.75;air=Math.sin(f*Math.PI);e.jaw.rotation.x=.5;
-     if(f>=1){e.st='idle';e.y=0;e.jaw.rotation.x=0;e.cd=T+R(1.2,2);if(!e.book&&e.dP<1.3)hurt(e,1)}}
-   else if(e.aggro){const want=3.4,side=e.ph>3?1:-1;step(e,e.ux*(d-want)*.4-e.uz*side,e.uz*(d-want)*.4+e.ux*side,e.sp,dt);
-     if(T>e.cd&&d<5.4){const L=Math.min(4.6,d+.4),tx=e.x+e.ux*L,tz=e.z+e.uz*L;if(creatureOK(tx,tz)){e.st='crouch';e.t0=T;e.t=T+.3;e.la=e.aP;e.tx=tx;e.tz=tz;tele(tx,tz,1.2,.62,1,'',e)}}}
-   else if(!e.book)wander(e,dt);
-   if(e.book)e.g.rotation.y=1.25+Math.sin(T*.25)*.3;
-   // the stride: speed smoothed so it eases between trot, run and standing
-   const tv=e.book?(((T+e.ph)%8)<4?5:0):e.v;e.vs=(e.vs||0)+(tv-(e.vs||0))*Math.min(1,dt*6);const run=Math.min(1.3,e.vs/6);
-   // sit after standing still for a moment (and in the book half the time)
-   e.still=run<.08&&e.st==='idle'&&!e.aggro?(e.still||0)+dt:0;e.sk=(e.sk||0)+((e.still>.8?1:0)-(e.sk||0))*Math.min(1,dt*4);const sk=e.sk;
-   e.gp+=dt*(1.5+run*13);const ph=e.gp,gal=run*(1-sk);
-   const bob=Math.abs(Math.sin(ph))*.07*gal-crouch*.22,st=Math.sin(ph*2);
-   e.body.position.set(0,.95+bob-sk*.22,-sk*.12);e.body.rotation.x=Math.sin(ph)*.06*gal-air*.25+crouch*.12-sk*.5;e.body.scale.set(1,1-.05*gal*st,1+.1*gal*st+air*.15);
-   const nod=Math.sin(ph+1)*.06*gal,hy=1.4+bob-gal*.2-crouch*.35-nod+sk*.18,hz=.95+gal*.14+crouch*.1-sk*.15;e.hd.position.set(0,hy,hz);e.hd.rotation.x=gal*.18+crouch*.25-air*.2-sk*.15;e.hd.rotation.y=sk*Math.sin(T*.7+e.ph)*.35;
-   const c0=_a.set(0,1.05+bob-sk*.05,.5-sk*.1),c1=_c.set(0,hy+.05,.6);e.neck.forEach((m,i)=>{const t=(i+1)/4,u=1-t;m.position.set(0,u*u*c0.y+2*u*t*c1.y+t*t*hy,u*u*c0.z+2*u*t*c1.z+t*t*hz)});
-   for(const L of e.legs){const a=ph+L.ph,lift=Math.max(0,-Math.cos(a))*.3*gal;const back=!L.front;
-     const hip=_a.set(L.x,.92+bob-(back?.5:.12)*sk,L.z-(back?.1:0)*sk);
-     const tuck=air*(L.front?.35:.25),pr=_b.set(L.x*1.1,.06+lift+tuck+crouch*.05,L.z+Math.sin(a)*.45*gal+(air?(L.front?.35:-.35):0));
-     const ps=back?_q.set(L.x*1.25,.08,L.z+.42):_q.set(L.x*1.05,.06,L.z+.02);const paw=pr.lerp(ps,sk);
-     const mid=_c.copy(hip).lerp(paw,.5);mid.z+=(L.front?-1:1)*(.1+lift*.4+crouch*.12)+(back?.35:0)*sk;mid.y+=(back?.1:0)*sk;
-     const len=hip.distanceTo(paw)+.05;L.seg.forEach((m,i)=>{const t=i/4,u=1-t;m.position.set(u*u*hip.x+2*u*t*mid.x+t*t*paw.x,u*u*hip.y+2*u*t*mid.y+t*t*paw.y,u*u*hip.z+2*u*t*mid.z+t*t*paw.z);
-       _v.set(2*u*(mid.x-hip.x)+2*t*(paw.x-mid.x),2*u*(mid.y-hip.y)+2*t*(paw.y-mid.y),2*u*(mid.z-hip.z)+2*t*(paw.z-mid.z)).normalize();m.quaternion.setFromUnitVectors(UPY,_v);const r=.085-t*.03;if(i===4){m.quaternion.identity();m.scale.set(.07,.045,.1)}else m.scale.set(r,len*.17,r)})}
-   // tail: streams out at a run, swings when it trots, lies on the ground and thumps when it sits
-   e.tail.forEach((m,i)=>{const t=(i+1)/7,wag=Math.sin(T*(sk>.5?9:6)-i*.6+e.ph)*(.07*(1+gal)+sk*.12)*t;m.position.set(wag,(1+bob+t*(gal*.35-crouch*.5-.1))*(1-sk)+sk*(.55-t*.45),(-.78-t*.95+gal*t*.05)*(1-sk*.25))});
-   if(gal>.6&&!e.book&&T>(e.drip||0)){e.drip=T+.1;inkBurst(e.x,.4,e.z,1)}}},
+  build(e){quadInit(e,'wolf')},
+  tick(e,dt){canidTick(e,dt,{run:e.sp,trot:2.6,orbit:3.4,reach:4.6,turn:5.2,acc:15,hop:.85})}},
  // ---------- Mimic (as in the 2D game): lies flat as an ink puddle. Step close and a ghostly cloth rises out of the ink, drifts after you,
  //            wraps its bands round you, holds you in place and wrings out your ink. Three hits tear it off ----------
  mimic:{n:'Mimic',hp:6,r:.75,sp:3.4,ink:.8,grp:[1,2],
@@ -1638,6 +1604,93 @@ Object.assign(KINDS,{
    else if(e.book&&T>e.cd){e.st='slam';e.t0=T;e.t=T+1.1;e.li=Math.floor(R(0,7));e.cd=T+3}
    face(e,e.aP,dt,1)}},
 });
+
+// ---------- four-legged creatures on the shared rig (js/quad.js): they move where they face, carry momentum and turn in arcs ----------
+const QM=()=>({ink:inkMat,rim:rimMat,paper:paperMat,hatch:hatchMat,out:outMat});
+function quadInit(e,kind){e.q=QUAD.make(kind,QM());e.b.add(e.q.root);e.hh=e.g.rotation.y=R(0,6.28);e.spd=0;e.tr=0;e.side=Math.random()<.5?1:-1;e.sideT=T+R(2,4);e.wv=0}
+// steer toward heading `ha` at speed `sd`: speed eases (faster to stop than to start), the turn rate is capped and tightens as it slows
+function quadMove(e,ha,sd,dt,o){let df=ha-e.hh;df=Math.atan2(Math.sin(df),Math.cos(df));
+  if(Math.abs(df)>.9)sd*=Math.max(.3,1-(Math.abs(df)-.9)*.5);
+  const acc=sd>e.spd?o.acc:o.acc*1.8;e.spd+=Math.max(-acc*dt,Math.min(acc*dt,sd-e.spd));
+  const tm=o.turn*(1.25-.5*Math.min(1,e.spd/Math.max(1,o.run)));const dh=Math.max(-tm*dt,Math.min(tm*dt,df*Math.min(1,dt*9)));e.hh+=dh;e.tr=dh/Math.max(dt,1e-4);
+  if(e.spd>.02){const ox=e.x,oz=e.z;step(e,Math.sin(e.hh),Math.cos(e.hh),e.spd,dt);e.v=Math.hypot(e.x-ox,e.z-oz)/Math.max(dt,1e-4)}else e.v=0;e.g.rotation.y=e.hh}
+function quadPose(e,dt,s){s.t=T+e.ph*3;s.v=e.v;s.turn=e.tr;QUAD.drive(e.q,s,dt)}
+function quadWander(e,dt,o,slow){if(T>e.wt){e.wt=T+R(2,5);e.wa=R(0,6.28);e.wgo=Math.random()<.55}if(e.book){e.wgo=((T+e.ph)%8)<4;e.wa=e.hh+.4}
+  quadMove(e,e.wgo?e.wa:e.hh,e.wgo?(slow||1.4):0,dt,o)}
+// wolves and pups: trot about, circle at a distance when they hunt, crouch, pounce, land and skid
+function canidTick(e,dt,o){const d=e.dP;let crouch=0,air=0,jaw=0;
+  if(e.st==='crouch'){const f=Math.min(1,(T-e.t0)/.28);crouch=f;jaw=f*.8;quadMove(e,e.la,0,dt,{...o,turn:12});if(T>e.t){e.st='pounce';e.t0=T;e.lx=e.x;e.lz=e.z}}
+  else if(e.st==='pounce'){const f=Math.min(1,(T-e.t0)/.36),g=1-(1-f)*(1-f);if(!e.book){e.x=e.lx+(e.tx-e.lx)*g;e.z=e.lz+(e.tz-e.lz)*g}e.y=Math.sin(f*Math.PI)*o.hop;air=Math.sin(f*Math.PI);jaw=1;e.v=o.run*1.4*(1-f);e.tr=0;
+    if(f>=1){e.st='land';e.t0=T;e.y=0;e.spd=o.run*.5;if(!e.book&&e.dP<(o.bite||1.3))hurt(e,1);if(!e.book)inkBurst(e.x,.2,e.z,3)}}
+  else if(e.st==='land'){const f=Math.min(1,(T-e.t0)/.35);crouch=(1-f)*.7;quadMove(e,e.hh,0,dt,o);if(f>=1){e.st='idle';e.cd=T+R(1.1,1.9)}}
+  else if(e.aggro&&!e.book){if(T>e.sideT){e.sideT=T+R(1.8,3.6);if(Math.random()<.45)e.side*=-1}
+    // circle: aim for a point on a ring round the target, a little ahead of where it is now
+    const ring=o.orbit,a2=Math.atan2(-e.ux,-e.uz)+e.side*.7,
+      px=e.x+e.ux*d+Math.sin(a2)*ring,pz=e.z+e.uz*d+Math.cos(a2)*ring;const hx=px-e.x,hz=pz-e.z;
+    quadMove(e,Math.atan2(hx,hz),Math.min(o.run,1.2+Math.hypot(hx,hz)*2.2),dt,o);
+    if(T>e.cd&&d<o.reach+.8&&d>1.2){const L=Math.min(o.reach,d+.4),tx=e.x+e.ux*L,tz=e.z+e.uz*L;if(creatureOK(tx,tz)){e.st='crouch';e.t0=T;e.t=T+.3;e.la=e.aP;e.tx=tx;e.tz=tz;tele(tx,tz,o.ring||1.2,.66,1,'',e)}}}
+  else if(e.book&&e.force!==undefined&&e.force!==null&&T>e.cd){e.cd=T+3;e.st='crouch';e.t0=T;e.t=T+.3;e.la=e.hh;e.tx=e.x;e.tz=e.z}
+  else quadWander(e,dt,o,o.trot);
+  // sit after standing still a moment; look at the player when near
+  e.still=e.v<.15&&e.st==='idle'&&!e.aggro?(e.still||0)+dt:0;
+  let look=0;if(e.dP<14&&e.st==='idle'){look=Math.atan2(e.ux,e.uz)-e.hh;look=Math.atan2(Math.sin(look),Math.cos(look));look=Math.max(-.9,Math.min(.9,look))}
+  quadPose(e,dt,{crouch,air,jaw,sit:e.still>1.2?1:0,look});
+  if(e.v>o.run*.7&&!e.book&&T>(e.drip||0)){e.drip=T+.12;inkBurst(e.x,.35,e.z,1)}}
+
+// ---------- the lobby's wild creatures, now in the game too (Sandbox and the Creatures book) ----------
+Object.assign(KINDS,{
+ hillram:{n:'Hill Ram',hp:7,r:.8,sp:3,ink:.9,grp:[1,1],
+  build(e){quadInit(e,'ram')},
+  tick(e,dt){const o={run:10,trot:1.2,turn:3.2,acc:9};const d=e.dP;let headDown=0,crouch=0,paw=0,sweep=0;
+   const want=e.force||(e.aggro&&T>e.cd?(d<2.6?'sweep':d<11?'charge':null):null);
+   if(e.st==='paw'){paw=1;headDown=Math.min(1,(T-e.t0)/.4);crouch=.3;quadMove(e,e.la,0,dt,{...o,turn:8});if(T>(e.dust||0)){e.dust=T+.14;inkBurst(e.x+Math.sin(e.hh)*.8,.2,e.z+Math.cos(e.hh)*.8,1)}if(T>e.t){e.st='charge';e.t0=T;e.t=T+e.cl/9+.25;e.hit=0;NK.unlane(e)}}
+   else if(e.st==='charge'){headDown=1;e.bumped=0;quadMove(e,e.la,o.run,dt,{...o,turn:.6,acc:24});
+     if(!e.hit&&d<e.r+.7&&JP.y<1){e.hit=1;hurt(e,1,'knock')}
+     const out=ARC&&Math.hypot(e.x-ARENA.x,e.z-ARENA.z)>ARR-1.4;if(e.bumped||out||T>e.t){e.st='skid';e.t0=T;if(e.bumped){S.shake=Math.max(S.shake||0,.35);ringFx(e.x,e.z,1.6,.3)}}}
+   else if(e.st==='skid'){headDown=1-Math.min(1,(T-e.t0)/.6);quadMove(e,e.hh,0,dt,{...o,acc:7});if(e.v>2&&T>(e.dust||0)){e.dust=T+.05;inkBurst(e.x,.2,e.z,1)}if(T-e.t0>.8){e.st='idle';e.cd=T+R(1.2,2)}}
+   else if(e.st==='sweepW'){const f=Math.min(1,(T-e.t0)/.5);sweep=-f*.8;crouch=.25;quadMove(e,e.la,0,dt,{...o,turn:6});if(T>e.t){e.st='sweep';e.t0=T}}
+   else if(e.st==='sweep'){const f=Math.min(1,(T-e.t0)/.22);sweep=-.8+f*1.9;quadMove(e,e.hh,0,dt,o);if(T-e.t0>.55){e.st='idle';e.cd=T+R(1,1.6)}}
+   else if(want==='charge'&&T>e.cd-(e.force?9:0)){e.st='paw';e.t0=T;e.t=T+1;e.la=e.aP;e.cl=Math.min(12,d+4);NK.lane(e,e.la,e.cl,1.6);e.force=null}
+   else if(want==='sweep'&&T>e.cd-(e.force?9:0)){e.st='sweepW';e.t0=T;e.t=T+.5;e.la=e.aP;e.force=null;tele(e.x+Math.sin(e.la)*1.1,e.z+Math.cos(e.la)*1.1,1.6,.62,1,'knock',e)}
+   else if(e.aggro)quadMove(e,e.aP,d>3?o.trot*2.2:.3,dt,o);
+   else quadWander(e,dt,o,1);
+   quadPose(e,dt,{headDown,crouch,paw,sweep})}},
+ briarpup:{n:'Briar Pup',hp:3,r:.4,sp:6.5,ink:.4,grp:[2,3],
+  build(e){quadInit(e,'pup')},
+  tick(e,dt){canidTick(e,dt,{run:e.sp,trot:2,orbit:2.2,reach:2.6,turn:6.5,acc:18,hop:.45,bite:1.1,ring:.9})}},
+ boghopper:{n:'Bog Hopper',hp:3,r:.55,sp:5,ink:.5,grp:[1,2],
+  build(e){const b=e.b,bl=(x,y,z,sx,sy,sz,m=inkMat,par=b)=>{const k=add(new THREE.Mesh(eyeP,m),x,y,z,par);k.scale.set(sx,sy,sz);if(m===inkMat){const r=new THREE.Mesh(eyeP,rimMat);r.scale.setScalar(1.08);k.add(r)}return k};
+   e.bd=add(new THREE.Group(),0,0,0,b);bl(0,.36,0,.5,.3,.48,inkMat,e.bd);bl(0,.28,.26,.42,.22,.3,inkMat,e.bd);
+   for(const s of[-1,1]){bl(s*.2,.62,.2,.14,.14,.14,inkMat,e.bd);bl(s*.2,.66,.31,.07,.07,.04,paperMat,e.bd);add(new THREE.Mesh(eyeP,inkMat),s*.2,.66,.345,e.bd).scale.set(.035,.045,.02)}
+   add(NK.tube([[-.3,.28,.48],[0,.24,.55],[.3,.28,.48]],.012,paperMat,4),0,0,0,e.bd);
+   e.th=[-1,1].map(s=>{const g=add(new THREE.Group(),s*.36,.3,-.2,b);bl(0,-.05,0,.17,.14,.3,inkMat,g);const ft=bl(s*.06,-.27,.18,.13,.04,.24,inkMat,g);return g});
+   e.ar=[-1,1].map(s=>bl(s*.26,.13,.34,.06,.14,.06));
+   e.tg=add(new THREE.Group(),0,.27,.5,b);const tm=add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1,6),inkMat),0,0,.5,e.tg);tm.rotation.x=Math.PI/2;e.tg.visible=false},
+  tick(e,dt){const d=e.dP;let sq=0;
+   if(e.st==='hop'){const f=Math.min(1,(T-e.t0)/.44);e.y=Math.sin(f*Math.PI)*.65;step(e,Math.sin(e.la),Math.cos(e.la),5.2,dt);e.g.rotation.y=e.la;e.th.forEach(g=>g.rotation.x=-.9*Math.sin(f*Math.PI));sq=-Math.sin(f*Math.PI)*.15;if(f>=1){e.y=0;e.st='land';e.t0=T}}
+   else if(e.st==='land'){const f=Math.min(1,(T-e.t0)/.3);sq=.22*(1-f);if(f>=1){e.st='idle';e.cd2=T+R(.3,.9)}}
+   else if(e.st==='spitW'){face(e,e.aP,dt,10);sq=.12*Math.min(1,(T-e.t0)/.5);if(T>e.t){shoot(e.x,.45,e.z,e.g.rotation.y,9,{r:.22,life:1});e.st='idle';e.cd=T+R(2,2.8);sq=-.2}}
+   else if(e.st==='tongue'){const f=(T-e.t0)/.5;e.tg.visible=f>.55;const ex=f<.55?0:Math.sin((f-.55)/.45*Math.PI);e.tg.scale.set(1,1,.01+ex*2.3);if(f>=1){e.tg.visible=false;e.st='idle';e.cd=T+R(1.2,1.8)}}
+   else{const want=e.force;e.force=null;
+     if((want==='spit'||e.aggro&&d>2.6&&d<7.5)&&T>e.cd&&(want||Math.random()<.6)){e.st='spitW';e.t0=T;e.t=T+.5}
+     else if((want==='tongue'||e.aggro&&d<2.4)&&T>e.cd){e.st='tongue';e.t0=T;e.g.rotation.y=e.aP;tele(e.x+e.ux*1.5,e.z+e.uz*1.5,.9,.4,1,'',e)}
+     else if(T>(e.cd2||0)){e.st='hop';e.t0=T;e.la=e.aggro?e.aP+(d<3?Math.PI*R(.6,1.4):d>6?R(-.4,.4):(Math.random()<.5?1:-1)*R(1,1.6)):R(0,6.28);if(!e.aggro&&Math.random()<.5){e.st='idle';e.cd2=T+R(1,2.5)}}}
+   e.bd.scale.set(1+sq*.5,1-sq,1+sq*.3);e.bd.position.y=-sq*.15;e.ar.forEach((a,i)=>a.rotation.x=e.y>.05?-.8:0)}},
+ sheafbeetle:{n:'Sheaf Beetle',hp:4,r:.55,sp:2.6,ink:.5,grp:[1,2],
+  build(e){quadInit(e,'pup');e.b.remove(e.q.root);e.q=null;const b=e.b;
+   e.bd=add(new THREE.Group(),0,.42,0,b);const sh=add(new THREE.Mesh(eyeP,inkMat),0,0,-.05,e.bd);sh.scale.set(.48,.3,.62);add(new THREE.Mesh(eyeP,rimMat),0,0,0,sh).scale.setScalar(1.06);
+   add(NK.tube([[0,.31,.45],[0,.33,0],[0,.27,-.6]],.014,paperMat,5),0,0,0,e.bd);for(let i=0;i<5;i++)add(NK.tube([[.1+i*.06,.27-i*.02,.3-i*.2],[.16+i*.05,.25-i*.02,.28-i*.2]],.01,paperMat,3),0,0,0,e.bd);
+   const hd=add(new THREE.Mesh(eyeP,inkMat),0,-.04,.58,e.bd);hd.scale.set(.22,.18,.18);for(const s of[-1,1])add(new THREE.Mesh(eyeP,paperMat),s*.11,.01,.7,e.bd).scale.set(.04,.04,.03);
+   const hn=add(new THREE.Mesh(new THREE.ConeGeometry(.08,.5,6),inkMat),0,.12,.78,e.bd);hn.rotation.x=.9;e.hn=hn;
+   e.lg=[0,1,2].flatMap(i=>[-1,1].map(s=>{const g=add(new THREE.Group(),s*.36,.38,.3-i*.3,b);const m=add(new THREE.Mesh(new THREE.CylinderGeometry(.025,.02,.5,5),inkMat),s*.16,-.2,0,g);m.rotation.z=s*.9;g.userData={s,ph:(i+(s>0?1:0))%2};return g}));e.gp=0},
+  tick(e,dt){const o={run:9,trot:2.6,turn:4.5,acc:12},d=e.dP;let low=0;
+   if(e.st==='paw'){low=Math.min(1,(T-e.t0)/.3);quadMove(e,e.la,0,dt,{...o,turn:9});if(T>e.t){e.st='charge';e.t0=T;e.t=T+.85;e.hit=0;NK.unlane(e)}}
+   else if(e.st==='charge'){low=1;e.bumped=0;quadMove(e,e.la,o.run,dt,{...o,turn:.4,acc:30});if(!e.hit&&d<e.r+.6&&JP.y<1){e.hit=1;hurt(e,1,'knock')}if(e.bumped||T>e.t){e.st='idle';e.cd=T+R(1.5,2.4)}}
+   else if((e.force==='charge'||e.aggro&&d<8)&&T>e.cd-(e.force?9:0)){e.force=null;e.st='paw';e.t0=T;e.t=T+.8;e.la=e.aP;NK.lane(e,e.la,Math.min(8,d+3),1.3)}
+   else if(e.aggro)quadMove(e,e.aP+Math.sin(T*3.1+e.ph*7)*1.1,o.trot,dt,o);   // zigzags in
+   else quadWander(e,dt,o,1.1);
+   e.gp+=dt*(e.v*2.6);e.lg.forEach(g=>{const u=g.userData,a=Math.sin(e.gp+u.ph*Math.PI);g.rotation.y=a*.45*Math.min(1,e.v);g.position.y=.38+Math.max(0,a)*.06*Math.min(1,e.v)});
+   e.bd.rotation.x=low*.18;e.bd.position.y=.42-low*.06+Math.abs(Math.sin(e.gp))*.02*Math.min(1,e.v);e.hn.rotation.x=.9-low*.6}}});
 const TIPS=Object.fromEntries(QSC.list.map(c=>[c.key,c.tip]));
 const POOL={eaves:[['moth',3],['stalker',1],['thornling',1]],thick:[['thornling',4],['lasher',3],['sporecap',3],['sapslug',1],['stalker',2],['barkback',1]],meadow:[['quillhog',3],['stalker',2],['moth',2],['barkback',1]],marsh:[['bogleaper',6],['sapslug',2],['moth',2]],prairie:[['moth',2],['quillhog',1]]};
 const NEST={'The Briar Hollow':['thornling','lasher'],'The Thornrows':['sporecap','stalker'],'The Snarl':['thornling','barkback']};
@@ -2589,7 +2642,7 @@ function bookFrame(now){bookRAF=bestOpen?requestAnimationFrame(bookFrame):0;if(!
     bookR.render(c.sc,c.cam);c.ctx.clearRect(0,0,152,152);c.ctx.drawImage(bookR.domElement,0,0)}
   T=T0}
 // attacks each creature can be asked to show in the book (most have one; these have two)
-const ATK={wraith:[['Seeking wisps','cast'],['Fade and sweep','fade']],bear:[['Dashing fury','fury'],['Rear and slam','slam']],toad:[['Leap','leap'],['Tongue lash','tongue']]};
+const ATK={hillram:[['Butt','charge'],['Horn sweep','sweep']],boghopper:[['Bog spit','spit'],['Tongue snap','tongue']],sheafbeetle:[['Horn rush','charge']],wraith:[['Seeking wisps','cast'],['Fade and sweep','fade']],bear:[['Dashing fury','fury'],['Rear and slam','slam']],toad:[['Leap','leap'],['Tongue lash','tongue']]};
 let PVF=null,PVready=false,PVsel=ARCR[0];
 function pvSend(m){if(PVF&&PVready)PVF.contentWindow.postMessage(Object.assign({qsPreview:1},m),'*')}
 function renderBest(){const w=$('bst');const g=w.querySelector('.bg');const kinds=QSC.tagged('book').map(c=>c.key).filter(k=>KINDS[k]);
@@ -2737,7 +2790,7 @@ if(PREVQ&&SANDQ&&ARC){document.documentElement.classList.add('preview');SBX.god=
   addEventListener('message',ev=>{const d=ev.data||{};if(!d.qsPreview)return;
     if(d.spawn&&KINDS[d.spawn])make(d.spawn);
     if(d.atk!==undefined&&pe&&!pe.dead){const k=pk;pe.force=d.atk||null;pe.cd=0;
-      if(k==='mimic'){pe.st='lurk';place(pe,1.8,R(0,6.28))}else if(k==='leech'||k==='inkmite'||k==='drip')place(pe,1.2,R(0,6.28));else if(k==='inkhound')place(pe,4,R(0,6.28))}});
+      if(k==='mimic'){pe.st='lurk';place(pe,1.8,R(0,6.28))}else if(k==='leech'||k==='inkmite'||k==='drip')place(pe,1.2,R(0,6.28));else if(k==='inkhound'||k==='briarpup')place(pe,4,R(0,6.28));else if(k==='hillram'||k==='sheafbeetle')place(pe,7,R(0,6.28))}});
   setTimeout(()=>parent!==window&&parent.postMessage({qsPreviewReady:1},'*'),600)}
 
 

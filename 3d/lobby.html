@@ -75,7 +75,7 @@ button.on{background:var(--ink);color:var(--paper)}
 </div></div>
 <div id="start" hidden><button id="go" hidden></button></div><p id="whoami" hidden></p><div id="here"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="/js/inksteps.js"></script>
-<script src="/js/creatures.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
+<script src="/js/creatures.js"></script><script src="/js/quad.js"></script><script src="/js/powers3d.js"></script><script src="/js/inkpool.js"></script><script src="/js/config.js"></script><script src="/js/cloud.js"></script><script src="/js/net.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);const R=(a,b)=>a+Math.random()*(b-a);
@@ -282,7 +282,7 @@ async function fillBoard(){const el=document.getElementById('lbd'),ll=el.querySe
     if(tab!==LBtab)return;const me=QSNet.me&&(QSNet.me.uid||QSNet.me.id);
     ll.innerHTML=rows.length?`<table>${rows.map((r,i)=>`<tr${me&&r.u===me?' class="me"':''}><td class="r">${i+1}</td><td>${String(r.n||'Wanderer').replace(/[<>&]/g,'')}</td><td class="s">${(+r.s).toLocaleString()}</td><td class="w">${r.w?'round '+r.w:''}</td></tr>`).join('')}</table>`:'<p class="le">No runs yet. Be the first.</p>'}
   catch(_){if(tab===LBtab)ll.innerHTML='<p class="le">Couldn’t reach the scoreboard.</p>'}}
-if(location.hash==='#test')window.__lb={SPR,openBoard,signTap,circles,P,gY,get camera(){return camera},get renderer(){return renderer}};
+if(location.hash==='#test')window.__lb={get CRE(){return CRE},SPR,openBoard,signTap,circles,P,gY,get camera(){return camera},get renderer(){return renderer}};
 // ---------- camera ----------
 let camD=20;const CAMDIR=new THREE.Vector3(0,15,13).normalize(),cam=new THREE.Vector3();let snap=true;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camD=Math.max(22,w*.058)/(2*Math.tan(THREE.MathUtils.degToRad(16))*camera.aspect)}addEventListener('resize',resize);resize();
@@ -408,9 +408,11 @@ const WILD={
 /* the lobby's wild creatures are in the master list (js/creatures.js): names come from there */
 for(const [h,k] of Object.entries({wood:'briarpup',marsh:'boghopper',field:'sheafbeetle',hills:'hillram'}))if(window.QSC&&QSC.get(k)){WILD[h].key=k;WILD[h].name=QSC.name(k)}
 const HOMES=[{k:'wood',x:-12,z:-46,r:9},{k:'wood',x:16,z:-52,r:8},{k:'marsh',x:-42,z:-6,r:7},{k:'marsh',x:-48,z:10,r:6},{k:'field',x:56,z:-2,r:6},{k:'field',x:42,z:-18,r:7},{k:'hills',x:40,z:44,r:8},{k:'hills',x:18,z:56,r:7}];
-function habSpawn(h){if(CRE.filter(c=>c.home===h&&!c.dead).length>=2)return;HAB=Object.assign(h,{spec:WILD[h.k]});try{const sp=JSON.parse(JSON.stringify(WILD[h.k]));riseRig(sp,'foe')}catch(e){console.warn(e)}HAB=null}
+function habSpawn(h){if(CRE.filter(c=>c.home===h&&!c.dead).length>=2)return;HAB=Object.assign(h,{spec:WILD[h.k]});try{const sp=JSON.parse(JSON.stringify(WILD[h.k]));if(h.k==='hills'&&window.QUAD)riseQuad('ram',sp,'foe');else riseRig(sp,'foe')}catch(e){console.warn(e)}HAB=null}
 function removeCre(c){dropMark(c);if(c.wave)scene.remove(c.wave);const i=CRE.indexOf(c);if(i>=0)CRE.splice(i,1);scene.remove(c.g,c.sh);if(c.bar)scene.remove(c.bar)}
 function riseCreature(o,m){const H=o.h||R(2,2.8),c=makeCut(o.tex,o.aspect,H);c.rad=clamp(H*o.aspect*.32,.45,1.4);return spawnCre(c,{...o,kind:'cut',attacks:(()=>{const k=Object.keys(AK).filter(x=>x!=='dive').sort(()=>Math.random()-.5);return[{kind:k[0],name:AKN[k[0]]},{kind:k[1],name:AKN[k[1]]}]})(),hp:5,speed:2},m)}
+// the Hill Ram runs on the shared four-legged rig (js/quad.js), the same one as in the game
+function riseQuad(kind,spec,m){const q=QUAD.make(kind,{ink:inkMat,rim:paperBack,paper:paperMat,hatch:hatchMat,out:outMat});const g=new THREE.Group(),lift=add(new THREE.Group(),0,0,0,g);lift.add(q.root);q.root.scale.setScalar(1.2);const c=spawnCre({g,body:lift,q,h:1.3,w:1.4,rad:.75},{...spec,kind:'quad'},m);c.svx=c.svz=0;c.px=c.x;c.pz=c.z;c.tr=0;return c}
 function riseRig(spec,m){const c=makeRigCreature(spec);return spawnCre(c,{...spec,kind:'rig'},m)}
 // ---- the hero's health ----
 let PW={black:0,red:0,yellow:0,blue:0};const S={hp:3,max:3,inv:0,dead:false,shake:0,cd:0,charge:0,hold0:0};
@@ -501,13 +503,16 @@ function creatureTick(dt){for(let ci=CRE.length-1;ci>=0;ci--){const c=CRE[ci];if
       for(const o of CRE)if(o!==c&&o.ready){const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz),m=(c.rad+o.rad)*.7;if(d<m&&d>1e-4){const p=(m-d)*.5;c.x+=dx/d*p;c.z+=dz/d*p}}}
     // pose and animation
     if(moving&&c.ready&&Math.random()<dt*(c.st==='strike'?14:3)){const d=add(new THREE.Mesh(new THREE.CircleGeometry(R(.08,.2)*Math.min(2,c.rad),10),inkMat),c.x+R(-.3,.3)*c.rad,.025+gY(c.x,c.z),c.z+R(-.3,.3)*c.rad);d.rotation.x=-Math.PI/2;d.scale.y=R(.7,1.3);const t0=T;FX.push({u:()=>{const f=(T-t0)/2.2;if(f>.6)d.scale.setScalar(Math.max(.01,(1-f)/.4));if(f>=1){scene.remove(d);return true}}})}
+    if(c.kind==='quad'&&c.ready){const k=1-Math.exp(-dt*(c.st==='strike'?16:9)),rx=(c.x-c.px)/Math.max(dt,1e-4),rz=(c.z-c.pz)/Math.max(dt,1e-4);c.svx+=(rx-c.svx)*k;c.svz+=(rz-c.svz)*k;c.x=c.px+c.svx*dt;c.z=c.pz+c.svz*dt}if(c.kind==='quad'){c.px=c.x;c.pz=c.z}
     c.v+=((moving?1:0)-c.v)*Math.min(1,dt*8);c.gait+=dt*(moving?c.spd*2.4/Math.max(.7,c.h*.42):0);
-    if(want!=null)c.yaw+=wrapA(want-c.yaw)*Math.min(1,dt*(c.st==='strike'?20:9));
+    if(want!=null){let dy=wrapA(want-c.yaw)*Math.min(1,dt*(c.st==='strike'?20:9));if(c.kind==='quad'){const m=(c.st==='strike'?7:4)*dt;dy=Math.max(-m,Math.min(m,dy))}c.yaw+=dy;c.tr=dy/Math.max(dt,1e-4)}else c.tr=0;
     const wind=c.st==='wind'?c.atkP:0;c.lean+=((c.st==='wind'?-.32*wind:c.st==='strike'&&c.cur&&['lunge','charge','slam','sweep'].includes(c.cur.kind)?.25:0)-c.lean)*Math.min(1,dt*12);
     let lift=0;if(c.kind==='rig'){if(c.gaitK==='fly')lift=.7+Math.sin(T*2.2+c.born)*.15;else if(c.gaitK==='hop')lift=c.v*Math.abs(Math.sin(c.gait))*c.h*.25;else if(c.gaitK==='walk')lift=c.v*Math.abs(Math.sin(c.gait))*c.h*.03}
-    else lift=moving?Math.abs(Math.sin(c.gait*1.6))*c.hop:0;
+    else if(c.kind!=='quad')lift=moving?Math.abs(Math.sin(c.gait*1.6))*c.hop:0;
     c.g.position.set(c.x,c.y+lift+gY(c.x,c.z),c.z);
-    if(c.kind==='rig'){c.g.rotation.y=c.yaw;c.body.rotation.x=c.lean;c.body.scale.y=1-wind*.12;animRig(c)}
+    if(c.kind==='quad'){c.g.rotation.y=c.yaw;const ck=c.cur&&c.cur.kind,chg=ck==='charge'&&(c.st==='wind'||c.st==='strike'),sw=ck==='sweep'&&(c.st==='wind'||c.st==='strike');
+      QUAD.drive(c.q,{t:T+c.born,v:Math.hypot(c.svx,c.svz),turn:c.tr,headDown:chg?1:0,paw:chg&&c.st==='wind'?1:0,crouch:c.st==='wind'?c.atkP*.35:0,sweep:sw?(c.st==='wind'?-c.atkP*.8:1):0},dt)}
+    else if(c.kind==='rig'){c.g.rotation.y=c.yaw;c.body.rotation.x=c.lean;c.body.scale.y=1-wind*.12;animRig(c)}
     else{if(want!=null&&Math.abs(Math.sin(want))>.15)c.face=Math.sin(want)>0?1:-1;const sq=moving?1-Math.abs(Math.cos(c.gait*1.6))*.08:1+Math.sin(T*2.4+c.born)*.03;c.body.scale.set(c.face,sq*(1-wind*.15),1);c.body.rotation.z=moving?Math.sin(c.gait*1.6)*.12:Math.sin(T*1.5+c.born)*.03-c.lean*c.face*.6;c.g.rotation.y=Math.atan2(cam.x-c.x,cam.z-c.z)}
     // hit flash: it blinks
     c.g.visible=!(T-c.hitT<.18&&((T*30)|0)%2);
