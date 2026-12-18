@@ -1529,7 +1529,7 @@ Object.assign(KINDS,{
 });
 Object.assign(KINDS,{
  // ---------- Ink Bear: huge and shaggy. Swipes the ground in front of it, and every few blows rears up and slams ----------
- bear:{n:'Ink Bear',steady:1,hp:18,r:1.4,sp:2.6,ink:2.2,grp:[1,1],touch:1,big:1,
+ bear:{n:'Ink Bear',steady:1,hp:55,r:1.4,sp:2.6,ink:2.2,grp:[1,1],touch:1,big:1,
   build(e){const b=e.b;const bd=add(new THREE.Group(),0,1.35,0,b);e.bd=bd;add(new THREE.Mesh(eyeP,crInk),0,0,0,bd).scale.set(1.05,.95,1.45);add(hatchOut(new THREE.SphereGeometry(.85,14,10),1.05),0,.25,-.55,bd);
    for(let i=0;i<14;i++){const a=R(0,6.28),y=R(-.3,.7),c=add(new THREE.Mesh(new THREE.ConeGeometry(.12,.4,4),crInk),Math.sin(a)*1.0,y,Math.cos(a)*1.3*.9,bd);c.lookAt(Math.sin(a)*4,y*2,Math.cos(a)*4);c.rotateX(Math.PI/2)}
    const hd=add(new THREE.Group(),0,.55,1.35,bd);e.hd=hd;add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.set(.62,.58,.62);const sn=add(new THREE.Mesh(eyeP,crInk),0,-.15,.55,hd);sn.scale.set(.3,.25,.35);add(new THREE.Mesh(eyeP,inkMat),0,-.06,.86,hd).scale.set(.12,.08,.06);add(new THREE.Mesh(eyeP,paperMat),0,-.02,.9,hd).scale.set(.04,.02,.02);
@@ -1551,7 +1551,7 @@ Object.assign(KINDS,{
    if(e.st!=='dash'&&e.st!=='rear'&&e.st!=='slam')NK.legs(e,walk,6);e.bd.position.y=1.35+Math.abs(Math.sin(T*6))*.06*walk}},
 
  // ---------- Great Ram (as in the 2D game): a big woolly cloud of a body, a dark long face, great spiral horns, stubby legs. Paws behind a red lane, then charges ----------
- ram:{n:'Great Ram',steady:1,hp:16,r:1.3,sp:2.2,ink:2,grp:[1,1],touch:1,knock:1,dmg:2,big:1,
+ ram:{n:'Great Ram',steady:1,hp:50,r:1.3,sp:2.2,ink:2,grp:[1,1],touch:1,knock:1,dmg:2,big:1,
   build(e){const b=e.b;const wool=add(new THREE.Group(),0,1.45,0,b);e.wool=wool;
    const wg=new THREE.SphereGeometry(1,40,28);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)),a=Math.atan2(v.x,v.z),el=Math.asin(Math.max(-1,Math.min(1,v.y))),bump=1+.07*Math.abs(Math.sin(a*7))*Math.cos(el)+.05*Math.abs(Math.sin(el*6+a*2));v.multiplyScalar(bump);p.setXYZ(i,v.x*1.15,v.y*.92,v.z*1.45)}wg.computeVertexNormals()}
    add(new THREE.Mesh(wg,hatchMat),0,0,0,wool);add(new THREE.Mesh(wg,outMat),0,0,0,wool).scale.setScalar(1.04);
@@ -1577,7 +1577,7 @@ Object.assign(KINDS,{
    NK.legs(e,walk,9);e.wool.position.y=1.45+Math.abs(Math.sin(T*9))*.05*walk;e.hd.position.y=1.75+Math.abs(Math.sin(T*9+.5))*.04*walk},
   die(e){NK.unlane(e)}},
  // ---------- Mire Toad: a fat warty toad with a throat sac. Leaps high onto where you stand, or lashes its tongue ----------
- toad:{n:'Mire Toad',steady:1,hp:16,r:1.4,sp:0,ink:2,grp:[1,1],big:1,
+ toad:{n:'Mire Toad',steady:1,hp:50,r:1.4,sp:0,ink:2,grp:[1,1],big:1,
   build(e){const b=e.b;const bd=add(new THREE.Mesh(eyeP,crInk),0,.95,0,b);bd.scale.set(1.35,.9,1.25);e.bd=bd;
    for(let i=0;i<16;i++){const a=R(0,6.28),y=R(.2,.85),w=add(new THREE.Mesh(new THREE.CircleGeometry(R(.05,.11),8),paperMat),Math.sin(a)*1.3*Math.sqrt(1-y*y*.6),.95+y*.85,Math.cos(a)*1.2*Math.sqrt(1-y*y*.6),b);w.lookAt(Math.sin(a)*5,4,Math.cos(a)*5)}
    const sac=add(new THREE.Mesh(eyeP,paperMat),0,.55,.95,b);sac.scale.set(.55,.45,.4);add(new THREE.Mesh(eyeP,outMat),0,0,0,sac).scale.setScalar(1.06);e.sac=sac;
@@ -1595,7 +1595,7 @@ Object.assign(KINDS,{
    else if(e.book&&T>e.cd){e.cd=T+4;if(Math.random()<.5){e.st='tongue';e.t0=T;e.t=T+.8;e.tl=3}else{e.st='crouch';e.t0=T;e.t=T+.5;e.tx=e.x;e.tz=e.z}}}},
 
  // ---------- Ink Dragon: wings of torn paper on ink ribs, a long spiked tail. Circles overhead and breathes a line of ink down at you ----------
- dragon:{n:'Ink Dragon',steady:1,hp:18,r:1.4,sp:4,ink:2.4,grp:[1,1],fly:1,big:1,
+ dragon:{n:'Ink Dragon',steady:1,hp:55,r:1.4,sp:4,ink:2.4,grp:[1,1],fly:1,big:1,
   build(e){const b=e.b;add(new THREE.Mesh(eyeP,crInk),0,0,0,b).scale.set(.55,.55,1.4);for(let i=0;i<7;i++){const c=add(new THREE.Mesh(new THREE.ConeGeometry(.08,.35,4),crInk),0,.5-Math.abs(i-3)*.03,.9-i*.3,b);c.rotation.x=-.4}
    const nk=add(new THREE.Group(),0,.25,1.2,b);e.nk=nk;const n1=add(cyl(.2,.28,.9),0,.3,.25,nk);n1.rotation.x=.9;const hd=add(new THREE.Group(),0,.65,.75,nk);e.hd=hd;add(new THREE.Mesh(eyeP,crInk),0,0,0,hd).scale.set(.32,.28,.5);
    for(const sd of[-1,1]){const h=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.45,4),crInk),sd*.18,.25,-.25,hd);h.rotation.x=-1.1}eyes(hd,.12,.35,.14,.07);
@@ -1619,7 +1619,7 @@ Object.assign(KINDS,{
    e.y+=(hy-e.y)*Math.min(1,dt*3)}},
 
  // ---------- Kraken: it never leaves its black pool. Tentacles curl round the edge, then burst up from the ground under you ----------
- kraken:{n:'Kraken',steady:1,hp:20,r:1.8,sp:0,ink:2.6,grp:[1,1],still:1,big:1,
+ kraken:{n:'Kraken',steady:1,hp:65,r:1.8,sp:0,ink:2.6,grp:[1,1],still:1,big:1,
   build(e){const pool=add(new THREE.Mesh(new THREE.CircleGeometry(2.6,32),inkMat),0,.05,0,e.g);pool.rotation.x=-Math.PI/2;e.rips=[0,1].map(i=>{const r=add(new THREE.Mesh(new THREE.RingGeometry(2.6,2.68,40),paperMat),0,.06,0,e.g);r.rotation.x=-Math.PI/2;return r});
    const hd=add(new THREE.Group(),0,0,0,e.b);e.hd=hd;add(hatchOut(new THREE.SphereGeometry(1,18,12),1.04),0,1.2,-.2,hd).scale.set(1.05,1.45,1.05);
    for(const sd of[-1,1]){const eg=add(new THREE.Group(),sd*.5,1.25,.75,hd);add(new THREE.Mesh(eyeP,paperMat),0,0,0,eg).scale.set(.26,.3,.15);add(new THREE.Mesh(eyeP,outMat),0,0,0,eg).scale.set(.28,.32,.16);add(new THREE.Mesh(eyeP,inkMat),0,0,.13,eg).scale.set(.2,.05,.04)}
@@ -1676,7 +1676,7 @@ function hop(e,dx,dz,dt){const f=(T*2.6+e.ph)%1;e.y=Math.sin(f*Math.PI)*.35;if(f
 function wander(e,dt,hopper,fly){if(T>e.wt){e.wt=T+R(1.5,4);e.wa=R(0,6.28);e.wgo=Math.random()<.6}if(e.wgo&&e.sp){hopper?hop(e,Math.sin(e.wa),Math.cos(e.wa),dt*.5):step(e,Math.sin(e.wa),Math.cos(e.wa),e.sp*.35,dt,fly)}else e.v=0}
 function hurtE(e,d,from){if(e.dead||e.under)return;if(T<CH.gold&&from!==null&&!(from&&from.d&&from.d.tick))d*=2;if(e.ghost){e.pend=(e.pend||0)+d;if(NETR&&T>(e.sendT||0)){e.sendT=T+.1;NETR.send('cd',{id:e.cid,d:+e.pend.toFixed(2)});e.pend=0}e.hitT=T;e.aggroT=T+6;inkBurst(e.x,1+e.y,e.z,4);return}if(COOP&&e.k==='remote')return;if(e.k==='remote'){NET.hit(e,d);return}if(e.k==='rival'&&T-e.slideT<.74)return;e.lastBy=from&&from.rname||'You';e.reveal=T+1.2;if(e.k==='rival'){if(BRW)setTimeout(()=>{if(!e.dead)BRW.hit(e)},0)}if(e.k==='press'){if(e.st==='print')e.wake=1;d*=e.st==='jam'?1.7:.55}e.hp-=d;e.hitT=T;inkBurst(e.x,1+e.y,e.z,4);if(from&&!e.d.still&&!e.d.boss&&!e.d.steady&&e.k!=='barkback'){const dx=e.x-from.x,dz=e.z-from.z,l=Math.hypot(dx,dz)||1;step(e,dx/l,dz/l,6,.06,e.d.fly)}
   if(e.k==='stalker'&&e.st==='still')e.st='hunt';e.aggroT=T+6;if(e.hp<=0)killE(e)}
-function killE(e){e.dead=true;if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.ghost&&COOP)COOP.ghosts.delete(e.cid);if(COOP&&COOP.host&&e.cid&&NETR)NETR.send('ck',{id:e.cid});if(e.d.die&&!e.ghost)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC&&!e.ghost)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
+function killE(e){e.dead=true;if(e.hb){scene.remove(e.hb);e.hb=null}if(e.lane){scene.remove(e.lane);e.lane=null}if(e.mound)e.mound.visible=false;if(e.ghost&&COOP)COOP.ghosts.delete(e.cid);if(COOP&&COOP.host&&e.cid&&NETR)NETR.send('ck',{id:e.cid});if(e.d.die&&!e.ghost)e.d.die(e);if(BRW)BRW.kill(e);else if(ARC&&!e.ghost)ARC.kill(e);inkBurst(e.x,1+e.y,e.z,16);ringFx(e.x,e.z,1.6);inkPool(e.x,e.z,e.d.ink*(e.big?5:1));scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1);if(e.k==='barkback'){if(save.q_steed===1&&(save.sap|0)+SAPS.length<3){dropSap(e.x,e.z);toast('A Barkback falls','heartwood sap glows in its core')}else toast('A Barkback falls','it leaves a deep pool of ink')}if(e.k==='press'){for(let i=0;i<40;i++)looseSheet(e.x,5,e.z,R(-9,9),R(4,10),R(-9,9));setTimeout(()=>toast('The Great Press falls silent','the Fontman Academy’s rear gate opens'),2600)}if(e.guardOf){save['beat_'+e.guardOf]=1;store();bossBar(null);S.shake=1;for(let i=0;i<3;i++)setTimeout(()=>ringFx(e.x,e.z,4+i*2),i*160);toast(e.d.n+' falls','the relic it slept on is yours to take')}}
 let spawnT=2;const seen=new Set();
 function spawner(dt){if(ARC)return;spawnT-=dt;if(spawnT>0)return;spawnT=1.1;
   for(let i=CRE.length-1;i>=0;i--){const e=CRE[i];if(!e.guardOf&&Math.hypot(e.x-P.x,e.z-P.z)>55){scene.remove(e.g,e.sh);CRE.splice(i,1)}}
@@ -2666,7 +2666,13 @@ function chSlam(){const c=CHK.magenta,x=P.x,z=P.z,y=H(x,z);S.shake=Math.max(S.sh
     FX.push(()=>{const k=(T-t0);if(k<0)return;g.visible=true;g.scale.z=Math.min(1,k*12);if(k<.12)for(const e of CRE){if(e.dead||e.k==='remote'||hit.has(e))continue;if(Math.hypot(e.x-x1,e.z-z1)<(e.r||.6)+.7){hit.add(e);hurtE(e,e.k==='rival'?4:30,{x:x0,z:z0});inkBurst(e.x,.8,e.z,6)}}
       const f=(k-.9)/.6;if(f>0){ink.material.opacity=seam.material.opacity=1-f}if(f>=1){scene.remove(g);return true}})}
   for(const e of CRE.slice()){if(e.dead||e.k==='remote')continue;const d=Math.hypot(e.x-x,e.z-z);if(d<4.5){hit.add(e);hurtE(e,e.k==='rival'?4:40,{x,z})}}}
-function charmTick(dt){
+function bigBars(){for(const e of CRE){if(!e.d.big||e.dead||e.ghost===undefined&&false)continue;
+    if(!e.hb){const g=new THREE.Group(),mk=(c,w,h,o)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({color:c,depthTest:false,transparent:true}));sp.center.set(0,.5);sp.scale.set(w,h,1);sp.renderOrder=20+o;g.add(sp);return sp};
+      const W=3.8;const fr=mk(0xf3eee2,W+.3,.62,0);fr.position.x=-(W+.3)/2;const bk=mk(0x141210,W+.14,.46,1);bk.position.x=-(W+.14)/2;const fl=mk(0xc0392b,W,.32,2);fl.position.x=-W/2;const lag=mk(0xf3eee2,W,.32,1.5);lag.position.x=-W/2;lag.material.opacity=.55;
+      const bx=new THREE.Box3().setFromObject(e.g);g.userData={fl,lag,W,top:(bx.max.y-e.g.position.y)+.7,lv:1};e.hpMax=e.hp;e.hb=g;scene.add(g)}
+    const u=e.hb.userData,f=Math.max(0,e.hp/e.hpMax);u.lv+=(f-u.lv)*.06;u.fl.scale.x=u.W*f;u.lag.scale.x=u.W*Math.max(f,u.lv);e.hb.position.set(e.x,H(e.x,e.z)+(e.y||0)+u.top,e.z)}
+  for(let i=scene.children.length-1;i>=0;i--){}}
+function charmTick(dt){bigBars();
   if(CH.quake){const q=CH.quake;if(T-q.t0>.25&&JP.y<=.02&&JP.vy<=0){CH.quake=null;chSlam()}else if(T-q.t0>3)CH.quake=null}
   if(CH.wardG){const g=CH.wardG,u=g.userData,left=CH.ward-T;if(left<=0||S.dead){chBurst(P.x,H(P.x,P.z)+1,P.z,CHK.cyan.c2,20,5);scene.remove(g);CH.wardG=null}else{g.position.set(P.x,H(P.x,P.z)+JP.y+.95,P.z);u.hx.rotation.y+=dt*.6;u.hx.rotation.x+=dt*.25;u.rings[0].rotation.z+=dt*1.2;u.rings[1].rotation.z-=dt*.9;const blink=left<2?(Math.sin(T*22)>0?1:.25):1;u.lm.opacity=.85*blink;u.rings.forEach(r=>r.material.opacity=blink);
     u.orb.forEach((o,i)=>{const a=T*2.4+i*2.094;o.position.set(Math.cos(a)*1.65,Math.sin(T*1.7+i)*.7,Math.sin(a)*1.65)})}}
@@ -2674,6 +2680,11 @@ function charmTick(dt){
   else if(T<CH.still)for(const e of CRE)if(e.gem){e.gem.rotation.y+=dt*.4;const l=CH.still-T;e.gem.material.opacity=.28*(l<1.2?(Math.sin(T*24)>0?1:.4):1)}
   const gl=T<CH.gold;if(gl!==CH.gOn){CH.gOn=gl;document.body.classList.toggle('gilded',gl)}
   const pill=$('chpill');if(pill){const act=[];if(T<CH.ward)act.push(['cyan',CH.ward-T]);if(T<CH.still)act.push(['teal',CH.still-T]);if(T<CH.gold)act.push(['gold',CH.gold-T]);const key=act.map(a=>a[0]+Math.ceil(a[1])).join();if(pill.dataset.k!==key){pill.dataset.k=key;pill.innerHTML=act.map(([k,l])=>`<span style="--c:${CHK[k].c}"><b></b>${Math.ceil(l)}s</span>`).join('')}}}
+
+// back to the lobby (Arcade, Co-op, Arena, Sandbox): a small tab in the top-left corner; mid-run it asks first
+if(ARCQ){const st=document.createElement('style');st.textContent=`#toLobby{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:16;font:15px 'IM Fell English SC',serif;color:var(--ink);background:var(--paper);border:1.6px solid var(--ink);border-radius:3px 9px 4px 8px;box-shadow:2px 2px 0 var(--ink);padding:3px 10px 4px;cursor:pointer}`;document.head.appendChild(st);
+  const b=document.createElement('button');b.id='toLobby';b.type='button';b.textContent='‹ Lobby';['pointerdown','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  b.onclick=()=>{const mid=!SANDQ&&ARC&&!ARC.over&&(ARC.round>1||ARC.score>0);if(mid&&!confirm('Leave this run and go back to the lobby?'))return;location.href='/'};document.body.appendChild(b)}
 // ================= SANDBOX (from the lobby's green pool): the Arcade arena with no rounds. Pick a creature, spawn it, practise against it =================
 if(SANDQ&&ARC){
   ARC.tick=function(dt){for(const e of CRE){if(e.dead)continue;const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}if(SBX.god){S.hp=S.max;S.inv=Math.max(S.inv,.3)}if(SBX.ink&&S.jars<S.cap&&T>(SBX.it||0)){SBX.it=T+.5;S.jars=S.cap;S.ink=1.6;renderJars()}if(SBX.calm)for(const e of CRE)e.frz=T+.2};
@@ -2681,7 +2692,7 @@ if(SANDQ&&ARC){
   const _kill=ARC.kill;ARC.kill=function(...a){try{_kill.apply(ARC,a)}catch(_){}ARC.score=0;setTimeout(()=>ARC.hud(),0)};ARC.round=1;ARC.brk=0;ARC.left=0;ARC.hud();
   var SBX={sel:'drip',n:1,god:false,ink:false,calm:false};
   const css=document.createElement('style');css.textContent=`#sbx{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:14;width:min(236px,60vw);max-height:min(56vh,calc(100vh - 230px));display:flex;flex-direction:column;background:rgba(243,238,226,.95);border:2px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:3px 3px 0 var(--ink);font:14px 'IM Fell English',Georgia,serif;color:var(--ink)}
-#sbx.min .sbb{display:none}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
+#sbx.min .sbb{display:none}#sbx.min{width:auto;max-height:none}#sbx:not(.min){left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top) + 158px);max-height:calc(100vh - 330px);font-size:16px}#sbx:not(.min) button{font-size:15px;padding:5px 10px}#sbx:not(.min) h3{font-size:19px}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
 #sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
 #sbx button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .go{font:15px 'IM Fell English SC',serif;padding:5px 14px;background:var(--ink);color:var(--paper)}#sbx small{display:block;opacity:.65;font-style:italic;margin:8px 0 3px}`;document.head.appendChild(css);
   const SBP=[['black','Flick',4],['metal','Metal',3],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['purple','Purple',3],['orange','Orange',3],['green','Green',3]];
@@ -2702,7 +2713,7 @@ if(SANDQ&&ARC){
   const stop=e=>e.stopPropagation();['pointerdown','touchstart','mousedown'].forEach(t=>box.addEventListener(t,stop,{passive:true}));
   box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target.closest('h3')){box.classList.toggle('min');box.querySelector('.tg').textContent=box.classList.contains('min')?'+':'−';return}if(!b)return;
     if(b.dataset.k)SBX.sel=b.dataset.k;else if(b.dataset.n)SBX.n=+b.dataset.n;else if(b.dataset.t)SBX[b.dataset.t]=!SBX[b.dataset.t];
-    else if(b.dataset.a==='spawn'){spawnSel();box.classList.add('min');box.querySelector('.tg').textContent='+'}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
+    else if(b.dataset.a==='spawn'){spawnSel();box.classList.add('min');box.querySelector('.tg').textContent='+'}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);if(e.hb){scene.remove(e.hb);e.hb=null}CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
     else if(b.dataset.a==='max')setMax(true);else if(b.dataset.a==='reset')setMax(false);
     else if(b.dataset.p){const r=SBP.find(x=>x[0]===b.dataset.p);PW[r[0]]=((PW[r[0]]|0)+1)%(r[2]+1);if(r[0]==='black'&&PW.black<4)PW.metal=0;if(r[0]==='metal'&&PW.metal>0&&PW.black<4)PW.black=4;renderSpecs();$('qups').dataset.k='';advSync()}
     else if(b.dataset.h){S.max=Math.max(1,Math.min(10,S.max+ +b.dataset.h));S.hp=S.max;renderHearts()}
