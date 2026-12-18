@@ -85,7 +85,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #phint{font:italic 15px Georgia,serif;text-align:center;opacity:.8}
 #places button{font:17px "IM Fell English SC",serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px 9px 4px 8px;min-height:44px;padding:4px 12px;cursor:pointer;text-align:left}
 #mini{left:auto!important;bottom:auto!important}
-#hud2{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);pointer-events:none;z-index:4}
+#hud2{position:fixed;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 58px);pointer-events:none;z-index:4}html.arcmode #hud2{top:calc(max(12px,env(safe-area-inset-top)) + 2px)}html.arcmode #qups{margin-top:58px}
 #hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:170px}#hearts svg{width:24px;height:22px}
 #jars{display:inline-flex;gap:2px;margin-top:5px;vertical-align:middle}
 #jars.empty{animation:jempty 1.6s ease-in-out infinite}#jars.dry{animation:jdry .14s ease-in-out 6}
@@ -143,17 +143,18 @@ body.cavemap::after{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 #bst{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(243,238,226,.75)}#bst[hidden]{display:none}
 #bst .bw{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;border-bottom:1.5px solid var(--ink);scrollbar-width:none}#bst .bw::-webkit-scrollbar{display:none}
 #bst .bw button{flex:none;min-height:0;min-width:42px;height:42px;padding:0 6px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font:700 15px Georgia,serif;color:var(--ink);cursor:pointer}#bst .bw button.on{background:var(--ink);color:var(--paper)}#bst .bw button.lock{opacity:.4;cursor:default}
+html.preview body>*:not(canvas){display:none!important}
 #bst .hsw.bk{width:min(440px,95vw);max-height:92vh}#bst .bg{display:flex;flex-wrap:wrap;gap:4px;max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 8px;border-bottom:1.5px solid var(--ink)}#bst .bg button,#bst .pva button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer}#bst .bg button.on{background:var(--ink);color:var(--paper)}
 #bst .pv{display:flex;flex-direction:column;gap:6px;padding-top:8px;min-height:0}#bst .pvw{position:relative;height:min(46vh,330px);border:2px solid var(--ink);border-radius:4px 12px 5px 10px;overflow:hidden;background:#efe9dc}#bst iframe{width:100%;height:100%;border:0;pointer-events:none;display:block}#bst .pvl{position:absolute;inset:0;display:grid;place-items:center;font:italic 15px 'IM Fell English',serif;opacity:.6;pointer-events:none}#bst .pvc b{font:400 19px 'IM Fell English SC',serif;display:block}#bst .pvc i{font:italic 14px/1.3 'IM Fell English',serif;opacity:.85}#bst .pva{display:flex;flex-wrap:wrap;gap:5px}#bst .pva button{font-size:15px;padding:5px 12px;background:var(--ink);color:var(--paper)}
 #bst .bc{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-top:8px}#bst .cr{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dotted rgba(20,18,16,.3)}#bst .cr canvas{position:static!important;inset:auto!important;display:block;flex:none;width:96px!important;height:96px!important;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper)}
 #bst .cr b{display:block;font:400 18px 'IM Fell English SC',serif}#bst .cr i{display:block;font-size:14px;line-height:1.3;opacity:.85}#bst .cr small{display:block;font:italic 12px Georgia,serif;opacity:.6;margin-top:2px}#bst .wh{font:italic 14px Georgia,serif;opacity:.75;margin:2px 0 4px}
 #hsb{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(243,238,226,.75)}#hsb[hidden]{display:none}
-#bst .hsw,#hsb .hsw{position:relative;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:4px 5px 0 var(--ink);width:min(360px,90vw);max-height:78vh;display:flex;flex-direction:column;padding:14px 14px 10px}
-#bst h2,#hsb h2{margin:0;text-align:center;font:400 26px "IM Fell English SC",serif}#bst .hss,#hsb .hss{margin:2px 0 8px;text-align:center;font-style:italic;opacity:.7;font-size:14px}
+#bst .hsw,#hsb .hsw,#sbx .hsw{position:relative;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:4px 5px 0 var(--ink);width:min(360px,90vw);max-height:78vh;display:flex;flex-direction:column;padding:14px 14px 10px}
+#bst h2,#hsb h2,#sbx h2{margin:0;text-align:center;font:400 26px "IM Fell English SC",serif}#bst .hss,#hsb .hss{margin:2px 0 8px;text-align:center;font-style:italic;opacity:.7;font-size:14px}
 #hsb .hst{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;border-top:1.5px solid var(--ink)}
 #hsb table{width:100%;border-collapse:collapse;font:16px "IM Fell English",Georgia,serif}#hsb th{position:sticky;top:0;background:var(--paper);font:400 14px "IM Fell English SC",serif;text-align:left;padding:5px 4px;border-bottom:1px solid var(--ink)}
 #hsb td{padding:5px 4px;border-bottom:1px dotted rgba(20,18,16,.3)}#hsb td.n,#hsb th.n{text-align:right;font-variant-numeric:tabular-nums}#hsb tr.me td{font-weight:700}
-#bst .hsx,#hsb .hsx{position:absolute;right:8px;top:6px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font:22px/1 Georgia,serif;cursor:pointer;padding:0;min-height:0}
+#bst .hsx,#hsb .hsx,#sbx .hsx{position:absolute;right:8px;top:6px;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font:22px/1 Georgia,serif;cursor:pointer;padding:0;min-height:0}
 #arc em.sb{display:block;font:italic 12px 'IM Fell English',Georgia,serif;color:#9a6b12;min-height:0;margin-top:1px}#arc em.sb:empty{display:none}
 #arc b{display:block;font:400 16px "IM Fell English SC",serif}#arc span{display:block;font:700 22px/1 Georgia,serif}#arc i{font-size:12px;opacity:.7}
 #arcover{z-index:30;background:rgba(243,238,226,.88)}#arcover .lb{margin:12px auto 4px;max-width:260px;text-align:left;font-size:15px}#arcover .lb b{display:block;text-align:center;font:400 17px "IM Fell English SC",serif}#arcover .lb ol{margin:4px 0 0;padding-left:22px}#arcover .lb li{display:flex;justify-content:space-between}#arcover .lb li.me{font-weight:700}#arcover .lb i{font-style:normal}
@@ -2612,7 +2613,7 @@ function pvShow(k,quiet){const w=$('bst');w.querySelector('.pvc b').textContent=
 addEventListener('message',ev=>{const d=ev.data||{};if(d.qsPreviewReady&&PVF&&ev.source===PVF.contentWindow){PVready=true;$('bst').querySelector('.pvl').style.display='none';pvSend({spawn:PVsel})}});
 function openBest(on){bestOpen=on;$('bst').hidden=!on;if(on)renderBest();else{const f=$('bst').querySelector('iframe');if(f){f.src='about:blank';delete f.dataset.on;PVready=false}}}
 if(ARCA&&!PVPA){$('bestb').hidden=false;$('bestb').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(ARC&&!ARC.over)openBest(true)});
- $('bst').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.id==='bst'||e.target.closest('.hsx')){e.preventDefault();openBest(false)}})}
+ $('bst').addEventListener('pointerdown',e=>e.stopPropagation());$('bst').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='bst'||e.target.closest('.hsx'))openBest(false)})}
 var boardOpen=false;
 function openBoard(on){boardOpen=on;$('hsb').hidden=!on;if(!on)return;const st=$('hsb').querySelector('.hss'),tb=$('hsb').querySelector('.hst'),esc=v=>String(v).replace(/[<&]/g,'');st.textContent='every Arcade run, best first';tb.innerHTML='<p style="text-align:center;opacity:.6;font-style:italic">fetching the board…</p>';
   if(!(window.QS&&QS.enabled)){tb.innerHTML='<p style="text-align:center;opacity:.6">offline</p>';return}
@@ -2691,8 +2692,8 @@ function charmTick(dt){bigBars();
 
 
 // back to the lobby (Arcade, Co-op, Arena, Sandbox): a small tab in the top-left corner; mid-run it asks first
-if(ARCQ){const st=document.createElement('style');st.textContent=`#toLobby{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:16;font:15px 'IM Fell English SC',serif;color:var(--ink);background:var(--paper);border:1.6px solid var(--ink);border-radius:3px 9px 4px 8px;box-shadow:2px 2px 0 var(--ink);padding:3px 10px 4px;cursor:pointer}`;document.head.appendChild(st);
-  const b=document.createElement('button');b.id='toLobby';b.type='button';b.textContent='‹ Lobby';['pointerdown','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+if(ARCQ){const st=document.createElement('style');st.textContent=`#toLobby{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:16;width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);cursor:pointer}#toLobby svg{width:18px;height:18px}html.arcmode #bestb{right:54px}`;document.head.appendChild(st);
+  const b=document.createElement('button');b.id='toLobby';b.type='button';b.setAttribute('aria-label','Back to the lobby');b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9.5L10 3l7 6.5"/><path d="M5 8v9h4v-5h2v5h4V8"/></svg>';['pointerdown','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
   b.onclick=()=>{const mid=!SANDQ&&ARC&&!ARC.over&&(ARC.round>1||ARC.score>0);if(mid&&!confirm('Leave this run and go back to the lobby?'))return;location.href='/'};document.body.appendChild(b)}
 // ================= SANDBOX (from the lobby's green pool): the Arcade arena with no rounds. Pick a creature, spawn it, practise against it =================
 if(SANDQ&&ARC){
@@ -2700,15 +2701,15 @@ if(SANDQ&&ARC){
   ARC.hud=function(){$('arc').innerHTML=`<b>Sandbox</b><span>${CRE.filter(e=>!e.dead).length}</span><i>creatures out</i>`};
   const _kill=ARC.kill;ARC.kill=function(...a){try{_kill.apply(ARC,a)}catch(_){}ARC.score=0;setTimeout(()=>ARC.hud(),0)};ARC.round=1;ARC.brk=0;ARC.left=0;ARC.hud();
   var SBX={sel:'drip',n:1,god:false,ink:false,calm:false};
-  const css=document.createElement('style');css.textContent=`#sbx{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:14;width:min(236px,60vw);max-height:min(56vh,calc(100vh - 230px));display:flex;flex-direction:column;background:rgba(243,238,226,.95);border:2px solid var(--ink);border-radius:5px 14px 6px 12px;box-shadow:3px 3px 0 var(--ink);font:14px 'IM Fell English',Georgia,serif;color:var(--ink)}
-html.preview body>*:not(canvas){display:none!important}
-#sbx.min .sbb{display:none}#sbx.min{width:auto;max-height:none}#sbx:not(.min){left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top) + 158px);max-height:calc(100vh - 330px);font-size:16px}#sbx:not(.min) button{font-size:15px;padding:5px 10px}#sbx:not(.min) h3{font-size:19px}#sbx h3{margin:0;padding:6px 10px;font:400 17px 'IM Fell English SC',serif;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1.5px solid var(--ink)}#sbx.min h3{border:0}
-#sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 8px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
-#sbx button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .go{font:15px 'IM Fell English SC',serif;padding:5px 14px;background:var(--ink);color:var(--paper)}#sbx small{display:block;opacity:.65;font-style:italic;margin:8px 0 3px}`;document.head.appendChild(css);
+  const css=document.createElement('style');css.textContent=`#sbxb{position:fixed;top:calc(env(safe-area-inset-top) + 56px);right:12px;z-index:9;min-height:0;height:34px;padding:0 12px;border:2px solid var(--ink);border-radius:17px;background:var(--paper);box-shadow:2px 2px 0 var(--ink);font:400 15px 'IM Fell English SC',serif;color:var(--ink);cursor:pointer}
+#sbx{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:rgba(243,238,226,.75)}#sbx[hidden]{display:none}#sbx .hsw{width:min(440px,95vw);max-height:92vh}
+#sbx .sbb{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-top:4px}#sbx .cg{display:flex;flex-wrap:wrap;gap:4px}#sbx small{display:block;opacity:.65;font:italic 14px 'IM Fell English',Georgia,serif;margin:10px 0 4px}
+#sbx .sbb button,#bst .bg button,#bst .pva button{font:13px 'IM Fell English',Georgia,serif;color:var(--ink);background:var(--paper);border:1.4px solid var(--ink);border-radius:4px 9px 4px 8px;padding:3px 7px;cursor:pointer;min-height:0}
+#sbx .sbb button.on,#bst .bg button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .sbb .go,#bst .pva button{font-size:15px;padding:5px 12px;background:var(--ink);color:var(--paper)}`;document.head.appendChild(css);
   const SBP=[['black','Flick',4],['metal','Metal',3],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['purple','Purple',3],['orange','Orange',3],['green','Green',3]];
-  const box=document.createElement('div');box.id='sbx';
+  const box=document.createElement('div');box.id='sbx';box.hidden=true;
   const kinds=[...new Set([...ARCR,'inkhound'])];
-  box.innerHTML=`<h3><span>Sandbox</span><span class="tg">−</span></h3><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
+  box.innerHTML=`<div class="hsw"><button class="hsx" aria-label="Close">×</button><h2>Sandbox</h2><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
    <div class="row"><span>how many</span>${[1,3,6].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
    <div class="row"><button class="go" data-a="spawn">Spawn</button><button data-a="clear">Clear all</button></div>
    <small>you</small><div class="row"><button data-t="god">God mode</button><button data-t="ink">Endless ink</button><button data-t="calm">Freeze creatures</button></div>
@@ -2716,19 +2717,22 @@ html.preview body>*:not(canvas){display:none!important}
    <small>powers · tap to step the level</small><div class="cg pw">${SBP.map(([k,n,mx])=>`<button data-p="${k}"></button>`).join('')}</div>
    <div class="row"><button data-h="-1">− heart</button><button data-h="1">+ heart</button><button data-j="-1">− jar</button><button data-j="1">+ jar</button></div>
    <small>charms · free in the sandbox</small><div class="cg">${CHARMS.map(c=>`<button data-c="${c.k}" style="border-color:${c.c};box-shadow:0 0 6px ${c.c}"><b style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c.c};margin-right:4px"></b>${c.nm}</button>`).join('')}</div></div>`;
-  document.body.appendChild(box);
+  document.body.appendChild(box);const sbOpen=on=>{box.hidden=!on};
+  const sbb=document.createElement('button');sbb.id='sbxb';sbb.type='button';sbb.textContent='Sandbox';document.body.appendChild(sbb);
+  ['pointerdown','touchstart','mousedown'].forEach(t=>sbb.addEventListener(t,e=>e.stopPropagation(),{passive:true}));sbb.addEventListener('click',e=>{e.stopPropagation();sbOpen(true)});
+  box.addEventListener('click',e=>{if(e.target===box||e.target.closest('.hsx')){e.stopPropagation();sbOpen(false)}});
   const sync=()=>{box.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===SBX.sel));box.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===SBX.n));box.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!SBX[b.dataset.t]));box.querySelectorAll('[data-p]').forEach(b=>{const r=SBP.find(x=>x[0]===b.dataset.p),l=PW[r[0]]|0;b.textContent=`${r[1]} ${l}/${r[2]}`;b.classList.toggle('on',l>0);b.style.borderColor=WEL[r[0]]||'#141210'})};sync();
   const spawnSel=()=>{const k=SBX.sel;for(let i=0;i<SBX.n;i++){let x,z;for(let t=0;t<20;t++){const a=Math.atan2(P.fx||0,P.fz||1)+R(-.7,.7),r=R(6,9);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-ARENA.x,z-ARENA.z)<ARR-2)break}const e=spawn(k,x,z);e.aggroT=T+999;inkBurst(x,1,z,8);ringFx(x,z,1.6)}ARC.hud()};
   const setMax=on=>{if(on){Object.assign(PW,{black:4,metal:3,red:3,yellow:3,blue:3,purple:3,orange:3,green:3});S.max=10;S.cap=10;S.hp=10;S.jars=10;S.ink=1.6}else{for(const k of['black','metal','red','yellow','blue','purple','orange','green'])PW[k]=0;S.max=3;S.cap=3;S.hp=3;S.jars=3;S.ink=1.6}renderHearts();renderJars();renderSpecs();try{$('qups').dataset.k='';advSync()}catch(_){}};
   const stop=e=>e.stopPropagation();['pointerdown','touchstart','mousedown'].forEach(t=>box.addEventListener(t,stop,{passive:true}));
-  box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target.closest('h3')){box.classList.toggle('min');box.querySelector('.tg').textContent=box.classList.contains('min')?'+':'−';return}if(!b)return;
+  box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.dataset.k)SBX.sel=b.dataset.k;else if(b.dataset.n)SBX.n=+b.dataset.n;else if(b.dataset.t)SBX[b.dataset.t]=!SBX[b.dataset.t];
-    else if(b.dataset.a==='spawn'){spawnSel();box.classList.add('min');box.querySelector('.tg').textContent='+'}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);if(e.hb){scene.remove(e.hb);e.hb=null}CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
+    else if(b.dataset.a==='spawn'){spawnSel();sbOpen(false)}else if(b.dataset.a==='clear'){for(const e of CRE.slice())if(!e.dead){e.dead=true;NK.unlane(e);scene.remove(e.g,e.sh);if(e.hb){scene.remove(e.hb);e.hb=null}CRE.splice(CRE.indexOf(e),1)}TELE.slice().forEach(t=>scene.remove(t.g));TELE.length=0;ARC.hud()}
     else if(b.dataset.a==='max')setMax(true);else if(b.dataset.a==='reset')setMax(false);
     else if(b.dataset.p){const r=SBP.find(x=>x[0]===b.dataset.p);PW[r[0]]=((PW[r[0]]|0)+1)%(r[2]+1);if(r[0]==='black'&&PW.black<4)PW.metal=0;if(r[0]==='metal'&&PW.metal>0&&PW.black<4)PW.black=4;renderSpecs();$('qups').dataset.k='';advSync()}
     else if(b.dataset.h){S.max=Math.max(1,Math.min(10,S.max+ +b.dataset.h));S.hp=S.max;renderHearts()}
     else if(b.dataset.j){S.cap=Math.max(1,Math.min(10,S.cap+ +b.dataset.j));S.jars=S.cap;S.ink=1.6;renderJars();$('qups').dataset.k='';advSync()}
-    else if(b.dataset.c){useCharm(b.dataset.c,true);box.classList.add('min');box.querySelector('.tg').textContent='+'}sync()});
+    else if(b.dataset.c){useCharm(b.dataset.c,true);sbOpen(false)}sync()});
   addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.repeat)spawnSel()});
   if(!PREVQ)setTimeout(()=>toast('Sandbox','pick a creature and press Spawn'),900);
 }
