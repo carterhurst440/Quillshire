@@ -1320,7 +1320,9 @@ Object.assign(KINDS,{
      if(e.aggro){face(e,e.aP,dt,3);if(want)step(e,e.ux*want,e.uz*want,e.sp,dt,1);else step(e,-e.uz,e.ux,e.sp*.4,dt,1);
        if(T>e.cd){if(d>4.5&&Math.random()<.5){e.st='cast';e.t0=T;e.t=T+.6}else{e.st='fade';e.t0=T;e.t=T+.5}}}
      else if(e.book){if(T>e.cd){e.st=Math.random()<.5?'cast':'fade';e.t0=T;e.t=T+(e.st==='cast'?.6:.5);if(e.st==='fade')e.cd=T}}else wander(e,dt,0,1)}
-   e.hov.position.y=bob;e.hov.visible=vis>.05;e.hov.scale.set(.4+vis*.6,1,.4+vis*.6);e.lanPool.material.opacity=.7*vis}},
+   // flinch when hit: the cloak recoils back, judders and smears for a moment (no turning, no swelling)
+   const fk=e.hitT?Math.max(0,1-(T-e.hitT)/.32):0;if(fk>0){bob+=fk*.12;e.hov.position.x=Math.sin(T*70)*.06*fk;e.lan.rotation.z+=Math.sin(T*40)*.6*fk;vis=Math.min(vis,1-fk*.35)}else e.hov.position.x=0;
+   e.hov.position.y=bob;e.hov.visible=vis>.05;e.hov.scale.set(.4+vis*.6,1,.4+vis*.6);e.hov.rotation.x=(e.st==='wind'?Math.min(1,(T-e.t0)/.55)*.18:0)-fk*.32;e.lanPool.material.opacity=.7*vis}},
 
  // ---------- Sentinel: a floating eye with lids and a ring of shards. It narrows, then sweeps a burning beam that follows you ----------
  sentinel:{n:'Sentinel',steady:1,hp:10,r:.8,sp:2,ink:1,grp:[1,1],fly:1,
@@ -2063,7 +2065,7 @@ function questTick(dt){if(Q.horse){const h=Q.horse;if(!MT.k||MT.k!=='steed')hors
 campHorse();questLine();setBeastUI();
 // ================= ARCADE: endless rounds in the prairie ring, a boss every fifth =================
 // each round has its own creature: the headliner fills most of the wave, with a few earlier faces mixed in. Every 5th round is a giant.
-const ARCR=['drip','thornling','inkmite','moth','sporecap','spitter','bogleaper','quillhog','mole','lasher','sapslug','thistle','stalker','splotch','barkback','rollbale','inkhound','leech','bomber','mimic','manta','lurker','shark','boulder','sentinel','wraith','ram','toad','bear','dragon','kraken'];
+const ARCR=['drip','thornling','inkmite','moth','sporecap','spitter','bogleaper','quillhog','mole','lasher','sapslug','thistle','stalker','splotch','barkback','rollbale','leech','bomber','mimic','manta','lurker','shark','boulder','sentinel','wraith','ram','toad','bear','dragon','kraken'];
 function arcHead(n){const i=n-1,L=ARCR.length;if(i<L)return[ARCR[i]];const c=i<L*2?2:3;return Array.from({length:c},(_,j)=>ARCR[(i*7+j*5)%L]).filter((k,j,a)=>a.indexOf(k)===j)}
 function arcSeen(n){const i=n-1;return ARCR.slice(0,Math.min(ARCR.length,i))}
 const ARCK=ARCR,ARCB=['bogleaper','splotch','thornling','rollbale','sporecap','quillhog','spitter','lasher','barkback','moth','stalker'],BIGN={splotch:'The Great Splotch',rollbale:'The Great Rollbale',spitter:'The Great Spitter',bogleaper:'The Great Bogleaper',thornling:'The Great Thornling',sporecap:'The Great Sporecap',quillhog:'The Great Quillhog',lasher:'The Great Lasher',barkback:'The Great Barkback',moth:'The Great Moth',stalker:'The Great Stalker'};
@@ -2665,7 +2667,7 @@ if(SANDQ&&ARC){
 #sbx button.on{background:var(--ink);color:var(--paper)}#sbx .row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}#sbx .go{font:15px 'IM Fell English SC',serif;padding:5px 14px;background:var(--ink);color:var(--paper)}#sbx small{display:block;opacity:.65;font-style:italic;margin:8px 0 3px}`;document.head.appendChild(css);
   const SBP=[['black','Flick',4],['metal','Metal',3],['red','Red',3],['yellow','Yellow',3],['blue','Blue',3],['purple','Purple',3],['orange','Orange',3],['green','Green',3]];
   const box=document.createElement('div');box.id='sbx';
-  const kinds=[...new Set(ARCR)];
+  const kinds=[...new Set([...ARCR,'inkhound'])];
   box.innerHTML=`<h3><span>Sandbox</span><span class="tg">−</span></h3><div class="sbb"><small>pick a creature</small><div class="cg">${kinds.map(k=>`<button data-k="${k}">${KINDS[k].n}</button>`).join('')}</div>
    <div class="row"><span>how many</span>${[1,3,6].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
    <div class="row"><button class="go" data-a="spawn">Spawn</button><button data-a="clear">Clear all</button></div>
