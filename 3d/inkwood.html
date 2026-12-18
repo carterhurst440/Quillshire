@@ -2105,11 +2105,11 @@ if(ARC)Object.assign(ARC,{round:0,score:0,left:0,alive:0,next:0,brk:3.5,boss:nul
  kill(e){if(e.arcBoss){this.score+=1500*(1+Math.floor(this.round/5-1)/2);this.boss=null}else this.score+=Math.round(KINDS[e.k].hp*12*(1+this.round*.3));this.hud()},
  hz:0,hazard(){if(this.round<11||S.dead||T<this.hz)return;this.hz=T+Math.max(2,7.5-(this.round-10)*.35);const n=Math.min(4,1+((this.round-10)/4|0));if(!this.hzTold){this.hzTold=1;toast('The wood wakes','roots strike where red rings bloom')}
   for(let i=0;i<n;i++){const a=R(0,6.283),d=i?R(2.5,6):R(0,1.5),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,r=R(1.7,2.4);tele(x,z,r,Math.max(.75,1.25-(this.round-10)*.03),1,null,{x,z},()=>rootBurst(x,z,r))}},
- tick(dt){if(this.over)return;{const sb=this.sbNow();if(sb!==this.sbT){this.sbT=sb;const el=$('arc').querySelector('.sb');if(el)el.textContent=sb?'speed bonus +'+sb.toLocaleString():''}}this.hazard();const LV=CRE.filter(e=>!e.dead);
+ tick(dt){if(this.over)return;{const sb=this.sbNow();if(sb!==this.sbT){this.sbT=sb;const el=$('arc').querySelector('.sb');if(el)el.textContent=sb?'speed bonus +'+sb.toLocaleString():''}}this.hazard();const LV=CRE.filter(e=>!e.dead&&e.k!=='remote'&&e.k!=='rival');
   for(const e of LV){const dx=e.x-ARENA.x,dz=e.z-ARENA.z,l=Math.hypot(dx,dz);if(l>ARR+1.5){e.x=ARENA.x+dx/l*(ARR-.5);e.z=ARENA.z+dz/l*(ARR-.5)}}
   if(this.round&&this.brk<=0&&this.left<=0&&LV.length&&LV.length<=3){if(!this.lone)this.lone=T;else if(T-this.lone>18){this.lone=T;for(const e of LV)if(!e.arcBoss){const a=R(0,6.283);if(creatureOK(P.x+Math.sin(a)*7,P.z+Math.cos(a)*7)){e.x=P.x+Math.sin(a)*7;e.z=P.z+Math.cos(a)*7;e.under=0;inkBurst(e.x,1,e.z,10)}}}}else this.lone=0;
   if(this.round%5===0&&this.brk<=0&&!this.boss&&this.bossSeen)for(const e of LV){inkBurst(e.x,1,e.z,12);hurtE(e,9999,{x:e.x,z:e.z})}
-  const live=CRE.filter(e=>!e.dead).length;
+  const live=LV.length;
   if(!this.round||this.brk>0){this.brk-=dt;if(this.brk<=0){this.start(this.round+1)}return}
   if(false){if(T>this.trick&&live<4){this.trick=T+9;for(let i=0;i<2;i++)this.spawnOne('thornling')}if(!this.boss&&live===0){this.done()}return}
   if(this.left>0&&live<this.cap&&T>this.next){this.next=T+Math.max(.25,.8-this.round*.03);const seen=arcSeen(this.round),hd=this.head||arcHead(this.round),k=seen.length&&Math.random()<.25?seen[(Math.random()*seen.length)|0]:hd[(Math.random()*hd.length)|0];this.spawnOne(k);this.left--}
@@ -2132,6 +2132,11 @@ const RIV=[{name:'Serif',type:'sniper',col:'#2846c8',hp:3,sp:6.4,range:[9,13],li
            {name:'Nib',type:'rusher',col:'#e0ac12',hp:3,sp:6.4,range:[4,8],line:''},
            {name:'Smudge',type:'sniper',col:'#2b8f52',hp:3,sp:6.4,range:[8,12],line:''}];
 const RP=[];const rdartG=new THREE.SphereGeometry(.13,8,6);rdartG.scale(1,1,2.2);
+function rpTick(dt){
+   for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&p.vis&&Math.hypot(p.lock.x-p.x,p.lock.z-p.z)<.8){p.life=0}if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){p.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
+     if(!done&&!p.vis&&!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&JP.y<1){hurt({x:p.x,z:p.z,rname:p.own.name},.5);done=true}
+     if(!done&&!p.vis)for(const o of CRE){if(o===p.own||o.dead)continue;if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.3){hurtE(o,.5,{x:p.x,z:p.z,rname:p.own.name});done=true;break}}
+     if(done){inkBurst(p.x,H(p.x,p.z)+1,p.z,3);scene.remove(p.m);RP.splice(i,1)}}}
 function rdart(e,a,sp,life=1.1,lock){const m=add(new THREE.Mesh(rdartG,inkMat),e.x,1+H(e.x,e.z),e.z);m.rotation.y=a;const r=new THREE.Mesh(rdartG,new THREE.MeshBasicMaterial({color:e.col,side:THREE.BackSide}));r.scale.setScalar(1.6);m.add(r);RP.push({m,x:e.x,z:e.z,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,sp,life,own:e,lock})}
 function rtag(name,col){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.font='40px "IM Fell English SC", Georgia, serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#f3eee2';g.strokeText(name,128,46);g.fillStyle=col;g.fillText(name,128,46);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));s.scale.set(3.4,.85,1);s.renderOrder=20;return s}
@@ -2202,10 +2207,7 @@ if(ARC&&ARC.pvp){BRW={t:180,goal:10,score:{You:0},deaths:0,ended:false,slot:{},r
  tick(dt){if(this.ended||!this.ready)return;this.t-=dt;this.el=(this.el||0)+dt;if(this.online){this.ns=(this.ns||0)-dt;if(this.ns<=0){this.ns=.08;NET.state()}}rustleTick();if(MAP==='cave')caveTick();for(const o of CRE){const h=!seenBy(o,P.x,P.z);o.g.visible=!h&&!(o.k==='remote'&&o.dead);if(o.sh)o.sh.visible=!h}if(Math.random()<dt*3)this.hud();
    for(let i=0;i<RIV.length;i++)if(!this.slot[i]&&T>(this.respawnT[i]||0))this.spawnRival(i);
    if(CRE.filter(o=>o.k!=='rival').length<4&&Math.random()<dt*.5){const k=['thornling','moth','sporecap','quillhog'][(Math.random()*4)|0];const a=R(0,6.283),r=R(10,ARR-3),x=ARENA.x+Math.sin(a)*r,z=ARENA.z+Math.cos(a)*r;if(creatureOK(x,z)&&Math.hypot(x-P.x,z-P.z)>8)for(let i=0;i<(k==='moth'?3:1);i++){const c=spawn(k,x+R(-1,1)*(i?1:0),z+R(-1,1)*(i?1:0));c.aggroT=0}}
-   for(let i=RP.length-1;i>=0;i--){const p=RP[i];p.life-=dt;if(p.lock&&p.vis&&Math.hypot(p.lock.x-p.x,p.lock.z-p.z)<.8){p.life=0}if(p.lock&&!(p.lock!==P&&p.lock.dead)){const want=Math.atan2(p.lock.x-p.x,p.lock.z-p.z);let cur=Math.atan2(p.vx,p.vz),df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(df)>1.4){p.lock=null;df=0}cur+=Math.max(-dt*9,Math.min(dt*9,df));p.vx=Math.sin(cur)*p.sp;p.vz=Math.cos(cur)*p.sp;p.m.rotation.y=cur}p.x+=p.vx*dt;p.z+=p.vz*dt;p.m.position.set(p.x,H(p.x,p.z)+1,p.z);let done=p.life<=0||coverAt(p.x,p.z,p.m.position.y);
-     if(!done&&!p.vis&&!S.dead&&Math.hypot(P.x-p.x,P.z-p.z)<.75&&JP.y<1){hurt({x:p.x,z:p.z,rname:p.own.name},.5);done=true}
-     if(!done&&!p.vis)for(const o of CRE){if(o===p.own||o.dead)continue;if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.3){hurtE(o,.5,{x:p.x,z:p.z,rname:p.own.name});done=true;break}}
-     if(done){inkBurst(p.x,H(p.x,p.z)+1,p.z,3);scene.remove(p.m);RP.splice(i,1)}}
+   rpTick(dt);
    if(this.t<=0||Object.values(this.score).some(v=>v>=this.goal))this.end()},
  end(){if(this.online&&this.online.isHost())this.online.send('end',{score:this.score});this.ended=true;ARC.over=true;started=false;const MK=this.online?QSNet.me.name:'You',MY=this.score[MK]|0;const L=Object.entries(this.score).sort((a,b)=>b[1]-a[1]);const place=L.findIndex(q=>q[0]===MK)+1;try{const o=JSON.parse(localStorage.getItem('qs3d-arcade-best2')||'{}')||{};if(MY>(o.brawl|0)){o.brawl=MY;localStorage.setItem('qs3d-arcade-best2',JSON.stringify(o))}}catch(_){}
    $('arcover').querySelector('h1').textContent=place===1?'Last ink standing':'The brawl is over';$('arcover').hidden=false;$('arcover').querySelector('p').innerHTML=`You placed <b>${place}</b> of ${L.length} · <b>${MY}</b> KOs · blotted ${this.deaths}×<br><i>${L.map(([n,v])=>(n===MK?'<b>you</b>':String(n).replace(/[<&]/g,''))+' '+v).join(' · ')}</i>`}};
@@ -2682,7 +2684,7 @@ function bigBars(){for(const e of CRE){if(!e.d.big||e.dead||e.ghost===undefined&
       const bx=new THREE.Box3().setFromObject(e.g);g.userData={fl,lag,W,top:(bx.max.y-e.g.position.y)+.7,lv:1};e.hpMax=e.hp;e.hb=g;scene.add(g)}
     const u=e.hb.userData,f=Math.max(0,e.hp/e.hpMax);u.lv+=(f-u.lv)*.06;u.fl.scale.x=u.W*f;u.lag.scale.x=u.W*Math.max(f,u.lv);e.hb.position.set(e.x,H(e.x,e.z)+(e.y||0)+u.top,e.z)}
   for(let i=scene.children.length-1;i>=0;i--){}}
-function charmTick(dt){bigBars();
+function charmTick(dt){bigBars();if(!BRW&&RP.length)rpTick(dt);
   if(CH.quake){const q=CH.quake;if(T-q.t0>.25&&JP.y<=.02&&JP.vy<=0){CH.quake=null;chSlam()}else if(T-q.t0>3)CH.quake=null}
   if(CH.wardG){const g=CH.wardG,u=g.userData,left=CH.ward-T;if(left<=0||S.dead){chBurst(P.x,H(P.x,P.z)+1,P.z,CHK.cyan.c2,20,5);scene.remove(g);CH.wardG=null}else{g.position.set(P.x,H(P.x,P.z)+JP.y+.95,P.z);u.hx.rotation.y+=dt*.6;u.hx.rotation.x+=dt*.25;u.rings[0].rotation.z+=dt*1.2;u.rings[1].rotation.z-=dt*.9;const blink=left<2?(Math.sin(T*22)>0?1:.25):1;u.lm.opacity=.85*blink;u.rings.forEach(r=>r.material.opacity=blink);
     u.orb.forEach((o,i)=>{const a=T*2.4+i*2.094;o.position.set(Math.cos(a)*1.65,Math.sin(T*1.7+i)*.7,Math.sin(a)*1.65)})}}
